@@ -76,8 +76,6 @@ jobs:
           push: true
           build-args: |
             VITE_TOOLS_API_BASE_URL=https://api.tools.huiitre.fr
-            VITE_GOOGLE_CLIENT_ID_WEB=${{ secrets.VITE_GOOGLE_CLIENT_ID_WEB }}
-            VITE_GOOGLE_API_KEY=${{ secrets.VITE_GOOGLE_API_KEY }}
             APP_VERSION=${{ needs.version.outputs.version }}
           tags: |
             huiitre/tools_web:latest
@@ -107,8 +105,6 @@ jobs:
         env:
           APP_VERSION: ${{ needs.version.outputs.release }}
           VITE_TOOLS_API_BASE_URL: https://api.tools.huiitre.fr
-          VITE_GOOGLE_CLIENT_ID_WEB: ${{ secrets.VITE_GOOGLE_CLIENT_ID_WEB }}
-          VITE_GOOGLE_API_KEY: ${{ secrets.VITE_GOOGLE_API_KEY }}
         run: scripts/ci/build-electron.sh
 
       - uses: actions/upload-artifact@v7
