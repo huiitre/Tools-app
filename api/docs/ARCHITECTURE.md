@@ -770,7 +770,7 @@ leurs images déployées et, à terme, par une version calculée automatiquement
 
 Le Web/Electron conserve ses tags Git et ses GitHub Releases publics. `api-core`
 n'en crée aucun : son numéro SemVer est calculé par les workflows QA et
-Production à partir de tous les Conventional Commits qui modifient `api-core/`,
+Production (`scripts/ci/api-version.sh` depuis le 28/11/2026) à partir de tous les Conventional Commits qui modifient `api-core/`,
 dans leur ordre chronologique :
 
 ```text

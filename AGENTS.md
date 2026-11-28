@@ -64,3 +64,4 @@ sous `/api/core`. La cible et le mécanisme de bascule sont décrits dans `api/d
 - **Migration BDD** : Ajouter un script dans `database/sql/V2.x.y__nom.sql` et l'exécuter manuellement sur Postgres.
 - **Nouvelle Feature** : Créer le Use Case dans l'API, le repository (Port/Adapter), puis le service/composant dans le Web.
 - **Update** : Les releases sont gérées via `huiitre/Tools-app` sur GitHub.
+- **CI** : toute la logique des workflows (`.github/workflows/`) est dans `scripts/ci/` (versions, contrôles, build Electron, release) ; le YAML ne fait que l'enchaîner. Aucun commit de bot : la version du web vient des tags `vX.Y.Z`, celle de l'API C# de ses commits. Contrôles avant tout build : `scripts/ci/check.sh <api|java|web>`. Migration vers GitLab en cours (plan dans le dépôt knowledge, `projets/tools/migration-gitlab.md`).

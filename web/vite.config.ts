@@ -104,6 +104,7 @@ export default defineConfig({
   },
   logLevel: 'info',
   define: {
-    __APP_VERSION__: JSON.stringify(pkg.version), // Injection de la version
+    // Version fournie par la CI au build (tags de release) ; package.json n'est plus réécrit.
+    __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || pkg.version),
   },
 })

@@ -1,35 +1,56 @@
 name: Deploy API Java Production
 
+# Toute la logique est dans scripts/ci/ : ce fichier ne fait que l'enchaîner.
 on:
   push:
-    branches:
-      - master
+    branches: [master]
     paths:
       - 'api-java/**'
+      - 'scripts/ci/check.sh'
       - '.github/workflows/api-java-deploy-prod.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-java-prod
+  cancel-in-progress: false
 
 jobs:
-  build-and-push:
+  check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: scripts/ci/check.sh java
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+  build-and-push:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push image (PROD)
-        uses: docker/build-push-action@v5
+      - name: Commit
+        id: commit
+        run: echo "git_sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v7
         with:
           context: ./api-java
           file: ./api-java/Dockerfile
           push: true
           tags: |
             huiitre/tools_api_java:latest
+            huiitre/tools_api_java:sha-${{ steps.commit.outputs.git_sha }}

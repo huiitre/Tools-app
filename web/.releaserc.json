@@ -3,8 +3,20 @@
   "plugins": [
     ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
     ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
-    "@semantic-release/npm",
-    "@semantic-release/git",
-    "@semantic-release/github"
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          { "path": "dist/*.exe" },
+          { "path": "dist/*.exe.blockmap" },
+          { "path": "dist/*.AppImage" },
+          { "path": "dist/latest.yml" },
+          { "path": "dist/latest-linux.yml" }
+        ],
+        "successComment": false,
+        "failComment": false,
+        "releasedLabels": false
+      }
+    ]
   ]
 }
