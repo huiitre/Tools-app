@@ -1,0 +1,243 @@
+# CI/CD de tools-app. Toute la logique est dans scripts/ci/ : ce fichier ne fait que l'enchaîner.
+#   qa     → contrôles, images :qa
+#   master → contrôles, images :latest, et s'il y a une nouvelle version du web : Electron, release GitLab
+#            (tag, notes, fichiers Electron), recopie sur GitHub
+#   autre  → contrôles et images :test-<branche>, sans déploiement ; Electron à la demande
+# Chaque partie ne se construit que si ses fichiers ont changé.
+workflow:
+  rules:
+    # Les tags sont posés par la release elle-même : rien à construire.
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      variables:
+        DEPLOY_ENV: prod
+    - if: $CI_COMMIT_BRANCH == "qa"
+      variables:
+        DEPLOY_ENV: qa
+    - if: $CI_COMMIT_BRANCH
+      variables:
+        DEPLOY_ENV: test
+
+stages: [check, version, build, release]
+
+variables:
+  # Versions calculées depuis l'historique et les tags : historique complet.
+  GIT_DEPTH: "0"
+  npm_config_cache: $CI_PROJECT_DIR/.npm
+  NUGET_PACKAGES: $CI_PROJECT_DIR/.nuget
+  MAVEN_USER_HOME: $CI_PROJECT_DIR/.m2
+  MAVEN_OPTS: -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
+  ELECTRON_CACHE: $CI_PROJECT_DIR/.cache/electron
+  ELECTRON_BUILDER_CACHE: $CI_PROJECT_DIR/.cache/electron-builder
+
+.api-changes: &api-changes
+  - api/**/*
+  - scripts/ci/api-version.sh
+  - scripts/ci/check.sh
+  - scripts/ci/gitlab-image.sh
+  - .gitlab-ci.yml
+
+.java-changes: &java-changes
+  - api-java/**/*
+  - scripts/ci/check.sh
+  - scripts/ci/gitlab-image.sh
+  - .gitlab-ci.yml
+
+.db-changes: &db-changes
+  - database/**/*
+  - scripts/ci/gitlab-image.sh
+  - .gitlab-ci.yml
+
+.web-changes: &web-changes
+  - web/**/*
+  - scripts/ci/check.sh
+  - scripts/ci/web-*.sh
+  - scripts/ci/build-electron.sh
+  - scripts/ci/gitlab-*.sh
+  - .gitlab-ci.yml
+
+.npm-cache: &npm-cache
+  key:
+    files: [web/package-lock.json]
+  paths: [.npm/]
+
+# Images construites par BuildKit rootless : seul le runner « image-build » le permet.
+.image:
+  stage: build
+  image:
+    name: moby/buildkit:v0.35.1-rootless
+    entrypoint: [""]
+  tags: [image-build]
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+  # Un envoi plus ancien arrivé après un plus récent écraserait l'image en place.
+  resource_group: $CI_JOB_NAME_SLUG-$CI_COMMIT_REF_SLUG
+
+# --- Contrôles ---------------------------------------------------------------------------------
+
+check:api:
+  stage: check
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  cache:
+    key:
+      files: [api/Tools.Api.csproj, api/tests/Tools.Api.UnitTests/Tools.Api.UnitTests.csproj]
+    paths: [.nuget/]
+  rules:
+    - changes: *api-changes
+  script:
+    - scripts/ci/check.sh api
+
+check:java:
+  stage: check
+  image: eclipse-temurin:21-jdk
+  cache:
+    key:
+      files: [api-java/pom.xml]
+    paths: [.m2/]
+  rules:
+    - changes: *java-changes
+  script:
+    - scripts/ci/check.sh java
+
+check:web:
+  stage: check
+  image: node:20
+  cache: *npm-cache
+  rules:
+    - changes: *web-changes
+  script:
+    - scripts/ci/check.sh web
+
+# --- Versions ----------------------------------------------------------------------------------
+
+version:api:
+  stage: version
+  image: node:20
+  needs: []
+  rules:
+    - changes: *api-changes
+  script:
+    - scripts/ci/api-version.sh | sed 's/^/API_/' > api.env
+  artifacts:
+    reports:
+      dotenv: api.env
+
+version:web:
+  stage: version
+  image: node:20
+  needs: []
+  cache: *npm-cache
+  rules:
+    - changes: *web-changes
+  script:
+    - scripts/ci/web-version.sh "$DEPLOY_ENV" | sed 's/^/WEB_/' > web.env
+  artifacts:
+    reports:
+      dotenv: web.env
+
+# --- Images ------------------------------------------------------------------------------------
+
+image:api:
+  extends: .image
+  needs: [check:api, version:api]
+  rules:
+    - changes: *api-changes
+  script:
+    - sh scripts/ci/gitlab-image.sh api api api/Dockerfile "APPLICATION_VERSION=$API_version" "GIT_SHA=$API_git_sha"
+
+image:api-java:
+  extends: .image
+  needs: [check:java]
+  rules:
+    - changes: *java-changes
+  script:
+    - sh scripts/ci/gitlab-image.sh api-java api-java api-java/Dockerfile
+
+image:db-migration:
+  extends: .image
+  needs: []
+  rules:
+    - changes: *db-changes
+  script:
+    - sh scripts/ci/gitlab-image.sh db-migration database database/Dockerfile
+
+image:web:
+  extends: .image
+  needs: [check:web, version:web]
+  rules:
+    - if: $DEPLOY_ENV == "prod"
+      changes: *web-changes
+      variables:
+        VITE_MODE: production
+        VITE_TOOLS_API_BASE_URL: https://api.tools.huiitre.fr
+    - changes: *web-changes
+      variables:
+        VITE_MODE: qa
+        VITE_TOOLS_API_BASE_URL: https://qa.api.tools.huiitre.fr
+  script:
+    - export EXTRA_TAG="${WEB_release:+v$WEB_release}"
+    - sh scripts/ci/gitlab-image.sh web web web/Dockerfile "VITE_MODE=$VITE_MODE" "VITE_TOOLS_API_BASE_URL=$VITE_TOOLS_API_BASE_URL" "APP_VERSION=$WEB_version"
+
+# --- Electron et release du web ----------------------------------------------------------------
+
+electron:
+  stage: build
+  image: registry.huiitre.fr/ci/ci-images/electron:node20-wine11
+  needs: [check:web, version:web]
+  cache:
+    - *npm-cache
+    - key: electron-$CI_COMMIT_REF_SLUG
+      paths: [.cache/]
+  variables:
+    VITE_TOOLS_API_BASE_URL: https://api.tools.huiitre.fr
+  rules:
+    # En prod, le script ne construit que s'il y a une nouvelle version.
+    - if: $DEPLOY_ENV == "prod"
+      changes: *web-changes
+    # Ailleurs, à la demande, pour vérifier le build.
+    - if: $DEPLOY_ENV == "test"
+      changes: *web-changes
+      when: manual
+      allow_failure: true
+  script:
+    - scripts/ci/gitlab-electron.sh
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - web/dist/*.exe
+      - web/dist/*.exe.blockmap
+      - web/dist/*.AppImage
+      - web/dist/latest.yml
+      - web/dist/latest-linux.yml
+
+# Publiée en dernier : le tag dit ce qui est en ligne (image du site poussée, fichiers Electron prêts).
+release:
+  stage: release
+  image: node:20
+  cache: *npm-cache
+  needs:
+    - job: version:web
+      optional: true
+    - job: image:web
+      optional: true
+    - job: electron
+      optional: true
+  resource_group: release-web
+  rules:
+    - if: $DEPLOY_ENV == "prod"
+  script:
+    - scripts/ci/gitlab-release.sh
+  artifacts:
+    reports:
+      dotenv: release.env
+
+include:
+  - component: $CI_SERVER_FQDN/ci/ci-templates/github-release@main
+    inputs:
+      stage: release
+      release_job: release
+      github_repo: huiitre/Tools-app
+    # Jamais sur un pipeline de tag : le robot du jeton de release qui le lance ne peut pas lire ci-templates.
+    rules:
+      - if: $CI_COMMIT_BRANCH

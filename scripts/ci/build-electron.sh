@@ -6,7 +6,7 @@
 # Les fichiers (exe, blockmap, AppImage, latest.yml, latest-linux.yml) restent dans web/dist/ :
 # la release les joint ensuite. Windows est construit sous Wine.
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)/web"
+cd "$(dirname "$0")/../../web"
 
 : "${APP_VERSION:?APP_VERSION manquant}"
 export APP_VERSION
