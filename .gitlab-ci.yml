@@ -56,6 +56,7 @@ variables:
   - scripts/ci/web-*.sh
   - scripts/ci/build-electron.sh
   - scripts/ci/gitlab-*.sh
+  - scripts/ci/prune-packages.sh
   - .gitlab-ci.yml
 
 .npm-cache: &npm-cache

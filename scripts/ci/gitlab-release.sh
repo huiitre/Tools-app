@@ -12,3 +12,7 @@ fi
 
 scripts/ci/web-release.sh "$WEB_release"
 echo "RELEASE_TAG=v$WEB_release" > release.env
+
+# Rétention des fichiers Electron (5 dernières versions). Un échec ne doit pas faire échouer la release :
+# la recopie sur GitHub attend ce job.
+scripts/ci/prune-packages.sh || echo "Avertissement : la rétention des paquets a échoué, release non touchée."
