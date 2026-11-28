@@ -184,11 +184,11 @@ joignable ; c'est le résultat attendu du check.
 
 ## Déploiement Production
 
-Les workflows QA et Production calculent la même version à partir de tous les
+Les pipelines QA et Production (CI GitLab, `.gitlab-ci.yml`) calculent la même version à partir de tous les
 commits conventionnels qui modifient l'API, dans leur ordre
 chronologique (`scripts/ci/api-version.sh`, depuis le 28/11/2026 ; les tests unitaires passent
-avant le build, `scripts/ci/check.sh api`). Ils publient respectivement `huiitre/tools_api:qa` et
-`huiitre/tools_api:latest` pour Watchtower, ainsi qu'un tag
+avant le build, `scripts/ci/check.sh api`). Ils publient respectivement `registry.huiitre.fr/tools/tools-app/api:qa` et
+`registry.huiitre.fr/tools/tools-app/api:latest` pour Watchtower, ainsi qu'un tag
 `sha-<SHA>` pour identifier ou restaurer une image précise. Cette règle rend
 la version identique après un merge QA vers `master`.
 

@@ -21,20 +21,20 @@ modifié `web/`. Un `feat:` ou `fix:` qui ne touche que `api/`, `api-java/` ou
 - Commit sans préfixe reconnu → pas de release, pas de tag, pas de build Electron
 - Le build Docker web se fait à chaque push sur `master`, indépendamment
 
-## Workflow de déploiement
+## Déploiement (CI GitLab, `.gitlab-ci.yml`, depuis le 28/11/2026)
 
-### QA (`deploy-qa.yml`)
-Déclenché sur push `qa` :
-- Build Docker → image `huiitre/tools_web:qa` avec mode `qa`
-- Build Electron Linux (AppImage) + Windows (exe) → uploadés sur la release GitHub `qa-latest`
+### QA (push sur `qa`)
+- Contrôles (vue-tsc, vitest), puis image `registry.huiitre.fr/tools/tools-app/web:qa`, version
+  `X.Y.Z-qa+<commit>` (dernier tag de release + commit). Pas d'Electron en QA.
 
-### Production (`deploy.yml`)
-Déclenché sur push `master` :
-1. `semantic-release` → analyse les commits, incrémente la version, crée le tag et la release GitHub
-2. Build Docker → image `huiitre/tools_web:latest` (utilise le `package.json` mis à jour)
-3. Build Electron Linux + Windows → uploadés sur la release GitHub versionnée (ex: `v1.0.1`)
+### Production (push sur `master`)
+1. `version:web` : `semantic-release --dry-run` calcule la prochaine version (aucun commit écrit).
+2. Image `registry.huiitre.fr/tools/tools-app/web:latest` (+ `vX.Y.Z` s'il y a une version), à chaque push.
+3. S'il y a une version : Electron Linux + Windows, puis `release` (tag + release GitLab avec les fichiers
+   Electron), puis recopie de la release et des fichiers sur GitHub (miroir public, lu par l'appli et la
+   page Téléchargements).
 
-Les jobs Docker et Electron tournent en parallèle après semantic-release.
+Watchtower déploie les images sur le NAS. Logique : `scripts/ci/`.
 
 ## Préfixes non versionnants (utiles pour commits sans impact)
 
@@ -46,7 +46,8 @@ Les jobs Docker et Electron tournent en parallèle après semantic-release.
 
 ## Affichage de la version
 
-La version est injectée au build via `__APP_VERSION__` dans `vite.config.ts` depuis `package.json`.
+La version est injectée au build via `__APP_VERSION__` dans `vite.config.ts`, depuis la variable `APP_VERSION`
+fournie par la CI (`package.json` garde une version figée, il n'est plus réécrit).
 Accessible dans n'importe quel composant Vue :
 
 ```ts

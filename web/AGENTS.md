@@ -92,7 +92,7 @@ version est injectée au build (`APP_VERSION`, lue par `vite.config.ts` ; `-c.ex
 pour electron-builder). Le job `sync-version` (commit « chore: sync version from master » sur `qa`)
 est supprimé. QA : version `X.Y.Z-qa+<sha>` (dernier tag + commit, `web-version.sh qa`). Si la
 release échoue après le tag, relancer le job `release` : semantic-release voit le tag et ne republie
-rien, pousser plutôt un nouveau `fix:`. Release de vérification de cette chaîne : 2.70.2 (28/11/2026).
+rien, pousser plutôt un nouveau `fix:`. Releases de vérification de cette chaîne : 2.70.2 sous GitHub Actions, puis première release par GitLab (28/11/2026).
 
 **Liens externes (14/11/2026)** : `setWindowOpenHandler` de la fenêtre principale (`main.cjs`) envoie
 tout `window.open` / `target="_blank"` en http(s) au navigateur du système (`shell.openExternal`) : une

@@ -4,6 +4,7 @@
 #            (tag, notes, fichiers Electron), recopie sur GitHub
 #   autre  → contrôles et images :test-<branche>, sans déploiement ; Electron à la demande
 # Chaque partie ne se construit que si ses fichiers ont changé.
+# Remplace les workflows GitHub Actions (supprimés le 28/11/2026) ; GitHub n'est plus qu'un miroir.
 workflow:
   rules:
     # Les tags sont posés par la release elle-même : rien à construire.
