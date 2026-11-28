@@ -1,163 +1,153 @@
 name: Deploy Web Production
 
+# Toute la logique est dans scripts/ci/ : ce fichier ne fait que l'enchaîner.
+# version calcule la prochaine version (vide si aucun feat/fix dans web/) ; l'image web part à chaque
+# push ; Electron et la release (tag + release GitHub avec les fichiers Electron) seulement s'il y a
+# une version. Aucun commit n'est écrit dans le dépôt.
 on:
   push:
-    branches: [ "master" ]
+    branches: [master]
     paths:
       - 'web/**'
+      - 'scripts/ci/check.sh'
+      - 'scripts/ci/web-*.sh'
+      - 'scripts/ci/build-electron.sh'
       - '.github/workflows/web-deploy-prod.yml'
-  workflow_dispatch: {}
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-prod
+  cancel-in-progress: false
 
 jobs:
-  release:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: scripts/ci/check.sh web
+
+  version:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
-      released: ${{ steps.version.outputs.released }}
-
+      release: ${{ steps.version.outputs.release }}
+      git_sha: ${{ steps.version.outputs.git_sha }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
-
-      - name: Install dependencies
-        working-directory: ./web
-        run: npm ci
-
-      - name: Semantic Release
-        id: semantic
-        working-directory: ./web
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Version
+        id: version
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
-          NPM_TOKEN: ${{ secrets.GH_PAT }}
-        run: |
-          npx semantic-release \
-            --extends semantic-release-monorepo \
-            --tag-format 'v${version}'
-          echo "released=true" >> $GITHUB_OUTPUT
-
-      - name: Get version
-        id: version
-        working-directory: ./web
-        run: |
-          echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
-          echo "released=${{ steps.semantic.outputs.released || 'false' }}" >> $GITHUB_OUTPUT
+        run: scripts/ci/web-version.sh prod >> "$GITHUB_OUTPUT"
 
   docker:
-    needs: release
+    needs: [check, version]
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          ref: master
+      - uses: actions/checkout@v7
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v2
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build Docker image
-        run: |
-          docker build \
-            --build-arg VITE_TOOLS_API_BASE_URL="https://api.tools.huiitre.fr" \
-            --build-arg VITE_GOOGLE_CLIENT_ID_WEB="${{ secrets.VITE_GOOGLE_CLIENT_ID_WEB }}" \
-            --build-arg VITE_GOOGLE_CLIENT_ID_ANDROID="${{ secrets.VITE_GOOGLE_CLIENT_ID_ANDROID }}" \
-            --build-arg VITE_GOOGLE_API_KEY="${{ secrets.VITE_GOOGLE_API_KEY }}" \
-            --build-arg VITE_GITHUB_CLIENT_ID="${{ secrets.VITE_GITHUB_CLIENT_ID }}" \
-            -t huiitre/tools_web:latest \
-            -f web/Dockerfile \
-            web
-
-      - name: Push Docker image
-        run: docker push huiitre/tools_web:latest
+      - uses: docker/build-push-action@v7
+        with:
+          context: ./web
+          file: ./web/Dockerfile
+          push: true
+          build-args: |
+            VITE_TOOLS_API_BASE_URL=https://api.tools.huiitre.fr
+            VITE_GOOGLE_CLIENT_ID_WEB=${{ secrets.VITE_GOOGLE_CLIENT_ID_WEB }}
+            VITE_GOOGLE_API_KEY=${{ secrets.VITE_GOOGLE_API_KEY }}
+            APP_VERSION=${{ needs.version.outputs.version }}
+          tags: |
+            huiitre/tools_web:latest
+            huiitre/tools_web:sha-${{ needs.version.outputs.git_sha }}
+            ${{ needs.version.outputs.release && format('huiitre/tools_web:v{0}', needs.version.outputs.release) || '' }}
 
   electron:
-    needs: release
-    if: needs.release.outputs.released == 'true'
+    needs: [check, version]
+    if: needs.version.outputs.release != ''
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          ref: master
+      - uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      - name: Install X11 dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libx11-dev \
-            libxtst-dev \
-            libxi-dev \
-            libxrandr-dev \
-            libxinerama-dev \
-            libxt-dev
-
-      - name: Install dependencies
-        working-directory: ./web
-        run: npm ci && npm install node-gyp
-
-      - name: Install Wine
+      - name: Install X11 and Wine
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y wine64 wine32
+          sudo apt-get install -y libx11-dev libxtst-dev libxi-dev libxrandr-dev libxinerama-dev libxt-dev wine64 wine32
 
-      - name: Build Vite Electron
-        working-directory: ./web
-        run: ELECTRON=true npx vite build
+      - name: Build
         env:
+          APP_VERSION: ${{ needs.version.outputs.release }}
           VITE_TOOLS_API_BASE_URL: https://api.tools.huiitre.fr
           VITE_GOOGLE_CLIENT_ID_WEB: ${{ secrets.VITE_GOOGLE_CLIENT_ID_WEB }}
-          VITE_GOOGLE_CLIENT_ID_ANDROID: ${{ secrets.VITE_GOOGLE_CLIENT_ID_ANDROID }}
           VITE_GOOGLE_API_KEY: ${{ secrets.VITE_GOOGLE_API_KEY }}
-          VITE_GITHUB_CLIENT_ID: ${{ secrets.VITE_GITHUB_CLIENT_ID }}
+        run: scripts/ci/build-electron.sh
 
-      - name: Build Electron Linux
-        working-directory: ./web
-        run: npx electron-builder --linux --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-
-      - name: Build Electron Windows
-        working-directory: ./web
-        run: npx electron-builder --win --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-
-  sync-version:
-    needs: release
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout qa
-        uses: actions/checkout@v3
+      - uses: actions/upload-artifact@v7
         with:
-          ref: qa
-          fetch-depth: 0
-          token: ${{ secrets.GH_PAT }}
+          name: electron
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            web/dist/*.exe
+            web/dist/*.exe.blockmap
+            web/dist/*.AppImage
+            web/dist/latest.yml
+            web/dist/latest-linux.yml
 
-      - name: Sync package.json from master
-        run: |
-          git fetch origin master
-          git checkout origin/master -- web/package.json
-          git config user.email "github-actions@github.com"
-          git config user.name "github-actions"
-          git add web/package.json
-          git diff --staged --quiet || git commit -m "chore: sync version from master"
-          git push origin qa
+  # Publiée en dernier : le tag dit ce qui est en ligne (site déployé, fichiers Electron prêts).
+  release:
+    needs: [version, docker, electron]
+    if: needs.version.outputs.release != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: electron
+          path: web/dist
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+        run: scripts/ci/web-release.sh "${{ needs.version.outputs.release }}"

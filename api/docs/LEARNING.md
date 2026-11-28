@@ -186,14 +186,15 @@ joignable ; c'est le résultat attendu du check.
 
 Les workflows QA et Production calculent la même version à partir de tous les
 commits conventionnels qui modifient l'API, dans leur ordre
-chronologique. Ils publient respectivement `huiitre/tools_api:qa` et
+chronologique (`scripts/ci/api-version.sh`, depuis le 28/11/2026 ; les tests unitaires passent
+avant le build, `scripts/ci/check.sh api`). Ils publient respectivement `huiitre/tools_api:qa` et
 `huiitre/tools_api:latest` pour Watchtower, ainsi qu'un tag
 `sha-<SHA>` pour identifier ou restaurer une image précise. Cette règle rend
 la version identique après un merge QA vers `master`.
 
 Le chemin surveillé n'est pas simplement `api/` : ce dossier a porté l'API Java
 jusqu'au renommage du 17/08/2026, et un `-- api` naïf ferait avaler tout son
-historique au calcul (0.16.0 devenait 2.22.0). Les workflows énumèrent donc
+historique au calcul (0.16.0 devenait 2.22.0). `scripts/ci/api-version.sh` énumère donc
 `api-core` — où vit l'historique d'avant le renommage — puis les dossiers réels
 du projet C#. **Un nouveau dossier de premier niveau doit y être ajouté.**
 

@@ -23,7 +23,7 @@ npm run preview              # Preview production build
 npm run reset                # Clean node_modules + lock file
 ```
 
-There is no test framework configured in this project.
+Tests : `npm run test` (vitest).
 
 ## Architecture
 
@@ -80,11 +80,17 @@ The main process is split into services using Node.js EventEmitter patterns:
 console lève `EPIPE`. `main.cjs` ignore cette erreur sur stdout/stderr (sinon : un popup « A JavaScript
 error occurred » par écriture), et `electron-updater` journalise via `LoggerService` (`autoUpdater.logger`).
 
-**Release (semantic-release, workflow Deploy Web Production)** : si l'étape échoue après avoir poussé le
-tag et le commit `chore(release)` (vu le 13/11/2026 pour la 2.63.0 : push de `refs/notes/semantic-release-vX`
-refusé ponctuellement par GitHub), aucune release GitHub n'est publiée et les jobs `docker`/`electron` sont
-sautés. Relancer le run ne marche pas (il repart d'avant le commit de release et bute sur le tag existant) :
-pousser un nouveau commit `fix:`/`feat:` touchant `web/`, qui produit la version suivante.
+**Release (workflow Deploy Web Production, refait le 28/11/2026)** : toute la logique est dans
+`scripts/ci/` (le YAML ne fait que l'enchaîner). `web-version.sh prod` calcule la prochaine version
+(`semantic-release --dry-run`, commits de `web/` seulement, tags `vX.Y.Z`) ; l'image web part à chaque
+push ; Electron (`build-electron.sh`, `--publish never`) et la release (`web-release.sh` : tag + release
+GitHub avec exe, blockmap, AppImage, `latest*.yml`) seulement s'il y a une version (`feat:`, `fix:`,
+cassant). **Aucun commit de bot** : `package.json` n'est plus réécrit (sa `version` est figée), la
+version est injectée au build (`APP_VERSION`, lue par `vite.config.ts` ; `-c.extraMetadata.version`
+pour electron-builder). Le job `sync-version` (commit « chore: sync version from master » sur `qa`)
+est supprimé. QA : version `X.Y.Z-qa+<sha>` (dernier tag + commit, `web-version.sh qa`). Si la
+release échoue après le tag, relancer le job `release` : semantic-release voit le tag et ne republie
+rien, pousser plutôt un nouveau `fix:`.
 
 **Liens externes (14/11/2026)** : `setWindowOpenHandler` de la fenêtre principale (`main.cjs`) envoie
 tout `window.open` / `target="_blank"` en http(s) au navigateur du système (`shell.openExternal`) : une
@@ -862,9 +868,11 @@ Les fonctions `useAddWorkshopLink`, `useUpdateWorkshopLink`, `useDeleteWorkshopL
 
 ## Deployment
 
-- **Web**: Docker image `huiitre/tools_web:latest` via `npm run deploy`
-- **Electron**: GitHub releases via `electron-updater` (`.github/workflows/deploy.yml` on master)
-- **QA**: separate workflow `deploy-qa.yml` on the `qa` branch
+- **Web** : images `huiitre/tools_web:{qa,latest}` + `sha-<commit>` (+ `vX.Y.Z` en prod), workflows
+  `web-deploy-qa.yml` / `web-deploy-prod.yml`, déployées par Watchtower sur le NAS.
+- **Electron** : releases GitHub (`huiitre/Tools-app`, dépôt public), lues par electron-updater
+  (`provider: github`) et par la page Téléchargements ; uniquement en prod, à chaque nouvelle version.
+- Contrôles avant tout build : `scripts/ci/check.sh web` (vue-tsc + vitest).
 
 ## Module Palworld — Breeding Calculator (ÉTAT RÉEL au 2026-08-05 — 3/4 vues construites, UI pas satisfaisante)
 
