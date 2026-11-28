@@ -301,7 +301,7 @@ le monde**.
 
 - `vite.config.ts` — Vue plugin, PWA (workbox), `@/` path alias
 - `tsconfig.json` — ESNext, strict mode, `@/*` alias maps to `src/*`
-- `.env` — `VITE_TOOLS_API_BASE_URL`, Google/GitHub OAuth client IDs
+- `.env` — `VITE_TOOLS_API_BASE_URL`, `VITE_TOOLS_CORE_BASE_URL` (aucune clé : la connexion Google passe entièrement par l'API)
 - `package.json` `build` key — electron-builder config (Linux AppImage, Windows NSIS)
 - `.releaserc.json` — semantic-release for CI versioning
 

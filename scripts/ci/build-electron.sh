@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Construit l'appli Electron (Linux AppImage + Windows NSIS) à la version donnée, sans rien publier :
 #
-#   APP_VERSION=2.71.0 VITE_TOOLS_API_BASE_URL=… VITE_GOOGLE_CLIENT_ID_WEB=… VITE_GOOGLE_API_KEY=… \
-#   scripts/ci/build-electron.sh
+#   APP_VERSION=2.71.0 VITE_TOOLS_API_BASE_URL=… scripts/ci/build-electron.sh
 #
 # Les fichiers (exe, blockmap, AppImage, latest.yml, latest-linux.yml) restent dans web/dist/ :
 # la release les joint ensuite. Windows est construit sous Wine.
