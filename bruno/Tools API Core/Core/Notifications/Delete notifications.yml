@@ -6,9 +6,7 @@ info:
 http:
   method: DELETE
   url: "{{apiUrl}}/notifications?ids=1,2"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

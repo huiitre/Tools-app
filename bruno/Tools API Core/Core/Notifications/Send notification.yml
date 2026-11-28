@@ -15,9 +15,7 @@ http:
         "type": "INFO",
         "targetUserId": 40
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

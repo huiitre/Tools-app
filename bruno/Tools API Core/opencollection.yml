@@ -1,7 +1,7 @@
 opencollection: 1.0.0
 
 info:
-  name: Tools API Core
+  name: Tools API
 config:
   proxy:
     inherit: true
@@ -18,6 +18,46 @@ request:
   auth:
     type: bearer
     token: "{{authToken}}"
+  scripts:
+    - type: before-request
+      code: |-
+        // Routes protégées (auth héritée) uniquement. Jeton en mémoire (bru.setVar), jamais écrit dans un fichier.
+        if (req.getAuthMode() === 'bearer' && !bru.getVar('authToken')) {
+          const login = await bru.sendRequest({
+            method: 'POST',
+            url: bru.interpolate('{{apiUrl}}/auth/login'),
+            headers: { 'Content-Type': 'application/json' },
+            data: { email: bru.getEnvVar('authEmail'), password: bru.getEnvVar('authPassword') }
+          });
+          bru.setVar('authToken', login.data.accessToken);
+        }
+    - type: after-response
+      code: |-
+        // 401 : reconnexion puis relance de la requête avec le nouveau jeton.
+        if (res.getStatus() === 401 && req.getAuthMode() === 'bearer') {
+          const login = await bru.sendRequest({
+            method: 'POST',
+            url: bru.interpolate('{{apiUrl}}/auth/login'),
+            headers: { 'Content-Type': 'application/json' },
+            data: { email: bru.getEnvVar('authEmail'), password: bru.getEnvVar('authPassword') }
+          });
+          bru.setVar('authToken', login.data.accessToken);
+
+          const headers = { ...req.getHeaders() };
+          delete headers.authorization;
+          headers.Authorization = `Bearer ${login.data.accessToken}`;
+
+          let retry;
+          await bru.sendRequest(
+            { method: req.getMethod(), url: bru.interpolate(req.getUrl()), headers, data: req.getBody() },
+            (err, response) => {
+              // En mode safe, une erreur HTTP arrive sans corps : seuls status et message sont transmis.
+              retry = response || { status: err.status, data: { error: err.message } };
+            }
+          );
+          console.log(`401 → reconnexion → relance : ${retry.status}`);
+          res.setBody(retry.data);
+        }
 bundled: false
 extensions:
   bruno:

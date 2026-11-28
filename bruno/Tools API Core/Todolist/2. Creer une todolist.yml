@@ -19,9 +19,7 @@ http:
         "colorHex": "#3366FF",
         "displayOrder": 0
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

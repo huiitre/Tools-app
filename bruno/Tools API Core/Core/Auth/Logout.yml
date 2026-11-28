@@ -12,7 +12,7 @@ http:
 runtime:
   scripts:
     - type: after-response
-      code: bru.setGlobalEnvVar('authToken', '');
+      code: bru.deleteVar('authToken');
 
 settings:
   encodeUrl: true

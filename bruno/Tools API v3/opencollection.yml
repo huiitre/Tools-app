@@ -17,12 +17,8 @@ config:
 request:
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ0b2tlblR5cGUiOiJBQ0NFU1MiLCJpc0FjdGl2ZSI6dHJ1ZSwidXNlclR5cGUiOiJIVU1BTiIsIm1vZHVsZXMiOnsiZG9mdXMiOiJPV05FUiIsInJpb3QiOiJBRE1JTiIsImVsaXRlX2Rhbmdlcm91cyI6IkFETUlOIiwicGFsd29ybGQiOiJURUNIIn0sInJvbGUiOiJPV05FUiIsInN1YiI6IjIiLCJuYmYiOjE3ODgwMzk0MTksImV4cCI6MTc4ODA0MDAxOSwiaXNzIjoidG9vbHMtYXBpIn0.kNqHYis-EfEWnhzHqrefXPCibKjNY6bBG1oLHaa95yk8waao9R-qPfjRX_p646uVo6fWS1mEoVOW48L_k2UWsg
+    token: "{{authToken}}"
   variables:
-    - name: moduleId
-      value: ""
-    - name: userId
-      value: ""
     - name: weightlogId
       value: ""
     - name: todolistId
@@ -49,28 +45,48 @@ request:
       value: ""
     - name: quantityObtained
       value: ""
-    - name: TECH_PASSWORD
-      value: ""
-    - name: TECH_EMAIL
-      value: ""
-    - name: ADMIN_EMAIL
-      value: ""
-    - name: ADMIN_PASSWORD
-      value: ""
-    - name: TESTEUR_EMAIL
-      value: ""
-    - name: TESTEUR_PASSWORD
-      value: ""
-    - name: TEST_EMAIL
-      value: ""
-    - name: TEST_PASSWORD
-      value: ""
     - name: linkId
       value: ""
-    - name: GOOGLE_EMAIL
-      value: ""
-    - name: GOOGLE_PASSWORD
-      value: ""
+  scripts:
+    - type: before-request
+      code: |-
+        // Routes protégées (auth héritée) uniquement. Jeton en mémoire (bru.setVar), jamais écrit dans un fichier.
+        if (req.getAuthMode() === 'bearer' && !bru.getVar('authToken')) {
+          const login = await bru.sendRequest({
+            method: 'POST',
+            url: bru.interpolate('{{apiUrl}}/auth/login'),
+            headers: { 'Content-Type': 'application/json' },
+            data: { email: bru.getEnvVar('authEmail'), password: bru.getEnvVar('authPassword') }
+          });
+          bru.setVar('authToken', login.data.accessToken);
+        }
+    - type: after-response
+      code: |-
+        // 401 : reconnexion puis relance de la requête avec le nouveau jeton.
+        if (res.getStatus() === 401 && req.getAuthMode() === 'bearer') {
+          const login = await bru.sendRequest({
+            method: 'POST',
+            url: bru.interpolate('{{apiUrl}}/auth/login'),
+            headers: { 'Content-Type': 'application/json' },
+            data: { email: bru.getEnvVar('authEmail'), password: bru.getEnvVar('authPassword') }
+          });
+          bru.setVar('authToken', login.data.accessToken);
+
+          const headers = { ...req.getHeaders() };
+          delete headers.authorization;
+          headers.Authorization = `Bearer ${login.data.accessToken}`;
+
+          let retry;
+          await bru.sendRequest(
+            { method: req.getMethod(), url: bru.interpolate(req.getUrl()), headers, data: req.getBody() },
+            (err, response) => {
+              // En mode safe, une erreur HTTP arrive sans corps : seuls status et message sont transmis.
+              retry = response || { status: err.status, data: { error: err.message } };
+            }
+          );
+          console.log(`401 → reconnexion → relance : ${retry.status}`);
+          res.setBody(retry.data);
+        }
 bundled: false
 extensions:
   bruno:

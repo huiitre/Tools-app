@@ -15,9 +15,7 @@ http:
       {
         "memberIds": [3, 1, 2]
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

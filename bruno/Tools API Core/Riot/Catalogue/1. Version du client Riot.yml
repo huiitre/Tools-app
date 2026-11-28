@@ -6,9 +6,7 @@ info:
 http:
   method: GET
   url: "{{apiUrl}}/riot/valorant/version"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

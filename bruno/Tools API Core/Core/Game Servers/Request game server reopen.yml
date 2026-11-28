@@ -6,9 +6,7 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/gameservers/{{gameCode}}/reopen-request"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

@@ -4,9 +4,7 @@ info:
   seq: 6
 
 request:
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 docs: |-
   Listes de tâches de l'appelant. Reprend à l'identique le contrat de l'API Java (`/api/v3/todolists`).

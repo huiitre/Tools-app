@@ -6,9 +6,7 @@ info:
 http:
   method: DELETE
   url: "{{apiUrl}}/modules/1/users/1"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 docs: |-
   Retire l'accès d'un utilisateur à un module.

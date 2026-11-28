@@ -6,6 +6,8 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/auth/register"
+  auth:
+    type: none
   body:
     type: json
     data: |-

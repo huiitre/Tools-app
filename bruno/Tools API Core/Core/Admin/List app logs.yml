@@ -6,9 +6,7 @@ info:
 http:
   method: GET
   url: "{{apiUrl}}/admin/app-logs?page=1&pageSize=50&sortBy=createdAt&sortDirection=desc"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

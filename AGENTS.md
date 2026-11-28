@@ -61,6 +61,7 @@ sous `/api/core`. La cible et le mécanisme de bascule sont décrits dans `api/d
 
 ## Common Tasks
 - **Route API (règle immuable)** : toute route **ajoutée, modifiée ou supprimée**, quelle que soit l'API (C# `api/`, Java `api-java/`, Node), doit être répercutée dans la collection Bruno (`bruno/`) dans le même commit. C'est le seul moyen de tester les routes à la main : une route livrée sans son entrée Bruno n'est pas testable, donc pas terminée.
+- **Bruno — authentification** : le jeton vit uniquement en mémoire (`bru.setVar('authToken')`), jamais dans un fichier : `setGlobalEnvVar`/`setEnvVar` interdits, aucun jeton en dur. Les collections `Tools API Core` et `Tools API v3` se connectent seules par un script de collection : login sur `{{apiUrl}}/auth/login` (identifiants `authEmail`/`authPassword` de l'environnement de collection `Admin`) si aucun jeton, puis sur 401 reconnexion et relance de la requête. Le bearer `{{authToken}}` n'est défini qu'une fois, dans `opencollection.yml` : dossiers et routes protégées en `auth: inherit`, routes publiques ou internes (`X-Internal-Token`) en `auth: none` explicite. Jamais de bearer recopié dans un dossier ou une requête.
 - **Migration BDD** : Ajouter un script dans `database/sql/V2.x.y__nom.sql` et l'exécuter manuellement sur Postgres.
 - **Nouvelle Feature** : Créer le Use Case dans l'API, le repository (Port/Adapter), puis le service/composant dans le Web.
 - **Update** : Les releases sont gérées via `huiitre/Tools-app` sur GitHub.

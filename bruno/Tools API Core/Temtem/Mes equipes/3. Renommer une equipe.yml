@@ -15,9 +15,7 @@ http:
       {
         "name": "Nouveau nom"
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

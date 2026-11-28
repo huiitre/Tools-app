@@ -15,9 +15,7 @@ http:
       {
         "techniqueIds": [53, 163, 232, 36]
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true
