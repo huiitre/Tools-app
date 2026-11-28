@@ -5,7 +5,7 @@
 #   scripts/ci/check.sh java   # tests de l'API Java (le Dockerfile les saute)
 #   scripts/ci/check.sh web    # types (vue-tsc) puis tests (vitest)
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(dirname "$0")/../.."
 
 case "${1:?usage: check.sh <api|java|web>}" in
   api)
