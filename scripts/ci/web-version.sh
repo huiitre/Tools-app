@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Version du web à construire, au format KEY=VALUE (à ajouter à $GITHUB_OUTPUT ou à sourcer) :
 #
-#   scripts/ci/web-version.sh qa     # dernière version publiée + -qa+<sha>, ex. 2.70.1-qa+1a2b3c4
+#   scripts/ci/web-version.sh qa     # dernière version publiée + -qa+<sha>, ex. 2.70.1-qa+1a2b3c4 (test : idem)
 #   scripts/ci/web-version.sh prod   # prochaine version si les commits de web/ en justifient une
 #
 # Sortie : version (toujours renseignée : celle affichée par le site et Electron), release
@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-env_name="${1:?usage: web-version.sh <qa|prod>}"
+env_name="${1:?usage: web-version.sh <qa|test|prod>}"
 
 # Le tag v* le plus élevé du dépôt, et non le dernier accessible depuis la branche : sur qa, le tag
 # est posé sur un commit de master que qa ne contient pas forcément.
@@ -19,7 +19,7 @@ last="${last#v}"
 last="${last:-0.0.0}"
 
 case "$env_name" in
-  qa)
+  qa|test)
     version="${last}-qa+$(git rev-parse --short=7 HEAD)"
     release=""
     ;;
