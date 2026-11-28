@@ -80,12 +80,14 @@ The main process is split into services using Node.js EventEmitter patterns:
 console lève `EPIPE`. `main.cjs` ignore cette erreur sur stdout/stderr (sinon : un popup « A JavaScript
 error occurred » par écriture), et `electron-updater` journalise via `LoggerService` (`autoUpdater.logger`).
 
-**Release (workflow Deploy Web Production, refait le 28/11/2026)** : toute la logique est dans
+**Release (CI GitLab depuis le 28/11/2026, `.gitlab-ci.yml`)** : toute la logique est dans
 `scripts/ci/` (le YAML ne fait que l'enchaîner). `web-version.sh prod` calcule la prochaine version
 (`semantic-release --dry-run`, commits de `web/` seulement, tags `vX.Y.Z`) ; l'image web part à chaque
-push ; Electron (`build-electron.sh`, `--publish never`) et la release (`web-release.sh` : tag + release
-GitHub avec exe, blockmap, AppImage, `latest*.yml`) seulement s'il y a une version (`feat:`, `fix:`,
-cassant). **Aucun commit de bot** : `package.json` n'est plus réécrit (sa `version` est figée), la
+push ; Electron (`gitlab-electron.sh` → `build-electron.sh`, `--publish never`, image
+`ci-images/electron`) et la release (`gitlab-release.sh` → `web-release.sh` : tag + release GitLab avec
+exe, blockmap, AppImage, `latest*.yml` en paquet générique, puis recopie sur la release GitHub par la
+brique `github-release`) seulement s'il y a une version (`feat:`, `fix:`, cassant). Config :
+`release.config.cjs` (plugin GitLab ou GitHub selon la CI qui le lance). **Aucun commit de bot** : `package.json` n'est plus réécrit (sa `version` est figée), la
 version est injectée au build (`APP_VERSION`, lue par `vite.config.ts` ; `-c.extraMetadata.version`
 pour electron-builder). Le job `sync-version` (commit « chore: sync version from master » sur `qa`)
 est supprimé. QA : version `X.Y.Z-qa+<sha>` (dernier tag + commit, `web-version.sh qa`). Si la
@@ -868,10 +870,12 @@ Les fonctions `useAddWorkshopLink`, `useUpdateWorkshopLink`, `useDeleteWorkshopL
 
 ## Deployment
 
-- **Web** : images `huiitre/tools_web:{qa,latest}` + `sha-<commit>` (+ `vX.Y.Z` en prod), workflows
-  `web-deploy-qa.yml` / `web-deploy-prod.yml`, déployées par Watchtower sur le NAS.
-- **Electron** : releases GitHub (`huiitre/Tools-app`, dépôt public), lues par electron-updater
-  (`provider: github`) et par la page Téléchargements ; uniquement en prod, à chaque nouvelle version.
+- **Web** : image `registry.huiitre.fr/tools/tools-app/web:{qa,latest}` + `sha-<commit>` (+ `vX.Y.Z` en
+  prod), construite par la CI GitLab, déployée par Watchtower sur le NAS.
+- **Electron** : publié sur la release GitLab, recopié sur la release GitHub (`huiitre/Tools-app`, dépôt
+  public, miroir de GitLab), que lisent electron-updater (`provider: github`) et la page Téléchargements ;
+  uniquement en prod, à chaque nouvelle version. Nom de l'installeur Windows fixé
+  (`Tools-Setup-${version}.${ext}`) : il doit rester celui qu'annonce `latest.yml`.
 - Contrôles avant tout build : `scripts/ci/check.sh web` (vue-tsc + vitest).
 
 ## Module Palworld — Breeding Calculator (ÉTAT RÉEL au 2026-08-05 — 3/4 vues construites, UI pas satisfaisante)

@@ -14,8 +14,8 @@ part désigne toujours la même chose :
 
 | | dossier | image | conteneur prod | conteneur QA |
 |---|---|---|---|---|
-| C# | `api/` | `huiitre/tools_api` | `tools_api` | `tools_api_qa` |
-| Java | `api-java/` | `huiitre/tools_api_java` | `tools_api_java` | `tools_api_java_qa` |
+| C# | `api/` | `registry.huiitre.fr/tools/tools-app/api` | `tools_api` | `tools_api_qa` |
+| Java | `api-java/` | `registry.huiitre.fr/tools/tools-app/api-java` | `tools_api_java` | `tools_api_java_qa` |
 
 L'API Java joint l'API C# par `TOOLS_API_HOST` (route interne `/internal/notifications`).
 
@@ -63,5 +63,5 @@ sous `/api/core`. La cible et le mécanisme de bascule sont décrits dans `api/d
 - **Route API (règle immuable)** : toute route **ajoutée, modifiée ou supprimée**, quelle que soit l'API (C# `api/`, Java `api-java/`, Node), doit être répercutée dans la collection Bruno (`bruno/`) dans le même commit. C'est le seul moyen de tester les routes à la main : une route livrée sans son entrée Bruno n'est pas testable, donc pas terminée.
 - **Migration BDD** : Ajouter un script dans `database/sql/V2.x.y__nom.sql` et l'exécuter manuellement sur Postgres.
 - **Nouvelle Feature** : Créer le Use Case dans l'API, le repository (Port/Adapter), puis le service/composant dans le Web.
-- **Update** : Les releases sont gérées via `huiitre/Tools-app` sur GitHub.
-- **CI** : toute la logique des workflows (`.github/workflows/`) est dans `scripts/ci/` (versions, contrôles, build Electron, release) ; le YAML ne fait que l'enchaîner. Aucun commit de bot : la version du web vient des tags `vX.Y.Z`, celle de l'API C# de ses commits. Contrôles avant tout build : `scripts/ci/check.sh <api|java|web>`. Migration vers GitLab en cours (plan dans le dépôt knowledge, `projets/tools/migration-gitlab.md`).
+- **Dépôt** : GitLab `tools/tools-app` (source de vérité) ; `github.com/huiitre/Tools-app` est un miroir public en lecture seule (push mirror), dont les releases sont celles que lisent l'appli Electron et la page Téléchargements.
+- **CI** : toute la logique de la CI GitLab (`.gitlab-ci.yml`) est dans `scripts/ci/` (versions, contrôles, build Electron, release) ; le YAML ne fait que l'enchaîner. Aucun commit de bot : la version du web vient des tags `vX.Y.Z`, celle de l'API C# de ses commits. Contrôles avant tout build : `scripts/ci/check.sh <api|java|web>`. Images dans le registre GitLab (`registry.huiitre.fr/tools/tools-app/{api,api-java,web,db-migration}`), construites par le runner `image-build`. Historique de la migration : dépôt knowledge, `projets/tools/migration-gitlab.md`.
