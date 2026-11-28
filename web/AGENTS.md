@@ -87,7 +87,9 @@ push ; Electron (`gitlab-electron.sh` → `build-electron.sh`, `--publish never`
 `ci-images/electron`) et la release (`gitlab-release.sh` → `web-release.sh` : tag + release GitLab avec
 exe, blockmap, AppImage, `latest*.yml` en paquet générique, puis recopie sur la release GitHub par la
 brique `github-release`) seulement s'il y a une version (`feat:`, `fix:`, cassant). Config :
-`release.config.cjs` (plugin GitLab ou GitHub selon la CI qui le lance). **Aucun commit de bot** : `package.json` n'est plus réécrit (sa `version` est figée), la
+`release.config.cjs` (plugin GitLab ou GitHub selon la CI qui le lance). Rétention sur GitLab : seules les 5 dernières versions
+du paquet générique `release` sont gardées (`prune-packages.sh`, en fin de job `release`) ; les releases
+GitHub gardent tous leurs fichiers. **Aucun commit de bot** : `package.json` n'est plus réécrit (sa `version` est figée), la
 version est injectée au build (`APP_VERSION`, lue par `vite.config.ts` ; `-c.extraMetadata.version`
 pour electron-builder). Le job `sync-version` (commit « chore: sync version from master » sur `qa`)
 est supprimé. QA : version `X.Y.Z-qa+<sha>` (dernier tag + commit, `web-version.sh qa`). Si la
