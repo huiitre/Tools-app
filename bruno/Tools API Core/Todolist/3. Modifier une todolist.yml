@@ -33,6 +33,6 @@ docs: |-
   Mise à jour partielle : un champ absent ou `null` est laissé tel quel. Les invariants sont
   revérifiés sur l'état obtenu.
 
-  - `400 TODOLIST_NOT_FOUND` — todolist inexistante ou appartenant à un autre.
+  - `404 TODOLIST_NOT_FOUND` — todolist inexistante ou appartenant à un autre.
   - `400 NAME_REQUIRED`, `COLOR_HEX_REQUIRED`, `COLOR_HEX_INVALID`,
     `INACTIVE_TODOLIST_CANNOT_BE_FAVORITE` — comme à la création.

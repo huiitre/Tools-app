@@ -7,3 +7,5 @@ variables:
     name: authPassword
   - name: gameCode
     value: ark-survival-ascended
+  - secret: true
+    name: authToken

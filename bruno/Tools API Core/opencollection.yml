@@ -19,33 +19,18 @@ request:
     type: bearer
     token: "{{authToken}}"
   scripts:
-    - type: before-request
-      code: |-
-        // Routes protégées (auth héritée) uniquement. Jeton en mémoire (bru.setVar), jamais écrit dans un fichier.
-        if (req.getAuthMode() === 'bearer' && !bru.getVar('authToken')) {
-          const login = await bru.sendRequest({
-            method: 'POST',
-            url: bru.interpolate('{{apiUrl}}/auth/login'),
-            headers: { 'Content-Type': 'application/json' },
-            data: { email: bru.getEnvVar('authEmail'), password: bru.getEnvVar('authPassword') }
-          });
-          bru.setVar('authToken', login.data.accessToken);
-        }
     - type: after-response
       code: |-
-        // 401 : reconnexion puis relance de la requête avec le nouveau jeton.
+        // 401 : relance Core/Auth/Login (qui range le jeton dans l'environnement actuel), puis rappelle la route.
         if (res.getStatus() === 401 && req.getAuthMode() === 'bearer') {
-          const login = await bru.sendRequest({
-            method: 'POST',
-            url: bru.interpolate('{{apiUrl}}/auth/login'),
-            headers: { 'Content-Type': 'application/json' },
-            data: { email: bru.getEnvVar('authEmail'), password: bru.getEnvVar('authPassword') }
-          });
-          bru.setVar('authToken', login.data.accessToken);
+          const login = await bru.runRequest('Core/Auth/Login.yml');
+          const token = login?.data?.accessToken;
+          if (login?.status !== 200 || !token) throw new Error(`Connexion refusée pour ${bru.getEnvVar('authEmail')} (HTTP ${login?.status})`);
+          bru.setEnvVar('authToken', token);
 
           const headers = { ...req.getHeaders() };
           delete headers.authorization;
-          headers.Authorization = `Bearer ${login.data.accessToken}`;
+          headers.Authorization = `Bearer ${token}`;
 
           let retry;
           await bru.sendRequest(
@@ -55,7 +40,7 @@ request:
               retry = response || { status: err.status, data: { error: err.message } };
             }
           );
-          console.log(`401 → reconnexion → relance : ${retry.status}`);
+          console.log(`401 → /login → relance : ${retry.status}`);
           res.setBody(retry.data);
         }
 bundled: false

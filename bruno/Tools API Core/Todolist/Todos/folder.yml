@@ -1,0 +1,14 @@
+info:
+  name: Todos
+  type: folder
+  seq: 5
+
+request:
+  auth: inherit
+
+docs: |-
+  Tâches d'une todolist de l'appelant. Toutes les routes passent par `/todolists/{todolistId}/todos` :
+  un todo désigné par une autre todolist que la sienne est introuvable (`404 TODO_NOT_FOUND`).
+
+  Priorité en texte, insensible à la casse à l'écriture, en majuscules à la lecture :
+  `NORMAL`, `HAUT`, `URGENT`.

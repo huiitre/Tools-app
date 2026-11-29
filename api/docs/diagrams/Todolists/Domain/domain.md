@@ -5,6 +5,9 @@
 ```mermaid
 flowchart LR
   subgraph Domain
+  Todo["Todo"]
+  TodoPriorities["TodoPriorities"]
+  TodoPriority["TodoPriority"]
   Todolist["Todolist"]
   end
 ```

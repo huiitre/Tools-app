@@ -17,4 +17,4 @@ settings:
 docs: |-
   Supprime la todolist et ses todos. `204` sans corps.
 
-  `400 TODOLIST_NOT_FOUND_OR_NOT_OWNED` — todolist inexistante ou appartenant à un autre.
+  `404 TODOLIST_NOT_FOUND` — todolist inexistante ou appartenant à un autre.

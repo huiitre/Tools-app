@@ -12,7 +12,8 @@ http:
 runtime:
   scripts:
     - type: after-response
-      code: bru.deleteVar('authToken');
+      code: |-
+        bru.setEnvVar('authToken', '');
 
 settings:
   encodeUrl: true

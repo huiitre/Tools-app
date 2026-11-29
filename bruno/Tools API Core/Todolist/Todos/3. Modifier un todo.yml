@@ -1,0 +1,37 @@
+info:
+  name: Modifier un todo
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}/todolists/1/todos/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Acheter du pain",
+        "description": "Complet",
+        "completed": true,
+        "displayOrder": 1,
+        "priority": "HAUT"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Modifie le todo. `204` sans corps.
+
+  Mise à jour partielle : un champ absent ou `null` est laissé tel quel (une description ne peut
+  donc pas être effacée, seulement remplacée).
+
+  - `404 TODO_NOT_FOUND` — todo inexistant, d'une autre todolist ou d'un autre utilisateur.
+  - `400 TODO_NAME_REQUIRED`, `TODO_PRIORITY_INVALID` — comme à la création.

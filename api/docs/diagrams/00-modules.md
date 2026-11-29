@@ -9,15 +9,15 @@ flowchart LR
   Api["Api<br/>2 types"]
   ApiKeys["ApiKeys<br/>15 types"]
   AppLogs["AppLogs<br/>21 types"]
-  Application["Application<br/>11 types"]
+  Application["Application<br/>27 types"]
   Auth["Auth<br/>70 types"]
   Common["Common<br/>18 types"]
   Creatures["Creatures<br/>10 types"]
-  Domain["Domain<br/>2 types"]
+  Domain["Domain<br/>5 types"]
   Feedback["Feedback<br/>12 types"]
   GameServers["GameServers<br/>81 types"]
   Health["Health<br/>5 types"]
-  Infrastructure["Infrastructure<br/>2 types"]
+  Infrastructure["Infrastructure<br/>4 types"]
   Mail["Mail<br/>12 types"]
   Notifications["Notifications<br/>17 types"]
   Realtime["Realtime<br/>11 types"]
@@ -43,6 +43,7 @@ flowchart LR
   ApiKeys --> Security
   AppLogs --> Security
   Application --> AppLogs
+  Application --> Common
   Application --> Security
   Auth --> AppLogs
   Auth --> Common
@@ -60,6 +61,7 @@ flowchart LR
   GameServers --> Realtime
   GameServers --> Security
   GameServers --> Users
+  Infrastructure --> Common
   Mail --> Security
   Notifications --> Realtime
   Notifications --> Security

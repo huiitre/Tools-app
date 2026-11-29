@@ -20,8 +20,7 @@ runtime:
   scripts:
     - type: after-response
       code: |-
-        const json = res.getBody();
-        bru.setVar('authToken', json.accessToken);
+        if (res.getStatus() === 200) bru.setEnvVar('authToken', res.getBody().accessToken);
 
 settings:
   encodeUrl: true
