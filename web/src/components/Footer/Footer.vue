@@ -64,29 +64,34 @@ const closeFeedbackModal = () => {
 <style scoped>
 .app-footer {
   width: 100%;
-  padding: 1rem;
+  padding: 0.35rem 0.75rem;
   margin-top: auto;
   border-top: 1px solid var(--pico-muted-border-color);
   color: var(--pico-color);
   background-color: var(--pico-card-background-color);
 }
 
-/* Mobile first */
+/* Mobile first : une seule ligne compacte, le footer reste affiché en permanence. */
 .footer-nav {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 0.5rem;
   align-items: center;
+  font-size: 0.8rem;
 }
 
 .footer-links {
   display: flex;
-  gap: 1rem;
+  gap: 0.75rem;
   padding: 0;
+  margin: 0;
 }
 
+/* Pico donne un padding aux `nav li` : il doublait la hauteur du footer sur mobile. */
 .footer-links li {
   list-style: none;
+  padding: 0;
 }
 
 .footer-right {
@@ -137,9 +142,16 @@ const closeFeedbackModal = () => {
 
 /* Desktop */
 @media (min-width: 640px) {
+  .app-footer {
+    padding: 1rem;
+  }
+
   .footer-nav {
-    flex-direction: row;
-    justify-content: space-between;
+    font-size: inherit;
+  }
+
+  .footer-links li {
+    padding: var(--pico-nav-element-spacing-vertical) var(--pico-nav-element-spacing-horizontal);
   }
 
   .footer-links {
