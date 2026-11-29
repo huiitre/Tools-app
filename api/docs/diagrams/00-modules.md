@@ -6,17 +6,19 @@
 flowchart LR
   Access["Access<br/>23 types"]
   Admin["Admin<br/>7 types"]
+  AndroidApps["AndroidApps<br/>37 types"]
   Api["Api<br/>2 types"]
   ApiKeys["ApiKeys<br/>15 types"]
   AppLogs["AppLogs<br/>21 types"]
   Application["Application<br/>27 types"]
-  Auth["Auth<br/>70 types"]
+  Auth["Auth<br/>71 types"]
   Common["Common<br/>18 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Feedback["Feedback<br/>12 types"]
   GameServers["GameServers<br/>81 types"]
   Health["Health<br/>5 types"]
+  Huihuistore["Huihuistore<br/>10 types"]
   Infrastructure["Infrastructure<br/>4 types"]
   Mail["Mail<br/>12 types"]
   Notifications["Notifications<br/>17 types"]
@@ -65,6 +67,7 @@ flowchart LR
   GameServers --> Users
   Huihuistore --> AndroidApps
   Huihuistore --> Security
+  Infrastructure --> Common
   Mail --> Security
   Notifications --> Realtime
   Notifications --> Security
