@@ -1,0 +1,20 @@
+info:
+  name: Couples avec une espece
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{apiUrl}}/palworld/breeding/as-parent?pal=1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Tous les couples où l'espèce figure comme l'un des deux parents.
+
+  Rôle minimum : READ_ONLY dans le module Palworld.

@@ -1,0 +1,21 @@
+info:
+  name: Inventaire du serveur
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{apiUrl}}/palworld/server-data/inventory"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  `lastSyncedAt` (date d'extraction du dernier snapshot importé, `null` avant le premier), les
+  guildes, et chaque Pal présent rattaché à une espèce connue (IV, talents, aptitudes…).
+
+  Rôle minimum : READ_ONLY dans le module Palworld.

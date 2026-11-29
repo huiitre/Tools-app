@@ -1,7 +1,0 @@
-info:
-  name: Breeding
-  type: folder
-  seq: 7
-
-request:
-  auth: inherit

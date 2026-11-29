@@ -1,0 +1,21 @@
+info:
+  name: Lister les guildes
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/palworld/server-data/guilds"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Les guildes encore présentes sur le serveur, avec leurs joueurs et leurs bases (`palCount` =
+  Pals présents dans la base).
+
+  Rôle minimum : READ_ONLY dans le module Palworld.

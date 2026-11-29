@@ -1,0 +1,25 @@
+info:
+  name: Importer les snapshots
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{apiUrl}}/palworld/server-data/admin/sync"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lance tout de suite l'import que la tâche de fond fait toutes les 5 minutes
+  (`Palworld:ServerData:Enabled`) : chaque snapshot JSON déposé par l'extracteur serveur dans
+  `Palworld:ServerData:Path` est importé dans sa propre transaction, puis déplacé dans `imported/`.
+
+  Rend `{ filesImported, filesAlreadyImportedButNotMoved, filesFailed }`. Un fichier en échec reste
+  en place et sera retenté. `503 PALWORLD_SNAPSHOTS_UNAVAILABLE` si le dossier n'est pas monté.
+
+  Rôle minimum : TECH dans le module Palworld.

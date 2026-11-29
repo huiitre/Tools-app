@@ -1,0 +1,22 @@
+info:
+  name: Combinaisons fixes
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{apiUrl}}/palworld/breeding/rules"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Les combinaisons fixes brutes (`parentAPalId`, `parentAGender`, `parentBPalId`, `parentBGender`,
+  `childPalId`) : le Path Finder du front les utilise pour calculer lui-même. Un sexe à `null`
+  vaut « peu importe ».
+
+  Rôle minimum : READ_ONLY dans le module Palworld.

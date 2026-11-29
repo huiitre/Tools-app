@@ -1,0 +1,21 @@
+info:
+  name: Historique d'un Pal
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{apiUrl}}/palworld/server-data/pal-instances/00000000-0000-0000-0000-000000000000/history"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Un relevé par snapshot importé (niveau, faim, travail…), du plus ancien au plus récent.
+  Pal inconnu : liste vide. UUID mal formé : 400.
+
+  Rôle minimum : READ_ONLY dans le module Palworld.

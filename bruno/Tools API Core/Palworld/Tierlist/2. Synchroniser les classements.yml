@@ -1,0 +1,22 @@
+info:
+  name: Synchroniser les classements
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/palworld/tierlist/admin/sync"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Recharge les classements depuis `tierlists.json` (CDN des assets). Rend `{ imported, unmatched }` :
+  `unmatched` compte les entrées dont la tribe ne correspond à aucun Pal.
+
+  `503 PALWORLD_ASSET_EMPTY` si le fichier est vide : rien n'est supprimé.
+  Rôle minimum : TECH dans le module Palworld.

@@ -1,0 +1,22 @@
+info:
+  name: Lister les Pals
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/palworld/pals"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  La Paldex entière en un appel (`PalListItemView[]`), triée par numéro de Paldex : éléments,
+  aptitudes de travail (avec `maxLevel` à 4 étoiles et `isPriority`), talents, compétences actives,
+  compétence de partenaire et drops. Recherche et filtres se font côté navigateur.
+
+  Rôle minimum : READ_ONLY dans le module Palworld.

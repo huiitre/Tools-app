@@ -1,0 +1,27 @@
+info:
+  name: Synchroniser le catalogue
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{apiUrl}}/palworld/sync"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Recharge tout le catalogue (objets, éléments, aptitudes, priorités de travail, compétences,
+  talents, Pals, combinaisons fixes, marchands) depuis les fichiers de l'extracteur, lus en HTTP
+  sur le CDN des assets (`tools_palworld/palworld/*.json`). Appelée par `update_palworld.sh`.
+
+  Tous les fichiers sont lus avant la moindre écriture, puis tout se joue dans une seule
+  transaction. **Un fichier vide interrompt la synchronisation** (`503 PALWORLD_ASSET_EMPTY`) :
+  sans ce garde-fou, un `pals.json` vide supprimerait toutes les espèces et ce qui en dépend.
+  Fichier injoignable ou illisible : `503 PALWORLD_ASSET_UNAVAILABLE` / `PALWORLD_ASSET_INVALID`.
+
+  Rôle minimum : TECH dans le module Palworld.
