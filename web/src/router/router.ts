@@ -22,6 +22,7 @@ import { routes as eliteDangerousRoutes } from '@/modules/EliteDangerous/eliteda
 import { routes as palworldRoutes } from '@/modules/Palworld/palworld.routes';
 import { routes as temtemRoutes } from '@/modules/Temtem/temtem.routes';
 import { routes as translationRoutes } from '@/modules/Translation/translation.routes';
+import { routes as todolistRoutes } from '@/modules/Todolist/todolist.routes';
 
 const isElectron = navigator.userAgent.includes('Electron')
 
@@ -35,6 +36,7 @@ export const routes = [
   ...palworldRoutes,
   ...temtemRoutes,
   ...translationRoutes,
+  ...todolistRoutes,
   {
     name: 'home',
     path: '/',
