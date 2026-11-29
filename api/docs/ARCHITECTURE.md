@@ -211,8 +211,8 @@ mélangeait :
 Modules/
   Core/           la plateforme : Access, Admin, Auth, Common, GameServers, Health,
                   Mail, Notifications, Realtime, Security, Users
-  <Métier>/       EliteDangerous ; Dofus, Riot, Palworld à venir, à mesure qu'ils sont
-                  repris de l'API Java
+  <Métier>/       EliteDangerous, Riot, Todolists, Palworld… ; Dofus à venir, à mesure
+                  qu'il est repris de l'API Java
 ```
 
 Le critère est **la dépendance, pas le schéma SQL** : un module du Core ne dépend d'aucun

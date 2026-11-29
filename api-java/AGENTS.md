@@ -152,6 +152,9 @@ UserAdminView : classe simple, roles = List<Long> (IDs), avatarUrl via LEFT JOIN
 ModuleUserView : classe simple, une ligne par user, RowMapper simple (pas de N+1, 1 role par user par module).
 UserModuleRoleRepository.findAllByModuleId() : JOIN user_module_role + users + role WHERE module_id = ?
 
+> **Sections 9a, 9b et 9c : historique.** Le module Palworld a été retiré de cette API le 29/11/2026
+> (voir « Module Palworld — retiré le 29/11/2026 » plus bas) ; les chemins Java cités n'existent plus.
+
 9a. Module Palworld — Présence des bases, guildes et joueurs (2026-08-15)
 
   Problème corrigé : l'import n'a jamais signalé les entités disparues du snapshot. Seuls les
@@ -357,6 +360,14 @@ soit à jour, comme lors de la mise en production du 15/08.
 ## Module Riot/Valorant — retiré le 29/08/2026
 
 Migré sur l'API C# (`api/Modules/Riot/`). Voir la section 6.
+
+## Module Palworld — retiré le 29/11/2026
+
+Migré sur l'API C# (`api/Modules/Palworld/`, voir son `README.md`), routes identiques sous
+`/api/core`. Supprimés ici : `modules/palworld/**`, `config/palworld/**`, leurs tests et fixtures,
+la propriété `palworld.server-data.*` des trois profils et le dossier Bruno `Tools API v3/Palworld/`.
+`ModuleCode.PALWORLD` reste dans l'enum, comme les modules déjà migrés. Le script NAS
+`update_palworld.sh` doit appeler `/api/core/palworld/sync`.
 
 ## Module Palworld — Dashboard serveur retiré (2026-08-29)
 

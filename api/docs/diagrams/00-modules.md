@@ -12,7 +12,9 @@ flowchart LR
   AppLogs["AppLogs<br/>21 types"]
   Application["Application<br/>27 types"]
   Auth["Auth<br/>71 types"]
-  Common["Common<br/>18 types"]
+  Breeding["Breeding<br/>26 types"]
+  Catalog["Catalog<br/>26 types"]
+  Common["Common<br/>23 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Feedback["Feedback<br/>12 types"]
@@ -25,10 +27,12 @@ flowchart LR
   Realtime["Realtime<br/>11 types"]
   RoadToRiches["RoadToRiches<br/>21 types"]
   Security["Security<br/>25 types"]
+  ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>18 types"]
-  Sync["Sync<br/>58 types"]
+  Sync["Sync<br/>89 types"]
   Teams["Teams<br/>20 types"]
   Techniques["Techniques<br/>4 types"]
+  TierList["TierList<br/>12 types"]
   Traits["Traits<br/>1 types"]
   Types["Types<br/>8 types"]
   Users["Users<br/>17 types"]
@@ -55,6 +59,8 @@ flowchart LR
   Auth --> Notifications
   Auth --> Security
   Auth --> Settings
+  Breeding --> Security
+  Catalog --> Security
   Creatures --> Security
   Creatures --> Techniques
   Creatures --> Traits
@@ -72,6 +78,8 @@ flowchart LR
   Notifications --> Realtime
   Notifications --> Security
   RoadToRiches --> Security
+  ServerData --> Common
+  ServerData --> Security
   Settings --> Security
   Sync --> Common
   Sync --> Security
@@ -80,6 +88,8 @@ flowchart LR
   Teams --> Security
   Teams --> Techniques
   Techniques --> Types
+  TierList --> Common
+  TierList --> Security
   Types --> Security
   Users --> Common
   Users --> Realtime

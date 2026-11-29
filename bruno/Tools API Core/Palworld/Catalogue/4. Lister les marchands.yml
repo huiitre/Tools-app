@@ -1,0 +1,21 @@
+info:
+  name: Lister les marchands
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{apiUrl}}/palworld/shop/merchants"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Les marchands, leurs offres et leur devise. Trois devises spéciales (BattleTicket, DogCoin,
+  BountyProof_1) reçoivent un libellé en dur : l'extracteur ne leur donne aucun nom.
+
+  Rôle minimum : READ_ONLY dans le module Palworld.

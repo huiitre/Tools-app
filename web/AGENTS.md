@@ -182,8 +182,8 @@ Deux APIs coexistent, et la frontière est **la capacité, pas la technologie** 
 
 | Client | Sert | Contenu |
 |---|---|---|
-| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier déjà migrés : Elite Dangerous, Riot, Temtem, Traduction, Todolist |
-| `clientV3` (et v1/v2/v3Dofus) | API Java | métier pas encore migré : Dofus, Palworld |
+| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier déjà migrés : Elite Dangerous, Riot, Temtem, Traduction, Todolist, Palworld |
+| `clientV3` (et v1/v2/v3Dofus) | API Java | métier pas encore migré : Dofus |
 
 `auth.fetch.ts` et les trois `fetch` du module Admin (`adminUsers`, `adminModules`,
 `adminStats`) passent par `clientCore`. Aucune vue, aucun store n'a bougé : ils ne connaissent
@@ -1030,7 +1030,7 @@ Visualisation en arbre des combinaisons menant à (ou partant de) un Pal. Pas de
 
 - Suivre le pattern modulaire existant : `web/src/modules/Palworld/breeding/{fetch,types,components,views}/` + `breeding.store.ts` (Pinia), même sous-structure que `paldex/`.
 - Types de réponse API (`BreedingResultView`, `BreedingParentPairView` côté Java) à retranspiper en interfaces TS dans `breeding/types/breeding.types.ts`, camelCase (Jackson par défaut, pas d'annotation — vérifier le JSON réel une fois l'endpoint appelé plutôt que deviner les noms de champs).
-- Client HTTP : `clientV3` (`@/services/axiosInstance`), comme partout ailleurs dans Palworld.
+- Client HTTP : `clientCore` (`@/services/axiosInstance`), comme partout ailleurs dans Palworld (API C# depuis le 29/11/2026).
 
 ## Module Notifications — COMPLÈTE (2026-05-10, entièrement sur l'API Core depuis 2026-08-17)
 
