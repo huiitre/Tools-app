@@ -118,13 +118,12 @@ function closeDescription() {
       </button>
     </div>
 
-    <!-- Liens et cases sont gérés par MarkdownContent ; un clic ailleurs ouvre l'édition. -->
+    <!-- Lecture seule : seul le bouton de description ouvre l'édition. Liens et cases restent actifs. -->
     <MarkdownContent
       v-if="hasDescription && !expanded"
       class="description-preview"
       :source="todo.description ?? ''"
       @toggle-task="description => emit('update', { description })"
-      @click="toggleDescription"
     />
 
     <div v-if="expanded" class="description-editor">
@@ -290,7 +289,6 @@ function closeDescription() {
   margin: 0.25rem 0 0 1.7rem;
   font-size: 0.8rem;
   color: var(--pico-muted-color);
-  cursor: pointer;
 }
 
 .description-editor {
