@@ -17,9 +17,7 @@ http:
         "source": "fr",
         "target": "en"
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

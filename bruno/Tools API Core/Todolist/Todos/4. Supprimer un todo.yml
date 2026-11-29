@@ -1,0 +1,20 @@
+info:
+  name: Supprimer un todo
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/todolists/1/todos/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Supprime le todo. `204` sans corps.
+
+  - `404 TODO_NOT_FOUND` — todo inexistant, d'une autre todolist ou d'un autre utilisateur.

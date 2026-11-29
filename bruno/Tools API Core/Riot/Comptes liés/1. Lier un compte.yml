@@ -17,9 +17,7 @@ http:
         "region": "eu",
         "label": "Compte principal"
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

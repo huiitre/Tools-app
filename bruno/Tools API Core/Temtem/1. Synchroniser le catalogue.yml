@@ -9,7 +9,8 @@ http:
   headers:
     - name: X-Api-Key
       value: "{{apiKeyValue}}"
-  auth: none
+  auth:
+    type: none
 
 settings:
   encodeUrl: true

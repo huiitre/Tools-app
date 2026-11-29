@@ -17,9 +17,7 @@ http:
         "seenAt": "2026-08-29",
         "accountId": 1
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

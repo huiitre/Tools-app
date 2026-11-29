@@ -6,9 +6,7 @@ info:
 http:
   method: GET
   url: "{{apiUrl}}/modules/1/users"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 docs: |-
   Membres d'un module et rôle qu'ils y détiennent.

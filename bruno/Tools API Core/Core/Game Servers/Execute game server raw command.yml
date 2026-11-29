@@ -6,9 +6,7 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/gameservers/minecraft-all-the-mons/raw-command"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
   body:
     type: json
     data: |

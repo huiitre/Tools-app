@@ -6,9 +6,7 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/riot/valorant/watchlist/admin/sync"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

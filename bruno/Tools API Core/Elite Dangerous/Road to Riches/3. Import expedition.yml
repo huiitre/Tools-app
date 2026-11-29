@@ -19,9 +19,7 @@ http:
       - name: Name
         type: text
         value: Road to Riches - test
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

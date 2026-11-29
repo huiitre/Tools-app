@@ -1,0 +1,37 @@
+info:
+  name: Créer un todo
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/todolists/1/todos"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Acheter du pain",
+        "description": "Complet",
+        "displayOrder": 0,
+        "priority": "NORMAL"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Crée un todo dans la todolist. `201` sans corps.
+
+  Seul `name` est obligatoire. Valeurs par défaut : `displayOrder` 0, `priority` `NORMAL`.
+  Un todo naît toujours non terminé (`completed` est ignoré ici).
+
+  - `404 TODOLIST_NOT_FOUND` — todolist inexistante ou appartenant à un autre.
+  - `400 TODO_NAME_REQUIRED` — nom absent ou fait d'espaces.
+  - `400 TODO_PRIORITY_INVALID` — priorité autre que `NORMAL`, `HAUT`, `URGENT`.

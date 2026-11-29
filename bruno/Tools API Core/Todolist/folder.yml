@@ -1,0 +1,16 @@
+info:
+  name: Todolist
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit
+
+docs: |-
+  Listes de tâches de l'appelant et leurs todos (sous-dossier Todos). Même contrat que l'ancienne
+  route `/api/v3/todolists`, sauf qu'une ressource introuvable renvoie `404` et non `400`.
+
+  Une todolist ou un todo d'un autre utilisateur est introuvable : `404`, jamais `403`.
+
+  **Rôle minimum : USER dans le module Todolist.** Le propriétaire n'est jamais un paramètre : il
+  vient de l'appelant validé.

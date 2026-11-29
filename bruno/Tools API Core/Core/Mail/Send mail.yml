@@ -14,9 +14,7 @@ http:
         "subject": "Test API Core",
         "text": "Envoi de test depuis Bruno via l'API Core."
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

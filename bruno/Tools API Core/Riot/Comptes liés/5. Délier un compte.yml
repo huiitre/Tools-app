@@ -6,9 +6,7 @@ info:
 http:
   method: DELETE
   url: "{{apiUrl}}/riot/valorant/accounts/1"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

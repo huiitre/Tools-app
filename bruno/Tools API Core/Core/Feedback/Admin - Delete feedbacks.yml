@@ -15,9 +15,7 @@ http:
       {
         "feedbackIds": [5]
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

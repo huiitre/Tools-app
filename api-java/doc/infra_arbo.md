@@ -27,5 +27,4 @@ infrastructure
 ├── mail
 │   └── MailSenderService.java
 │
-├── health
-└── todolist
+└── health

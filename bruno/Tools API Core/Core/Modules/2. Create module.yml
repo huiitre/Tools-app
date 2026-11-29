@@ -6,9 +6,7 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/modules"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
   body:
     type: json
     data: |-

@@ -6,9 +6,7 @@ info:
 http:
   method: GET
   url: "{{apiUrl}}/users/me"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 docs: |-
   Profil de l'utilisateur connecté.

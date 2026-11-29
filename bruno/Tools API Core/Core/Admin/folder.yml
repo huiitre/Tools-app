@@ -4,6 +4,4 @@ info:
   seq: 9
 
 request:
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
