@@ -182,7 +182,7 @@ Deux APIs coexistent, et la frontière est **la capacité, pas la technologie** 
 
 | Client | Sert | Contenu |
 |---|---|---|
-| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier déjà migrés : Elite Dangerous, Riot |
+| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier déjà migrés : Elite Dangerous, Riot, Temtem, Traduction, Todolist |
 | `clientV3` (et v1/v2/v3Dofus) | API Java | métier pas encore migré : Dofus, Palworld |
 
 `auth.fetch.ts` et les trois `fetch` du module Admin (`adminUsers`, `adminModules`,
@@ -271,8 +271,8 @@ qu'au premier `/auth/refresh`. L'event ne fait qu'écourter l'attente.
 
 Une route de module déclare `meta: { requireModule: '<code>' }`, avec le code de
 `tools_core.module.code`. La meta se pose sur la route **parente** : vue-router fusionne les meta
-de tous les records d'une navigation, une déclaration couvre donc tous les enfants. Les cinq
-modules la portent (`dofus`, `riot`, `elite_dangerous`, `palworld`, `temtem`).
+de tous les records d'une navigation, une déclaration couvre donc tous les enfants. Tous les
+modules la portent (`dofus`, `riot`, `elite_dangerous`, `palworld`, `temtem`, `translation`, `todolist`).
 
 - **Le routeur prévient.** `router.beforeEach` appelle `isModuleAllowed(to)`
   (`src/router/moduleAccess.ts`), qui délègue à `auth.hasModuleAccess(code, READ_ONLY)` : refus →
@@ -591,6 +591,86 @@ client `clientCore`. API, accès et limites : `api/Modules/Translation/README.md
 - **Rien dans l'interface ne nomme le moteur** (LibreTranslate) : détail technique.
 - Piège rencontré : `--pico-background-color` vaut l'accent **dans un bouton** (même mécanisme que
   `--pico-color`, voir plus bas) ; le bouton d'inversion utilise `--pico-card-background-color`.
+
+## Module Todolist (`src/modules/Todolist/`, 29/11/2026)
+
+Une seule page, `/todolist` (route racine nommée `todolist`, `requireModule: 'todolist'`), client
+`clientCore`. API, règles et codes d'erreur : `api/Modules/Todolists/README.md`.
+
+```
+Todolist/
+├── todolist.routes.ts
+├── todolist.store.ts          listes + todos de toutes les listes (compteurs), modifications optimistes
+├── fetch/todolist.fetch.ts
+├── types/todolist.types.ts    miroir de TodolistView / TodoView
+├── utils/todolist.utils.ts    logique pure testée (.spec.ts) : saisie rapide, filtres, tri, ordre
+│                              (recherche : normalizeSearchText de @/utils/searchNormalize)
+├── views/TodolistView.vue     colonne des listes + panneau
+└── components/                TodolistSidebar, TodolistPanel, TodoItem
+```
+
+- **Listes** (colonne de gauche) : favorites en tête, puis les autres, archivées repliées ; compteur
+  de tâches restantes ; glisser-déposer qui renumérote `displayOrder`. Création : nom seul, couleur
+  tirée d'une palette (changeable ensuite par la pastille de l'en-tête, `input type="color"`
+  invisible posé dessus). Dernière liste ouverte gardée en localStorage (`todolist.selected`).
+- **Panneau** : nom cliquable pour renommer, favori, archiver (envoie aussi `favorite: false` : une
+  liste inactive ne peut pas être favorite côté API), suppression avec confirmation en ligne,
+  barre de progression à la couleur de la liste.
+- **Ajout rapide** : Entrée ajoute et garde le focus. `!` en tête = priorité haute, `!!` = urgente
+  (aperçu pendant la saisie) ; seulement en tête, un `!` final reste de la ponctuation.
+- **Tâches** : case carrée, nom cliquable, badge de priorité qui tourne Normale → Haute → Urgente
+  au clic, bord gauche coloré par priorité, description dépliable (enregistrée en quittant le
+  champ ou Ctrl+Entrée, Échap annule ; chaîne vide = effacée). Filtres À faire / Terminées /
+  Toutes avec compteurs, recherche sans accents ni ligatures, tri manuel (glisser-déposer, poignée
+  masquée sinon) ou par priorité (gardé en localStorage `todolist.sort`), « Nettoyer » supprime
+  les terminées (un `DELETE` par tâche, l'API n'a pas de suppression groupée).
+- **Store** : les créations répondent `201` sans corps, la liste concernée est donc relue ; tout
+  le reste est optimiste avec retour arrière en cas de refus. Vidé à la déconnexion
+  (`resetSessionStores`).
+- **Mobile** : la colonne devient une rangée de pastilles qui défile horizontalement.
+
+**Pièges rencontrés** :
+- Pas de `<nav>` autour des listes : Pico met `nav ul`/`nav li` en ligne avec des marges négatives.
+- Pas de `type="search"` : Pico y ajoute sa propre loupe, en double avec l'icône du champ.
+- L'aide de la saisie rapide garde sa place quand elle est masquée (`visibility`, pas `display`) :
+  la faire apparaître décalait la page entre l'appui et le relâchement du clic suivant, qui
+  tombait alors à côté.
+- Mobile : `grid-template-columns: minmax(0, 1fr)`, sinon la rangée de pastilles impose sa
+  largeur et toute la page déborde.
+- Description en Markdown : édition par `MarkdownEditor`, affichage par `MarkdownContent`
+  (composants partagés, voir la section « Markdown » plus bas).
+
+Vérifié le 29/11/2026 dans Chrome headless piloté par CDP, sur un faux backend local reproduisant
+les réponses de l'API (bureau clair et sombre, mobile 390 px, 26 vérifications de parcours), puis
+nettoyé. Pas encore essayé contre la vraie API par l'utilisateur.
+
+## Markdown — composants et utilitaires partagés (29/11/2026)
+
+Transverse, donc **hors des modules** : tout module qui veut du texte mis en forme les réutilise,
+rien n'est recopié. Premier utilisateur : la description des tâches (Todolist).
+
+```
+src/components/ui/MarkdownEditor.vue    champ + barre (gras, italique, barré, code, lien, puces,
+                                        numéros, cases), Ctrl+B/I/K, Entrée continue une liste,
+                                        Ctrl+Entrée = submit, Échap = cancel ; v-model
+src/components/ui/MarkdownContent.vue   rendu nettoyé + styles du contenu ; liens dans un nouvel
+                                        onglet, cases cochables (`toggle-task` rend le texte modifié)
+src/utils/markdown/renderMarkdown.ts    adaptateur : seul fichier qui importe marked et DOMPurify
+src/utils/markdown/markdownEditing.ts   logique pure testée (.spec.ts) : opérations de la barre,
+                                        continuation de liste, toggleTask
+```
+
+- Le texte reste du **Markdown brut** côté API et en base ; le rendu est toujours fait au front.
+- **Jamais de `v-html` sur du Markdown sans `renderMarkdown`** : c'est lui qui passe DOMPurify.
+- Les opérations de la barre passent par `document.execCommand('insertText')` pour garder le Ctrl+Z
+  du champ ; repli sur une affectation du `v-model` si le navigateur refuse.
+- Un clic dans `MarkdownContent` hors lien et hors case remonte au parent (`@click` sur le
+  composant) ; lien et case l'arrêtent par `stopImmediatePropagation`, le `@click` du parent étant
+  posé sur le même élément.
+- **Pièges** : `src/assets/styles/reset.scss` (reset Meyer) remet `font: inherit` sur `strong`/`em`
+  et retire le trait de `del`, et Pico colore `del` en rouge : `MarkdownContent` rétablit graisse,
+  italique et barré. Un double-clic sélectionne l'espace après le mot ; `toggleWrap` le laisse hors
+  des marqueurs, sinon `**mot **` n'est pas du gras.
 
 ## `useImagePreview` — taille minimale
 

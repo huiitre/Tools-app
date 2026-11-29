@@ -8,7 +8,7 @@ Listes de tâches personnelles : chaque utilisateur du module gère ses todolist
 |---|---|
 | Migration BDD | aucune : schéma `tools_todolist` existant (`V2.7.0__todolist.sql`) |
 | API (8 routes) + Bruno | livrées le 29/11/2026, tests unitaires et d'intégration verts |
-| Front | aucun écran n'appelle ces routes |
+| Front | livré le 29/11/2026 (`web/src/modules/Todolist/`), voir `web/AGENTS.md` |
 | Retrait de l'API Java | fait le 29/11/2026 |
 
 ## User stories
