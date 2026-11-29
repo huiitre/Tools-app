@@ -2,6 +2,8 @@
 import { computed, nextTick, ref } from 'vue'
 import type { Todo, TodoPatch } from '../types/todolist.types'
 import { PRIORITY_LABELS, nextPriority } from '../utils/todolist.utils'
+import MarkdownContent from '@/components/ui/MarkdownContent.vue'
+import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 
 const props = defineProps<{
   todo: Todo
@@ -19,7 +21,7 @@ const nameInput = ref<HTMLInputElement | null>(null)
 
 const expanded = ref(false)
 const draftDescription = ref('')
-const descriptionInput = ref<HTMLTextAreaElement | null>(null)
+const descriptionEditor = ref<InstanceType<typeof MarkdownEditor> | null>(null)
 
 const hasDescription = computed(() => !!props.todo.description?.trim())
 
@@ -41,7 +43,7 @@ async function toggleDescription() {
   draftDescription.value = props.todo.description ?? ''
   expanded.value = true
   await nextTick()
-  descriptionInput.value?.focus()
+  descriptionEditor.value?.focus()
 }
 
 // Échap abandonne la saisie.
@@ -116,19 +118,23 @@ function closeDescription() {
       </button>
     </div>
 
-    <p v-if="hasDescription && !expanded" class="description-preview" @click="toggleDescription">
-      {{ todo.description }}
-    </p>
+    <!-- Liens et cases sont gérés par MarkdownContent ; un clic ailleurs ouvre l'édition. -->
+    <MarkdownContent
+      v-if="hasDescription && !expanded"
+      class="description-preview"
+      :source="todo.description ?? ''"
+      @toggle-task="description => emit('update', { description })"
+      @click="toggleDescription"
+    />
 
     <div v-if="expanded" class="description-editor">
-      <textarea
-        ref="descriptionInput"
+      <MarkdownEditor
+        ref="descriptionEditor"
         v-model="draftDescription"
-        rows="5"
-        placeholder="Détails, liens, notes…"
+        placeholder="Détails, liens, notes… Markdown accepté."
         @blur="closeDescription"
-        @keydown.escape="cancelDescription"
-        @keydown.ctrl.enter="($event.target as HTMLTextAreaElement).blur()"
+        @cancel="cancelDescription"
+        @submit="closeDescription"
       />
       <span class="hint">Enregistré en quittant le champ ou avec Ctrl+Entrée · Échap pour annuler</span>
     </div>
@@ -281,11 +287,9 @@ function closeDescription() {
 }
 
 .description-preview {
-  margin: 0.2rem 0 0 1.7rem;
-  font-size: 0.78rem;
+  margin: 0.25rem 0 0 1.7rem;
+  font-size: 0.8rem;
   color: var(--pico-muted-color);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -294,14 +298,6 @@ function closeDescription() {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-
-  textarea {
-    margin: 0;
-    font-size: 0.8rem;
-    padding: 0.45rem 0.6rem;
-    resize: vertical;
-    min-height: 6.5rem;
-  }
 
   .hint { font-size: 0.68rem; color: var(--pico-muted-color); }
 }

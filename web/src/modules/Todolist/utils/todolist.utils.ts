@@ -1,3 +1,4 @@
+import { normalizeSearchText } from '@/utils/searchNormalize'
 import type { Todo, TodoFilter, TodoPriority, TodoSort, Todolist } from '../types/todolist.types'
 
 export const PRIORITIES: TodoPriority[] = ['NORMAL', 'HAUT', 'URGENT']
@@ -39,20 +40,12 @@ export function groupTodolists(todolists: Todolist[]) {
   }
 }
 
-export function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-}
 
 // Les tâches terminées sont toujours rendues après les tâches ouvertes.
 export function visibleTodos(todos: Todo[], filter: TodoFilter, sort: TodoSort, search: string): Todo[] {
-  const query = normalize(search.trim())
+  const query = normalizeSearchText(search.trim())
   const matches = (todo: Todo) =>
-    !query || normalize(todo.name).includes(query) || normalize(todo.description ?? '').includes(query)
+    !query || normalizeSearchText(todo.name).includes(query) || normalizeSearchText(todo.description ?? '').includes(query)
 
   const compare = (left: Todo, right: Todo) =>
     sort === 'priority'

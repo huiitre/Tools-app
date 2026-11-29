@@ -166,8 +166,6 @@ async function persistOrder() {
 }
 
 .lists {
-  overflow-y: auto;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;

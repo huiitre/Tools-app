@@ -604,6 +604,7 @@ Todolist/
 ├── fetch/todolist.fetch.ts
 ├── types/todolist.types.ts    miroir de TodolistView / TodoView
 ├── utils/todolist.utils.ts    logique pure testée (.spec.ts) : saisie rapide, filtres, tri, ordre
+│                              (recherche : normalizeSearchText de @/utils/searchNormalize)
 ├── views/TodolistView.vue     colonne des listes + panneau
 └── components/                TodolistSidebar, TodolistPanel, TodoItem
 ```
@@ -636,10 +637,40 @@ Todolist/
   tombait alors à côté.
 - Mobile : `grid-template-columns: minmax(0, 1fr)`, sinon la rangée de pastilles impose sa
   largeur et toute la page déborde.
+- Description en Markdown : édition par `MarkdownEditor`, affichage par `MarkdownContent`
+  (composants partagés, voir la section « Markdown » plus bas).
 
 Vérifié le 29/11/2026 dans Chrome headless piloté par CDP, sur un faux backend local reproduisant
 les réponses de l'API (bureau clair et sombre, mobile 390 px, 26 vérifications de parcours), puis
 nettoyé. Pas encore essayé contre la vraie API par l'utilisateur.
+
+## Markdown — composants et utilitaires partagés (29/11/2026)
+
+Transverse, donc **hors des modules** : tout module qui veut du texte mis en forme les réutilise,
+rien n'est recopié. Premier utilisateur : la description des tâches (Todolist).
+
+```
+src/components/ui/MarkdownEditor.vue    champ + barre (gras, italique, barré, code, lien, puces,
+                                        numéros, cases), Ctrl+B/I/K, Entrée continue une liste,
+                                        Ctrl+Entrée = submit, Échap = cancel ; v-model
+src/components/ui/MarkdownContent.vue   rendu nettoyé + styles du contenu ; liens dans un nouvel
+                                        onglet, cases cochables (`toggle-task` rend le texte modifié)
+src/utils/markdown/renderMarkdown.ts    adaptateur : seul fichier qui importe marked et DOMPurify
+src/utils/markdown/markdownEditing.ts   logique pure testée (.spec.ts) : opérations de la barre,
+                                        continuation de liste, toggleTask
+```
+
+- Le texte reste du **Markdown brut** côté API et en base ; le rendu est toujours fait au front.
+- **Jamais de `v-html` sur du Markdown sans `renderMarkdown`** : c'est lui qui passe DOMPurify.
+- Les opérations de la barre passent par `document.execCommand('insertText')` pour garder le Ctrl+Z
+  du champ ; repli sur une affectation du `v-model` si le navigateur refuse.
+- Un clic dans `MarkdownContent` hors lien et hors case remonte au parent (`@click` sur le
+  composant) ; lien et case l'arrêtent par `stopImmediatePropagation`, le `@click` du parent étant
+  posé sur le même élément.
+- **Pièges** : `src/assets/styles/reset.scss` (reset Meyer) remet `font: inherit` sur `strong`/`em`
+  et retire le trait de `del`, et Pico colore `del` en rouge : `MarkdownContent` rétablit graisse,
+  italique et barré. Un double-clic sélectionne l'espace après le mot ; `toggleWrap` le laisse hors
+  des marqueurs, sinon `**mot **` n'est pas du gras.
 
 ## `useImagePreview` — taille minimale
 

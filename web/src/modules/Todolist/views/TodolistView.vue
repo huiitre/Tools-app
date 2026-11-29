@@ -42,17 +42,13 @@ onMounted(() => store.ensureLoaded())
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
-  height: 100%;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
 }
 
+// Pas de défilement interne : c'est la page qui défile, liste et tâches comprises.
 .layout {
-  flex: 1;
-  min-height: 0;
   display: grid;
+  align-items: start;
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 2rem;
 }
@@ -79,7 +75,7 @@ onMounted(() => store.ensureLoaded())
 
 // Sur mobile, la colonne passe au-dessus et la page défile en entier.
 @media (max-width: 768px) {
-  .todolist-page { padding: 1rem; height: auto; }
+  .todolist-page { padding: 1rem; }
 
   // minmax(0, …) : sans lui, la rangée de listes impose sa largeur et la page déborde.
   .layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
