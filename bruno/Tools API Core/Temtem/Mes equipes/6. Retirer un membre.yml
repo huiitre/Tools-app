@@ -6,9 +6,7 @@ info:
 http:
   method: DELETE
   url: "{{apiUrl}}/temtem/teams/1/members/1"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

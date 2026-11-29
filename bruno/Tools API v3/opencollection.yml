@@ -17,17 +17,9 @@ config:
 request:
   auth:
     type: bearer
-    token: eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJ0b2tlblR5cGUiOiJBQ0NFU1MiLCJpc0FjdGl2ZSI6dHJ1ZSwidXNlclR5cGUiOiJIVU1BTiIsIm1vZHVsZXMiOnsiZG9mdXMiOiJPV05FUiIsInJpb3QiOiJBRE1JTiIsImVsaXRlX2Rhbmdlcm91cyI6IkFETUlOIiwicGFsd29ybGQiOiJURUNIIn0sInJvbGUiOiJPV05FUiIsInN1YiI6IjIiLCJuYmYiOjE3ODgwMzk0MTksImV4cCI6MTc4ODA0MDAxOSwiaXNzIjoidG9vbHMtYXBpIn0.kNqHYis-EfEWnhzHqrefXPCibKjNY6bBG1oLHaa95yk8waao9R-qPfjRX_p646uVo6fWS1mEoVOW48L_k2UWsg
+    token: "{{authToken}}"
   variables:
-    - name: moduleId
-      value: ""
-    - name: userId
-      value: ""
     - name: weightlogId
-      value: ""
-    - name: todolistId
-      value: ""
-    - name: todoId
       value: ""
     - name: gameVersionId
       value: ""
@@ -53,28 +45,83 @@ request:
       value: ""
     - name: quantityObtained
       value: ""
-    - name: TECH_PASSWORD
-      value: ""
-    - name: TECH_EMAIL
-      value: ""
-    - name: ADMIN_EMAIL
-      value: ""
-    - name: ADMIN_PASSWORD
-      value: ""
-    - name: TESTEUR_EMAIL
-      value: ""
-    - name: TESTEUR_PASSWORD
-      value: ""
-    - name: TEST_EMAIL
-      value: ""
-    - name: TEST_PASSWORD
-      value: ""
     - name: linkId
       value: ""
-    - name: GOOGLE_EMAIL
-      value: ""
-    - name: GOOGLE_PASSWORD
-      value: ""
+  scripts:
+    - type: before-request
+      code: |-
+        // Un jeton par instance (apiUrl) et par compte (authEmail), en mémoire uniquement :
+        // changer d'environnement change de session, jamais de jeton écrit dans un fichier.
+        if (req.getAuthMode() === 'bearer') {
+          const apiUrl = bru.interpolate('{{apiUrl}}');
+          const email = bru.getEnvVar('authEmail');
+          const key = `${apiUrl}|${email}`;
+          const tokens = JSON.parse(bru.getVar('authTokens') || '{}');
+
+          // Vidé d'abord : un login raté ne doit jamais retomber sur la session d'un autre compte.
+          bru.setVar('authToken', '');
+
+          if (!tokens[key]) {
+            let login;
+            await bru.sendRequest(
+              {
+                method: 'POST',
+                url: `${apiUrl}/auth/login`,
+                headers: { 'Content-Type': 'application/json' },
+                data: { email, password: bru.getEnvVar('authPassword') }
+              },
+              (err, response) => { login = response || { status: err.status }; }
+            );
+            if (login.status !== 200) throw new Error(`Connexion refusée pour ${email} sur ${apiUrl} (HTTP ${login.status})`);
+            tokens[key] = login.data.accessToken;
+            bru.setVar('authTokens', JSON.stringify(tokens));
+          }
+
+          bru.setVar('authToken', tokens[key]);
+        }
+    - type: after-response
+      code: |-
+        // 401 : reconnexion du compte de l'environnement puis relance de la requête.
+        if (res.getStatus() === 401 && req.getAuthMode() === 'bearer') {
+          const apiUrl = bru.interpolate('{{apiUrl}}');
+          const email = bru.getEnvVar('authEmail');
+          const key = `${apiUrl}|${email}`;
+          const tokens = JSON.parse(bru.getVar('authTokens') || '{}');
+
+          let login;
+          await bru.sendRequest(
+            {
+              method: 'POST',
+              url: `${apiUrl}/auth/login`,
+              headers: { 'Content-Type': 'application/json' },
+              data: { email, password: bru.getEnvVar('authPassword') }
+            },
+            (err, response) => { login = response || { status: err.status }; }
+          );
+          if (login.status !== 200) {
+            delete tokens[key];
+            bru.setVar('authTokens', JSON.stringify(tokens));
+            throw new Error(`Connexion refusée pour ${email} sur ${apiUrl} (HTTP ${login.status})`);
+          }
+          tokens[key] = login.data.accessToken;
+          bru.setVar('authTokens', JSON.stringify(tokens));
+          bru.setVar('authToken', tokens[key]);
+
+          const headers = { ...req.getHeaders() };
+          delete headers.authorization;
+          headers.Authorization = `Bearer ${tokens[key]}`;
+
+          let retry;
+          await bru.sendRequest(
+            { method: req.getMethod(), url: bru.interpolate(req.getUrl()), headers, data: req.getBody() },
+            (err, response) => {
+              // En mode safe, une erreur HTTP arrive sans corps : seuls status et message sont transmis.
+              retry = response || { status: err.status, data: { error: err.message } };
+            }
+          );
+          console.log(`401 → reconnexion de ${email} → relance : ${retry.status}`);
+          res.setBody(retry.data);
+        }
 bundled: false
 extensions:
   bruno:

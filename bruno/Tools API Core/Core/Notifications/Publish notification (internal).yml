@@ -6,6 +6,8 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/internal/notifications"
+  auth:
+    type: none
   headers:
     - name: X-Api-Key
       value: "{{apiKeyValue}}"

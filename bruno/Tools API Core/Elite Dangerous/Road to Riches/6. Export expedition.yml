@@ -6,9 +6,7 @@ info:
 http:
   method: GET
   url: "{{apiUrl}}/elite-dangerous/expeditions/00000000-0000-0000-0000-000000000000/export"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

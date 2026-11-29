@@ -6,9 +6,7 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/admin/api-keys/{{apiKeyId}}/revoke"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

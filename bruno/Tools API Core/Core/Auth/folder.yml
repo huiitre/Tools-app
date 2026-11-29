@@ -4,5 +4,4 @@ info:
   seq: 2
 
 request:
-  auth:
-    type: none
+  auth: inherit

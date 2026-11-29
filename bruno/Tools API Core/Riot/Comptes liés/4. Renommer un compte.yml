@@ -15,9 +15,7 @@ http:
       {
         "label": "Smurf"
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

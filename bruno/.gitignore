@@ -1,0 +1,4 @@
+# Secrets et environnements locaux (ex. environments/.moi.yml)
+.env*
+environments/.*.yml
+*/environments/.*.yml

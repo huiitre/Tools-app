@@ -15,9 +15,7 @@ http:
       {
         "name": "Expédition renommée"
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

@@ -16,9 +16,7 @@ http:
         "ids": [5],
         "isRead": true
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

@@ -15,9 +15,7 @@ http:
       {
         "text": "Dzień dobry"
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

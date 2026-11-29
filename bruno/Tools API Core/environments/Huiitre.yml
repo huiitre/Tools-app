@@ -1,0 +1,11 @@
+name: Huiitre
+color: "#CE4F3B"
+variables:
+  - name: authEmail
+    value: yanisdeluca69@gmail.com
+  - name: gameCode
+    value: ark-survival-ascended
+  - secret: true
+    name: authPassword
+  - secret: true
+    name: authToken

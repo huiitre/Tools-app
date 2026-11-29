@@ -18,9 +18,7 @@ http:
         "expiresAt": "2027-11-11T00:00:00Z",
         "scopes": ["temtem:sync", "core.notifications:publish"]
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 runtime:
   scripts:

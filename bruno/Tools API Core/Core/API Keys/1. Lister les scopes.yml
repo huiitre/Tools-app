@@ -6,9 +6,7 @@ info:
 http:
   method: GET
   url: "{{apiUrl}}/admin/api-keys/scopes"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

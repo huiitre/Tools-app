@@ -33,5 +33,4 @@ application
 │           └── ItemSyncData.java
 │
 ├── health
-├── todolist
 └── test

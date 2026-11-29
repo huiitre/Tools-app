@@ -16,9 +16,7 @@ http:
         "currentSystemIndex": 3,
         "currentBodiesDone": [1, 2]
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

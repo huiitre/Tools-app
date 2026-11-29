@@ -6,9 +6,7 @@ info:
 http:
   method: GET
   url: "{{apiUrl}}/riot/valorant/my-skins?accountId=1"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

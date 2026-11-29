@@ -15,9 +15,7 @@ http:
       {
         "message": "Mon premier feedback via l'API !"
       }
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

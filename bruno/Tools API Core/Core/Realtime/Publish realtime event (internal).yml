@@ -6,6 +6,8 @@ info:
 http:
   method: POST
   url: "{{apiUrl}}/internal/realtime/publish"
+  auth:
+    type: none
   headers:
     - name: X-Internal-Token
       value: "{{internalApiToken}}"

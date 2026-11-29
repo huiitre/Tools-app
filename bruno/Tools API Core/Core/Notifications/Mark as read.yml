@@ -6,9 +6,7 @@ info:
 http:
   method: PATCH
   url: "{{apiUrl}}/notifications/read?ids=1,2"
-  auth:
-    type: bearer
-    token: "{{authToken}}"
+  auth: inherit
 
 settings:
   encodeUrl: true

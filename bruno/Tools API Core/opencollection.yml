@@ -1,7 +1,7 @@
 opencollection: 1.0.0
 
 info:
-  name: Tools API Core
+  name: Tools API
 config:
   proxy:
     inherit: true
@@ -18,6 +18,31 @@ request:
   auth:
     type: bearer
     token: "{{authToken}}"
+  scripts:
+    - type: after-response
+      code: |-
+        // 401 : relance Core/Auth/Login (qui range le jeton dans l'environnement actuel), puis rappelle la route.
+        if (res.getStatus() === 401 && req.getAuthMode() === 'bearer') {
+          const login = await bru.runRequest('Core/Auth/Login.yml');
+          const token = login?.data?.accessToken;
+          if (login?.status !== 200 || !token) throw new Error(`Connexion refusée pour ${bru.getEnvVar('authEmail')} (HTTP ${login?.status})`);
+          bru.setEnvVar('authToken', token);
+
+          const headers = { ...req.getHeaders() };
+          delete headers.authorization;
+          headers.Authorization = `Bearer ${token}`;
+
+          let retry;
+          await bru.sendRequest(
+            { method: req.getMethod(), url: bru.interpolate(req.getUrl()), headers, data: req.getBody() },
+            (err, response) => {
+              // En mode safe, une erreur HTTP arrive sans corps : seuls status et message sont transmis.
+              retry = response || { status: err.status, data: { error: err.message } };
+            }
+          );
+          console.log(`401 → /login → relance : ${retry.status}`);
+          res.setBody(retry.data);
+        }
 bundled: false
 extensions:
   bruno:

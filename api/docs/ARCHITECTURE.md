@@ -689,6 +689,10 @@ décision de démarrer un satellite reste à prendre.
 
 ### Module pilote retenu : todolist
 
+> *29/11/2026* — la todolist a finalement été migrée dans `api/` (C#, `api/Modules/Todolists/`)
+> et retirée de l'API Java. Elle n'est donc plus disponible comme pilote : si un satellite est
+> lancé, le module pilote est à choisir à nouveau.
+
 ```text
 22 fichiers, 1 353 lignes, 7 endpoints
 /todolists  et  /todolists/{id}/todos

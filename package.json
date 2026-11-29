@@ -12,6 +12,8 @@
     "sync": "npm run sync:assets && npm run sync:snapshots",
     "sync:assets": "bash scripts/sync-assets.sh",
     "sync:snapshots": "bash scripts/sync-snapshots.sh",
+    "bruno:check-secrets": "bash scripts/check-bruno-secrets.sh --all",
+    "hooks:install": "bash scripts/install-git-hooks.sh",
     "api:dev": "cd api && DOTNET_WATCH_RESTART_ON_RUDE_EDIT=1 dotnet watch run",
     "api:build": "cd api && dotnet build && cd ..",
     "api:diagrams": "python3 api/docs/diagrams/uml.py",
