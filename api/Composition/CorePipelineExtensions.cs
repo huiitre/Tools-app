@@ -1,6 +1,7 @@
 using Serilog;
 using Serilog.Events;
 using Tools.Api.Modules.Core.Common.Api.Errors;
+using Tools.Api.Modules.Core.Common.Api.Http;
 
 namespace Tools.Api.Composition;
 
@@ -22,7 +23,11 @@ public static class CorePipelineExtensions
         // Une ligne par requête : méthode, chemin, statut et durée. Placée après
         // RequestIdMiddleware pour que l'identifiant de corrélation soit déjà posé, et avant
         // le reste pour englober ce qui échouerait plus loin dans le pipeline.
-        app.UseSerilogRequestLogging(options => options.GetLevel = RequestLogLevel);
+        app.UseSerilogRequestLogging(options =>
+        {
+            options.GetLevel = RequestLogLevel;
+            options.GetMessageTemplateProperties = RequestLogProperties;
+        });
 
         app.UseExceptionHandler();
         app.UseStatusCodePages();
@@ -50,6 +55,17 @@ public static class CorePipelineExtensions
 
         return app;
     }
+
+    // Les propriétés par défaut de Serilog, sauf le chemin : celui-ci est masqué, une clé d'API
+    // pouvant y être présentée (voir LoggableRequestPath). Le chemin reçu en paramètre est ignoré.
+    private static IEnumerable<LogEventProperty> RequestLogProperties(
+        HttpContext context, string requestPath, double elapsed, int statusCode) =>
+    [
+        new("RequestMethod", new ScalarValue(context.Request.Method)),
+        new("RequestPath", new ScalarValue(LoggableRequestPath.Of(context))),
+        new("StatusCode", new ScalarValue(statusCode)),
+        new("Elapsed", new ScalarValue(elapsed))
+    ];
 
     // Les sondes sont interrogées par le healthcheck du conteneur et par Watchtower toutes les
     // trente secondes. À `Information`, elles produiraient à elles seules des milliers de lignes

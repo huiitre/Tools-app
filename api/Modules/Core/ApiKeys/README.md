@@ -21,9 +21,22 @@ remplace le secret unique `X-Internal-Token`, qui ouvrait tout à tout le monde.
 (`tk_` + 32 octets aléatoires, 46 caractères), la renvoie **une seule fois**, et ne stocke que son
 SHA-256 et ses 12 premiers caractères (pour la reconnaître dans la liste).
 
-**Appel** — le service envoie `X-Api-Key: <clé>`.
-1. Le schéma d'authentification par défaut voit l'en-tête et passe la main au schéma `ApiKey`
-   (sans en-tête de clé, c'est le JWT). Un appel vient d'un utilisateur **ou** d'une clé.
+**Appel** — le service présente sa clé d'une de ces trois façons (`Security/Infrastructure/PresentedApiKey.cs`,
+une seule retenue, dans cet ordre) :
+
+| Forme | Pour qui |
+|---|---|
+| `X-Api-Key: <clé>` | la forme de référence |
+| `Authorization: Bearer <clé>` | les clients qui ne savent envoyer qu'un Bearer (clients OpenAI…). Seul le marqueur `tk_` la distingue d'un access token (`eyJ…`) : un JWT en Bearer est jugé comme avant |
+| segment `{apiKey}` du chemin | les clients qui ne peuvent envoyer aucun en-tête. Seules les routes qui déclarent `{apiKey}` dans leur modèle l'acceptent |
+
+Une clé dans le chemin est masquée (`***`) partout où le chemin est écrit : ligne Serilog de la
+requête, journal applicatif, champ `instance` des erreurs (`Common/Api/Http/LoggableRequestPath.cs`).
+Seul le journal d'accès du reverse proxy (NPM, sur le NAS) la voit encore : réserver cette forme à
+des clés dédiées, à un seul scope.
+
+1. Le schéma d'authentification par défaut voit une clé présentée et passe la main au schéma
+   `ApiKey` (sans clé, c'est le JWT). Un appel vient d'un utilisateur **ou** d'une clé.
 2. La clé est retrouvée par son hash. Inconnue, révoquée ou expirée → `401 INVALID_API_KEY`.
 3. Le use case vérifie le scope, comme il vérifie le rôle d'un utilisateur :
    - il ne déclare aucun scope → `403 API_KEY_NOT_ALLOWED` (refus par défaut) ;

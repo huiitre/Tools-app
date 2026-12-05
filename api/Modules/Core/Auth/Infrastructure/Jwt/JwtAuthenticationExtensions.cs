@@ -67,11 +67,13 @@ public static class JwtAuthenticationExtensions
         return services;
     }
 
-    // Un en-tête de clé, même invalide, désigne un service : il est jugé comme tel et refusé
-    // comme tel, sans retomber sur le JWT.
+    // Une clé présentée, même invalide, désigne un service : elle est jugée comme telle et refusée
+    // comme telle, sans retomber sur le JWT. Les endroits où une clé peut être présentée sont
+    // décrits dans PresentedApiKey.
     private static string SelectScheme(HttpContext context) =>
         context.Request.Headers.ContainsKey(ApiKeyAuthenticationDefaults.HeaderName)
         || context.Request.Headers.ContainsKey(ApiKeyAuthenticationDefaults.LegacyHeaderName)
+        || PresentedApiKey.Read(context) is not null
             ? ApiKeyAuthenticationDefaults.SchemeName
             : JwtBearerDefaults.AuthenticationScheme;
 

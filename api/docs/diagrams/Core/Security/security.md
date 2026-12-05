@@ -33,6 +33,7 @@ flowchart LR
   HttpCurrentUserProvider["HttpCurrentUserProvider"]
   JwtClaims["JwtClaims"]
   PostgresRoleRepository["PostgresRoleRepository"]
+  PresentedApiKey["PresentedApiKey"]
   end
   subgraph Autre
   ModuleAuthorizationProbe["ModuleAuthorizationProbe"]

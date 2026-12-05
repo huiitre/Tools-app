@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 using Tools.Api.Modules.Core.ApiKeys.Application.Services;
 using Tools.Api.Modules.Core.Common.Api.Errors;
+using Tools.Api.Modules.Core.Common.Api.Http;
 using Tools.Api.Modules.Core.Security.Domain;
 using Tools.Api.Modules.Core.Security.Infrastructure;
 
@@ -27,13 +28,14 @@ public sealed class ApiKeyAuthenticationHandler(
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var method = Request.Method;
-        var path = Request.Path.Value ?? "";
+        // Jamais Request.Path : une clé présentée dans le chemin finirait dans le journal.
+        var path = LoggableRequestPath.Of(Context);
 
-        var presentedKey = Request.Headers[ApiKeyAuthenticationDefaults.HeaderName].ToString();
-        if (!string.IsNullOrWhiteSpace(presentedKey))
+        var presentedKey = PresentedApiKey.Read(Context);
+        if (presentedKey is not null)
         {
             var apiKey = await authenticator.Authenticate(
-                presentedKey.Trim(), Context.Connection.RemoteIpAddress, method, path);
+                presentedKey, Context.Connection.RemoteIpAddress, method, path);
 
             if (apiKey is null)
             {

@@ -8,6 +8,7 @@ flowchart LR
   ApiExceptionHandler["ApiExceptionHandler"]
   ApiProblemDetailsFactory["ApiProblemDetailsFactory"]
   InternalApiAttribute["InternalApiAttribute"]
+  LoggableRequestPath["LoggableRequestPath"]
   RequestIdMiddleware["RequestIdMiddleware"]
   end
   subgraph Application
