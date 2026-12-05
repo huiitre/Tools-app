@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Tools.Api.Modules.Core.Common.Api.Http;
 
 namespace Tools.Api.Modules.Core.Common.Api.Errors;
 
@@ -16,7 +17,7 @@ public sealed class ApiProblemDetailsFactory
         {
             Title = title,
             Status = status,
-            Instance = httpContext.Request.Path
+            Instance = LoggableRequestPath.Of(httpContext)
         };
 
         AddExtensions(problem, httpContext, code, message);
@@ -42,7 +43,7 @@ public sealed class ApiProblemDetailsFactory
         {
             Title = "Requête invalide.",
             Status = StatusCodes.Status400BadRequest,
-            Instance = httpContext.Request.Path
+            Instance = LoggableRequestPath.Of(httpContext)
         };
 
         AddExtensions(

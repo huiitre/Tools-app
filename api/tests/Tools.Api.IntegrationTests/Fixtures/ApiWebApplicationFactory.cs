@@ -188,6 +188,10 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<IApiKeyRepository>(
                 provider => provider.GetRequiredService<InMemoryApiKeyRepository>());
 
+            // Routes de test (Fakes/ApiKeyInPathController) : l'application ne découvre que les
+            // contrôleurs de son propre assembly.
+            services.AddControllers().AddApplicationPart(typeof(ApiWebApplicationFactory).Assembly);
+
             services.RemoveAll<IRecipientResolver>();
             services.AddSingleton<InMemoryRecipientResolver>();
             services.AddSingleton<IRecipientResolver>(

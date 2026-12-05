@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -220,5 +221,75 @@ public sealed class ApiKeyAuthenticationTests : IClassFixture<ApiWebApplicationF
 
         Assert.Equal(expected, response.StatusCode);
         Assert.Empty(ApiKeyLogs());
+    }
+
+    // --- Autres façons de présenter la même clé (PresentedApiKey) ---
+
+    private HttpClient ClientWithBearer(string value)
+    {
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", value);
+        return client;
+    }
+
+    [Fact]
+    public async Task A_key_sent_as_bearer_runs_the_use_case()
+    {
+        var key = factory.ApiKeys.Add([ApiKeyScope.CoreMailSend]);
+
+        using var response = await ClientWithBearer(key).PostAsJsonAsync("/mail", MailPayload);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("Rapport", Mails.LastCommand?.Subject);
+    }
+
+    // Un Bearer qui commence par le marqueur est une clé : refusée, elle ne retombe pas sur le JWT.
+    [Fact]
+    public async Task An_unknown_key_sent_as_bearer_is_judged_as_a_key()
+    {
+        using var response = await ClientWithBearer("tk_inconnue-0123456789").PostAsJsonAsync("/mail", MailPayload);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("INVALID_API_KEY", await ErrorCode(response));
+    }
+
+    [Fact]
+    public async Task A_key_in_the_path_runs_the_use_case_and_is_masked_in_the_logs()
+    {
+        var key = factory.ApiKeys.Add([ApiKeyScope.TemtemSync]);
+
+        using var response = await factory.CreateClient().PostAsync($"/tests/keys/{key}/mail", null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var log = Assert.Single(ApiKeyLogs());
+        Assert.Equal("/tests/keys/***/mail", log.Metadata.GetProperty("path").GetString());
+        Assert.DoesNotContain(key, factory.AppLogs.Entries.Single().Metadata);
+
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("/tests/keys/***/mail", problem.RootElement.GetProperty("instance").GetString());
+    }
+
+    [Fact]
+    public async Task A_key_in_the_path_with_the_scope_is_accepted()
+    {
+        var key = factory.ApiKeys.Add([ApiKeyScope.CoreMailSend]);
+
+        using var response = await factory.CreateClient().PostAsync($"/tests/keys/{key}/mail", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("Rapport", Mails.LastCommand?.Subject);
+    }
+
+    [Fact]
+    public async Task An_unknown_key_in_the_path_is_unauthorized_and_masked()
+    {
+        const string unknown = "tk_ceci-n-est-pas-une-vraie-cle-0123456789abcdef";
+
+        using var response = await factory.CreateClient().PostAsync($"/tests/keys/{unknown}/mail", null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var log = Assert.Single(ApiKeyLogs());
+        Assert.Equal("/tests/keys/***/mail", log.Metadata.GetProperty("path").GetString());
+        Assert.DoesNotContain(unknown, factory.AppLogs.Entries.Single().Metadata);
     }
 }
