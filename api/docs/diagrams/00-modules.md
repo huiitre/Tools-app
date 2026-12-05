@@ -22,6 +22,7 @@ flowchart LR
   Health["Health<br/>5 types"]
   Huihuistore["Huihuistore<br/>10 types"]
   Infrastructure["Infrastructure<br/>4 types"]
+  Llm["Llm<br/>8 types"]
   Mail["Mail<br/>12 types"]
   Notifications["Notifications<br/>17 types"]
   Realtime["Realtime<br/>11 types"]
@@ -74,6 +75,7 @@ flowchart LR
   Huihuistore --> AndroidApps
   Huihuistore --> Security
   Infrastructure --> Common
+  Llm --> Security
   Mail --> Security
   Notifications --> Realtime
   Notifications --> Security

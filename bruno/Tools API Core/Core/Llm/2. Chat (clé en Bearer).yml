@@ -1,0 +1,45 @@
+info:
+  name: 2. Chat (clé en Bearer)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/llm/v1/chat/completions"
+  auth:
+    type: bearer
+    token: "{{apiKeyValue}}"
+  body:
+    type: json
+    data: |-
+      /* model : alias LiteLLM « qualite » ou « rapide » (LM Studio en dev sert son modèle chargé,
+         quel que soit le nom). Corps OpenAI libre : messages, tools, temperature… relayés tels quels. */
+      {
+        "model": "rapide",
+        "messages": [
+          { "role": "user", "content": "Réponds seulement : bonjour" }
+        ],
+        "max_tokens": 300
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Complétion, clé en `Authorization: Bearer` (forme des clients OpenAI). Remplacer `auth` par
+  `inherit` pour appeler avec la session du propriétaire.
+
+  Point d'entrée IA compatible OpenAI (relais vers LiteLLM sur le NAS, LM Studio en dev). Un
+  client y pointe son URL de base : `{{apiUrl}}/llm/v1`, ou `{{apiUrl}}/llm/<clé>/v1` s'il ne peut
+  envoyer aucun en-tête.
+
+  Authentification : une **clé d'API** portant `core.llm:chat`, présentée en `X-Api-Key`, en
+  `Authorization: Bearer tk_…` ou dans le chemin (masquée `***` dans les journaux), ou la session
+  du propriétaire (**OWNER**). Créer la clé avec « API Keys / 2. Créer une clé » : elle est rangée
+  dans `apiKeyValue`. Sans identifiant : `401`. Clé inconnue, révoquée ou expirée :
+  `401 INVALID_API_KEY`. Clé sans ce scope : `403 INSUFFICIENT_SCOPE`. Utilisateur non
+  propriétaire : `403 INSUFFICIENT_ROLE`. Statut et corps de la passerelle (429 quotas, 400…)
+  renvoyés tels quels ; passerelle injoignable : `503 LLM_UNAVAILABLE` / `LLM_TIMEOUT`.

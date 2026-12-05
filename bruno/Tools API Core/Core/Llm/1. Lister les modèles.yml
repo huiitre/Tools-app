@@ -1,0 +1,35 @@
+info:
+  name: 1. Lister les modèles
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/llm/v1/models"
+  auth:
+    type: none
+  headers:
+    - name: X-Api-Key
+      value: "{{apiKeyValue}}"
+
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Modèles (alias) exposés par la passerelle, clé en `X-Api-Key`.
+
+  Point d'entrée IA compatible OpenAI (relais vers LiteLLM sur le NAS, LM Studio en dev). Un
+  client y pointe son URL de base : `{{apiUrl}}/llm/v1`, ou `{{apiUrl}}/llm/<clé>/v1` s'il ne peut
+  envoyer aucun en-tête.
+
+  Authentification : une **clé d'API** portant `core.llm:chat`, présentée en `X-Api-Key`, en
+  `Authorization: Bearer tk_…` ou dans le chemin (masquée `***` dans les journaux), ou la session
+  du propriétaire (**OWNER**). Créer la clé avec « API Keys / 2. Créer une clé » : elle est rangée
+  dans `apiKeyValue`. Sans identifiant : `401`. Clé inconnue, révoquée ou expirée :
+  `401 INVALID_API_KEY`. Clé sans ce scope : `403 INSUFFICIENT_SCOPE`. Utilisateur non
+  propriétaire : `403 INSUFFICIENT_ROLE`. Statut et corps de la passerelle (429 quotas, 400…)
+  renvoyés tels quels ; passerelle injoignable : `503 LLM_UNAVAILABLE` / `LLM_TIMEOUT`.

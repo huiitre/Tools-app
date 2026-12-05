@@ -38,6 +38,7 @@ using Tools.Api.Modules.Temtem.Teams.Application.Ports;
 using Tools.Api.Modules.Temtem.Types.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
+using Tools.Api.Modules.Core.Llm.Application.Ports;
 
 namespace Tools.Api.IntegrationTests.Fixtures;
 
@@ -182,6 +183,10 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<ITranslationProvider>();
             services.AddSingleton<FakeTranslationProvider>();
             services.AddSingleton<ITranslationProvider>(provider => provider.GetRequiredService<FakeTranslationProvider>());
+
+            services.RemoveAll<ILlmGateway>();
+            services.AddSingleton<FakeLlmGateway>();
+            services.AddSingleton<ILlmGateway>(provider => provider.GetRequiredService<FakeLlmGateway>());
 
             services.RemoveAll<IApiKeyRepository>();
             services.AddSingleton<InMemoryApiKeyRepository>();

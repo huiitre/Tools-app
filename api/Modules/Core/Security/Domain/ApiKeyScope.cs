@@ -10,7 +10,8 @@ public enum ApiKeyScope
     RiotValorantSync,
     TemtemSync,
     TranslationTranslate,
-    HuihuistorePublish
+    HuihuistorePublish,
+    CoreLlmChat
 }
 
 public static class ApiKeyScopes
@@ -24,7 +25,8 @@ public static class ApiKeyScopes
         ["riot.valorant:sync"] = ApiKeyScope.RiotValorantSync,
         ["temtem:sync"] = ApiKeyScope.TemtemSync,
         ["translation:translate"] = ApiKeyScope.TranslationTranslate,
-        ["huihuistore:publish"] = ApiKeyScope.HuihuistorePublish
+        ["huihuistore:publish"] = ApiKeyScope.HuihuistorePublish,
+        ["core.llm:chat"] = ApiKeyScope.CoreLlmChat
     };
 
     // Un code inconnu ne vaut jamais un droit.
