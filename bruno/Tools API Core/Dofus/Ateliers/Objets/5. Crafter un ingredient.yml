@@ -1,0 +1,23 @@
+info:
+  name: Crafter un ingredient
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/workshops/1/items/1/ingredients/1/craft"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Les ingrédients de la recette de l'ingrédient rejoignent l'atelier sous lui, et il compte comme
+  obtenu en totalité. `201` avec les sous-ingrédients ajoutés (quantités pour un seul craft) ; le
+  front recharge l'atelier.
+
+  `409 WORKSHOP_INGREDIENT_ALREADY_CRAFTED` : déjà crafté (Java ajoutait les sous-ingrédients une
+  seconde fois).

@@ -1,0 +1,22 @@
+info:
+  name: Changer la quantite
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}/dofus/workshops/1/items/1/quantity/3"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Nombre d'exemplaires à fabriquer ; `200` sans corps. Les quantités obtenues sont réajustées :
+  un ingrédient crafté suit la proportion, un autre est ramené à son nouveau besoin s'il le dépasse.
+
+  - `400 WORKSHOP_ITEM_QUANTITY_INVALID` : quantité ≤ 0.
+  - `404 WORKSHOP_ITEM_NOT_FOUND` : objet hors de l'atelier (Java : 500).

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Tools.Api.Modules.Dofus.Items.Application.Views;
 using Tools.Api.Modules.Dofus.Workshops.Application.Commands;
 using Tools.Api.Modules.Dofus.Workshops.Application.Usecases;
 using Tools.Api.Modules.Dofus.Workshops.Application.Views;
@@ -84,6 +85,93 @@ public class DofusWorkshopsController : ControllerBase
         await removeTagFromWorkshopUseCase.Execute(workshopId, tagId);
 
         return NoContent();
+    }
+
+    [HttpGet("{workshopId:long}/items/search")]
+    public Task<List<ItemView>> SearchCraftableItems(
+        [FromServices] SearchCraftableItemsUseCase searchCraftableItemsUseCase,
+        [FromHeader(Name = DofusHeaders.GameVersionId), BindRequired] int gameVersionId,
+        [FromRoute] long workshopId,
+        [FromQuery] string? query
+    )
+    {
+        return searchCraftableItemsUseCase.Execute(gameVersionId, workshopId, query);
+    }
+
+    [HttpPost("{workshopId:long}/items")]
+    public async Task<IActionResult> AddItems(
+        [FromServices] AddItemsToWorkshopUseCase addItemsToWorkshopUseCase,
+        [FromHeader(Name = DofusHeaders.GameVersionId), BindRequired] int gameVersionId,
+        [FromRoute] long workshopId,
+        [FromBody] List<long> itemIds
+    )
+    {
+        var items = await addItemsToWorkshopUseCase.Execute(workshopId, gameVersionId, itemIds);
+
+        return StatusCode(StatusCodes.Status201Created, items);
+    }
+
+    [HttpDelete("{workshopId:long}/items/{workshopItemId:long}")]
+    public async Task<IActionResult> DeleteItem(
+        [FromServices] DeleteWorkshopItemUseCase deleteWorkshopItemUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long workshopItemId
+    )
+    {
+        await deleteWorkshopItemUseCase.Execute(workshopId, workshopItemId);
+
+        return NoContent();
+    }
+
+    [HttpPatch("{workshopId:long}/items/{workshopItemId:long}/quantity/{quantity:int}")]
+    public async Task<IActionResult> UpdateItemQuantity(
+        [FromServices] UpdateWorkshopItemQuantityUseCase updateWorkshopItemQuantityUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long workshopItemId,
+        [FromRoute] int quantity
+    )
+    {
+        await updateWorkshopItemQuantityUseCase.Execute(workshopId, workshopItemId, quantity);
+
+        return Ok();
+    }
+
+    [HttpPost("{workshopId:long}/items/{workshopItemId:long}/ingredients/{ingredientId:long}/craft")]
+    public async Task<IActionResult> CraftIngredient(
+        [FromServices] CraftIngredientUseCase craftIngredientUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long workshopItemId,
+        [FromRoute] long ingredientId
+    )
+    {
+        var ingredients = await craftIngredientUseCase.Execute(workshopId, workshopItemId, ingredientId);
+
+        return StatusCode(StatusCodes.Status201Created, ingredients);
+    }
+
+    [HttpDelete("{workshopId:long}/ingredients/{ingredientId:long}/crafted")]
+    public async Task<IActionResult> UncraftIngredient(
+        [FromServices] UncraftIngredientUseCase uncraftIngredientUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long ingredientId
+    )
+    {
+        await uncraftIngredientUseCase.Execute(workshopId, ingredientId);
+
+        return NoContent();
+    }
+
+    [HttpPatch("{workshopId:long}/ingredients/{ingredientId:long}/obtained/{quantityObtained:int}")]
+    public async Task<IActionResult> UpdateIngredientQuantityObtained(
+        [FromServices] UpdateIngredientQuantityObtainedUseCase updateIngredientQuantityObtainedUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long ingredientId,
+        [FromRoute] int quantityObtained
+    )
+    {
+        await updateIngredientQuantityObtainedUseCase.Execute(workshopId, ingredientId, quantityObtained);
+
+        return Ok();
     }
 
     public sealed record CreateWorkshopRequest(string? Name);

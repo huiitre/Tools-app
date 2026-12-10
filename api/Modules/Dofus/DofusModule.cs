@@ -67,6 +67,16 @@ public static class DofusModule
         builder.Services.AddScoped<UpdateWorkshopTagUseCase>();
         builder.Services.AddScoped<DeleteWorkshopTagUseCase>();
 
+        // Objets et ingrédients d'atelier.
+        builder.Services.AddScoped<IWorkshopItemRepository, PostgresWorkshopItemRepository>();
+        builder.Services.AddScoped<SearchCraftableItemsUseCase>();
+        builder.Services.AddScoped<AddItemsToWorkshopUseCase>();
+        builder.Services.AddScoped<DeleteWorkshopItemUseCase>();
+        builder.Services.AddScoped<UpdateWorkshopItemQuantityUseCase>();
+        builder.Services.AddScoped<CraftIngredientUseCase>();
+        builder.Services.AddScoped<UncraftIngredientUseCase>();
+        builder.Services.AddScoped<UpdateIngredientQuantityObtainedUseCase>();
+
         return builder;
     }
 }

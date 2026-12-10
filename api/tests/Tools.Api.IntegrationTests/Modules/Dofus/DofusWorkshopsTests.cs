@@ -240,4 +240,57 @@ public sealed class DofusWorkshopsTests : IClassFixture<ApiWebApplicationFactory
         Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
         Assert.Equal(0, tags.GetArrayLength());
     }
+
+    [Theory]
+    [InlineData("GET", "/dofus/workshops/1/items/search")]
+    [InlineData("POST", "/dofus/workshops/1/items")]
+    [InlineData("PATCH", "/dofus/workshops/1/items/1/quantity/2")]
+    [InlineData("POST", "/dofus/workshops/1/items/1/ingredients/1/craft")]
+    [InlineData("DELETE", "/dofus/workshops/1/ingredients/1/crafted")]
+    [InlineData("PATCH", "/dofus/workshops/1/ingredients/1/obtained/1")]
+    public async Task Les_objets_d_atelier_refusent_un_appel_anonyme(string method, string route)
+    {
+        using var response = await factory.CreateClient().SendAsync(new HttpRequestMessage(new HttpMethod(method), route));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Les_objets_de_l_atelier_d_un_autre_sont_introuvables()
+    {
+        var id = await CreateWorkshop(Client(5116), "A");
+        using var other = Client(5117);
+
+        using var add = await other.PostAsJsonAsync($"/dofus/workshops/{id}/items", new[] { 1L });
+        using var quantity = await other.PatchAsync($"/dofus/workshops/{id}/items/1/quantity/2", null);
+        using var craft = await other.PostAsync($"/dofus/workshops/{id}/items/1/ingredients/1/craft", null);
+        using var uncraft = await other.DeleteAsync($"/dofus/workshops/{id}/ingredients/1/crafted");
+        using var obtained = await other.PatchAsync($"/dofus/workshops/{id}/ingredients/1/obtained/1", null);
+        using var delete = await other.DeleteAsync($"/dofus/workshops/{id}/items/1");
+
+        foreach (var response in new[] { add, quantity, craft, uncraft, obtained, delete })
+            Assert.Equal("WORKSHOP_NOT_FOUND", await ErrorCode(response));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-3)]
+    public async Task La_quantite_d_un_objet_est_positive(int quantity)
+    {
+        using var response = await Client(5118).PatchAsync($"/dofus/workshops/1/items/1/quantity/{quantity}", null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("WORKSHOP_ITEM_QUANTITY_INVALID", await ErrorCode(response));
+    }
+
+    [Fact]
+    public async Task La_recherche_d_objets_exige_une_version_connue()
+    {
+        using var missing = await Client(5119, gameVersionId: null).GetAsync("/dofus/workshops/1/items/search?query=a");
+        using var unknown = await Client(5119, gameVersionId: "999").GetAsync("/dofus/workshops/1/items/search?query=a");
+
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+        Assert.Equal("GAME_VERSION_NOT_FOUND", await ErrorCode(unknown));
+    }
 }
+

@@ -19,4 +19,19 @@ internal static class WorkshopErrors
 
     public static AppException GameVersionNotFound() =>
         AppException.Validation("GAME_VERSION_NOT_FOUND", "Version du jeu introuvable.");
+
+    public static AppException WorkshopItemNotFound() =>
+        AppException.NotFound("WORKSHOP_ITEM_NOT_FOUND", "L'objet de l'atelier est introuvable.");
+
+    public static AppException ItemsInvalid() =>
+        AppException.Validation("WORKSHOP_ITEMS_INVALID", "Objet introuvable dans cette version du jeu.");
+
+    public static AppException IngredientNotFound() =>
+        AppException.NotFound("WORKSHOP_INGREDIENT_NOT_FOUND", "Ingredient not found");
+
+    public static AppException IngredientNotCrafted() =>
+        AppException.Validation("WORKSHOP_INGREDIENT_NOT_CRAFTED", "Ingredient has not been crafted");
+
+    public static AppException IngredientAlreadyCrafted() =>
+        AppException.Conflict("WORKSHOP_INGREDIENT_ALREADY_CRAFTED", "L'ingrédient est déjà crafté.");
 }

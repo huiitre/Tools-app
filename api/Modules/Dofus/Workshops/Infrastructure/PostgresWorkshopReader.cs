@@ -25,6 +25,15 @@ public sealed class PostgresWorkshopReader(
         JOIN tools_dofus.game_version gv ON gv.id = w.game_version_id
         """;
 
+    private const string ItemSelect = """
+        SELECT i.id, i.asset_id AS AssetId, i.game_version_id AS GameVersionId, i.name, i.level, i.description,
+               it.id AS ItemTypeId, it.asset_id AS ItemTypeAssetId, it.name AS ItemTypeName,
+               it.game_version_id AS ItemTypeGameVersionId,
+               EXISTS (SELECT 1 FROM tools_dofus.recipe r WHERE r.item_id = i.id) AS HasRecipe
+        FROM tools_dofus.item i
+        JOIN tools_dofus.item_type it ON i.item_type_id = it.id AND i.game_version_id = it.game_version_id
+        """;
+
     public async Task<List<WorkshopView>> ListOwned(long userId, int gameVersionId)
     {
         await using var connection = await dataSource.OpenConnectionAsync();
@@ -55,6 +64,39 @@ public sealed class PostgresWorkshopReader(
 
         var view = (await ToViews(connection, [workshop], withFarmZones: true))[0];
         return new WorkshopDetailView(view.Name, view.Breeds, view.Jobs, view.Items, view.Links, workshop.OwnerUserId == viewerUserId);
+    }
+
+    public async Task<List<WorkshopItemView>> GetItems(long workshopId, IReadOnlyCollection<long> workshopItemIds)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync();
+        var workshop = await connection.QuerySingleAsync<WorkshopRow>(new CommandDefinition(
+            $"SELECT {WorkshopColumns} WHERE w.id = @WorkshopId",
+            new { WorkshopId = workshopId }));
+
+        var items = await LoadItems(connection, [workshopId], workshopItemIds.ToArray(), workshop.GameVersionId, workshop.GameVersionCode, withFarmZones: true);
+        return items[workshopId].ToList();
+    }
+
+    public async Task<List<ItemView>> SearchCraftableItems(int gameVersionId, string gameVersionCode, long workshopId, string? query)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync();
+        var rows = (await connection.QueryAsync<ItemRow>(new CommandDefinition(
+            $"""
+            {ItemSelect}
+            WHERE i.game_version_id = @GameVersionId
+              AND EXISTS (SELECT 1 FROM tools_dofus.recipe r WHERE r.item_id = i.id)
+              AND NOT EXISTS (SELECT 1 FROM tools_dofus.workshop_item wi WHERE wi.item_id = i.id AND wi.workshop_id = @WorkshopId)
+              AND i.name ILIKE @Like
+            ORDER BY i.name
+            LIMIT 100
+            """,
+            new { GameVersionId = gameVersionId, WorkshopId = workshopId, Like = $"%{(string.IsNullOrWhiteSpace(query) ? "" : query)}%" }))).ToList();
+
+        var itemIds = rows.Select(row => row.Id).ToList();
+        var images = await itemDetailsLoader.LoadImages(connection, itemIds, gameVersionCode);
+        var farmZones = await itemDetailsLoader.LoadFarmZones(connection, itemIds, gameVersionCode);
+
+        return rows.Select(row => ToItemView(row, images[row.Id].ToList(), null, farmZones.GetValueOrDefault(row.Id) ?? [])).ToList();
     }
 
     private async Task<List<WorkshopView>> ToViews(NpgsqlConnection connection, List<WorkshopRow> workshops, bool withFarmZones)
@@ -107,7 +149,7 @@ public sealed class PostgresWorkshopReader(
             """, parameters))).ToLookup(row => row.WorkshopId, row => new JobView(
                 row.Id, row.Name, row.IconId is null ? null : assetUrlBuilder.Icon("job", row.IconId.Value.ToString())));
 
-        var items = await LoadItems(connection, workshopIds, gameVersionId, gameVersionCode, withFarmZones);
+        var items = await LoadItems(connection, workshopIds, null, gameVersionId, gameVersionCode, withFarmZones);
 
         return workshops.Select(workshop => new WorkshopView(
             workshop.Id,
@@ -121,15 +163,16 @@ public sealed class PostgresWorkshopReader(
             items[workshop.Id].ToList())).ToList();
     }
 
+    // workshopItemIds null = tous les objets des ateliers.
     private async Task<ILookup<long, WorkshopItemView>> LoadItems(
-        NpgsqlConnection connection, long[] workshopIds, int gameVersionId, string gameVersionCode, bool withFarmZones)
+        NpgsqlConnection connection, long[] workshopIds, long[]? workshopItemIds, int gameVersionId, string gameVersionCode, bool withFarmZones)
     {
         var workshopItems = (await connection.QueryAsync<WorkshopItemRow>(new CommandDefinition(
             """
             SELECT id, workshop_id AS WorkshopId, item_id AS ItemId, quantity::bigint AS Quantity
             FROM tools_dofus.workshop_item
-            WHERE workshop_id = ANY(@WorkshopIds)
-            """, new { WorkshopIds = workshopIds }))).ToList();
+            WHERE workshop_id = ANY(@WorkshopIds) AND (CAST(@WorkshopItemIds AS bigint[]) IS NULL OR id = ANY(@WorkshopItemIds))
+            """, new { WorkshopIds = workshopIds, WorkshopItemIds = workshopItemIds }))).ToList();
         if (workshopItems.Count == 0) return Array.Empty<WorkshopItemView>().ToLookup(item => item.WorkshopId);
 
         var ingredients = (await connection.QueryAsync<IngredientRow>(new CommandDefinition(
@@ -151,15 +194,7 @@ public sealed class PostgresWorkshopReader(
             .ToDictionary(row => (row.ItemId, row.IngredientId), row => row.Quantity);
 
         var itemsById = (await connection.QueryAsync<ItemRow>(new CommandDefinition(
-            """
-            SELECT i.id, i.asset_id AS AssetId, i.game_version_id AS GameVersionId, i.name, i.level, i.description,
-                   it.id AS ItemTypeId, it.asset_id AS ItemTypeAssetId, it.name AS ItemTypeName,
-                   it.game_version_id AS ItemTypeGameVersionId,
-                   EXISTS (SELECT 1 FROM tools_dofus.recipe r WHERE r.item_id = i.id) AS HasRecipe
-            FROM tools_dofus.item i
-            JOIN tools_dofus.item_type it ON i.item_type_id = it.id AND i.game_version_id = it.game_version_id
-            WHERE i.game_version_id = @GameVersionId AND i.id = ANY(@ItemIds)
-            """, new { GameVersionId = gameVersionId, ItemIds = itemIds.ToArray() }))).ToDictionary(row => row.Id);
+            $"{ItemSelect} WHERE i.game_version_id = @GameVersionId AND i.id = ANY(@ItemIds)", new { GameVersionId = gameVersionId, ItemIds = itemIds.ToArray() }))).ToDictionary(row => row.Id);
 
         var images = await itemDetailsLoader.LoadImages(connection, itemIds, gameVersionCode);
         var farmZones = withFarmZones ? await itemDetailsLoader.LoadFarmZones(connection, itemIds, gameVersionCode) : [];
@@ -174,12 +209,12 @@ public sealed class PostgresWorkshopReader(
             var quantities = new WorkshopQuantities(
                 workshopItem.ItemId,
                 workshopItem.Quantity,
-                itemIngredients.ToDictionary(row => row.Id, row => new WorkshopIngredientNode(row.Id, row.ItemId, row.ParentIngredientId)),
+                itemIngredients.ToDictionary(row => row.Id, row => new WorkshopIngredientNode(row.Id, row.ItemId, row.ParentIngredientId, row.QuantityObtained)),
                 recipeQuantities);
 
             var ingredientViews = itemIngredients.Select(row =>
             {
-                var node = new WorkshopIngredientNode(row.Id, row.ItemId, row.ParentIngredientId);
+                var node = new WorkshopIngredientNode(row.Id, row.ItemId, row.ParentIngredientId, row.QuantityObtained);
                 return new WorkshopIngredientView(
                     row.Id,
                     workshopItem.Id,
@@ -198,7 +233,7 @@ public sealed class PostgresWorkshopReader(
         }).ToLookup(item => item.WorkshopId);
     }
 
-    private static ItemView ToItemView(ItemRow row, List<ItemImageView> images, long quantity, List<FarmZoneView> farmZones) => new(
+    private static ItemView ToItemView(ItemRow row, List<ItemImageView> images, long? quantity, List<FarmZoneView> farmZones) => new(
         row.Id,
         row.Name,
         row.Description,

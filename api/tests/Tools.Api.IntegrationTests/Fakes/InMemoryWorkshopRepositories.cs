@@ -1,3 +1,4 @@
+using Tools.Api.Modules.Dofus.Items.Application.Views;
 using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
 using Tools.Api.Modules.Dofus.Workshops.Application.Views;
 using Tools.Api.Modules.Dofus.Workshops.Domain;
@@ -113,6 +114,12 @@ public sealed class InMemoryWorkshopRepositories : IWorkshopRepository, IWorksho
         var stored = workshops.FirstOrDefault(w => w.Id == workshopId && w.GameVersionId == gameVersionId);
         return Task.FromResult(stored is null ? null : new WorkshopDetailView(stored.Workshop.Name, [], [], [], [], stored.UserId == viewerUserId));
     }
+
+    public Task<List<WorkshopItemView>> GetItems(long workshopId, IReadOnlyCollection<long> workshopItemIds) =>
+        Task.FromResult(new List<WorkshopItemView>());
+
+    public Task<List<ItemView>> SearchCraftableItems(int gameVersionId, string gameVersionCode, long workshopId, string? query) =>
+        Task.FromResult(new List<ItemView>());
 
     private WorkshopView View(StoredWorkshop stored) => new(
         stored.Id, stored.Workshop.Name, stored.Workshop.Active,

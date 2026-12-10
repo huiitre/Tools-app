@@ -17,7 +17,7 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 | 2 | Référentiels en lecture | `GET /dofus/item-types`, `/dofus/workshop/breeds`, `/dofus/workshop/jobs`, `/dofus/item/metadata/batch` | livrée |
 | 3 | Catalogue | `GET /dofus/catalogue/search`, `/columns`, `/item/{itemId}/recipe` | livrée |
 | 4a | Ateliers + tags | `/dofus/workshops`, `/dofus/workshop/tags`, tags d'atelier | livrée |
-| 4b | Objets et ingrédients d'atelier | 6 routes | à faire |
+| 4b | Objets et ingrédients d'atelier | 7 routes | livrée |
 | 4c | Liens, classes, métiers d'atelier, import | 8 routes | à faire |
 | 5 | Almanax, planificateur 6 h, notifications | 5 routes | à faire |
 | 6 | Prix HDV | `POST /dofus/item/prices`, `PUT /dofus/item/prices/batch` | à faire |
@@ -37,6 +37,12 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 - Quantités d'un atelier (`WorkshopQuantities`) : un ingrédient direct vaut sa quantité de recette
   × la quantité de l'objet ; un sous-ingrédient, sa quantité de recette × le nombre de crafts de son
   parent, jusqu'à l'objet. Un ingrédient sorti de la recette compte 0.
+- Crafter un ingrédient ajoute sous lui les ingrédients de sa recette et le compte obtenu en totalité
+  (« je le crafte ») ; ne plus le crafter retire ses sous-ingrédients et le repasse à 0.
+- Quantité obtenue saisie : plafonnée à la recette × la quantité de l'objet (ingrédient direct) ou
+  × la quantité obtenue du parent (sous-ingrédient) ; ignorée sur un ingrédient crafté.
+- Changer la quantité d'un objet : un ingrédient crafté garde la même proportion d'obtenu (division
+  entière), un autre est ramené à son nouveau besoin s'il le dépasse.
 - Le front envoie la version choisie dans `X-Game-Version-Id` et le serveur dans
   `X-Game-Serve-Id` (orthographe d'origine conservée, voir `DofusHeaders`).
 
@@ -106,6 +112,13 @@ Toutes les tables filles sont en `ON DELETE CASCADE` sur l'atelier, `workshop_ha
 | `PATCH`, `DELETE` | `/dofus/workshops/{id}` | USER Dofus, propriétaire |
 | `POST` | `/dofus/workshops/{id}/tags` (corps : liste d'ids) | USER Dofus, propriétaire |
 | `DELETE` | `/dofus/workshops/{id}/tags/{tagId}` | USER Dofus, propriétaire |
+| `GET` | `/dofus/workshops/{id}/items/search?query=` | USER Dofus |
+| `POST` | `/dofus/workshops/{id}/items` (corps : liste d'ids d'objets) | USER Dofus, propriétaire |
+| `DELETE` | `/dofus/workshops/{id}/items/{workshopItemId}` | USER Dofus, propriétaire |
+| `PATCH` | `/dofus/workshops/{id}/items/{workshopItemId}/quantity/{quantity}` | USER Dofus, propriétaire |
+| `POST` | `/dofus/workshops/{id}/items/{workshopItemId}/ingredients/{ingredientId}/craft` | USER Dofus, propriétaire |
+| `DELETE` | `/dofus/workshops/{id}/ingredients/{ingredientId}/crafted` | USER Dofus, propriétaire |
+| `PATCH` | `/dofus/workshops/{id}/ingredients/{ingredientId}/obtained/{quantity}` | USER Dofus, propriétaire |
 | `GET`, `POST` | `/dofus/workshop/tags` | USER Dofus |
 | `PATCH`, `DELETE` | `/dofus/workshop/tags/{tagId}` | USER Dofus, propriétaire |
 
@@ -144,4 +157,14 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   autre est ignoré (Java posait ceux d'un autre et répondait 500 sur un tag inexistant).
 - *10/12/2026* — Tags (liste et tags d'un atelier) dans l'ordre physique de la table (`ORDER BY
   ctid`) : Java ne triait pas, et cet ordre est celui qu'il renvoyait.
+- *10/12/2026* — Objets d'atelier : règles de quantités dans `WorkshopQuantities` (domaine), écritures
+  par `IWorkshopItemRepository`, réponses par `IWorkshopReader`. Scénario complet (ajout, quantité,
+  craft sur deux niveaux, obtenus plafonnés, décraft, suppression) rejoué sur Java et C# : détail de
+  l'atelier identique après chaque étape. Java ne trie ni objets ni ingrédients (ordre physique,
+  qui bouge à chaque `UPDATE`) ; le front les retrie.
+- *10/12/2026* — Écarts voulus sur les objets : objet inconnu de la version à l'ajout `400`
+  (Java : 500), objet en double dans la liste ajouté une fois (Java : deux fois), ingrédient déjà
+  crafté `409` (Java : sous-ingrédients ajoutés en double), quantité obtenue négative `400` (Java
+  l'enregistrait et le détail de l'atelier répondait ensuite 400), objet ou ingrédient hors de
+  l'atelier `404` (Java : 500 ou 400). Quantités en `int` dans l'URL (colonnes `INTEGER`).
 

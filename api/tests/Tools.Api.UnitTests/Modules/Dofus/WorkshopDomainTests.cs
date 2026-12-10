@@ -53,22 +53,62 @@ public sealed class WorkshopDomainTests
     }
 
     // Objet 1 fabriqué 3 fois : 2 × ingrédient 10 (crafté : 4 × ingrédient 20 chacun) et 5 × ingrédient 30.
-    [Fact]
-    public void Les_quantites_requises_se_multiplient_jusqu_a_l_objet()
+    private static (WorkshopQuantities Quantities, WorkshopIngredientNode Direct, WorkshopIngredientNode SubCraft, WorkshopIngredientNode Other, WorkshopIngredientNode Removed) Tree(
+        long directObtained = 0, long subObtained = 0, long otherObtained = 0)
     {
-        var direct = new WorkshopIngredientNode(100, 10, null);
-        var subCraft = new WorkshopIngredientNode(101, 20, 100);
-        var other = new WorkshopIngredientNode(102, 30, null);
-        var removed = new WorkshopIngredientNode(103, 40, null);
+        var direct = new WorkshopIngredientNode(100, 10, null, directObtained);
+        var subCraft = new WorkshopIngredientNode(101, 20, 100, subObtained);
+        var other = new WorkshopIngredientNode(102, 30, null, otherObtained);
+        var removed = new WorkshopIngredientNode(103, 40, null, 0);
         var quantities = new WorkshopQuantities(
             1, 3,
             new[] { direct, subCraft, other, removed }.ToDictionary(node => node.Id),
             new Dictionary<(long, long), long> { [(1, 10)] = 2, [(1, 30)] = 5, [(10, 20)] = 4 });
+        return (quantities, direct, subCraft, other, removed);
+    }
+
+    [Fact]
+    public void Les_quantites_requises_se_multiplient_jusqu_a_l_objet()
+    {
+        var (quantities, direct, subCraft, other, removed) = Tree();
 
         Assert.Equal(6, quantities.Required(direct));
         Assert.Equal(24, quantities.Required(subCraft));
         Assert.Equal(4, quantities.PerCraft(subCraft));
         Assert.Equal(15, quantities.Required(other));
         Assert.Equal(0, quantities.Required(removed));
+        Assert.True(quantities.IsCrafted(direct));
+        Assert.False(quantities.IsCrafted(subCraft));
+    }
+
+    [Fact]
+    public void La_quantite_obtenue_est_plafonnee_par_les_crafts_obtenus_du_parent()
+    {
+        var (quantities, _, subCraft, other, _) = Tree(directObtained: 2);
+
+        Assert.Equal(15, quantities.CappedObtained(other, 99));
+        Assert.Equal(8, quantities.CappedObtained(subCraft, 99));
+        Assert.Equal(3, quantities.CappedObtained(subCraft, 3));
+        Assert.Throws<AppException>(() => quantities.CappedObtained(other, -1));
+    }
+
+    [Fact]
+    public void Changer_la_quantite_reajuste_les_obtenus()
+    {
+        var (quantities, _, _, _, _) = Tree(directObtained: 6, subObtained: 20, otherObtained: 10);
+
+        var changes = quantities.ObtainedAfterQuantityChange(1);
+
+        // Crafté : 6 × 1 / 3 ; sous-ingrédient : besoin 8 ; autre : besoin 5.
+        Assert.Equal(new Dictionary<long, long> { [100] = 2, [101] = 8, [102] = 5 }, changes);
+        Assert.Empty(Tree(otherObtained: 10).Quantities.ObtainedAfterQuantityChange(4));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-2)]
+    public void Une_quantite_d_objet_nulle_ou_negative_est_refusee(long quantity)
+    {
+        Assert.Throws<AppException>(() => WorkshopQuantities.ValidateItemQuantity(quantity));
     }
 }
