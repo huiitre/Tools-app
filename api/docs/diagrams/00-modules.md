@@ -39,6 +39,7 @@ flowchart LR
   Users["Users<br/>16 types"]
   Valorant["Valorant<br/>83 types"]
   Vpn["Vpn<br/>15 types"]
+  WeightLogs["WeightLogs<br/>12 types"]
   Access --> Common
   Access --> Realtime
   Access --> Security
@@ -100,4 +101,6 @@ flowchart LR
   Valorant --> Notifications
   Valorant --> Security
   Vpn --> Security
+  WeightLogs --> Common
+  WeightLogs --> Security
 ```

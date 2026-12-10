@@ -1,0 +1,32 @@
+info:
+  name: Créer une pesée
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/weight-logs"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "weight": 83.5,
+        "notes": "matin",
+        "logDate": "2026-12-10T08:00:00"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Crée une pesée. `201` sans corps. Sans `logDate`, la pesée est datée de maintenant.
+
+  - `400 WEIGHT_REQUIRED` — poids absent.
+  - `400 WEIGHT_MUST_BE_POSITIVE` — poids nul ou négatif.

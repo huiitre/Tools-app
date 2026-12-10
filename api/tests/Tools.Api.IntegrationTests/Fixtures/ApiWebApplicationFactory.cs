@@ -36,6 +36,7 @@ using Tools.Api.Modules.Riot.Valorant.Application.Core.Ports;
 using Tools.Api.Modules.Temtem.Creatures.Application.Ports;
 using Tools.Api.Modules.Temtem.Teams.Application.Ports;
 using Tools.Api.Modules.Temtem.Types.Application.Ports;
+using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
 using Tools.Api.Modules.Core.Llm.Application.Ports;
@@ -179,6 +180,9 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<InMemoryTodolistRepository>();
             services.AddSingleton<ITodolistRepository>(provider => provider.GetRequiredService<InMemoryTodolistRepository>());
             services.AddSingleton<ITodoRepository>(provider => provider.GetRequiredService<InMemoryTodolistRepository>());
+
+            services.RemoveAll<IWeightLogRepository>();
+            services.AddSingleton<IWeightLogRepository, InMemoryWeightLogRepository>();
 
             services.RemoveAll<ITranslationProvider>();
             services.AddSingleton<FakeTranslationProvider>();
