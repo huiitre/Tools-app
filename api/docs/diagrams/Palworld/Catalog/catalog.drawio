@@ -32,10 +32,10 @@
           <mxGeometry x="602" y="918" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IPalCatalogRepository" value="IPalCatalogRepository" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="1062" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="990" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IPassiveSkillCatalogRepository" value="IPassiveSkillCatalogRepository" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="990" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="1062" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ItemCatalogView" value="ItemCatalogView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="0" y="306" width="200" height="40" as="geometry" />
@@ -47,10 +47,10 @@
           <mxGeometry x="301" y="918" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListPalsUseCase" value="ListPalsUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="1062" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="990" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListPassiveSkillsUseCase" value="ListPassiveSkillsUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="990" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="1062" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="MerchantOfferView" value="MerchantOfferView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="0" y="90" width="200" height="40" as="geometry" />
@@ -83,10 +83,10 @@
           <mxGeometry x="903" y="918" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="PostgresPalCatalogRepository" value="PostgresPalCatalogRepository" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="1062" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="990" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="PostgresPassiveSkillCatalogRepository" value="PostgresPassiveSkillCatalogRepository" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="990" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="1062" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ShopCurrencyView" value="ShopCurrencyView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="301" y="162" width="200" height="40" as="geometry" />

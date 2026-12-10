@@ -27,7 +27,7 @@ flowchart LR
   Notifications["Notifications<br/>17 types"]
   Realtime["Realtime<br/>11 types"]
   RoadToRiches["RoadToRiches<br/>21 types"]
-  Security["Security<br/>26 types"]
+  Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>18 types"]
   Sync["Sync<br/>89 types"]
@@ -36,7 +36,7 @@ flowchart LR
   TierList["TierList<br/>12 types"]
   Traits["Traits<br/>1 types"]
   Types["Types<br/>8 types"]
-  Users["Users<br/>17 types"]
+  Users["Users<br/>16 types"]
   Valorant["Valorant<br/>83 types"]
   Vpn["Vpn<br/>15 types"]
   Access --> Common
