@@ -36,7 +36,11 @@ using Tools.Api.Modules.Riot.Valorant.Application.Core.Ports;
 using Tools.Api.Modules.Temtem.Creatures.Application.Ports;
 using Tools.Api.Modules.Temtem.Teams.Application.Ports;
 using Tools.Api.Modules.Temtem.Types.Application.Ports;
+using Tools.Api.Modules.Dofus.Breeds.Application.Ports;
 using Tools.Api.Modules.Dofus.Game.Application.Ports;
+using Tools.Api.Modules.Dofus.Items.Application.Ports;
+using Tools.Api.Modules.Dofus.ItemTypes.Application.Ports;
+using Tools.Api.Modules.Dofus.Jobs.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
@@ -187,6 +191,15 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IGameRepository>();
             services.AddSingleton<IGameRepository, InMemoryDofusGameRepository>();
+            services.RemoveAll<IItemTypeRepository>();
+            services.RemoveAll<IItemRepository>();
+            services.RemoveAll<IBreedRepository>();
+            services.RemoveAll<IJobRepository>();
+            services.AddSingleton<InMemoryDofusReferentialRepositories>();
+            services.AddSingleton<IItemTypeRepository>(provider => provider.GetRequiredService<InMemoryDofusReferentialRepositories>());
+            services.AddSingleton<IItemRepository>(provider => provider.GetRequiredService<InMemoryDofusReferentialRepositories>());
+            services.AddSingleton<IBreedRepository>(provider => provider.GetRequiredService<InMemoryDofusReferentialRepositories>());
+            services.AddSingleton<IJobRepository>(provider => provider.GetRequiredService<InMemoryDofusReferentialRepositories>());
 
             services.RemoveAll<ITranslationProvider>();
             services.AddSingleton<FakeTranslationProvider>();

@@ -13,8 +13,9 @@ flowchart LR
   Application["Application<br/>27 types"]
   Auth["Auth<br/>71 types"]
   Breeding["Breeding<br/>26 types"]
+  Breeds["Breeds<br/>7 types"]
   Catalog["Catalog<br/>26 types"]
-  Common["Common<br/>24 types"]
+  Common["Common<br/>25 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Feedback["Feedback<br/>12 types"]
@@ -23,6 +24,9 @@ flowchart LR
   Health["Health<br/>5 types"]
   Huihuistore["Huihuistore<br/>10 types"]
   Infrastructure["Infrastructure<br/>4 types"]
+  ItemTypes["ItemTypes<br/>5 types"]
+  Items["Items<br/>6 types"]
+  Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>12 types"]
   Notifications["Notifications<br/>17 types"]
@@ -63,6 +67,8 @@ flowchart LR
   Auth --> Security
   Auth --> Settings
   Breeding --> Security
+  Breeds --> Common
+  Breeds --> Security
   Catalog --> Security
   Creatures --> Security
   Creatures --> Techniques
@@ -78,6 +84,12 @@ flowchart LR
   Huihuistore --> AndroidApps
   Huihuistore --> Security
   Infrastructure --> Common
+  ItemTypes --> Security
+  Items --> Common
+  Items --> ItemTypes
+  Items --> Security
+  Jobs --> Common
+  Jobs --> Security
   Llm --> Security
   Mail --> Security
   Notifications --> Realtime

@@ -14,7 +14,7 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 | # | Étape | Routes | État |
 |---|---|---|---|
 | 1 | Socle + versions de jeu | `GET /dofus/game-versions`, `/dofus/game-servers` | livrée |
-| 2 | Référentiels en lecture | `GET /dofus/item-types`, `/dofus/workshop/breeds`, `/dofus/workshop/jobs`, `/dofus/item/metadata/batch` | à faire |
+| 2 | Référentiels en lecture | `GET /dofus/item-types`, `/dofus/workshop/breeds`, `/dofus/workshop/jobs`, `/dofus/item/metadata/batch` | livrée |
 | 3 | Catalogue | `GET /dofus/catalogue/search`, `/columns`, `/item/{itemId}/recipe` | à faire |
 | 4a | Ateliers + tags | `/dofus/workshops`, `/dofus/workshop/tags`, tags d'atelier | à faire |
 | 4b | Objets et ingrédients d'atelier | 6 routes | à faire |
@@ -51,12 +51,25 @@ Schéma `tools_dofus`, alimenté par la synchronisation.
 | `game_version_id` | `INTEGER` | non | Version du serveur. |
 | `name`, `code` | `TEXT` | non | Libellé et code. |
 
+### Référentiels lus à l'étape 2
+
+`item_type` (types d'objets), `item` et `item_image` (une image par résolution X1/X2), `breed` et
+`breed_image` (une tête par sexe, `MALE`/`FEMALE`), `job` (`icon_id` nullable). Les identifiants
+de ces tables sont des `INTEGER` ou des `BIGINT` selon la table : un record lu par Dapper doit
+reprendre le type exact de chaque colonne.
+
 ## Routes
 
 | Méthode | Route | Droits |
 |---|---|---|
 | `GET` | `/dofus/game-versions` | READ_ONLY Dofus |
 | `GET` | `/dofus/game-servers` (en-tête `X-Game-Version-Id` obligatoire) | READ_ONLY Dofus |
+| `GET` | `/dofus/item-types` | READ_ONLY Dofus |
+| `GET` | `/dofus/item/metadata/batch?assetIds=…` | READ_ONLY Dofus |
+| `GET` | `/dofus/workshop/breeds` | USER Dofus |
+| `GET` | `/dofus/workshop/jobs` | USER Dofus |
+
+Sauf `game-versions`, toutes ces routes exigent `X-Game-Version-Id`.
 
 ## Décisions
 
@@ -65,3 +78,10 @@ Schéma `tools_dofus`, alimenté par la synchronisation.
 - *10/12/2026* — En-tête de version absent ou invalide : `400 VALIDATION_FAILED` (format d'erreur
   standard de l'API C#) ; Java répondait aussi `400`, avec son propre format.
 - *10/12/2026* — Serveurs triés par `id` (Java n'imposait aucun ordre ; résultat identique en base).
+- *10/12/2026* — Sous-modules par référentiel (`ItemTypes`, `Items`, `Breeds`, `Jobs`) ; les URLs
+  d'images sont produites dans l'infrastructure par `DofusAssetUrlBuilder` (mêmes chemins que Java).
+- *10/12/2026* — Types d'objets triés par `id` : Java renvoyait l'ordre physique de la table (mêmes
+  éléments, ordre différent) ; le seul écran qui s'en sert les retrie par nom.
+- *10/12/2026* — Métadonnées d'objets : deux requêtes quel que soit le nombre d'objets (Java en
+  faisait une par objet pour les images). `assetIds` accepté sous les deux formes de Spring.
+- *10/12/2026* — Classes et métiers triés par nom en ordre ordinal, comme `String.compareTo`.

@@ -1,0 +1,20 @@
+info:
+  name: Lister les types d'objets
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/item-types"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Types d'objets de la version, triés par `id`. Champs : `id`, `assetId`, `gameVersionId`, `name`.
+
+  Rôle : READ_ONLY Dofus.

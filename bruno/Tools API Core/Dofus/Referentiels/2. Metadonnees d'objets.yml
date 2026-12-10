@@ -1,0 +1,26 @@
+info:
+  name: Métadonnées d'objets
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/item/metadata/batch?assetIds=2410,8463"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Objets d'une liste d'`asset_id` (`assetIds=1,2,3` ou `assetIds=1&assetIds=2`), sans ordre garanti.
+  Un identifiant inconnu est ignoré ; liste absente ou vide : `[]`.
+
+  Champs : `id`, `name`, `level`, `gameVersionId`, `assetId`, `itemType` (comme la liste des
+  types), `images` (`id`, `itemId`, `resolution` X1/X2, `iconId`, `url`).
+
+  - `400 ASSET_IDS_INVALID` — identifiant non numérique.
+
+  Rôle : READ_ONLY Dofus.

@@ -1,4 +1,4 @@
-import { clientV3Dofus } from "@/services/axiosInstance"
+import { clientCoreDofus, clientV3Dofus } from "@/services/axiosInstance"
 import { ItemLight, ItemType } from "../types/item.types"
 
 export const useFetchItemPrices = async (itemIds: number[]) => {
@@ -17,11 +17,11 @@ export const useMutationItemPrices = async(
 }
 
 export const useFetchItemsByAssetIds = async (assetIds: number[]) => {
-  return clientV3Dofus.get<ItemLight[]>("/dofus/item/metadata/batch", {
+  return clientCoreDofus.get<ItemLight[]>("/dofus/item/metadata/batch", {
     params: { assetIds: assetIds.join(',') }
   })
 }
 
 export const useFetchItemTypes = async () => {
-  return clientV3Dofus.get<ItemType[]>("/dofus/item-types")
+  return clientCoreDofus.get<ItemType[]>("/dofus/item-types")
 }

@@ -1,7 +1,7 @@
-import { clientV3Dofus } from '@/services/axiosInstance'
+import { clientCoreDofus, clientV3Dofus } from '@/services/axiosInstance'
 
 export const useFetchWorkshopJobs = async () => {
-  return await clientV3Dofus.get('/dofus/workshop/jobs')
+  return await clientCoreDofus.get('/dofus/workshop/jobs')
 }
 
 export const useAddJobsToWorkshop = async (workshopId: number, jobIds: number[]) => {

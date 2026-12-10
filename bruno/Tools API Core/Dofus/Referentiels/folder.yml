@@ -1,0 +1,11 @@
+info:
+  name: Référentiels
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs: |-
+  Données du jeu alimentées par la synchronisation, en lecture seule, pour la version de
+  `X-Game-Version-Id` (obligatoire, sinon `400 VALIDATION_FAILED`).
