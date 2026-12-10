@@ -42,6 +42,7 @@ using Tools.Api.Modules.Dofus.Game.Application.Ports;
 using Tools.Api.Modules.Dofus.Items.Application.Ports;
 using Tools.Api.Modules.Dofus.ItemTypes.Application.Ports;
 using Tools.Api.Modules.Dofus.Jobs.Application.Ports;
+using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
@@ -204,6 +205,13 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<ICatalogueRepository>();
             services.AddSingleton<InMemoryCatalogueRepository>();
             services.AddSingleton<ICatalogueRepository>(provider => provider.GetRequiredService<InMemoryCatalogueRepository>());
+            services.RemoveAll<IWorkshopRepository>();
+            services.RemoveAll<IWorkshopTagRepository>();
+            services.RemoveAll<IWorkshopReader>();
+            services.AddSingleton<InMemoryWorkshopRepositories>();
+            services.AddSingleton<IWorkshopRepository>(provider => provider.GetRequiredService<InMemoryWorkshopRepositories>());
+            services.AddSingleton<IWorkshopTagRepository>(provider => provider.GetRequiredService<InMemoryWorkshopRepositories>());
+            services.AddSingleton<IWorkshopReader>(provider => provider.GetRequiredService<InMemoryWorkshopRepositories>());
 
             services.RemoveAll<ITranslationProvider>();
             services.AddSingleton<FakeTranslationProvider>();

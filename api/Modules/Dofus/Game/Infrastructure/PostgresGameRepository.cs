@@ -47,4 +47,13 @@ public sealed class PostgresGameRepository(NpgsqlDataSource dataSource) : IGameR
             """,
             new { GameServerId = gameServerId }));
     }
+
+    public async Task<GameVersionView?> FindVersionById(int gameVersionId)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        return await connection.QuerySingleOrDefaultAsync<GameVersionView>(new CommandDefinition(
+            "SELECT id AS Id, name AS Name, code AS Code FROM tools_dofus.game_version WHERE id = @GameVersionId",
+            new { GameVersionId = gameVersionId }));
+    }
 }

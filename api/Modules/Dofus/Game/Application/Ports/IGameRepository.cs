@@ -9,4 +9,6 @@ public interface IGameRepository
 
     // Version du serveur, null si le serveur n'existe pas.
     Task<GameVersionView?> FindVersionByServerId(int gameServerId);
+
+    Task<GameVersionView?> FindVersionById(int gameVersionId);
 }

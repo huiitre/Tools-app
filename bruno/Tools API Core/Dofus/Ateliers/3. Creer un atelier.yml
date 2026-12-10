@@ -1,0 +1,31 @@
+info:
+  name: Creer un atelier
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/workshops"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Panoplie Bouftou"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Crée un atelier actif, non épinglé et vide ; `201` avec l'atelier.
+
+  - `400 WORKSHOP_NAME_REQUIRED` / `WORKSHOP_NAME_TOO_LONG` (30 caractères au plus).
+  - `409 WORKSHOP_NAME_TAKEN` : nom déjà pris dans cette version.
+  - `400 GAME_VERSION_NOT_FOUND` : version inconnue.

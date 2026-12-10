@@ -46,6 +46,7 @@ flowchart LR
   Valorant["Valorant<br/>83 types"]
   Vpn["Vpn<br/>15 types"]
   WeightLogs["WeightLogs<br/>12 types"]
+  Workshops["Workshops<br/>34 types"]
   Access --> Common
   Access --> Realtime
   Access --> Security
@@ -121,4 +122,8 @@ flowchart LR
   Vpn --> Security
   WeightLogs --> Common
   WeightLogs --> Security
+  Workshops --> Common
+  Workshops --> Game
+  Workshops --> Items
+  Workshops --> Security
 ```

@@ -1,0 +1,11 @@
+info:
+  name: Tags
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit
+
+docs: |-
+  Tags de couleur de l'utilisateur, par version du jeu. Nom : 1 à 20 caractères, débarrassé
+  de ses espaces ; couleur : `#rgb` ou `#rrggbb`.

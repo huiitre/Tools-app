@@ -1,0 +1,27 @@
+info:
+  name: Poser des tags
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/workshops/1/tags"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [1, 2]
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Pose des tags sur l'atelier ; `204` sans corps. Un tag déjà posé, inexistant ou d'un autre
+  utilisateur est ignoré (l'API Java posait aussi ceux d'un autre, et répondait 500 sur un tag
+  inexistant).

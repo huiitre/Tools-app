@@ -1,0 +1,21 @@
+info:
+  name: Lister mes ateliers
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/workshops"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Ateliers de la version, épinglés d'abord puis par nom, avec tags, liens, classes, métiers,
+  objets et ingrédients (sans zones de farm). `[]` si aucun.
+
+  `X-Game-Version-Id` obligatoire (absent : `400 VALIDATION_FAILED`).

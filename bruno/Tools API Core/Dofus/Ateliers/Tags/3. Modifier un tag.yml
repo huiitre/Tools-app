@@ -1,0 +1,28 @@
+info:
+  name: Modifier un tag
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}/dofus/workshop/tags/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Feu",
+        "color": "#ff0000"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Renomme et recolore le tag (les deux champs sont exigés) ; rend le tag.

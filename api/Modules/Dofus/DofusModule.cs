@@ -17,6 +17,9 @@ using Tools.Api.Modules.Dofus.ItemTypes.Infrastructure;
 using Tools.Api.Modules.Dofus.Jobs.Application.Ports;
 using Tools.Api.Modules.Dofus.Jobs.Application.Usecases;
 using Tools.Api.Modules.Dofus.Jobs.Infrastructure;
+using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
+using Tools.Api.Modules.Dofus.Workshops.Application.Usecases;
+using Tools.Api.Modules.Dofus.Workshops.Infrastructure;
 
 namespace Tools.Api.Modules.Dofus;
 
@@ -47,6 +50,22 @@ public static class DofusModule
         builder.Services.AddScoped<SearchCatalogueUseCase>();
         builder.Services.AddScoped<GetCatalogueColumnsUseCase>();
         builder.Services.AddScoped<GetCatalogueRecipeUseCase>();
+
+        // Ateliers et leurs tags.
+        builder.Services.AddScoped<IWorkshopRepository, PostgresWorkshopRepository>();
+        builder.Services.AddScoped<IWorkshopTagRepository, PostgresWorkshopTagRepository>();
+        builder.Services.AddScoped<IWorkshopReader, PostgresWorkshopReader>();
+        builder.Services.AddScoped<ListWorkshopsUseCase>();
+        builder.Services.AddScoped<GetWorkshopDetailUseCase>();
+        builder.Services.AddScoped<CreateWorkshopUseCase>();
+        builder.Services.AddScoped<UpdateWorkshopUseCase>();
+        builder.Services.AddScoped<DeleteWorkshopUseCase>();
+        builder.Services.AddScoped<AddTagsToWorkshopUseCase>();
+        builder.Services.AddScoped<RemoveTagFromWorkshopUseCase>();
+        builder.Services.AddScoped<ListWorkshopTagsUseCase>();
+        builder.Services.AddScoped<CreateWorkshopTagUseCase>();
+        builder.Services.AddScoped<UpdateWorkshopTagUseCase>();
+        builder.Services.AddScoped<DeleteWorkshopTagUseCase>();
 
         return builder;
     }

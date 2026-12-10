@@ -28,4 +28,7 @@ public sealed class InMemoryDofusGameRepository : IGameRepository
         Task.FromResult(Servers.Where(server => server.Id == gameServerId)
             .Select(server => Versions.FirstOrDefault(version => version.Id == server.GameVersionId))
             .FirstOrDefault());
+
+    public Task<GameVersionView?> FindVersionById(int gameVersionId) =>
+        Task.FromResult(Versions.FirstOrDefault(version => version.Id == gameVersionId));
 }

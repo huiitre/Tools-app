@@ -1,0 +1,18 @@
+info:
+  name: Retirer un tag
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/dofus/workshops/1/tags/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Retire le tag de l'atelier ; `204`, même s'il n'y était pas.

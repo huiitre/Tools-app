@@ -16,7 +16,7 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 | 1 | Socle + versions de jeu | `GET /dofus/game-versions`, `/dofus/game-servers` | livrée |
 | 2 | Référentiels en lecture | `GET /dofus/item-types`, `/dofus/workshop/breeds`, `/dofus/workshop/jobs`, `/dofus/item/metadata/batch` | livrée |
 | 3 | Catalogue | `GET /dofus/catalogue/search`, `/columns`, `/item/{itemId}/recipe` | livrée |
-| 4a | Ateliers + tags | `/dofus/workshops`, `/dofus/workshop/tags`, tags d'atelier | à faire |
+| 4a | Ateliers + tags | `/dofus/workshops`, `/dofus/workshop/tags`, tags d'atelier | livrée |
 | 4b | Objets et ingrédients d'atelier | 6 routes | à faire |
 | 4c | Liens, classes, métiers d'atelier, import | 8 routes | à faire |
 | 5 | Almanax, planificateur 6 h, notifications | 5 routes | à faire |
@@ -28,6 +28,15 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 
 - Toute donnée Dofus est rangée par version du jeu (`game_version`) ; les prix, par serveur
   (`game_server`).
+- Un atelier ou un tag appartient à un utilisateur et à une version ; deux ateliers (ou deux tags)
+  d'une même version ne portent pas le même nom. Atelier : nom de 1 à 30 caractères, gardé tel quel,
+  créé actif et non épinglé. Tag : nom de 1 à 20 caractères (mesuré avant d'ôter les espaces),
+  couleur `#rgb` ou `#rrggbb`.
+- Tout utilisateur du module peut ouvrir l'atelier d'un autre en lecture seule (`owner: false`) ;
+  seul le propriétaire le modifie.
+- Quantités d'un atelier (`WorkshopQuantities`) : un ingrédient direct vaut sa quantité de recette
+  × la quantité de l'objet ; un sous-ingrédient, sa quantité de recette × le nombre de crafts de son
+  parent, jusqu'à l'objet. Un ingrédient sorti de la recette compte 0.
 - Le front envoie la version choisie dans `X-Game-Version-Id` et le serveur dans
   `X-Game-Serve-Id` (orthographe d'origine conservée, voir `DofusHeaders`).
 
@@ -64,6 +73,19 @@ reprendre le type exact de chaque colonne.
 `monster_drop` (monstre → objet lâché), `monster` (`is_boss`), `monster_image`,
 `monster_subarea`, `subarea`, `area`. Les zones de l'aire « Expéditions » sont exclues.
 
+### Tables de l'étape 4a
+
+| Table | Colonnes utiles |
+|---|---|
+| `workshop` | `id`, `user_id`, `game_version_id` (`BIGINT`), `name`, `is_active` (nullable, défaut true), `is_pinned` |
+| `workshop_tag` | `id`, `user_id`, `game_version_id`, `name`, `color` |
+| `workshop_has_tag` | `workshop_id`, `tag_id` (clé primaire composée) |
+| `workshop_item` | `id`, `workshop_id`, `item_id`, `quantity` (`INTEGER`) |
+| `workshop_item_ingredient` | `id`, `workshop_item_id`, `item_id`, `parent_ingredient_id` (nullable), `quantity_obtained` |
+| `workshop_link`, `workshop_has_breed`, `workshop_has_job` | lus seulement (écritures à l'étape 4c) |
+
+Toutes les tables filles sont en `ON DELETE CASCADE` sur l'atelier, `workshop_has_tag` aussi sur le tag.
+
 ## Routes
 
 | Méthode | Route | Droits |
@@ -78,6 +100,14 @@ reprendre le type exact de chaque colonne.
 | `GET` | `/dofus/catalogue/search?q=&page=&pageSize=&sort=&dir=` | READ_ONLY Dofus |
 | `GET` | `/dofus/catalogue/columns` | READ_ONLY global |
 | `GET` | `/dofus/catalogue/item/{itemId}/recipe` | READ_ONLY Dofus |
+
+| `GET`, `POST` | `/dofus/workshops` | USER Dofus |
+| `GET` | `/dofus/workshops/{id}` | USER Dofus (atelier de tout utilisateur) |
+| `PATCH`, `DELETE` | `/dofus/workshops/{id}` | USER Dofus, propriétaire |
+| `POST` | `/dofus/workshops/{id}/tags` (corps : liste d'ids) | USER Dofus, propriétaire |
+| `DELETE` | `/dofus/workshops/{id}/tags/{tagId}` | USER Dofus, propriétaire |
+| `GET`, `POST` | `/dofus/workshop/tags` | USER Dofus |
+| `PATCH`, `DELETE` | `/dofus/workshop/tags/{tagId}` | USER Dofus, propriétaire |
 
 Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catalogue exige
 `X-Game-Serve-Id` et en déduit la version (`400 GAME_SERVER_NOT_FOUND` si le serveur n'existe pas).
@@ -104,3 +134,14 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   comptera plus.
 - *10/12/2026* — Ingrédients d'une recette triés par `recipe.id` (Java : ordre physique, identique en base).
 - *10/12/2026* — Recherche : `%` et `_` dans `q` restent des jokers `ILIKE`, comme côté Java.
+- *10/12/2026* — Ateliers : `Workshops/` (domaine `Workshop`, `WorkshopTag`, `WorkshopQuantities`),
+  lecture par `PostgresWorkshopReader` en requêtes groupées (Java : plusieurs requêtes par atelier
+  et par objet). Liste, détail (29 ateliers × 2 lecteurs) et écritures comparés à Java : identiques.
+- *10/12/2026* — Codes HTTP des ateliers alignés sur l'API C# : introuvable `404` (Java : 400),
+  nom déjà pris `409` (Java : 400), version inconnue à la création `400 GAME_VERSION_NOT_FOUND`
+  (Java : 500). Messages identiques ; le front n'utilise que le message.
+- *10/12/2026* — Poser des tags n'accepte que les tags de l'utilisateur ; un tag inconnu ou d'un
+  autre est ignoré (Java posait ceux d'un autre et répondait 500 sur un tag inexistant).
+- *10/12/2026* — Tags (liste et tags d'un atelier) dans l'ordre physique de la table (`ORDER BY
+  ctid`) : Java ne triait pas, et cet ordre est celui qu'il renvoyait.
+
