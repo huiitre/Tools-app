@@ -1,6 +1,9 @@
 using Tools.Api.Modules.Dofus.Breeds.Application.Ports;
 using Tools.Api.Modules.Dofus.Breeds.Application.Usecases;
 using Tools.Api.Modules.Dofus.Breeds.Infrastructure;
+using Tools.Api.Modules.Dofus.Catalogue.Application.Ports;
+using Tools.Api.Modules.Dofus.Catalogue.Application.Usecases;
+using Tools.Api.Modules.Dofus.Catalogue.Infrastructure;
 using Tools.Api.Modules.Dofus.Common.Infrastructure;
 using Tools.Api.Modules.Dofus.Game.Application.Ports;
 using Tools.Api.Modules.Dofus.Game.Application.Usecases;
@@ -22,6 +25,7 @@ public static class DofusModule
     public static IHostApplicationBuilder AddDofusModule(this IHostApplicationBuilder builder)
     {
         builder.Services.AddSingleton<DofusAssetUrlBuilder>();
+        builder.Services.AddSingleton<ItemDetailsLoader>();
 
         // Versions et serveurs de jeu.
         builder.Services.AddScoped<IGameRepository, PostgresGameRepository>();
@@ -37,6 +41,12 @@ public static class DofusModule
         builder.Services.AddScoped<ListBreedsUseCase>();
         builder.Services.AddScoped<IJobRepository, PostgresJobRepository>();
         builder.Services.AddScoped<ListJobsUseCase>();
+
+        // Catalogue des objets.
+        builder.Services.AddScoped<ICatalogueRepository, PostgresCatalogueRepository>();
+        builder.Services.AddScoped<SearchCatalogueUseCase>();
+        builder.Services.AddScoped<GetCatalogueColumnsUseCase>();
+        builder.Services.AddScoped<GetCatalogueRecipeUseCase>();
 
         return builder;
     }

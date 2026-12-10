@@ -8,15 +8,25 @@ flowchart LR
   DofusItemsController["DofusItemsController"]
   end
   subgraph Application
+  AreaView["AreaView"]
+  FarmZoneView["FarmZoneView"]
   GetItemsMetadataUseCase["GetItemsMetadataUseCase"]
   IItemRepository(["IItemRepository"])
   ItemImageView["ItemImageView"]
   ItemLightView["ItemLightView"]
+  ItemView["ItemView"]
+  MonsterImageView["MonsterImageView"]
+  MonsterView["MonsterView"]
+  SubareaView["SubareaView"]
   end
   subgraph Infrastructure
+  ItemDetailsLoader["ItemDetailsLoader"]
+  JavaHashMapOrder["JavaHashMapOrder"]
   PostgresItemRepository["PostgresItemRepository"]
   end
   DofusItemsController --> GetItemsMetadataUseCase
+  FarmZoneView --> AreaView
+  FarmZoneView --> SubareaView
   GetItemsMetadataUseCase --> IItemRepository
   PostgresItemRepository -.-> IItemRepository
 ```

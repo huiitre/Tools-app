@@ -15,7 +15,7 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 |---|---|---|---|
 | 1 | Socle + versions de jeu | `GET /dofus/game-versions`, `/dofus/game-servers` | livrée |
 | 2 | Référentiels en lecture | `GET /dofus/item-types`, `/dofus/workshop/breeds`, `/dofus/workshop/jobs`, `/dofus/item/metadata/batch` | livrée |
-| 3 | Catalogue | `GET /dofus/catalogue/search`, `/columns`, `/item/{itemId}/recipe` | à faire |
+| 3 | Catalogue | `GET /dofus/catalogue/search`, `/columns`, `/item/{itemId}/recipe` | livrée |
 | 4a | Ateliers + tags | `/dofus/workshops`, `/dofus/workshop/tags`, tags d'atelier | à faire |
 | 4b | Objets et ingrédients d'atelier | 6 routes | à faire |
 | 4c | Liens, classes, métiers d'atelier, import | 8 routes | à faire |
@@ -58,6 +58,12 @@ Schéma `tools_dofus`, alimenté par la synchronisation.
 de ces tables sont des `INTEGER` ou des `BIGINT` selon la table : un record lu par Dapper doit
 reprendre le type exact de chaque colonne.
 
+### Tables lues à l'étape 3
+
+`recipe` (`item_id` = objet fabriqué, `ingredient_id`, `quantity`) ; zones de farm :
+`monster_drop` (monstre → objet lâché), `monster` (`is_boss`), `monster_image`,
+`monster_subarea`, `subarea`, `area`. Les zones de l'aire « Expéditions » sont exclues.
+
 ## Routes
 
 | Méthode | Route | Droits |
@@ -69,7 +75,12 @@ reprendre le type exact de chaque colonne.
 | `GET` | `/dofus/workshop/breeds` | USER Dofus |
 | `GET` | `/dofus/workshop/jobs` | USER Dofus |
 
-Sauf `game-versions`, toutes ces routes exigent `X-Game-Version-Id`.
+| `GET` | `/dofus/catalogue/search?q=&page=&pageSize=&sort=&dir=` | READ_ONLY Dofus |
+| `GET` | `/dofus/catalogue/columns` | READ_ONLY global |
+| `GET` | `/dofus/catalogue/item/{itemId}/recipe` | READ_ONLY Dofus |
+
+Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catalogue exige
+`X-Game-Serve-Id` et en déduit la version (`400 GAME_SERVER_NOT_FOUND` si le serveur n'existe pas).
 
 ## Décisions
 
@@ -85,3 +96,11 @@ Sauf `game-versions`, toutes ces routes exigent `X-Game-Version-Id`.
 - *10/12/2026* — Métadonnées d'objets : deux requêtes quel que soit le nombre d'objets (Java en
   faisait une par objet pour les images). `assetIds` accepté sous les deux formes de Spring.
 - *10/12/2026* — Classes et métiers triés par nom en ordre ordinal, comme `String.compareTo`.
+- *10/12/2026* — Images et zones de farm d'un objet chargées par `Items/Infrastructure/ItemDetailsLoader`
+  (réutilisé par les ateliers) : 3 requêtes par liste d'objets, au lieu d'une par objet côté Java.
+- *10/12/2026* — Zones de farm : la zone principale est celle qui a le plus de monstres. Java
+  départageait les égalités par l'ordre d'itération de sa `HashMap` ; `JavaHashMapOrder` le reproduit
+  (1 050 objets Dofus 3 concernés). À remplacer par un tri métier quand l'identité avec Java ne
+  comptera plus.
+- *10/12/2026* — Ingrédients d'une recette triés par `recipe.id` (Java : ordre physique, identique en base).
+- *10/12/2026* — Recherche : `%` et `_` dans `q` restent des jokers `ILIKE`, comme côté Java.

@@ -15,6 +15,7 @@ flowchart LR
   Breeding["Breeding<br/>26 types"]
   Breeds["Breeds<br/>7 types"]
   Catalog["Catalog<br/>26 types"]
+  Catalogue["Catalogue<br/>11 types"]
   Common["Common<br/>25 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
@@ -25,7 +26,7 @@ flowchart LR
   Huihuistore["Huihuistore<br/>10 types"]
   Infrastructure["Infrastructure<br/>4 types"]
   ItemTypes["ItemTypes<br/>5 types"]
-  Items["Items<br/>6 types"]
+  Items["Items<br/>14 types"]
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>12 types"]
@@ -70,6 +71,9 @@ flowchart LR
   Breeds --> Common
   Breeds --> Security
   Catalog --> Security
+  Catalogue --> Game
+  Catalogue --> Items
+  Catalogue --> Security
   Creatures --> Security
   Creatures --> Techniques
   Creatures --> Traits

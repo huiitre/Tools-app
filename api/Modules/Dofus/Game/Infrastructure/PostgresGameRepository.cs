@@ -33,4 +33,18 @@ public sealed class PostgresGameRepository(NpgsqlDataSource dataSource) : IGameR
 
         return servers.ToList();
     }
+
+    public async Task<GameVersionView?> FindVersionByServerId(int gameServerId)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync();
+
+        return await connection.QuerySingleOrDefaultAsync<GameVersionView>(new CommandDefinition(
+            """
+            SELECT gv.id AS Id, gv.name AS Name, gv.code AS Code
+            FROM tools_dofus.game_version gv
+            JOIN tools_dofus.game_server gs ON gs.game_version_id = gv.id
+            WHERE gs.id = @GameServerId
+            """,
+            new { GameServerId = gameServerId }));
+    }
 }

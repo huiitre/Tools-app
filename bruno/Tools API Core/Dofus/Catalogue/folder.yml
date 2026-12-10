@@ -1,0 +1,11 @@
+info:
+  name: Catalogue
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs: |-
+  Catalogue des objets. La version est déduite du serveur `X-Game-Serve-Id` (obligatoire ;
+  absent : `400 VALIDATION_FAILED`, inconnu : `400 GAME_SERVER_NOT_FOUND`), sauf pour les colonnes.

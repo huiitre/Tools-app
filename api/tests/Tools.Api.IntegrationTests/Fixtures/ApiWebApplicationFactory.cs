@@ -37,6 +37,7 @@ using Tools.Api.Modules.Temtem.Creatures.Application.Ports;
 using Tools.Api.Modules.Temtem.Teams.Application.Ports;
 using Tools.Api.Modules.Temtem.Types.Application.Ports;
 using Tools.Api.Modules.Dofus.Breeds.Application.Ports;
+using Tools.Api.Modules.Dofus.Catalogue.Application.Ports;
 using Tools.Api.Modules.Dofus.Game.Application.Ports;
 using Tools.Api.Modules.Dofus.Items.Application.Ports;
 using Tools.Api.Modules.Dofus.ItemTypes.Application.Ports;
@@ -200,6 +201,9 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<IItemRepository>(provider => provider.GetRequiredService<InMemoryDofusReferentialRepositories>());
             services.AddSingleton<IBreedRepository>(provider => provider.GetRequiredService<InMemoryDofusReferentialRepositories>());
             services.AddSingleton<IJobRepository>(provider => provider.GetRequiredService<InMemoryDofusReferentialRepositories>());
+            services.RemoveAll<ICatalogueRepository>();
+            services.AddSingleton<InMemoryCatalogueRepository>();
+            services.AddSingleton<ICatalogueRepository>(provider => provider.GetRequiredService<InMemoryCatalogueRepository>());
 
             services.RemoveAll<ITranslationProvider>();
             services.AddSingleton<FakeTranslationProvider>();
