@@ -1,0 +1,21 @@
+info:
+  name: Lister les serveurs
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/game-servers"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Les serveurs de la version portée par `X-Game-Version-Id`, triés par `id`.
+  Champs : `id`, `gameVersionId`, `name`, `code`.
+
+  Version inconnue : liste vide. En-tête absent ou non numérique : `400 VALIDATION_FAILED`.

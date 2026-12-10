@@ -18,6 +18,7 @@ flowchart LR
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Feedback["Feedback<br/>12 types"]
+  Game["Game<br/>7 types"]
   GameServers["GameServers<br/>81 types"]
   Health["Health<br/>5 types"]
   Huihuistore["Huihuistore<br/>10 types"]
@@ -68,6 +69,7 @@ flowchart LR
   Creatures --> Traits
   Creatures --> Types
   Feedback --> Security
+  Game --> Security
   GameServers --> Common
   GameServers --> Notifications
   GameServers --> Realtime

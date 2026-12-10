@@ -36,6 +36,7 @@ using Tools.Api.Modules.Riot.Valorant.Application.Core.Ports;
 using Tools.Api.Modules.Temtem.Creatures.Application.Ports;
 using Tools.Api.Modules.Temtem.Teams.Application.Ports;
 using Tools.Api.Modules.Temtem.Types.Application.Ports;
+using Tools.Api.Modules.Dofus.Game.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
@@ -183,6 +184,9 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IWeightLogRepository>();
             services.AddSingleton<IWeightLogRepository, InMemoryWeightLogRepository>();
+
+            services.RemoveAll<IGameRepository>();
+            services.AddSingleton<IGameRepository, InMemoryDofusGameRepository>();
 
             services.RemoveAll<ITranslationProvider>();
             services.AddSingleton<FakeTranslationProvider>();

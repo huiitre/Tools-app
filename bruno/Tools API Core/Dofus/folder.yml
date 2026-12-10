@@ -1,0 +1,22 @@
+info:
+  name: Dofus
+  type: folder
+  seq: 9
+
+request:
+  auth: inherit
+  scripts:
+    - type: before-request
+      code: |-
+        // Valeurs par défaut sans écrire dans l'environnement
+        req.setHeader('X-Game-Version-Id', bru.getEnvVar('GAME_VERSION_ID') || '1')
+        req.setHeader('X-Game-Serve-Id', bru.getEnvVar('GAME_SERVER_ID') || '1')
+
+docs: |-
+  Module Dofus, repris de l'API Java (`/api/v3/dofus`) étape par étape.
+
+  Chaque requête porte la version (`X-Game-Version-Id`) et le serveur (`X-Game-Serve-Id`)
+  choisis dans le sélecteur du front ; ici, variables d'environnement `GAME_VERSION_ID` et
+  `GAME_SERVER_ID` (1 par défaut). Versions : 1 = Dofus Retro, 3 = Dofus 3.
+
+  **Rôle minimum : READ_ONLY dans le module Dofus** pour la lecture.

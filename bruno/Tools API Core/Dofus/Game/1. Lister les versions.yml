@@ -1,0 +1,18 @@
+info:
+  name: Lister les versions
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/game-versions"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Les versions du jeu, triées par `id`. Champs : `id`, `name`, `code`.
