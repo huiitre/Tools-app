@@ -8,8 +8,8 @@ request:
 
 docs: |-
   Recharge les données d'une version du jeu depuis les fichiers de l'extracteur, lus en HTTP sur le
-  CDN des assets (`tools_dofus/dofus3/*.json`, `tools_dofus/retro/*.json`). À lancer après une mise à
-  jour du jeu et l'extraction des fichiers.
+  CDN des assets (`tools_dofus/dofus3/*.json`, `tools_dofus/retro/*.json`). Appelée par les crons du NAS
+  (`update_data_doduda.sh`, `update_data_retro.sh`) après l'extraction des fichiers.
 
   Tous les fichiers sont lus avant la moindre écriture, puis tout se joue dans une seule transaction :
   une erreur annule tout. Les images ne sont enregistrées que si leur fichier existe sur le CDN

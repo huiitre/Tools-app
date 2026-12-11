@@ -1,15 +1,14 @@
 # Dofus
 
 Outils Dofus 3 et Dofus Retro : versions et serveurs, catalogue d'objets, ateliers de craft,
-Almanax, prix HDV et synchronisation des données du jeu. Repris de l'API Java
-(`api-java/…/modules/dofus`) étape par étape ; tant qu'une étape n'est pas faite, sa route reste
-servie par Java.
+Almanax, prix HDV et synchronisation des données du jeu. Repris de l'API Java étape par étape,
+du 10 au 11/12/2026 ; le module Java a été supprimé à l'étape 8.
 
 ## État de la migration
 
 Jusqu'à l'étape 7, la synchronisation Java alimentait `tools_dofus` et le C# lisait les mêmes
-tables ; depuis, les deux synchros existent (même résultat), celle de Java part à l'étape 8. Le front bascule à chaque étape (`clientCoreDofus` au lieu de
-`clientV3Dofus`) ; le code Java n'est supprimé qu'à l'étape 8.
+tables. Le front a basculé à chaque étape sur `clientCoreDofus` ; le code Java a été supprimé à
+l'étape 8.
 
 | # | Étape | Routes | État |
 |---|---|---|---|
@@ -22,7 +21,7 @@ tables ; depuis, les deux synchros existent (même résultat), celle de Java par
 | 5 | Almanax, planificateur 6 h, notifications | 5 routes | livrée |
 | 6 | Prix HDV | `POST /dofus/item/prices`, `PUT /dofus/item/prices/batch` | livrée |
 | 7 | Synchronisation Dofus 3 et Retro | `POST /dofus/{gameVersionId}/sync` | livrée |
-| 8 | Suppression du code Java, du Bruno v3, de `clientV3Dofus` et de la route interne `/internal/notifications` | | à faire |
+| 8 | Suppression du module Java, du Bruno v3 Dofus et de `clientV3Dofus` | | livrée |
 
 ## Règles métier
 
@@ -259,7 +258,8 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   3 essais), ~5 s pour toute la synchro Dofus 3 sur le CDN. Tout est lu avant d'écrire, puis une seule
   transaction (Java aussi). Le rapport `{subject, body}` garde le texte de Java mais donne toujours le
   détail dans le corps : Java l'écrivait au-delà de 100 lignes dans un fichier du conteneur que rien ne
-  lisait, et aucun mail n'était envoyé.
+  lisait. Appelants : les crons du NAS `update_data_doduda.sh` (Dofus 3) et `update_data_retro.sh`,
+  qui envoient le rapport par mail, et Bruno.
 - *11/12/2026* — Synchronisation comparée à Java sur la base de dev perturbée (types, objets, almanax,
   recettes, ateliers, zones, monstres, classes, métiers modifiés ou supprimés), les deux lisant le même
   miroir local des fichiers : base obtenue identique (identifiants et séquences compris) et rapports
@@ -267,3 +267,7 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   (Java : 400).
 - *11/12/2026* — Comme Java, aucun garde-fou contre un fichier vide : un `recipes.json` vide
   effacerait les recettes de la version et, au réalignement, les ingrédients d'atelier.
+- *11/12/2026* — Étape 8 : module Java supprimé, avec tout ce qui ne servait qu'à lui (lecture disque
+  des assets, mail, fichiers de rapport, émission de notifications vers `/internal/notifications`).
+  La route C# `/internal/notifications` reste : c'est un alias de `POST /notifications` encore
+  appelé par les scripts du NAS, à retirer avec `X-Internal-Token` (voir `Core/ApiKeys/README.md`).

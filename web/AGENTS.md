@@ -57,7 +57,7 @@ L'application utilise une abstraction `IUpdateService` pour gérer les mises à 
 5.  **Finalisation** : Le processus principal appelle `autoUpdater.quitAndInstall()`.
 
 Shared infrastructure:
-- `src/services/axiosInstance.ts` — four versioned Axios clients (v1, v2, v3, v3Dofus), each with request interceptors that inject the Bearer token and response interceptors that handle 401 → token refresh → retry. Exporte aussi `refreshSession()`, **seul point d'entrée du renouvellement de session** (voir ci-dessous).
+- `src/services/axiosInstance.ts` — Axios clients (`clientCore`, `clientCoreDofus`, and the Java clients v1/v2/v3, no longer called by any screen), each with request interceptors that inject the Bearer token and response interceptors that handle 401 → token refresh → retry. Exporte aussi `refreshSession()`, **seul point d'entrée du renouvellement de session** (voir ci-dessous).
 - `src/stores/` — global Pinia stores for UI state and session cleanup on logout (`resetSessionStores()`).
 - `src/composables/` — Vue 3 composables: `useEnv`, `useOS`, `useDevice`, `useScreen`, `useAppUpdate`, etc.
 - `src/ui/` — theme management (dark/light + PicoCSS color scheme).
@@ -174,7 +174,7 @@ Rien n'est intercepté — c'est l'opposé du MITM, qui ne concerne que **Dofus 
 
 ### API Clients
 
-Four Axios instances are exported from `src/services/axiosInstance.ts`: `axiosV1`, `axiosV2`, `axiosV3`, `axiosV3Dofus`. The Dofus client adds `X-Game-Version-Id` and `X-Game-Server-Id` headers. All clients share the same 401-refresh-retry interceptor logic.
+Clients exported from `src/services/axiosInstance.ts`: `clientCore`, `clientCoreDofus` (API Core), `clientV1`, `clientV2`, `clientV3` (API Java, no longer called by any screen) and `clientInit` (no interceptor). `clientCoreDofus` adds the `X-Game-Version-Id` and `X-Game-Serve-Id` headers. All clients except `clientInit` share the same 401-refresh-retry interceptor logic.
 
 ### `clientCore` — l'API Core
 
@@ -182,8 +182,8 @@ Deux APIs coexistent, et la frontière est **la capacité, pas la technologie** 
 
 | Client | Sert | Contenu |
 |---|---|---|
-| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier déjà migrés : Elite Dangerous, Riot, Temtem, Traduction, Todolist, Palworld |
-| `clientV3` (et v1/v2/v3Dofus) | API Java | métier pas encore migré : Dofus |
+| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier : Elite Dangerous, Riot, Temtem, Traduction, Todolist, Palworld, Dofus (`clientCoreDofus`, migré le 11/12/2026) |
+| `clientV3` (et v1/v2) | API Java | plus aucun écran ne l'appelle (l'API Java ne sert plus que Health) |
 
 `auth.fetch.ts` et les trois `fetch` du module Admin (`adminUsers`, `adminModules`,
 `adminStats`) passent par `clientCore`. Aucune vue, aucun store n'a bougé : ils ne connaissent
@@ -901,10 +901,9 @@ Ordre conseillé : d'abord **sans IA** (textarea, découpage par ligne, recherch
 seulement si les vrais copier-coller sont trop en vrac pour le découpage simple.
 
 **Orientation retenue en R&D (19/11/2026)** : un module LLM **générique** dans l'API C# (port → adaptateur, l'adaptateur
-actuel étant Ollama sur le NAS, sur le modèle de Traduction → LibreTranslate). L'API Java (module Dofus) l'appelle par
-une route interne (`X-Internal-Token`, comme `/internal/notifications`) et **possède le prompt, les exemples, le schéma
-JSON attendu et la validation de la réponse** ; le module C# ne connaît rien de Dofus. Quand Dofus passera en C#, seul
-le saut Java → C# disparaît.
+actuel étant Ollama sur le NAS, sur le modèle de Traduction → LibreTranslate). Le module Dofus (en C# depuis le
+11/12/2026) l'appelle directement et **possède le prompt, les exemples, le schéma JSON attendu et la validation de la
+réponse** ; le module LLM ne connaît rien de Dofus.
 
 Constat NAS (19/11/2026, lecture seule) : un Ollama tourne déjà (`ollama_llm`, réseau `network_tools`, modèles
 `qwen2.5:1.5b`, `qwen2.5:7b`, `qwen2.5vl:7b`, `nomic-embed-text`…). Le GPU est une GT 1030 de 2 Go, inutilisable pour

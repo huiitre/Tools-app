@@ -6,10 +6,7 @@ import {
   useFetchRegisterType,
 } from '../types/auth.types';
 
-/*
- * Tout ce qui touche à l'identité est servi par l'API Core (/api/core).
- * Le métier (Dofus, Palworld, Riot…) reste sur clientV3.
- */
+//* Tout ce qui touche à l'identité est servi par l'API Core (/api/core).
 
 export const useFetchLogin = async (credentials: useFetchLoginType) => {
   return await clientCore.post('/auth/login', { ...credentials });

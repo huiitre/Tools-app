@@ -4,7 +4,7 @@ using Tools.Api.Modules.Dofus.Sync.Application.Usecases;
 
 namespace Tools.Api.Modules.Dofus.Sync.Api;
 
-// Lancée à la main (Bruno) après une mise à jour du jeu et une extraction des fichiers.
+// Appelée par les crons d'extraction du NAS après une mise à jour du jeu, ou à la main (Bruno).
 [ApiController]
 [Route("dofus/{gameVersionId:int}/sync")]
 public class DofusSyncController : ControllerBase

@@ -39,7 +39,6 @@ const clientInit = axios.create({
 const clientV1 = createClient('v1');
 const clientV2 = createClient('v2');
 const clientV3 = createClient('v3');
-const clientV3Dofus = createClient('v3');
 
 //* API Core : identité, profil et — à terme — notifications et realtime.
 //*
@@ -52,7 +51,6 @@ const clientCore = axios.create({
 });
 
 //* API Core pour le module Dofus, avec les en-têtes de version et de serveur (voir plus bas).
-//* Remplace clientV3Dofus au fil de la migration Java → C#.
 const clientCoreDofus = axios.create({
   baseURL: CORE_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
@@ -234,7 +232,6 @@ const attachInterceptors = (client: AxiosInstance) => {
 attachInterceptors(clientV1);
 attachInterceptors(clientV2);
 attachInterceptors(clientV3);
-attachInterceptors(clientV3Dofus);
 attachInterceptors(clientCore);
 attachInterceptors(clientCoreDofus);
 
@@ -256,7 +253,6 @@ const addDofusHeaders = (config: InternalAxiosRequestConfig) => {
   return config;
 };
 
-clientV3Dofus.interceptors.request.use(addDofusHeaders);
 clientCoreDofus.interceptors.request.use(addDofusHeaders);
 
-export { clientV1, clientV2, clientV3, clientInit, clientV3Dofus, clientCore, clientCoreDofus };
+export { clientV1, clientV2, clientV3, clientInit, clientCore, clientCoreDofus };
