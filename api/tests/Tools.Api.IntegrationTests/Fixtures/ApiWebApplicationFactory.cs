@@ -209,6 +209,8 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<IWorkshopRepository>();
             services.RemoveAll<IWorkshopTagRepository>();
             services.RemoveAll<IWorkshopReader>();
+            services.AddSingleton<InMemoryItemPriceRepository>();
+            services.AddSingleton<IItemPriceRepository>(provider => provider.GetRequiredService<InMemoryItemPriceRepository>());
             services.AddSingleton<InMemoryAlmanaxRepositories>();
             services.AddSingleton<IAlmanaxReader>(provider => provider.GetRequiredService<InMemoryAlmanaxRepositories>());
             services.AddSingleton<IAlmanaxSubscriptionRepository>(provider => provider.GetRequiredService<InMemoryAlmanaxRepositories>());

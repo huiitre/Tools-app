@@ -45,6 +45,9 @@ public static class DofusModule
         builder.Services.AddScoped<ListItemTypesUseCase>();
         builder.Services.AddScoped<IItemRepository, PostgresItemRepository>();
         builder.Services.AddScoped<GetItemsMetadataUseCase>();
+        builder.Services.AddScoped<IItemPriceRepository, PostgresItemPriceRepository>();
+        builder.Services.AddScoped<GetItemPricesUseCase>();
+        builder.Services.AddScoped<UpdateItemPricesUseCase>();
         builder.Services.AddScoped<IBreedRepository, PostgresBreedRepository>();
         builder.Services.AddScoped<ListBreedsUseCase>();
         builder.Services.AddScoped<IJobRepository, PostgresJobRepository>();

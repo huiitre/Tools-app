@@ -27,7 +27,7 @@ flowchart LR
   Huihuistore["Huihuistore<br/>10 types"]
   Infrastructure["Infrastructure<br/>4 types"]
   ItemTypes["ItemTypes<br/>5 types"]
-  Items["Items<br/>15 types"]
+  Items["Items<br/>23 types"]
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>12 types"]
@@ -96,6 +96,7 @@ flowchart LR
   Infrastructure --> Common
   ItemTypes --> Security
   Items --> Common
+  Items --> Game
   Items --> ItemTypes
   Items --> Security
   Jobs --> Common

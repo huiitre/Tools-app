@@ -21,6 +21,32 @@ public class DofusItemsController : ControllerBase
         return getItemsMetadataUseCase.Execute(gameVersionId, ParseIds(assetIds));
     }
 
+    [HttpPost("prices")]
+    public Task<List<ItemPriceView>> GetPrices(
+        [FromServices] GetItemPricesUseCase getItemPricesUseCase,
+        [FromHeader(Name = DofusHeaders.GameServerId), BindRequired] int gameServerId,
+        ItemPricesRequest request
+    )
+    {
+        return getItemPricesUseCase.Execute(gameServerId, request.ItemIds ?? []);
+    }
+
+    // source=capture : prix capturés par le sniffer, enregistrés au nom du compte de capture.
+    [HttpPut("prices/batch")]
+    public async Task<IActionResult> UpdatePrices(
+        [FromServices] UpdateItemPricesUseCase updateItemPricesUseCase,
+        [FromHeader(Name = DofusHeaders.GameServerId), BindRequired] int gameServerId,
+        [FromQuery] string? source,
+        List<ItemPriceUpdate> prices
+    )
+    {
+        await updateItemPricesUseCase.Execute(gameServerId, source, prices);
+
+        return Ok();
+    }
+
+    public sealed record ItemPricesRequest(List<long>? ItemIds);
+
     private static List<long> ParseIds(string[]? values)
     {
         var ids = new List<long>();

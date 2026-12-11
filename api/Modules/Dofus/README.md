@@ -20,7 +20,7 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 | 4b | Objets et ingrédients d'atelier | 7 routes | livrée |
 | 4c | Liens, classes, métiers d'atelier, import | 8 routes | livrée |
 | 5 | Almanax, planificateur 6 h, notifications | 5 routes | livrée |
-| 6 | Prix HDV | `POST /dofus/item/prices`, `PUT /dofus/item/prices/batch` | à faire |
+| 6 | Prix HDV | `POST /dofus/item/prices`, `PUT /dofus/item/prices/batch` | livrée |
 | 7 | Synchronisation Dofus 3 et Retro | `POST /dofus/{gameVersionId}/sync` | à faire |
 | 8 | Suppression du code Java, du Bruno v3, de `clientV3Dofus` et de la route interne `/internal/notifications` | | à faire |
 
@@ -60,6 +60,11 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
   `{{monsterRace,N::Nom}}` de la description deviennent `<b>Nom</b>`.
 - Abonnement à un almanax : un par utilisateur et par almanax. Chaque jour à 6 h UTC, les abonnés de
   l'almanax du jour reçoivent une notification « Almanax - <nom> » (type INFO, corps : la description).
+- Prix HDV : un prix par objet, serveur et utilisateur (le dernier envoyé remplace le précédent),
+  partie décimale tronquée. Les prix capturés par le sniffer (`?source=capture`) sont enregistrés au
+  nom du compte de capture (`tech@huiitre.fr`, `PriceSources.CaptureAccountEmail`) pour ne jamais
+  écraser un prix saisi à la main. Prix communautaire : moyenne des 90 derniers jours, à défaut le
+  plus récent ; prix de craft calculés en SQL sur deux niveaux d'ingrédients.
 - Le front envoie la version choisie dans `X-Game-Version-Id` et le serveur dans
   `X-Game-Serve-Id` (orthographe d'origine conservée, voir `DofusHeaders`).
 
@@ -96,6 +101,12 @@ reprendre le type exact de chaque colonne.
 `monster_drop` (monstre → objet lâché), `monster` (`is_boss`), `monster_image`,
 `monster_subarea`, `subarea`, `area`. Les zones de l'aire « Expéditions » sont exclues.
 
+### Table des prix (étape 6)
+
+| Table | Colonnes utiles |
+|---|---|
+| `item_price_user` | `item_id`, `game_server_id`, `user_id` (int), `price` (`double precision`), `created_at` (sans fuseau, UTC) ; unique `(item_id, game_server_id, user_id)` |
+
 ### Tables de l'almanax (étape 5)
 
 | Table | Colonnes utiles |
@@ -128,6 +139,8 @@ Toutes les tables filles sont en `ON DELETE CASCADE` sur l'atelier, `workshop_ha
 | `GET` | `/dofus/item/metadata/batch?assetIds=…` | READ_ONLY Dofus |
 | `GET` | `/dofus/workshop/breeds` | USER Dofus |
 | `GET` | `/dofus/workshop/jobs` | USER Dofus |
+| `POST` | `/dofus/item/prices` (corps : `itemIds` ; en-tête `X-Game-Serve-Id` obligatoire) | READ_ONLY Dofus |
+| `PUT` | `/dofus/item/prices/batch?source=` (en-tête `X-Game-Serve-Id` obligatoire) | USER Dofus |
 | `GET` | `/dofus/almanax` | READ_ONLY Dofus |
 | `GET` | `/dofus/almanax/subscriptions` | READ_ONLY Dofus |
 | `POST` | `/dofus/almanax/subscriptions` (corps : `almanaxId`, `date`) | USER Dofus |
@@ -227,4 +240,11 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   l'étape 8 : le déclenchement manuel Java l'utilise encore, et c'était son seul appelant.
 - *11/12/2026* — Lecture d'un objet complet mise en commun (`Items/Infrastructure/ItemRows`) entre
   ateliers et almanax.
+- *11/12/2026* — Prix HDV : requête de lecture reprise mot pour mot de Java ; réponses comparées sur
+  800 objets, 4 utilisateurs et 3 serveurs : identiques, ordre des lignes compris. Écritures (saisie,
+  capture, doublons dans un lot, décimaux, négatifs, source en casse libre) : état en base identique.
+  Lot de 500 prix : ~0,07 s, comme Java. Écarts voulus : prix sans `itemId`/`price` `400`, objet ou
+  serveur inconnu `404`/`400` sans rien enregistrer (Java : 500).
+- *11/12/2026* — Adresse du compte de capture en constante (`PriceSources`) et non en configuration :
+  côté Java elle n'était surchargée dans aucun environnement.
 
