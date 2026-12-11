@@ -1,0 +1,32 @@
+info:
+  name: Modifier un lien
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/dofus/workshops/1/links/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "url": "https://d-bk.net/fr/d/1VO4I",
+        "label": "Mon stuff"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  URL et titre enregistrés sans les espaces autour ; la source ne change pas. `200` avec le lien.
+
+  - `400 WORKSHOP_LINK_URL_REQUIRED`, `WORKSHOP_LINK_LABEL_REQUIRED` : champ vide.
+  - `400 WORKSHOP_LINK_INVALID` : URL refusée pour la source du lien.
+  - `404 WORKSHOP_LINK_NOT_FOUND` : lien hors de l'atelier (Java : 400).

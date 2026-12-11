@@ -1,0 +1,12 @@
+info:
+  name: Classes et metiers
+  type: folder
+  seq: 11
+
+request:
+  auth: inherit
+
+docs: |-
+  Classes et métiers posés sur un atelier, de la version `X-Game-Version-Id`. Ceux d'une autre version, ou
+  inconnus, sont ignorés sans erreur ; rien n'est posé si l'atelier n'est pas dans cette version.
+  Atelier d'un autre ou inexistant : `404 WORKSHOP_NOT_FOUND` (Java : 400).

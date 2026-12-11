@@ -111,4 +111,36 @@ public sealed class WorkshopDomainTests
     {
         Assert.Throws<AppException>(() => WorkshopQuantities.ValidateItemQuantity(quantity));
     }
+
+    [Theory]
+    [InlineData("https://d-bk.net/fr/d/1VO4I", "Dofus Book 1VO4I")]
+    [InlineData("https://www.dofusbook.net/fr/equipement/22257026-db/objets", "Dofus Book 22257026")]
+    [InlineData("https://www.dofusbook.net/fr/equipement/22257026-terre-iop/objets/", "Dofus Book terre iop")]
+    [InlineData("http://dofusbook.net/fr/equipement/private/22257026-terre-199-clem/objets", "Dofus Book terre 199 clem")]
+    public void Le_libelle_d_un_lien_dofusbook_vient_de_son_url(string url, string label)
+    {
+        Assert.Equal(label, WorkshopLinks.ResolveLabel(WorkshopLinkSource.DOFUSBOOK, url));
+    }
+
+    [Theory]
+    [InlineData(WorkshopLinkSource.DOFUSBOOK, "https://d-bk.net/fr/d/1VO4I ")]
+    [InlineData(WorkshopLinkSource.DOFUSBOOK, "https://www.dofusbook.net/fr/equipement/22257026-db")]
+    [InlineData(WorkshopLinkSource.CUSTOM, "ftp://a.fr")]
+    [InlineData(WorkshopLinkSource.CUSTOM, "a.fr")]
+    [InlineData(WorkshopLinkSource.CUSTOM, "https://a.fr/un chemin")]
+    [InlineData(WorkshopLinkSource.CUSTOM, "")]
+    public void Un_lien_mal_forme_est_refuse(WorkshopLinkSource source, string url)
+    {
+        Assert.Throws<AppException>(() => WorkshopLinks.ResolveLabel(source, url));
+    }
+
+    [Fact]
+    public void Un_lien_personnalise_a_son_url_pour_libelle_et_se_modifie_sans_espaces()
+    {
+        Assert.Equal(" https://a.fr/x ", WorkshopLinks.ResolveLabel(WorkshopLinkSource.CUSTOM, " https://a.fr/x "));
+        Assert.Equal(("https://a.fr", "A"), WorkshopLinks.Edit(WorkshopLinkSource.CUSTOM, " https://a.fr ", " A "));
+        Assert.Throws<AppException>(() => WorkshopLinks.Edit(WorkshopLinkSource.CUSTOM, "https://a.fr", " "));
+        Assert.Throws<AppException>(() => WorkshopLinks.ParseSource("custom"));
+    }
 }
+

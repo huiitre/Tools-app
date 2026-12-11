@@ -34,4 +34,7 @@ internal static class WorkshopErrors
 
     public static AppException IngredientAlreadyCrafted() =>
         AppException.Conflict("WORKSHOP_INGREDIENT_ALREADY_CRAFTED", "L'ingrédient est déjà crafté.");
+
+    public static AppException LinkNotFound() =>
+        AppException.NotFound("WORKSHOP_LINK_NOT_FOUND", "Le lien spécifié est introuvable.");
 }

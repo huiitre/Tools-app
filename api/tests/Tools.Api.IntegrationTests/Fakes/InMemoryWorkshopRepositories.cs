@@ -1,3 +1,4 @@
+using Tools.Api.Modules.Dofus.Breeds.Domain;
 using Tools.Api.Modules.Dofus.Items.Application.Views;
 using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
 using Tools.Api.Modules.Dofus.Workshops.Application.Views;
@@ -5,7 +6,7 @@ using Tools.Api.Modules.Dofus.Workshops.Domain;
 
 namespace Tools.Api.IntegrationTests.Fakes;
 
-// Ateliers et tags en mémoire ; le lecteur rend des ateliers sans objets, liens, classes ni métiers.
+// Ateliers, tags et liens en mémoire, sans objets, classes ni métiers ; le lecteur rend les ateliers sans liens.
 public sealed class InMemoryWorkshopRepositories : IWorkshopRepository, IWorkshopTagRepository, IWorkshopReader
 {
     private sealed record StoredWorkshop(long Id, long UserId, int GameVersionId, Workshop Workshop, HashSet<long> TagIds);
@@ -13,6 +14,7 @@ public sealed class InMemoryWorkshopRepositories : IWorkshopRepository, IWorksho
 
     private readonly List<StoredWorkshop> workshops = [];
     private readonly List<StoredTag> tags = [];
+    private readonly List<(long WorkshopId, WorkshopLink Link)> links = [];
     private long nextId = 1;
 
     // Workshops
@@ -61,6 +63,44 @@ public sealed class InMemoryWorkshopRepositories : IWorkshopRepository, IWorksho
         workshops.Single(w => w.Id == workshopId && w.UserId == userId).TagIds.Remove(tagId);
         return Task.CompletedTask;
     }
+
+    public Task<bool> ExistsInVersion(long workshopId, int gameVersionId) =>
+        Task.FromResult(workshops.Any(w => w.Id == workshopId && w.GameVersionId == gameVersionId));
+
+    public Task<List<WorkshopItemQuantity>> FindItemQuantities(long workshopId) => Task.FromResult(new List<WorkshopItemQuantity>());
+
+    public Task<int> CountLinks(long workshopId) => Task.FromResult(links.Count(l => l.WorkshopId == workshopId));
+
+    public Task<WorkshopLink?> FindLink(long workshopId, long linkId) =>
+        Task.FromResult(links.Where(l => l.WorkshopId == workshopId && l.Link.Id == linkId).Select(l => l.Link).FirstOrDefault());
+
+    public Task<long> AddLink(long workshopId, WorkshopLinkSource source, string url, string label)
+    {
+        var id = nextId++;
+        links.Add((workshopId, new WorkshopLink(id, source, url, label)));
+        return Task.FromResult(id);
+    }
+
+    public Task UpdateLink(long workshopId, long linkId, string url, string label)
+    {
+        var index = links.FindIndex(l => l.WorkshopId == workshopId && l.Link.Id == linkId);
+        links[index] = (workshopId, links[index].Link with { Url = url, Label = label });
+        return Task.CompletedTask;
+    }
+
+    public Task<int> DeleteLink(long workshopId, long linkId) =>
+        Task.FromResult(links.RemoveAll(l => l.WorkshopId == workshopId && l.Link.Id == linkId));
+
+    public Task<Dictionary<long, long>> FindBreedAssetIds(int gameVersionId, IReadOnlyCollection<long> breedIds) =>
+        Task.FromResult(new Dictionary<long, long>());
+
+    public Task AddBreeds(long workshopId, int gameVersionId, IReadOnlyDictionary<long, BreedSex> sexByBreedId) => Task.CompletedTask;
+
+    public Task RemoveBreed(long workshopId, long breedId) => Task.CompletedTask;
+
+    public Task AddJobs(long workshopId, int gameVersionId, IReadOnlyCollection<long> jobIds) => Task.CompletedTask;
+
+    public Task RemoveJob(long workshopId, long jobId) => Task.CompletedTask;
 
     // Tags
     public Task<List<WorkshopTagView>> FindAll(long userId, int gameVersionId) =>

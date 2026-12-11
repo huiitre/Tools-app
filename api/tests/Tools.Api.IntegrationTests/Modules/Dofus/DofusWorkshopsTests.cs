@@ -292,5 +292,105 @@ public sealed class DofusWorkshopsTests : IClassFixture<ApiWebApplicationFactory
         Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
         Assert.Equal("GAME_VERSION_NOT_FOUND", await ErrorCode(unknown));
     }
+
+    [Theory]
+    [InlineData("POST", "/dofus/workshops/1/links")]
+    [InlineData("PUT", "/dofus/workshops/1/links/1")]
+    [InlineData("DELETE", "/dofus/workshops/1/links/1")]
+    [InlineData("POST", "/dofus/workshops/1/breeds")]
+    [InlineData("DELETE", "/dofus/workshops/1/breeds/1")]
+    [InlineData("POST", "/dofus/workshops/1/jobs")]
+    [InlineData("DELETE", "/dofus/workshops/1/jobs/1")]
+    [InlineData("POST", "/dofus/workshops/1/import")]
+    public async Task Liens_classes_metiers_et_import_refusent_un_appel_anonyme(string method, string route)
+    {
+        using var response = await factory.CreateClient().SendAsync(new HttpRequestMessage(new HttpMethod(method), route));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Liens_classes_et_metiers_de_l_atelier_d_un_autre_sont_introuvables()
+    {
+        var id = await CreateWorkshop(Client(5120), "A");
+        using var other = Client(5121);
+
+        using var addLink = await other.PostAsJsonAsync($"/dofus/workshops/{id}/links", new { source = "CUSTOM", url = "https://a.fr" });
+        using var updateLink = await other.PutAsJsonAsync($"/dofus/workshops/{id}/links/1", new { url = "https://a.fr", label = "A" });
+        using var deleteLink = await other.DeleteAsync($"/dofus/workshops/{id}/links/1");
+        using var addBreeds = await other.PostAsJsonAsync($"/dofus/workshops/{id}/breeds", new[] { 1L });
+        using var removeBreed = await other.DeleteAsync($"/dofus/workshops/{id}/breeds/1");
+        using var addJobs = await other.PostAsJsonAsync($"/dofus/workshops/{id}/jobs", new[] { 1L });
+        using var removeJob = await other.DeleteAsync($"/dofus/workshops/{id}/jobs/1");
+
+        foreach (var response in new[] { addLink, updateLink, deleteLink, addBreeds, removeBreed, addJobs, removeJob })
+            Assert.Equal("WORKSHOP_NOT_FOUND", await ErrorCode(response));
+    }
+
+    [Fact]
+    public async Task Un_atelier_a_trois_liens_au_plus_modifiables_et_supprimables()
+    {
+        using var client = Client(5122);
+        var id = await CreateWorkshop(client, "Liens");
+
+        using var dofusbook = await client.PostAsJsonAsync($"/dofus/workshops/{id}/links", new { source = "DOFUSBOOK", url = "https://d-bk.net/fr/d/1VO4I" });
+        Assert.Equal(HttpStatusCode.Created, dofusbook.StatusCode);
+        var link = await Json(dofusbook);
+        Assert.Equal("Dofus Book 1VO4I", link.GetProperty("label").GetString());
+        Assert.Equal("DOFUSBOOK", link.GetProperty("source").GetString());
+        var linkId = link.GetProperty("id").GetInt64();
+
+        using var update = await client.PutAsJsonAsync($"/dofus/workshops/{id}/links/{linkId}", new { url = " https://d-bk.net/fr/d/2AB ", label = " Mon stuff " });
+        var updated = await Json(update);
+        Assert.Equal("https://d-bk.net/fr/d/2AB", updated.GetProperty("url").GetString());
+        Assert.Equal("Mon stuff", updated.GetProperty("label").GetString());
+
+        using var _2 = await client.PostAsJsonAsync($"/dofus/workshops/{id}/links", new { source = "CUSTOM", url = "https://a.fr" });
+        using var _3 = await client.PostAsJsonAsync($"/dofus/workshops/{id}/links", new { source = "CUSTOM", url = "https://b.fr" });
+        using var fourth = await client.PostAsJsonAsync($"/dofus/workshops/{id}/links", new { source = "CUSTOM", url = "https://c.fr" });
+        Assert.Equal("WORKSHOP_LINK_LIMIT", await ErrorCode(fourth));
+
+        using var delete = await client.DeleteAsync($"/dofus/workshops/{id}/links/{linkId}");
+        using var deleteAgain = await client.DeleteAsync($"/dofus/workshops/{id}/links/{linkId}");
+        using var updateDeleted = await client.PutAsJsonAsync($"/dofus/workshops/{id}/links/{linkId}", new { url = "https://a.fr", label = "A" });
+        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
+        Assert.Equal("WORKSHOP_LINK_NOT_FOUND", await ErrorCode(deleteAgain));
+        Assert.Equal("WORKSHOP_LINK_NOT_FOUND", await ErrorCode(updateDeleted));
+    }
+
+    [Theory]
+    [InlineData("GITHUB", "https://a.fr", "WORKSHOP_LINK_SOURCE_INVALID")]
+    [InlineData("DOFUSBOOK", "https://a.fr", "WORKSHOP_LINK_INVALID")]
+    [InlineData("CUSTOM", "ftp://a.fr", "WORKSHOP_LINK_INVALID")]
+    public async Task Un_lien_invalide_est_refuse(string source, string url, string code)
+    {
+        using var client = Client(5123);
+        var id = await CreateWorkshop(client, "Invalide " + source);
+
+        using var response = await client.PostAsJsonAsync($"/dofus/workshops/{id}/links", new { source, url });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(code, await ErrorCode(response));
+    }
+
+    [Fact]
+    public async Task L_import_cree_un_atelier_a_moi_et_refuse_tout_en_cas_d_erreur()
+    {
+        var sourceId = await CreateWorkshop(Client(5124), "Origine");
+        using var client = Client(5125);
+        var links = new[] { new { source = "DOFUSBOOK", url = "https://d-bk.net/fr/d/1VO4I", label = "Choisi" } };
+
+        using var unknown = await client.PostAsJsonAsync("/dofus/workshops/999999/import", new { name = "Copie", links });
+        using var tooManyLinks = await client.PostAsJsonAsync($"/dofus/workshops/{sourceId}/import",
+            new { name = "Copie", links = new[] { links[0], links[0], links[0], links[0] } });
+        using var imported = await client.PostAsJsonAsync($"/dofus/workshops/{sourceId}/import", new { name = "Copie", links });
+        using var again = await client.PostAsJsonAsync($"/dofus/workshops/{sourceId}/import", new { name = "Copie" });
+
+        Assert.Equal("WORKSHOP_NOT_FOUND", await ErrorCode(unknown));
+        Assert.Equal("WORKSHOP_LINK_LIMIT", await ErrorCode(tooManyLinks));
+        Assert.Equal(HttpStatusCode.Created, imported.StatusCode);
+        Assert.Equal("Copie", (await Json(imported)).GetProperty("name").GetString());
+        Assert.Equal("WORKSHOP_NAME_TAKEN", await ErrorCode(again));
+    }
 }
 

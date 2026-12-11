@@ -1,0 +1,40 @@
+info:
+  name: Importer un atelier
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/workshops/33/import"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Copie",
+        "breedIds": [1],
+        "jobIds": [1],
+        "tagIds": [],
+        "links": [
+          { "source": "DOFUSBOOK", "url": "https://d-bk.net/fr/d/1VO4I", "label": "" }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Copie dans mes ateliers un atelier de n'importe qui de la version `X-Game-Version-Id` : ses objets à leur
+  multiplicateur, dans le même ordre, avec les ingrédients directs de leur recette, rien d'obtenu ; plus les
+  classes, métiers, tags (seulement les miens de cette version) et liens choisis. `label` vide = libellé déduit
+  de l'URL. Tout ou rien : un refus ne crée rien. `201` avec l'atelier créé.
+
+  - `404 WORKSHOP_NOT_FOUND` : atelier inconnu ou d'une autre version (Java : 400).
+  - `409 WORKSHOP_NAME_TAKEN` : nom déjà pris (Java : 400) ; `400 WORKSHOP_NAME_*` : nom invalide.
+  - `400 WORKSHOP_LINK_*` : comme à l'ajout et à la modification d'un lien.

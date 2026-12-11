@@ -174,7 +174,122 @@ public class DofusWorkshopsController : ControllerBase
         return Ok();
     }
 
+    [HttpPost("{workshopId:long}/links")]
+    public async Task<IActionResult> AddLink(
+        [FromServices] AddWorkshopLinkUseCase addWorkshopLinkUseCase,
+        [FromRoute] long workshopId,
+        AddWorkshopLinkRequest request
+    )
+    {
+        var link = await addWorkshopLinkUseCase.Execute(workshopId, request.Source, request.Url);
+
+        return StatusCode(StatusCodes.Status201Created, link);
+    }
+
+    [HttpPut("{workshopId:long}/links/{linkId:long}")]
+    public Task<WorkshopLinkView> UpdateLink(
+        [FromServices] UpdateWorkshopLinkUseCase updateWorkshopLinkUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long linkId,
+        UpdateWorkshopLinkRequest request
+    )
+    {
+        return updateWorkshopLinkUseCase.Execute(workshopId, linkId, request.Url, request.Label);
+    }
+
+    [HttpDelete("{workshopId:long}/links/{linkId:long}")]
+    public async Task<IActionResult> DeleteLink(
+        [FromServices] DeleteWorkshopLinkUseCase deleteWorkshopLinkUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long linkId
+    )
+    {
+        await deleteWorkshopLinkUseCase.Execute(workshopId, linkId);
+
+        return NoContent();
+    }
+
+    [HttpPost("{workshopId:long}/breeds")]
+    public Task<WorkshopView> AddBreeds(
+        [FromServices] AddBreedsToWorkshopUseCase addBreedsToWorkshopUseCase,
+        [FromHeader(Name = DofusHeaders.GameVersionId), BindRequired] int gameVersionId,
+        [FromRoute] long workshopId,
+        [FromBody] List<long> breedIds
+    )
+    {
+        return addBreedsToWorkshopUseCase.Execute(workshopId, gameVersionId, breedIds);
+    }
+
+    [HttpDelete("{workshopId:long}/breeds/{breedId:long}")]
+    public async Task<IActionResult> RemoveBreed(
+        [FromServices] RemoveBreedFromWorkshopUseCase removeBreedFromWorkshopUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long breedId
+    )
+    {
+        await removeBreedFromWorkshopUseCase.Execute(workshopId, breedId);
+
+        return NoContent();
+    }
+
+    [HttpPost("{workshopId:long}/jobs")]
+    public Task<WorkshopView> AddJobs(
+        [FromServices] AddJobsToWorkshopUseCase addJobsToWorkshopUseCase,
+        [FromHeader(Name = DofusHeaders.GameVersionId), BindRequired] int gameVersionId,
+        [FromRoute] long workshopId,
+        [FromBody] List<long> jobIds
+    )
+    {
+        return addJobsToWorkshopUseCase.Execute(workshopId, gameVersionId, jobIds);
+    }
+
+    [HttpDelete("{workshopId:long}/jobs/{jobId:long}")]
+    public async Task<IActionResult> RemoveJob(
+        [FromServices] RemoveJobFromWorkshopUseCase removeJobFromWorkshopUseCase,
+        [FromRoute] long workshopId,
+        [FromRoute] long jobId
+    )
+    {
+        await removeJobFromWorkshopUseCase.Execute(workshopId, jobId);
+
+        return NoContent();
+    }
+
+    [HttpPost("{workshopId:long}/import")]
+    public async Task<IActionResult> Import(
+        [FromServices] ImportWorkshopUseCase importWorkshopUseCase,
+        [FromHeader(Name = DofusHeaders.GameVersionId), BindRequired] int gameVersionId,
+        [FromRoute] long workshopId,
+        ImportWorkshopRequest request
+    )
+    {
+        var workshop = await importWorkshopUseCase.Execute(new ImportWorkshopCommand(
+            workshopId,
+            gameVersionId,
+            request.Name,
+            request.BreedIds ?? [],
+            request.JobIds ?? [],
+            request.TagIds ?? [],
+            (request.Links ?? []).Select(link => new ImportWorkshopLink(link.Source, link.Url, link.Label)).ToList()));
+
+        return StatusCode(StatusCodes.Status201Created, workshop);
+    }
+
     public sealed record CreateWorkshopRequest(string? Name);
+
+    // Source : DOFUSBOOK ou CUSTOM.
+    public sealed record AddWorkshopLinkRequest(string? Source, string? Url);
+
+    public sealed record UpdateWorkshopLinkRequest(string? Url, string? Label);
+
+    public sealed record ImportWorkshopRequest(
+        string? Name,
+        List<long>? BreedIds,
+        List<long>? JobIds,
+        List<long>? TagIds,
+        List<ImportWorkshopLinkRequest>? Links);
+
+    public sealed record ImportWorkshopLinkRequest(string? Source, string? Url, string? Label);
 
     // Active et Pinned absents = inchangés ; le nom est toujours exigé.
     public sealed record UpdateWorkshopRequest(string? Name, bool? Active, bool? Pinned);

@@ -1,4 +1,4 @@
-import { clientCoreDofus, clientV3Dofus } from '@/services/axiosInstance';
+import { clientCoreDofus } from '@/services/axiosInstance';
 import type { WorkshopLinkSource } from '@/modules/Dofus/workshop/types/workshop.types';
 
 export const useFetchWorkshops = async () => {
@@ -36,5 +36,5 @@ export type ImportWorkshopBody = {
 }
 
 export const useImportWorkshop = async (workshopId: number, body: ImportWorkshopBody) => {
-  return await clientV3Dofus.post(`/dofus/workshops/${workshopId}/import`, body);
+  return await clientCoreDofus.post(`/dofus/workshops/${workshopId}/import`, body);
 }

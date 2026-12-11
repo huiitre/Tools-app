@@ -71,6 +71,14 @@ public static class DofusModule
         builder.Services.AddScoped<IWorkshopItemRepository, PostgresWorkshopItemRepository>();
         builder.Services.AddScoped<SearchCraftableItemsUseCase>();
         builder.Services.AddScoped<AddItemsToWorkshopUseCase>();
+        builder.Services.AddScoped<AddWorkshopLinkUseCase>();
+        builder.Services.AddScoped<UpdateWorkshopLinkUseCase>();
+        builder.Services.AddScoped<DeleteWorkshopLinkUseCase>();
+        builder.Services.AddScoped<AddBreedsToWorkshopUseCase>();
+        builder.Services.AddScoped<RemoveBreedFromWorkshopUseCase>();
+        builder.Services.AddScoped<AddJobsToWorkshopUseCase>();
+        builder.Services.AddScoped<RemoveJobFromWorkshopUseCase>();
+        builder.Services.AddScoped<ImportWorkshopUseCase>();
         builder.Services.AddScoped<DeleteWorkshopItemUseCase>();
         builder.Services.AddScoped<UpdateWorkshopItemQuantityUseCase>();
         builder.Services.AddScoped<CraftIngredientUseCase>();

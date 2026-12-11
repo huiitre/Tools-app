@@ -18,7 +18,7 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 | 3 | Catalogue | `GET /dofus/catalogue/search`, `/columns`, `/item/{itemId}/recipe` | livrée |
 | 4a | Ateliers + tags | `/dofus/workshops`, `/dofus/workshop/tags`, tags d'atelier | livrée |
 | 4b | Objets et ingrédients d'atelier | 7 routes | livrée |
-| 4c | Liens, classes, métiers d'atelier, import | 8 routes | à faire |
+| 4c | Liens, classes, métiers d'atelier, import | 8 routes | livrée |
 | 5 | Almanax, planificateur 6 h, notifications | 5 routes | à faire |
 | 6 | Prix HDV | `POST /dofus/item/prices`, `PUT /dofus/item/prices/batch` | à faire |
 | 7 | Synchronisation Dofus 3 et Retro | `POST /dofus/{gameVersionId}/sync` | à faire |
@@ -43,6 +43,16 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
   × la quantité obtenue du parent (sous-ingrédient) ; ignorée sur un ingrédient crafté.
 - Changer la quantité d'un objet : un ingrédient crafté garde la même proportion d'obtenu (division
   entière), un autre est ramené à son nouveau besoin s'il le dépasse.
+- Liens d'un atelier (`WorkshopLinks`) : 3 au plus. `DOFUSBOOK` : trois formats d'URL acceptés, libellé
+  déduit de l'URL (« Dofus Book » + code, identifiant ou slug). `CUSTOM` : http ou https avec un hôte,
+  l'URL (telle que saisie) sert de libellé. Modifier un lien change l'URL et le titre, enregistrés sans
+  les espaces autour, jamais la source.
+- Classes et métiers d'un atelier : ceux de sa version seulement, les autres sont ignorés. Une classe
+  prend la tête choisie pour l'atelier (`BreedSexes`).
+- Importer l'atelier d'un autre (tout atelier de la version est lisible, donc importable) : nouvel
+  atelier à moi avec ses objets à leur multiplicateur, dans le même ordre, ingrédients directs
+  seulement, rien d'obtenu ; plus les classes, métiers, tags (les miens de cette version) et liens
+  choisis. Tout ou rien.
 - Le front envoie la version choisie dans `X-Game-Version-Id` et le serveur dans
   `X-Game-Serve-Id` (orthographe d'origine conservée, voir `DofusHeaders`).
 
@@ -79,7 +89,7 @@ reprendre le type exact de chaque colonne.
 `monster_drop` (monstre → objet lâché), `monster` (`is_boss`), `monster_image`,
 `monster_subarea`, `subarea`, `area`. Les zones de l'aire « Expéditions » sont exclues.
 
-### Tables de l'étape 4a
+### Tables des ateliers (étape 4)
 
 | Table | Colonnes utiles |
 |---|---|
@@ -88,7 +98,9 @@ reprendre le type exact de chaque colonne.
 | `workshop_has_tag` | `workshop_id`, `tag_id` (clé primaire composée) |
 | `workshop_item` | `id`, `workshop_id`, `item_id`, `quantity` (`INTEGER`) |
 | `workshop_item_ingredient` | `id`, `workshop_item_id`, `item_id`, `parent_ingredient_id` (nullable), `quantity_obtained` |
-| `workshop_link`, `workshop_has_breed`, `workshop_has_job` | lus seulement (écritures à l'étape 4c) |
+| `workshop_link` | `id`, `workshop_id`, `source` (`DOFUSBOOK`, `CUSTOM`), `url`, `label`, `created_at` (heure locale sans fuseau, ordre d'affichage) |
+| `workshop_has_breed` | `workshop_id`, `breed_id`, `sex` (`MALE`, `FEMALE`) |
+| `workshop_has_job` | `workshop_id`, `job_id` |
 
 Toutes les tables filles sont en `ON DELETE CASCADE` sur l'atelier, `workshop_has_tag` aussi sur le tag.
 
@@ -119,6 +131,13 @@ Toutes les tables filles sont en `ON DELETE CASCADE` sur l'atelier, `workshop_ha
 | `POST` | `/dofus/workshops/{id}/items/{workshopItemId}/ingredients/{ingredientId}/craft` | USER Dofus, propriétaire |
 | `DELETE` | `/dofus/workshops/{id}/ingredients/{ingredientId}/crafted` | USER Dofus, propriétaire |
 | `PATCH` | `/dofus/workshops/{id}/ingredients/{ingredientId}/obtained/{quantity}` | USER Dofus, propriétaire |
+| `POST` | `/dofus/workshops/{id}/links` | USER Dofus, propriétaire |
+| `PUT`, `DELETE` | `/dofus/workshops/{id}/links/{linkId}` | USER Dofus, propriétaire |
+| `POST` | `/dofus/workshops/{id}/breeds` (corps : liste d'ids) | USER Dofus, propriétaire |
+| `DELETE` | `/dofus/workshops/{id}/breeds/{breedId}` | USER Dofus, propriétaire |
+| `POST` | `/dofus/workshops/{id}/jobs` (corps : liste d'ids) | USER Dofus, propriétaire |
+| `DELETE` | `/dofus/workshops/{id}/jobs/{jobId}` | USER Dofus, propriétaire |
+| `POST` | `/dofus/workshops/{id}/import` | USER Dofus |
 | `GET`, `POST` | `/dofus/workshop/tags` | USER Dofus |
 | `PATCH`, `DELETE` | `/dofus/workshop/tags/{tagId}` | USER Dofus, propriétaire |
 
@@ -167,4 +186,13 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   crafté `409` (Java : sous-ingrédients ajoutés en double), quantité obtenue négative `400` (Java
   l'enregistrait et le détail de l'atelier répondait ensuite 400), objet ou ingrédient hors de
   l'atelier `404` (Java : 500 ou 400). Quantités en `int` dans l'URL (colonnes `INTEGER`).
+- *11/12/2026* — Liens, classes, métiers et import : scénario rejoué sur deux ateliers jumeaux Java et
+  C# (formats Dofusbook, 16 URL personnalisées limites, 4e lien, modifications, classes et métiers
+  d'une autre version ou inconnus, import complet et refusé) : réponses et ateliers identiques après
+  chaque étape. Règles des liens dans le domaine (`WorkshopLinks`), écritures par `IWorkshopRepository`.
+- *11/12/2026* — Écarts voulus : lien, atelier ou atelier source introuvable `404` (Java : 400), nom
+  déjà pris à l'import `409` (Java : 400), source de lien absente ou URL Dofusbook absente `400`
+  (Java : 500). L'import est une seule transaction écrite directement par les dépôts (les use cases
+  ouvrent chacun la leur, non imbriquable) ; les objets copiés gardent l'ordre de l'atelier source
+  (Java : ordre aléatoire d'une `HashMap`).
 

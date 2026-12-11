@@ -1,0 +1,13 @@
+info:
+  name: Liens
+  type: folder
+  seq: 10
+
+request:
+  auth: inherit
+
+docs: |-
+  3 liens au plus par atelier : `DOFUSBOOK` (formats d-bk.net/fr/d/{code},
+  dofusbook.net/fr/equipement/{id}-{slug}/objets, dofusbook.net/fr/equipement/private/{id}-{slug}/objets ;
+  libellé déduit de l'URL) ou `CUSTOM` (http ou https, l'URL sert de libellé).
+  Atelier d'un autre ou inexistant : `404 WORKSHOP_NOT_FOUND` (Java : 400).
