@@ -37,7 +37,7 @@ flowchart LR
   Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>18 types"]
-  Sync["Sync<br/>89 types"]
+  Sync["Sync<br/>131 types"]
   Teams["Teams<br/>20 types"]
   Techniques["Techniques<br/>4 types"]
   TierList["TierList<br/>12 types"]
@@ -110,6 +110,7 @@ flowchart LR
   ServerData --> Security
   Settings --> Security
   Sync --> Common
+  Sync --> Game
   Sync --> Security
   Teams --> Common
   Teams --> Creatures

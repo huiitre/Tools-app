@@ -1,0 +1,21 @@
+info:
+  name: Synchroniser Dofus 3
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/3/sync"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Dans l'ordre : types d'objets, objets (et leurs images), almanax, recettes (supprimées puis
+  réécrites), réalignement des ateliers sur les recettes, zones, sous-zones, monstres (images,
+  sous-zones et drops remplacés), classes (têtes), métiers. Noms résolus dans `languages/fr.json`.
+  Boss : bit 2 de `m_flags` dans `monsters.json`.

@@ -1,0 +1,19 @@
+info:
+  name: Synchroniser Retro
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/1/sync"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Types d'objets et objets (`items.json`), recettes (`crafts.json`), puis réalignement des ateliers.
+  Une seule image vectorielle par objet, enregistrée pour les deux résolutions.

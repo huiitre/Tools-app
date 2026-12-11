@@ -1,8 +1,14 @@
+using Microsoft.Extensions.Options;
+using Tools.Api.Modules.Core.Common.Infrastructure;
 using Tools.Api.Modules.Dofus.Almanax.Application.Ports;
 using Tools.Api.Modules.Dofus.Almanax.Application.Services;
 using Tools.Api.Modules.Dofus.Almanax.Application.Usecases;
 using Tools.Api.Modules.Dofus.Almanax.Infrastructure;
 using Tools.Api.Modules.Dofus.Almanax.Infrastructure.Scheduling;
+using Tools.Api.Modules.Dofus.Sync.Application.Ports;
+using Tools.Api.Modules.Dofus.Sync.Application.Services;
+using Tools.Api.Modules.Dofus.Sync.Application.Usecases;
+using Tools.Api.Modules.Dofus.Sync.Infrastructure;
 using Tools.Api.Modules.Dofus.Breeds.Application.Ports;
 using Tools.Api.Modules.Dofus.Breeds.Application.Usecases;
 using Tools.Api.Modules.Dofus.Breeds.Infrastructure;
@@ -58,6 +64,21 @@ public static class DofusModule
         builder.Services.AddScoped<SearchCatalogueUseCase>();
         builder.Services.AddScoped<GetCatalogueColumnsUseCase>();
         builder.Services.AddScoped<GetCatalogueRecipeUseCase>();
+
+        // Synchronisation depuis les fichiers de l'extracteur publiés sur le CDN (gros fichiers : 120 s).
+        builder.Services.AddHttpClient<DofusAssetsReader>((services, client) =>
+        {
+            var appOptions = services.GetRequiredService<IOptions<AppOptions>>().Value;
+            client.BaseAddress = new Uri($"{appOptions.AssetsBaseUrl.TrimEnd('/')}/tools_dofus/");
+            client.Timeout = TimeSpan.FromSeconds(120);
+        }).RemoveAllLoggers(); // ~10 000 vérifications d'images par synchro : pas une ligne de log par requête
+        builder.Services.AddScoped<IDofus3SyncDataProvider, Dofus3AssetsSyncDataProvider>();
+        builder.Services.AddScoped<IRetroSyncDataProvider, RetroAssetsSyncDataProvider>();
+        builder.Services.AddScoped<IDofusImageChecker, CdnDofusImageChecker>();
+        builder.Services.AddScoped<IDofusSyncRepository, PostgresDofusSyncRepository>();
+        builder.Services.AddScoped<DofusCatalogueSync>();
+        builder.Services.AddScoped<WorkshopRecipeAligner>();
+        builder.Services.AddScoped<SyncDofusDataUseCase>();
 
         // Almanax : calendrier, abonnements et notification quotidienne des abonnés.
         builder.Services.AddScoped<IAlmanaxReader, PostgresAlmanaxReader>();

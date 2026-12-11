@@ -7,8 +7,8 @@ servie par Java.
 
 ## État de la migration
 
-Pendant toute la migration, la synchronisation Java continue d'alimenter `tools_dofus` et le C#
-lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au lieu de
+Jusqu'à l'étape 7, la synchronisation Java alimentait `tools_dofus` et le C# lisait les mêmes
+tables ; depuis, les deux synchros existent (même résultat), celle de Java part à l'étape 8. Le front bascule à chaque étape (`clientCoreDofus` au lieu de
 `clientV3Dofus`) ; le code Java n'est supprimé qu'à l'étape 8.
 
 | # | Étape | Routes | État |
@@ -21,7 +21,7 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 | 4c | Liens, classes, métiers d'atelier, import | 8 routes | livrée |
 | 5 | Almanax, planificateur 6 h, notifications | 5 routes | livrée |
 | 6 | Prix HDV | `POST /dofus/item/prices`, `PUT /dofus/item/prices/batch` | livrée |
-| 7 | Synchronisation Dofus 3 et Retro | `POST /dofus/{gameVersionId}/sync` | à faire |
+| 7 | Synchronisation Dofus 3 et Retro | `POST /dofus/{gameVersionId}/sync` | livrée |
 | 8 | Suppression du code Java, du Bruno v3, de `clientV3Dofus` et de la route interne `/internal/notifications` | | à faire |
 
 ## Règles métier
@@ -58,6 +58,12 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
   mois seul) ; à égalité, l'almanax qui a le moins de motifs, puis le premier de la table. Calendrier
   d'aujourd'hui (date UTC) à dans deux ans inclus, offrandes en objets Dofus 3. Les balises
   `{{monsterRace,N::Nom}}` de la description deviennent `<b>Nom</b>`.
+- Synchronisation (`Sync/`) : recharge une version depuis les fichiers de l'extracteur. Rien n'est
+  supprimé, sauf les recettes de la version (réécrites), les images et liens des monstres (remplacés)
+  et les ingrédients d'atelier sortis de leur recette. Un nom vide venu du jeu ne remplace pas celui
+  de la base ; un objet d'un type inconnu est ignoré (signalé), une sous-zone d'une zone inconnue
+  aussi (sans trace). Ateliers : chaque niveau existant est réaligné sur la recette actuelle (ajouts à
+  0 obtenu, retraits), sans créer de niveau. Une image n'est enregistrée que si son fichier existe.
 - Abonnement à un almanax : un par utilisateur et par almanax. Chaque jour à 6 h UTC, les abonnés de
   l'almanax du jour reçoivent une notification « Almanax - <nom> » (type INFO, corps : la description).
 - Prix HDV : un prix par objet, serveur et utilisateur (le dernier envoyé remplace le précédent),
@@ -146,6 +152,7 @@ Toutes les tables filles sont en `ON DELETE CASCADE` sur l'atelier, `workshop_ha
 | `POST` | `/dofus/almanax/subscriptions` (corps : `almanaxId`, `date`) | USER Dofus |
 | `DELETE` | `/dofus/almanax/subscriptions/{almanaxId}` | USER Dofus |
 | `POST` | `/dofus/almanax/subscriptions/admin/sync` | ADMIN Dofus |
+| `POST` | `/dofus/{gameVersionId}/sync` | TECH Dofus |
 
 | `GET` | `/dofus/catalogue/search?q=&page=&pageSize=&sort=&dir=` | READ_ONLY Dofus |
 | `GET` | `/dofus/catalogue/columns` | READ_ONLY global |
@@ -247,4 +254,16 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   serveur inconnu `404`/`400` sans rien enregistrer (Java : 500).
 - *11/12/2026* — Adresse du compte de capture en constante (`PriceSources`) et non en configuration :
   côté Java elle n'était surchargée dans aucun environnement.
-
+- *11/12/2026* — Synchronisation : fichiers lus en HTTP sur le CDN des assets (`tools_dofus/`), comme
+  Palworld et Temtem, et non sur le disque ; présence des images vérifiée par `HEAD` (16 à la fois,
+  3 essais), ~5 s pour toute la synchro Dofus 3 sur le CDN. Tout est lu avant d'écrire, puis une seule
+  transaction (Java aussi). Le rapport `{subject, body}` garde le texte de Java mais donne toujours le
+  détail dans le corps : Java l'écrivait au-delà de 100 lignes dans un fichier du conteneur que rien ne
+  lisait, et aucun mail n'était envoyé.
+- *11/12/2026* — Synchronisation comparée à Java sur la base de dev perturbée (types, objets, almanax,
+  recettes, ateliers, zones, monstres, classes, métiers modifiés ou supprimés), les deux lisant le même
+  miroir local des fichiers : base obtenue identique (identifiants et séquences compris) et rapports
+  identiques, Dofus 3 et Retro, en première et en seconde passe. Écart voulu : version inconnue `404`
+  (Java : 400).
+- *11/12/2026* — Comme Java, aucun garde-fou contre un fichier vide : un `recipes.json` vide
+  effacerait les recettes de la version et, au réalignement, les ingrédients d'atelier.
