@@ -1,4 +1,4 @@
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '@/modules/Auth/auth.store';
 import { ApiException } from './ApiException';
 
@@ -39,13 +39,19 @@ const clientInit = axios.create({
 const clientV1 = createClient('v1');
 const clientV2 = createClient('v2');
 const clientV3 = createClient('v3');
-const clientV3Dofus = createClient('v3');
 
 //* API Core : identité, profil et — à terme — notifications et realtime.
 //*
 //* Le front ne connaît qu'une adresse : ni le langage, ni la version, ni la machine qui la
 //* sert. Un changement d'implémentation côté Core ne se voit pas ici.
 const clientCore = axios.create({
+  baseURL: CORE_BASE_URL,
+  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
+});
+
+//* API Core pour le module Dofus, avec les en-têtes de version et de serveur (voir plus bas).
+const clientCoreDofus = axios.create({
   baseURL: CORE_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
@@ -226,8 +232,8 @@ const attachInterceptors = (client: AxiosInstance) => {
 attachInterceptors(clientV1);
 attachInterceptors(clientV2);
 attachInterceptors(clientV3);
-attachInterceptors(clientV3Dofus);
 attachInterceptors(clientCore);
+attachInterceptors(clientCoreDofus);
 
 /* ======================
    INTERCEPTOR DOFUS
@@ -235,7 +241,7 @@ attachInterceptors(clientCore);
 
 import { useDofusStore } from '@/modules/Dofus/dofus.store';
 
-clientV3Dofus.interceptors.request.use((config) => {
+const addDofusHeaders = (config: InternalAxiosRequestConfig) => {
   const dofus = useDofusStore();
 
   if (dofus.currentGameVersionId !== null) {
@@ -245,6 +251,8 @@ clientV3Dofus.interceptors.request.use((config) => {
   }
 
   return config;
-});
+};
 
-export { clientV1, clientV2, clientV3, clientInit, clientV3Dofus, clientCore };
+clientCoreDofus.interceptors.request.use(addDofusHeaders);
+
+export { clientV1, clientV2, clientV3, clientInit, clientCore, clientCoreDofus };

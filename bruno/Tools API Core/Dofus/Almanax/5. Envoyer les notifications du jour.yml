@@ -1,0 +1,19 @@
+info:
+  name: Envoyer les notifications du jour
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/almanax/subscriptions/admin/sync"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lance tout de suite la passe de 6 h : notifie les abonnés de l'almanax du jour. `204`. ADMIN du module
+  Dofus (côté Java, la route était ouverte à tout compte connecté).

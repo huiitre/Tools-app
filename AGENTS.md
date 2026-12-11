@@ -7,7 +7,7 @@ Depuis le renommage du 17/08/2026 :
 | dossier | ce que c'est |
 |---|---|
 | `api/` | **l'API** — ASP.NET Core (C#). Plateforme transverse (auth, administration, notifications, realtime) et, au fur et à mesure, les modules métier. C'est ici qu'on écrit tout ce qui est nouveau. |
-| `api-java/` | l'API Spring Boot d'origine, figée et vidée module par module. Elle sert encore Dofus et Health (Feedback vit déjà dans `api/Modules/Core/Feedback/`). Elite Dangerous en a été retiré le 24/08/2026, Riot le 29/08/2026, Todolist et Palworld le 29/11/2026 ; leurs modules vivent désormais dans `api/`, où Temtem est né directement le 30/08/2026 sans jamais passer par elle (voir `api/docs/TEMTEM.md`). |
+| `api-java/` | l'API Spring Boot d'origine, figée et vidée module par module. Elle ne sert plus que Health (Feedback vit déjà dans `api/Modules/Core/Feedback/`). Elite Dangerous en a été retiré le 24/08/2026, Riot le 29/08/2026, Todolist et Palworld le 29/11/2026, Dofus le 11/12/2026 ; leurs modules vivent désormais dans `api/`, où Temtem est né directement le 30/08/2026 sans jamais passer par elle (voir `api/docs/TEMTEM.md`). |
 
 Le nommage est le même partout — dossier, image Docker et conteneur — pour qu'un nom lu quelque
 part désigne toujours la même chose :
@@ -17,7 +17,7 @@ part désigne toujours la même chose :
 | C# | `api/` | `registry.huiitre.fr/tools/tools-app/api` | `tools_api` | `tools_api_qa` |
 | Java | `api-java/` | `registry.huiitre.fr/tools/tools-app/api-java` | `tools_api_java` | `tools_api_java_qa` |
 
-L'API Java joint l'API C# par `TOOLS_API_HOST` (route interne `/internal/notifications`).
+L'API Java n'appelle plus l'API C# depuis le 11/12/2026 (sa dernière route interne utilisée, `/internal/notifications`, servait l'almanax Dofus).
 
 Aucune URL publique n'a changé : `api-java/` garde son `context-path=/api/v3`, `api/` reste servie
 sous `/api/core`. La cible et le mécanisme de bascule sont décrits dans `api/docs/ARCHITECTURE.md`

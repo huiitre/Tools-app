@@ -1,0 +1,12 @@
+info:
+  name: Objets
+  type: folder
+  seq: 9
+
+request:
+  auth: inherit
+
+docs: |-
+  Objets d'un atelier et leurs ingrédients. Atelier d'un autre ou inexistant :
+  `404 WORKSHOP_NOT_FOUND` (Java : 400). Ingrédient hors de l'atelier :
+  `404 WORKSHOP_INGREDIENT_NOT_FOUND` (Java : 400).

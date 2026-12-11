@@ -1,8 +1,8 @@
-import { clientV3Dofus } from "@/services/axiosInstance"
+import { clientCoreDofus } from "@/services/axiosInstance"
 import { ItemLight, ItemType } from "../types/item.types"
 
 export const useFetchItemPrices = async (itemIds: number[]) => {
-  return clientV3Dofus.post("/dofus/item/prices", { itemIds })
+  return clientCoreDofus.post("/dofus/item/prices", { itemIds })
 }
 
 //* `capture` : prix moyens du serveur capturés automatiquement (sniffer HDV), enregistrés par l'API
@@ -11,17 +11,17 @@ export const useMutationItemPrices = async(
   items: { itemId: number; price: number }[],
   options: { source?: 'capture' } = {},
 ) => {
-  return clientV3Dofus.put("/dofus/item/prices/batch", items, {
+  return clientCoreDofus.put("/dofus/item/prices/batch", items, {
     params: options.source ? { source: options.source } : undefined,
   })
 }
 
 export const useFetchItemsByAssetIds = async (assetIds: number[]) => {
-  return clientV3Dofus.get<ItemLight[]>("/dofus/item/metadata/batch", {
+  return clientCoreDofus.get<ItemLight[]>("/dofus/item/metadata/batch", {
     params: { assetIds: assetIds.join(',') }
   })
 }
 
 export const useFetchItemTypes = async () => {
-  return clientV3Dofus.get<ItemType[]>("/dofus/item-types")
+  return clientCoreDofus.get<ItemType[]>("/dofus/item-types")
 }

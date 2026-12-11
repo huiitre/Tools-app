@@ -1,0 +1,20 @@
+info:
+  name: Colonnes
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/catalogue/columns"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Colonnes du tableau du catalogue (clé, libellé, visibilité, tri, tailles en pixels).
+
+  Rôle : READ_ONLY global, sans droit sur le module Dofus.

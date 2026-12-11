@@ -87,7 +87,7 @@ def simplify(params: str) -> list[str]:
 
 def scan() -> dict:
     types = {}
-    for file in SRC.rglob("*.cs"):
+    for file in sorted(SRC.rglob("*.cs")):
         if any(p in file.parts for p in ("bin", "obj")):
             continue
         text = file.read_text(encoding="utf8", errors="ignore")
@@ -232,15 +232,15 @@ BOX_W, BOX_H, GAP_Y, COL_W, COL_GAP, HEADER, LEGEND_H = 200, 40, 30, 240, 200, 4
 def layout(members: dict) -> dict:
     """Positions calculées par Graphviz (dot), en pixels, origine en haut à gauche."""
     edges = []
-    for name, info in members.items():
-        for target in set(info["deps"] + info["uses"]):
+    for name, info in sorted(members.items()):
+        for target in sorted(set(info["deps"] + info["uses"])):
             if target in members and target != name:
                 edges.append(f'  "{name}" -> "{target}";')
         # L'implémentation est inversée pour le seul calcul des rangs : elle pointe de
         # l'adaptateur vers le port, ce qui rangeait l'infrastructure à gauche, au niveau des use
         # cases. En l'inversant, l'adaptateur se place après le port qu'il réalise. La flèche
         # affichée, elle, garde son sens.
-        for target in set(info["implements"]):
+        for target in sorted(set(info["implements"])):
             if target in members and target != name:
                 edges.append(f'  "{target}" -> "{name}" [style=invis];')
 

@@ -25,19 +25,17 @@ if [[ $# -gt 1 ]] || [[ -n "${TARGET}" && ! "${TARGET}" =~ ^[0-9]+\.[0-9]+\.[0-9
     exit 1
 fi
 
-if [[ ! -f "${ENV_FILE}" ]]; then
-    echo ".env introuvable : impossible de lire les identifiants de la base locale." >&2
-    exit 1
+# .env est facultatif : les identifiants peuvent déjà être exportés par le shell.
+if [[ -f "${ENV_FILE}" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "${ENV_FILE}"
+    set +a
 fi
 
-set -a
-# shellcheck disable=SC1090
-source "${ENV_FILE}"
-set +a
-
-: "${DB_NAME:?DB_NAME manquant dans .env}"
-: "${DB_USERNAME:?DB_USERNAME manquant dans .env}"
-: "${DB_PASSWORD:?DB_PASSWORD manquant dans .env}"
+: "${DB_NAME:?DB_NAME manquant — exporte-le dans ton shell ou renseigne-le dans .env}"
+: "${DB_USERNAME:?DB_USERNAME manquant — exporte-le dans ton shell ou renseigne-le dans .env}"
+: "${DB_PASSWORD:?DB_PASSWORD manquant — exporte-le dans ton shell ou renseigne-le dans .env}"
 
 if ! docker inspect "${CONTAINER}" >/dev/null 2>&1; then
     echo "Conteneur ${CONTAINER} introuvable. Lance d'abord : npm run db:up" >&2

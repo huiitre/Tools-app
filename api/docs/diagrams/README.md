@@ -11,6 +11,10 @@ en `ContinueOnError` : Python ou Graphviz manquants ne doivent jamais casser une
 script pose un verrou, car une compilation qui construit aussi les tests déclenche la cible deux
 fois en parallèle.
 
+Le script trie tout ce qu'il lit (fichiers, types, flèches) : Graphviz place les boîtes selon
+l'ordre où il les reçoit, et l'ordre de lecture du disque change d'un clone à l'autre. Sans ce
+tri, chaque compilation déplaçait les boîtes de dizaines de `.drawio` sans changement de code.
+
 À la main si besoin : `npm run api:diagrams`.
 
 ```

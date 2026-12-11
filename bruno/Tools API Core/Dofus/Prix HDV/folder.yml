@@ -1,0 +1,11 @@
+info:
+  name: Prix HDV
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit
+
+docs: |-
+  Prix des objets à l'hôtel de vente, par serveur (`X-Game-Serve-Id`, obligatoire, sinon `400`).
+  Un prix par objet, serveur et utilisateur : le dernier envoyé remplace le précédent.

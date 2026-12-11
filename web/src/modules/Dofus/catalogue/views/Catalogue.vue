@@ -5,9 +5,11 @@ import CatalogueHeader from '@/modules/Dofus/catalogue/components/CatalogueHeade
 import CatalogueRow from '@/modules/Dofus/catalogue/components/CatalogueRow.vue'
 import { useFetchColumns } from '@/modules/Dofus/catalogue/fetch/catalogue.fetch'
 import { useCatalogueStore } from '@/modules/Dofus/catalogue/catalogue.store'
+import { useDofusStore } from '@/modules/Dofus/dofus.store'
 import toast from '@/services/toast'
 
 const catalogueStore = useCatalogueStore()
+const dofusStore = useDofusStore()
 
 const maxDepth = 6
 
@@ -35,6 +37,30 @@ watch(
   () => {
     if (catalogueStore.q === null ||catalogueStore.q.length === 0) return;
     catalogueStore.search()
+  },
+)
+
+//* Changement de jeu : la recherche est relancée dès que le serveur du nouveau jeu est choisi,
+//* car c'est le serveur envoyé à l'API qui désigne le jeu.
+let gameChanged = false
+
+watch(
+  () => dofusStore.currentGameVersionId,
+  (newId, oldId) => {
+    if (oldId !== null && newId !== oldId) gameChanged = true
+  },
+)
+
+watch(
+  () => dofusStore.currentGameServer,
+  (server) => {
+    if (!gameChanged || server === null) return
+    gameChanged = false
+
+    if (catalogueStore.q === null || catalogueStore.q.length === 0) return
+    //* Retour en page 1 : le watch ci-dessus relance alors la recherche.
+    if (catalogueStore.page !== 1) catalogueStore.setPage(1)
+    else catalogueStore.search()
   },
 )
 </script>

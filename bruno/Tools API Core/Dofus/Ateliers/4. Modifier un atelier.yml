@@ -1,0 +1,32 @@
+info:
+  name: Modifier un atelier
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}/dofus/workshops/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Panoplie Bouftou",
+        "active": true,
+        "pinned": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Renomme, archive (`active`) ou épingle (`pinned`) ; rend l'atelier complet.
+  `name` est toujours exigé ; `active` et `pinned` absents restent inchangés.
+
+  `409 WORKSHOP_NAME_TAKEN` si un autre atelier de la version porte ce nom.

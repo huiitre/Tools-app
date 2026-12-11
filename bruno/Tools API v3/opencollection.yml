@@ -21,31 +21,9 @@ request:
   variables:
     - name: weightlogId
       value: ""
-    - name: gameVersionId
-      value: ""
     - name: baseId
       value: ""
     - name: instanceId
-      value: ""
-    - name: itemId
-      value: ""
-    - name: workshopTagId
-      value: ""
-    - name: breedId
-      value: ""
-    - name: jobId
-      value: ""
-    - name: workshopId
-      value: ""
-    - name: workshopItemId
-      value: ""
-    - name: workshopItemIngredientId
-      value: ""
-    - name: quantity
-      value: ""
-    - name: quantityObtained
-      value: ""
-    - name: linkId
       value: ""
   scripts:
     - type: before-request

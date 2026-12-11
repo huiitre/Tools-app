@@ -84,12 +84,11 @@ utilisateur (même use case, jugé sur son rôle) : **TECH** pour les cinq premi
 | `tools_gameserver_extractor/update_gameservers.sh` | `core.gameservers:sync` |
 | `tools_dofus_extractor/update_data_doduda.sh` | `core.notifications:publish` |
 | `tools_dofus_retro_extractor/update_data_retro.sh` | `core.notifications:publish` |
-| API Java (`ApiCoreNotificationHttpAdapter`, en-tête à renommer) | `core.notifications:publish` |
 
 Migrer un script = créer sa clé dans l'admin, la poser dans son `.env`, remplacer l'en-tête
 `X-Internal-Token: $internal_api_token` par `X-Api-Key: …`, puis vérifier que `last_used_at` de
-la clé avance et que plus aucun `LEGACY_USED` ne vient de lui. Les synchros Dofus et Palworld, encore
-servies par l'API Java, gardent leur compte TECH : hors de ce module.
+la clé avance et que plus aucun `LEGACY_USED` ne vient de lui. Les synchros Dofus et Palworld (API C#)
+sont appelées avec un compte TECH : hors de ce module.
 
 ## Règles métier
 

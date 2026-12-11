@@ -1,0 +1,37 @@
+info:
+  name: Prix d'objets
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/item/prices"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "itemIds": [20393, 20394, 20874]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Prix d'une liste d'objets (`id` des objets, pas `asset_id`) sur le serveur de `X-Game-Serve-Id`.
+  Liste absente ou vide : `[]` ; objet inconnu : ignoré. 0 = prix inconnu.
+
+  - `userPrice` : mon prix ; `communityAveragePrice` : moyenne des prix des 90 derniers jours (à défaut
+    le plus récent) ; `lastUpdatedPrice` : dernier prix envoyé, tous utilisateurs confondus.
+  - `craft*` : coût de la recette avec les mêmes prix (ingrédients craftés sur deux niveaux),
+    0 pour un objet sans recette ; `craftCalculatedPrice` = `craftLastPrice`.
+  - `parentItemIds` : objets dont il est ingrédient (`null` si aucun).
+  - `*CreatedAt` : date du prix correspondant, en UTC.
+
+  Rôle : READ_ONLY Dofus.

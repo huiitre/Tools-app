@@ -20,49 +20,49 @@
           <mxGeometry x="600" y="0" width="140" height="30" as="geometry" />
         </mxCell>
         <mxCell id="CreateVpnPeerRequest" value="CreateVpnPeerRequest" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="378" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="468" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="CreateVpnPeerUseCase" value="CreateVpnPeerUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="486" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="450" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="DeleteVpnPeerUseCase" value="DeleteVpnPeerUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="558" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="522" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="GetVpnPeerConfigUseCase" value="GetVpnPeerConfigUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="414" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="594" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IVpnGateway" value="IVpnGateway" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="450" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="558" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="InMemoryVpnGateway" value="InMemoryVpnGateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="414" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="522" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListVpnPeersUseCase" value="ListVpnPeersUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="342" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="666" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="PeerChecksDto" value="PeerChecksDto" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="90" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="378" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="VpnController" value="VpnController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="450" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="576" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="VpnModule" value="VpnModule" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="522" width="200" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="VpnPeerDto" value="VpnPeerDto" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="0" y="90" width="200" height="40" as="geometry" />
         </mxCell>
+        <mxCell id="VpnPeerDto" value="VpnPeerDto" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="0" y="378" width="200" height="40" as="geometry" />
+        </mxCell>
         <mxCell id="WgApiError" value="WgApiError" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="234" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="306" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="WgApiPeerDetail" value="WgApiPeerDetail" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="306" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="234" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="WgApiPeersResponse" value="WgApiPeersResponse" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="0" y="162" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="WireGuardVpnGateway" value="WireGuardVpnGateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="486" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="594" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CreateVpnPeerUseCase" target="IVpnGateway">
           <mxGeometry relative="1" as="geometry" />

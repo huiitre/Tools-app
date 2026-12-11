@@ -1,0 +1,29 @@
+info:
+  name: Ajouter des objets
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/workshops/1/items"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [24168, 24166]
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Ajoute les objets à 1 exemplaire avec les ingrédients directs de leur recette ; `201` avec les
+  seuls objets ajoutés (avec zones de farm). Un objet déjà dans l'atelier, ou en double dans la
+  liste, n'est ajouté qu'une fois.
+
+  `400 WORKSHOP_ITEMS_INVALID` : un objet n'existe pas dans la version (Java : 500).

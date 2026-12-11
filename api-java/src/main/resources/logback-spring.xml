@@ -77,16 +77,6 @@
 		</encoder>
 	</appender>
 
-	<!-- Dofus -->
-	<appender name="DOFUS_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-			<fileNamePattern>${LOG_PATH}/tools_dofus/%d{dd-MM-yyyy}.log</fileNamePattern>
-		</rollingPolicy>
-		<encoder>
-			<pattern>${FILE_LOG_PATTERN}</pattern>
-		</encoder>
-	</appender>
-
 	<!-- Todolist -->
 	<appender name="TODOLIST_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
 		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
@@ -141,12 +131,6 @@
 	<logger name="fr.huiitre.tools.core" level="DEBUG" additivity="false">
 		<appender-ref ref="CONSOLE" />
 		<appender-ref ref="CORE_FILE" />
-	</logger>
-
-	<!-- Dofus -->
-	<logger name="fr.huiitre.tools.dofus" level="DEBUG" additivity="false">
-		<appender-ref ref="CONSOLE" />
-		<appender-ref ref="DOFUS_FILE" />
 	</logger>
 
 	<!-- Todolist -->

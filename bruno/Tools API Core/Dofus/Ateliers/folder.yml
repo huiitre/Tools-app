@@ -1,0 +1,13 @@
+info:
+  name: Ateliers
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
+
+docs: |-
+  Ateliers de l'utilisateur, par version du jeu (`X-Game-Version-Id`). Rôle : USER Dofus.
+
+  Un atelier ou un tag d'un autre utilisateur, ou inexistant : `404 WORKSHOP_NOT_FOUND` /
+  `404 WORKSHOP_TAG_NOT_FOUND` (l'API Java répondait 400). Nom déjà pris : `409` (Java : 400).

@@ -1,0 +1,32 @@
+info:
+  name: S'abonner
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{apiUrl}}/dofus/almanax/subscriptions"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "almanaxId": 89,
+        "date": "2026-12-11"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  `201` sans corps. USER Dofus.
+
+  - `404 ALMANAX_NOT_FOUND` : almanax inconnu ou absent (Java : 500).
+  - `400 ALMANAX_DATE_REQUIRED` : date absente (Java : 500).
+  - `409 ALMANAX_ALREADY_SUBSCRIBED` : déjà abonné (Java : 400).

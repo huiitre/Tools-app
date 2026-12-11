@@ -1,0 +1,17 @@
+info:
+  name: Health
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit
+
+docs: |-
+  Pesées de l'appelant. Même contrat que l'ancienne route `/api/v3/weight-logs`, sauf qu'une
+  pesée introuvable renvoie `404` et non `400`, et que `logDate` est renvoyée avec son décalage
+  (`+00:00`). Une `logDate` envoyée sans fuseau est lue dans le fuseau du serveur.
+
+  Une pesée d'un autre utilisateur est introuvable : `404 WEIGHT_LOG_NOT_FOUND`, jamais `403`.
+
+  **Rôle minimum : USER dans le module Health.** Le propriétaire n'est jamais un paramètre : il
+  vient de l'appelant validé.

@@ -1,0 +1,22 @@
+info:
+  name: Quantite obtenue
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}/dofus/workshops/1/ingredients/1/obtained/5"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Quantité obtenue d'une ressource, plafonnée à la recette × les crafts du parent ; `200` sans
+  corps. Sans effet sur un ingrédient crafté.
+
+  `400 WORKSHOP_QUANTITY_INVALID` : quantité négative (Java l'enregistrait, et l'atelier ne
+  s'ouvrait plus).

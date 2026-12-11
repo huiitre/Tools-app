@@ -11,8 +11,8 @@ import type { CaptureItemOffers, CapturePriceList } from '@/modules/Dofus/captur
 //* pour Dofus 3. Les envois partent en tâche de fond dès la connexion au compte, la page HDV
 //* sniffer n'est qu'un journal de ce qui a été reçu.
 //*
-//* Les prix sont rangés sous le jeu et le serveur sélectionnés dans le header (intercepteur de
-//* clientV3Dofus). Seule garde : un prix Dofus 3 n'est jamais enregistré quand le sélecteur est
+//* Les prix sont rangés sous le jeu et le serveur sélectionnés dans le header (intercepteur Dofus de
+//* clientCoreDofus). Seule garde : un prix Dofus 3 n'est jamais enregistré quand le sélecteur est
 //* sur Retro, ni l'inverse.
 
 export type PriceSource = 'retro' | 'dofus3';

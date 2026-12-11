@@ -1,0 +1,37 @@
+info:
+  name: Enregistrer des prix
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/dofus/item/prices/batch"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        { "itemId": 20393, "price": 1500 },
+        { "itemId": 20394, "price": 2300 }
+      ]
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Enregistre des prix dans l'ordre reçu (un objet envoyé deux fois garde le dernier), partie décimale
+  tronquée. `200` sans corps. Rôle : USER Dofus.
+
+  `?source=capture` : prix capturés par le sniffer, enregistrés au nom du compte de capture pour ne
+  jamais écraser un prix saisi à la main. Sans `source` (ou `manual`) : au nom de l'appelant.
+
+  - `400 PRICE_SOURCE_INVALID` : `source` inconnue.
+  - `400 ITEM_PRICE_INVALID` : prix sans `itemId` ou sans `price` (Java : 500).
+  - `400 GAME_SERVER_NOT_FOUND` : serveur inconnu (Java : 500).
+  - `404 ITEM_NOT_FOUND` : un objet inconnu, rien n'est enregistré (Java : 500).

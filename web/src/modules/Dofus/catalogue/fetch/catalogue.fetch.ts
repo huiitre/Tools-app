@@ -1,12 +1,12 @@
 import { CatalogueSearch } from '@/modules/Dofus/catalogue/types/catalogue.types'
-import { clientV3Dofus } from '@/services/axiosInstance'
+import { clientCoreDofus } from '@/services/axiosInstance'
 
 export const useFetchColumns = async () => {
-  return await clientV3Dofus.get('/dofus/catalogue/columns')
+  return await clientCoreDofus.get('/dofus/catalogue/columns')
 }
 
 export const useFetchSearch = async(data: CatalogueSearch) => {
-  return await clientV3Dofus.get('/dofus/catalogue/search', {
+  return await clientCoreDofus.get('/dofus/catalogue/search', {
     params: {
       q: data.q,
       page: data.page,
@@ -18,5 +18,5 @@ export const useFetchSearch = async(data: CatalogueSearch) => {
 }
 
 export const useFetchRecipeByItemId = async(itemId: number) => {
-  return await clientV3Dofus.get(`/dofus/catalogue/item/${itemId}/recipe`)
+  return await clientCoreDofus.get(`/dofus/catalogue/item/${itemId}/recipe`)
 }

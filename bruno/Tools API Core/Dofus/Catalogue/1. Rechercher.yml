@@ -1,0 +1,28 @@
+info:
+  name: Rechercher
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/catalogue/search?q=bouftou&page=1&pageSize=20&sort=level&dir=DESC"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Une page d'objets de la version du serveur, avec images et zones de farm.
+
+  - `q` : nom contenant le texte (casse ignorée), ou `id` / `asset_id` exact ; vide = tout.
+  - `page` (≥ 1, défaut 1), `pageSize` (1 à 100, défaut 20 ; au-delà de 100 : 100).
+  - `sort` : `id`, `asset_id`, `type`, `name`, `level` ; autre valeur : tri par `id`.
+  - `dir` : `ASC` (défaut) ou `DESC`, en majuscules ; autre valeur : `400 SORT_DIRECTION_INVALID`.
+
+  Réponse : `columns`, `items`, `page`, `pageSize`, `total`, `previousPage`, `nextPage`,
+  `lastPage` (null sur la première, la dernière page ou au-delà).
+
+  Rôle : READ_ONLY Dofus.

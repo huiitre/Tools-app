@@ -42,55 +42,20 @@ Grouper des entités en une requête (éviter N+1) :
 Gestion des erreurs JSON (enum invalide, etc.) :
   ApiSecurityExceptionHandler.handleNotReadable → message clair avec valeurs acceptées
 
-4. Module Dofus — Workshop
+4. Module Dofus — MIGRÉ sur l'API C# (2026-12-11)
 
-Agrégat racine : Workshop (id, name, active, pinned, links)
-Entités enfant : WorkshopItem, WorkshopItemIngredient, WorkshopTag, WorkshopLink
+  Le module entier (ateliers, catalogue, almanax, prix HDV, synchronisation Dofus 3 et Retro) vit
+  désormais dans `api/Modules/Dofus/` (voir son `README.md`), routes identiques sous `/api/core`, et le
+  front l'appelle par `clientCoreDofus`. Supprimés ici : `modules/dofus/**`, `config/dofus/**`, leurs
+  tests, et ce qui ne servait qu'à lui : `core/filesystem`, `core/mail` (`MailSenderService`, jamais
+  appelé), `core/report`, `core/notification` (dernier appelant Java de `/internal/notifications`),
+  `config/mail`, la dépendance `spring-boot-starter-mail`, les propriétés `tools.core.*`,
+  `spring.mail.*`, `mail.*`, `report.dir`, `tools.assets.base-path`, `app.assets.base-url`,
+  `tools.dofus.*` des trois profils, l'appender de logs Dofus et le dossier Bruno `Tools API v3/Dofus/`.
+  `ModuleCode.DOFUS` reste dans l'enum, comme les modules déjà migrés. Les scripts du NAS
+  (`update_data_doduda.sh`, `update_data_retro.sh`) doivent appeler `/api/core/dofus/{id}/sync`.
 
-Table BDD cibles : tools_dofus.workshop, tools_dofus.workshop_item,
-  tools_dofus.workshop_item_ingredient, tools_dofus.workshop_tag,
-  tools_dofus.workshop_has_tag, tools_dofus.workshop_link
-
-Arbre des ingrédients : copié depuis les recettes à l'ajout d'un objet (ingrédients directs seulement) ;
-les sous-ingrédients n'existent que si l'utilisateur crafte un ingrédient (CraftIngredientUseCase). Seule
-la progression (`quantity_obtained`) est stockée : quantités requises et totaux du résumé sont recalculés
-à chaque lecture depuis les recettes actuelles.
-
-Réalignement après synchro (13-14/11/2026) : `AlignWorkshopsWithRecipesUseCase` (module sync), appelé par
-les synchros Dofus 3 et Retro juste après les recettes, dans la même transaction. Sur chaque niveau existant
-(ingrédients directs d'un objet, ingrédients d'un ingrédient crafté) : ingrédient absent de la recette
-supprimé avec ses sous-ingrédients (cascade), ingrédient manquant ajouté à 0 obtenu sans créer de
-sous-niveau, ingrédients conservés intouchés. Port dédié `WorkshopRecipeAlignmentRepository` (tous
-utilisateurs, contrairement à WorkshopRepository). Section « Ateliers » du rapport de synchro.
-
-5. Feature Workshop Links — COMPLÈTE (2026-05-03)
-
-Domaine : WorkshopLink (id, source, url, label, createdAt) dans l'agrégat Workshop.
-Enum LinkSource : DOFUSBOOK, CUSTOM.
-
-Architecture validation URL — extensible par source :
-  interface LinkSourceHandler { source(), validateAndResolveLabel(url), default validate(url) }
-  Implémenter @Service LinkSourceHandler → injecté automatiquement dans WorkshopLinkMetadataResolver.
-  Handlers existants : DofusbookLinkSourceHandler, CustomLinkSourceHandler.
-
-Formats Dofusbook acceptés :
-  - https://d-bk.net/fr/d/{code}                              → "Dofus Book {code}"
-  - https://www.dofusbook.net/fr/equipement/{id}-{slug}/objets → "Dofus Book {id|slug}"
-  - https://www.dofusbook.net/fr/equipement/private/{id}-{slug}/objets → "Dofus Book {slug}"
-
-Règles métier :
-  - Max 3 liens par atelier (verified dans AddWorkshopLinkUseCase).
-  - Label auto-resolved à la création, libre à l'édition (PUT envoie url + label).
-  - URL validée à la création ET à l'édition selon la source du lien.
-  - Table : tools_dofus.workshop_link (à créer manuellement).
-
-Routes :
-  POST   /dofus/workshops/{id}/links       → 201 WorkshopLinkDto
-  PUT    /dofus/workshops/{id}/links/{id}  → 200 WorkshopLinkDto
-  DELETE /dofus/workshops/{id}/links/{id}  → 204
-
-WorkshopDto et WorkshopDetailResponse exposent la liste links.
-État : Backend complet, prêt pour intégration Front.
+  Les entrées Dofus du Discovery Log ci-dessous sont de l'historique.
 
 6. Module Riot — MIGRÉ sur l'API C# (2026-08-29)
 
@@ -299,7 +264,7 @@ UserModuleRoleRepository.findAllByModuleId() : JOIN user_module_role + users + r
 [Feature] Dofus/Import d'un atelier (19/11/2026) — `POST /dofus/workshops/{id}/import` (en-tête `X-Game-Version-Id`, 201, renvoie le `WorkshopDto` du nouvel atelier), corps `ImportWorkshopRequest { name, breedIds, jobIds, tagIds, links: [{ source, url, label? }] }`, Bruno `Dofus/Workshop/Import d'un atelier`. `ImportWorkshopUseCase` enchaîne les use cases existants dans **une seule transaction** (une étape refusée n'importe rien, vérifié) : `CreateWorkshopUseCase` (refuse un nom déjà pris chez l'utilisateur dans la version : « Un atelier avec ce nom existe déjà. »), `AddItemsToWorkshopUseCase` puis `UpdateWorkshopItemQuantityUseCase` pour remettre le multiplicateur d'origine, classes, métiers, tags, liens (`AddWorkshopLinkUseCase`, puis `UpdateWorkshopLinkUseCase` si un libellé est fourni). **Décisions de l'utilisateur** : seuls les objets d'origine et leur multiplicateur sont repris, repartis de zéro (ingrédients directs, rien d'obtenu, aucun sous-craft) ; les tags envoyés ne peuvent être que ceux de l'utilisateur (filtrés côté use case) ; liens copiés et modifiables dans la popup. Même accès que le détail : tout atelier de la version du jeu est lisible donc importable. Le détail (`GET /dofus/workshops/{id}`) renvoie désormais aussi `name`, `breeds` et `jobs` (ceux du propriétaire), pour préremplir la popup.
 [Idée] Dofus/Ajout d'objets en vrac (19/11/2026, **rien de codé**) — coller un texte libre et ajouter tous les objets reconnus à un atelier : extraction des noms (découpage par ligne, ou IA locale Ollama si le texte est en vrac) → `pg_trgm` sur `tools_dofus.item.name` (candidats + score) → IA optionnelle qui choisit parmi les candidats → popup de confirmation. L'IA ne cherche jamais en base elle-même. Spec et points ouverts : `web/AGENTS.md`, section « Workshop — Idée : ajout d'objets en vrac ».
 
-[Feature] Dofus/Classes et métiers (18/11/2026, **en cours — reprendre ici**) — feuille de route complète de l'atelier côté front : `web/AGENTS.md`, section « Workshop — Chantier en cours ».
+[Feature] Dofus/Classes et métiers (18/11/2026, historique : module migré en C#) — feuille de route complète de l'atelier côté front : `web/AGENTS.md`, section « Workshop — Chantier en cours ».
 - **Fait et vérifié** : migration `V2.82.0__dofus_breed_job.sql` (appliquée sur la base locale de l'utilisateur, **pas en QA ni en prod**) ; synchro Dofus 3 lancée en local le 18/11 : 19 classes, 38 images, 22 métiers, contrôlés en base.
 - **Tables** : `breed` (classes), `breed_image` (une ligne par sexe `MALE`/`FEMALE`, `icon_id` = gfxId de la tête `Head_{icon_id}`, `UNIQUE (breed_id, sex)`), `job` (métiers, `icon_id` nullable), toutes avec `game_version_id` et `UNIQUE (asset_id, game_version_id)`. Liens : `workshop_has_breed (workshop_id, breed_id, sex)` (l'image affichée se retrouve par `(breed_id, sex)` dans `breed_image`) et `workshop_has_job (workshop_id, job_id)`, tous deux en `ON DELETE CASCADE` sur l'atelier.
 - **Synchro** : étapes BREEDS puis JOBS de `SyncDofus3DataUseCase`, après les monstres. `SyncBreedUseCase` / `SyncJobUseCase`, providers `Dofus3BreedDataProvider` / `Dofus3JobDataProvider` (testés : `Dofus3BreedJobDataProviderTest`), repositories `modules/dofus/breed` et `modules/dofus/job`. Ajout et mise à jour seulement, jamais de suppression. Tête d'une classe = `breedId * 10 + sexe` (0 homme, 1 femme), **sans rapport avec `maleLook`/`femaleLook`** (Ouginak : look 3498, tête 180) ; une image n'est enregistrée que si `img/class_head/2x/Head_{id}-64.png` existe. Métier « Base » (`iconId = -1`) exclu. Piège : `shortNameId` est en texte dans `breeds.json`, le reste en nombres (`asLong` lit les deux).
@@ -316,7 +281,7 @@ UserModuleRoleRepository.findAllByModuleId() : JOIN user_module_role + users + r
 - **Piège** : `icon_id` est en `INT4` (comme `item_image`). `rs.getObject("icon_id", Long.class)` plante (`conversion to class java.lang.Long from int4 not supported`) : lire une colonne entière nullable avec `JdbcUtils.getResultSetValue(rs, rs.findColumn(...), Long.class)`. Vu le 19/11/2026 : liste des métiers et ajout de classe en 500.
 - **URL des icônes** : `AssetImageUrlBuilder.buildIcon(category, fileBaseName)` → `/tools_dofus/dofus3/img/{category}/2x/{fichier}-64.png` (`class_head` + `Head_{id}`, `job` + `{iconId}`).
 - **Reste à faire** : migration à appliquer en QA/prod puis synchro ; front.
-- **Pour lancer la synchro** : `POST /api/v3/dofus/3/sync` exige le rôle **TECH sur le module Dofus** (être admin du site ne suffit pas).
+- **Pour lancer la synchro** : `POST /api/v3/dofus/3/sync` exige le rôle **TECH sur le module Dofus** (être admin du site ne suffit pas). Depuis le 11/12/2026, la synchro existe aussi en C# (`POST /api/core/dofus/{id}/sync`, Bruno `Tools API Core/Dofus/Synchronisation`, même résultat) ; celle de Java disparaît à l'étape 8.
 - **Almanax — fausses modifications (corrigé le 19/11/2026)** : depuis le fichier de langue du 17/11, 72 descriptions portent des balises `{{monsterRace,71::Herboricoles}}`. L'affichage n'a jamais été touché : `Almanax.parseDescription` les convertit en `<b>…</b>` et la base garde le texte converti. Mais `SyncAlmanaxUseCase` comparait le texte converti (base) au texte brut (fichier) : ces 72 descriptions étaient signalées modifiées et réécrites à chaque synchro. La comparaison et le rapport utilisent maintenant le texte converti (`parseDescription`, devenue publique et statique). Un vrai changement reste signalé (`SyncAlmanaxUseCaseTest`).
 [Fix] Dofus/Workshop (16/11/2026, correctif sur l'API figée) — un nom d'atelier ou de tag est unique **par utilisateur et par version du jeu**, comme le disent les contraintes `V2.22.0` ; les use cases vérifiaient tous jeux confondus et refusaient un « Bijoutier 100 » Dofus 3 parce qu'il existait en Retro. Création : version du header (`existsByUserIdAndGameVersionIdAndName`). Renommage : version de l'atelier/du tag lui-même, lu en base, en s'excluant (`existsOtherWithNameInSameGameVersion`) — remplace l'ancien `equalsIgnoreCase` sur le nom courant. Test : `WorkshopNameUniquenessTest`. Aucune migration, aucune route modifiée.
 
@@ -327,11 +292,9 @@ UserModuleRoleRepository.findAllByModuleId() : JOIN user_module_role + users + r
 envoi manuel). Les tables ne bougent pas — `tools_core.notifications` et
 `tools_core.user_notifications` restent la source, le Core les lit et les écrit désormais seul.
 
-Ce qui reste ici, et qui doit y rester : **l'émission d'événements métier**. Les use cases Java
-publient toujours un `NotificationEvent` (`eventPublisher.publishEvent(...)`), et
-`NotificationEventListener` le relaie à l'API Core via `ApiCoreNotificationPort` →
-`POST /internal/notifications` (fail-open : une notification manquée ne fait jamais échouer le
-flux métier appelant).
+Depuis le 11/12/2026, plus rien : le chemin d'émission (`NotificationEvent`,
+`NotificationEventListener`, `ApiCoreNotificationPort` → `POST /internal/notifications`) ne servait
+plus qu'à l'almanax Dofus et a été supprimé avec lui. **L'API Java n'envoie plus aucune notification.**
 
 Sécurité (côté Core maintenant) :
 - Role TECH exclu systématiquement de tous les destinataires d'un envoi.
@@ -343,12 +306,6 @@ lecture/écriture, `NotificationRepository`/`PostgresNotificationRepository`, `N
 et les entités `Notification`/`UserNotification`. Les entrées Bruno correspondantes
 (`Tools API v3/Core/Notification/`) ont disparu avec elles — **l'API Java ne sert plus aucune
 route `/notifications`**.
-
-Il ne subsiste que le chemin d'émission, qui n'a pas d'équivalent ailleurs :
-`NotificationEvent`, `NotificationEventListener` (`@Component` + `@EventListener` : aucun appel
-direct, ne pas le croire orphelin sur la foi d'une recherche textuelle), `ApiCoreNotificationPort`
-et son adaptateur HTTP, `NotificationType` (utilisé par Feedback, Almanax et Valorant) et
-`NotificationConfig`, réduit au seul bean `apiCoreNotificationPort`.
 
 Les routes du Core sont dans `bruno/Tools API Core/Notifications/`.
 

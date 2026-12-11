@@ -23,34 +23,34 @@
           <mxGeometry x="750" y="0" width="140" height="30" as="geometry" />
         </mxCell>
         <mxCell id="FileSystemHuihuistoreReleaseStore" value="FileSystemHuihuistoreReleaseStore" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="228" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="267" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="GetHuihuistoreUpdateUseCase" value="GetHuihuistoreUpdateUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="225" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="270" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="HuihuistoreController" value="HuihuistoreController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="261" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="234" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="HuihuistoreModule" value="HuihuistoreModule" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="333" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="90" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="HuihuistoreOptions" value="HuihuistoreOptions" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="297" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="198" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="HuihuistorePublishRules" value="HuihuistorePublishRules" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="90" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="471" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="HuihuistoreRelease" value="HuihuistoreRelease" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="159" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="336" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="HuihuistoreUpdateView" value="HuihuistoreUpdateView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="189" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="162" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IHuihuistoreReleaseStore" value="IHuihuistoreReleaseStore" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="226" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="269" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="PublishHuihuistoreReleaseUseCase" value="PublishHuihuistoreReleaseUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="297" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="198" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="FileSystemHuihuistoreReleaseStore" target="HuihuistoreOptions">
           <mxGeometry relative="1" as="geometry" />

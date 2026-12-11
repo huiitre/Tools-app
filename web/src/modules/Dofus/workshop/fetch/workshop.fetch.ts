@@ -1,30 +1,30 @@
-import { clientV3Dofus } from '@/services/axiosInstance';
+import { clientCoreDofus } from '@/services/axiosInstance';
 import type { WorkshopLinkSource } from '@/modules/Dofus/workshop/types/workshop.types';
 
 export const useFetchWorkshops = async () => {
-  return await clientV3Dofus.get('/dofus/workshops');
+  return await clientCoreDofus.get('/dofus/workshops');
 };
 
 export const useFetchWorkshopDetail = async (workshopId: number) => {
-  return await clientV3Dofus.get(`/dofus/workshops/${workshopId}`);
+  return await clientCoreDofus.get(`/dofus/workshops/${workshopId}`);
 };
 
 export const useCreateWorkshop = async (data: {
   name: string;
   tagIds?: number[];
 }) => {
-  return await clientV3Dofus.post('/dofus/workshops', data);
+  return await clientCoreDofus.post('/dofus/workshops', data);
 };
 
 export const useUpdateWorkshop = async (
   workshopId: number,
   data: { name?: string; isActive?: boolean; tagIds?: number[] },
 ) => {
-  return await clientV3Dofus.patch(`/dofus/workshops/${workshopId}`, data);
+  return await clientCoreDofus.patch(`/dofus/workshops/${workshopId}`, data);
 };
 
 export const useDeleteWorkshop = async (workshopId: number) => {
-  return await clientV3Dofus.delete(`/dofus/workshops/${workshopId}`);
+  return await clientCoreDofus.delete(`/dofus/workshops/${workshopId}`);
 };
 
 export type ImportWorkshopBody = {
@@ -36,5 +36,5 @@ export type ImportWorkshopBody = {
 }
 
 export const useImportWorkshop = async (workshopId: number, body: ImportWorkshopBody) => {
-  return await clientV3Dofus.post(`/dofus/workshops/${workshopId}/import`, body);
+  return await clientCoreDofus.post(`/dofus/workshops/${workshopId}/import`, body);
 }

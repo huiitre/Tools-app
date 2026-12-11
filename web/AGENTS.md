@@ -57,7 +57,7 @@ L'application utilise une abstraction `IUpdateService` pour gérer les mises à 
 5.  **Finalisation** : Le processus principal appelle `autoUpdater.quitAndInstall()`.
 
 Shared infrastructure:
-- `src/services/axiosInstance.ts` — four versioned Axios clients (v1, v2, v3, v3Dofus), each with request interceptors that inject the Bearer token and response interceptors that handle 401 → token refresh → retry. Exporte aussi `refreshSession()`, **seul point d'entrée du renouvellement de session** (voir ci-dessous).
+- `src/services/axiosInstance.ts` — Axios clients (`clientCore`, `clientCoreDofus`, and the Java clients v1/v2/v3, no longer called by any screen), each with request interceptors that inject the Bearer token and response interceptors that handle 401 → token refresh → retry. Exporte aussi `refreshSession()`, **seul point d'entrée du renouvellement de session** (voir ci-dessous).
 - `src/stores/` — global Pinia stores for UI state and session cleanup on logout (`resetSessionStores()`).
 - `src/composables/` — Vue 3 composables: `useEnv`, `useOS`, `useDevice`, `useScreen`, `useAppUpdate`, etc.
 - `src/ui/` — theme management (dark/light + PicoCSS color scheme).
@@ -164,7 +164,7 @@ Rien n'est intercepté — c'est l'opposé du MITM, qui ne concerne que **Dofus 
     - `jzs` : prix des lots x1/x10/x100/x1000 d'un objet, reçu **au clic** dans l'HDV (pas au cochage d'une catégorie). Chaque clic produit aussi un second `jzs` de 5 octets, `{#2 type, #3 id}` de l'objet consulté juste avant, sans prix : c'est lui qui déclenche l'avertissement « illisible » à chaque clic, sans conséquence (décodé le 17/11/2026). Aucun message du clic ne porte de prix moyen ni de médiane.
     - `ksb` : personnage de la connexion (sert aussi à compléter le mapping de l'autofocus, en plus de `jxh`) (ID réseau, date, nom), reçu **une fois à la connexion du personnage**, et seulement lui (contrairement à `jxh` qui liste tous les joueurs de la map). Le nom est dans un champ texte dont le numéro n'est pas figé (champ 6 en 3.7.13) : l'extraction cherche n'importe quel champ texte de la longueur du nom.
     - Ankama renomme ces messages à chaque mise à jour du client, et les numéros de champs peuvent bouger avec. Pour les retrouver : capturer le port 5555 pendant une connexion, un changement de map, un combat ou un clic HDV, puis chercher les ID `e082…`, les noms de personnages ou des prix connus encodés en varint.
-- **Envoi des prix :** `hdvSniffer.store.ts`, en tâche de fond, par paquets de 500 (`metadata/batch` puis `PUT prices/batch?source=capture`, ~1 s pour 7 600 prix mesuré en local). `source=capture` : l'API les enregistre au nom du compte de capture et non de l'utilisateur, pour ne jamais écraser un prix saisi à la main (les écrans de saisie appellent `useMutationItemPrices` sans option). Le jeu renvoie la liste des prix moyens **toutes les heures** sans reconnexion (02:29, 03:30, 04:30 le 14/11/2026). Rangés sous le **jeu et le serveur du sélecteur du header** (intercepteur de `clientV3Dofus`). Seule garde : un prix Dofus 3 n'est jamais envoyé si le sélecteur est sur Retro, ni l'inverse. Une liste identique reçue à moins de 60 s (plusieurs comptes) est ignorée. Prix unitaire d'un objet cliqué : le prix moyen reçu à la connexion s'il est connu, sinon `calculateAverageUnitPrice` sur les lots x1/x10/x100/x1000.
+- **Envoi des prix :** `hdvSniffer.store.ts`, en tâche de fond, par paquets de 500 (`metadata/batch` puis `PUT prices/batch?source=capture`, ~1 s pour 7 600 prix mesuré en local). `source=capture` : l'API les enregistre au nom du compte de capture et non de l'utilisateur, pour ne jamais écraser un prix saisi à la main (les écrans de saisie appellent `useMutationItemPrices` sans option). Le jeu renvoie la liste des prix moyens **toutes les heures** sans reconnexion (02:29, 03:30, 04:30 le 14/11/2026). Rangés sous le **jeu et le serveur du sélecteur du header** (intercepteur Dofus de `clientCoreDofus`). Seule garde : un prix Dofus 3 n'est jamais envoyé si le sélecteur est sur Retro, ni l'inverse. Une liste identique reçue à moins de 60 s (plusieurs comptes) est ignorée. Prix unitaire d'un objet cliqué : le prix moyen reçu à la connexion s'il est connu, sinon `calculateAverageUnitPrice` sur les lots x1/x10/x100/x1000.
 - **Détection des fenêtres (switcher) :** toggle activé, `SwitcherService` scanne les fenêtres `Dofus.x64` toutes les 2 s (sans la lecture mémoire du résolveur, refusée par `ptrace_scope=1`) et pousse la liste à la fenêtre switcher (`switcher:windows-updated`) : nouvelles fenêtres ajoutées à la fin, fermées retirées, ordre conservé. Un personnage détecté renomme sa fenêtre (titre X11 compris, l'autofocus en dépend), même renommée à la main avant. Le bouton refresh d'une ligne retire la fenêtre si elle est fermée, sinon lui redonne le dernier nom détecté (ou son titre actuel). Le refresh du haut reste pour le mode manuel et conserve l'ordre.
 - **Ordre de combat et épinglage (switcher) :** à chaque combat, l'autofocus transmet l'ordre de passage (`jvu`) à `SwitcherService.applyFightOrder` : fenêtres épinglées en tête, puis celles du combat dans l'ordre de passage, puis les autres. Désactivable dans les paramètres du switcher (« Ordre de combat », activé par défaut). L'épinglage (icône 📌) est rattaché au **nom du personnage**, suit un renommage, et s'impose aussi au glisser-déposer. Ces deux préférences vivent côté process principal dans `userData/switcher-prefs.json` (`SwitcherPrefs.cjs`), pas en `localStorage` : la fenêtre principale (`app://`) et la fenêtre switcher (`file://`) n'ont pas la même origine en production.
 - **Page HDV sniffer :** simple journal des prix reçus (Retro et Dofus 3). Une ligne par objet, une ligne par liste de prix moyens dont le détail s'affiche par pages de 50.
@@ -174,7 +174,7 @@ Rien n'est intercepté — c'est l'opposé du MITM, qui ne concerne que **Dofus 
 
 ### API Clients
 
-Four Axios instances are exported from `src/services/axiosInstance.ts`: `axiosV1`, `axiosV2`, `axiosV3`, `axiosV3Dofus`. The Dofus client adds `X-Game-Version-Id` and `X-Game-Server-Id` headers. All clients share the same 401-refresh-retry interceptor logic.
+Clients exported from `src/services/axiosInstance.ts`: `clientCore`, `clientCoreDofus` (API Core), `clientV1`, `clientV2`, `clientV3` (API Java, no longer called by any screen) and `clientInit` (no interceptor). `clientCoreDofus` adds the `X-Game-Version-Id` and `X-Game-Serve-Id` headers. All clients except `clientInit` share the same 401-refresh-retry interceptor logic.
 
 ### `clientCore` — l'API Core
 
@@ -182,8 +182,8 @@ Deux APIs coexistent, et la frontière est **la capacité, pas la technologie** 
 
 | Client | Sert | Contenu |
 |---|---|---|
-| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier déjà migrés : Elite Dangerous, Riot, Temtem, Traduction, Todolist, Palworld |
-| `clientV3` (et v1/v2/v3Dofus) | API Java | métier pas encore migré : Dofus |
+| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier : Elite Dangerous, Riot, Temtem, Traduction, Todolist, Palworld, Dofus (`clientCoreDofus`, migré le 11/12/2026) |
+| `clientV3` (et v1/v2) | API Java | plus aucun écran ne l'appelle (l'API Java ne sert plus que Health) |
 
 `auth.fetch.ts` et les trois `fetch` du module Admin (`adminUsers`, `adminModules`,
 `adminStats`) passent par `clientCore`. Aucune vue, aucun store n'a bougé : ils ne connaissent
@@ -901,10 +901,9 @@ Ordre conseillé : d'abord **sans IA** (textarea, découpage par ligne, recherch
 seulement si les vrais copier-coller sont trop en vrac pour le découpage simple.
 
 **Orientation retenue en R&D (19/11/2026)** : un module LLM **générique** dans l'API C# (port → adaptateur, l'adaptateur
-actuel étant Ollama sur le NAS, sur le modèle de Traduction → LibreTranslate). L'API Java (module Dofus) l'appelle par
-une route interne (`X-Internal-Token`, comme `/internal/notifications`) et **possède le prompt, les exemples, le schéma
-JSON attendu et la validation de la réponse** ; le module C# ne connaît rien de Dofus. Quand Dofus passera en C#, seul
-le saut Java → C# disparaît.
+actuel étant Ollama sur le NAS, sur le modèle de Traduction → LibreTranslate). Le module Dofus (en C# depuis le
+11/12/2026) l'appelle directement et **possède le prompt, les exemples, le schéma JSON attendu et la validation de la
+réponse** ; le module LLM ne connaît rien de Dofus.
 
 Constat NAS (19/11/2026, lecture seule) : un Ollama tourne déjà (`ollama_llm`, réseau `network_tools`, modèles
 `qwen2.5:1.5b`, `qwen2.5:7b`, `qwen2.5vl:7b`, `nomic-embed-text`…). Le GPU est une GT 1030 de 2 Go, inutilisable pour

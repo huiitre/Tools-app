@@ -1,0 +1,20 @@
+info:
+  name: Ne plus crafter un ingredient
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/dofus/workshops/1/ingredients/1/crafted"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Retire les sous-ingrédients (et les leurs) et repasse l'ingrédient à 0 obtenu ; `204`.
+
+  `400 WORKSHOP_INGREDIENT_NOT_CRAFTED` : l'ingrédient n'est pas crafté.

@@ -1,0 +1,22 @@
+info:
+  name: Recette d'un objet
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/catalogue/item/20459/recipe"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Ingrédients de la recette d'un objet (`parentItemId` = l'objet, `quantity` requise), avec
+  images et zones de farm ; `[]` si l'objet n'a pas de recette ou n'existe pas. Le serveur ne sert
+  qu'au format des images.
+
+  Rôle : READ_ONLY Dofus.
