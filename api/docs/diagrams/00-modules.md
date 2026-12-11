@@ -6,6 +6,7 @@
 flowchart LR
   Access["Access<br/>23 types"]
   Admin["Admin<br/>7 types"]
+  Almanax["Almanax<br/>15 types"]
   AndroidApps["AndroidApps<br/>37 types"]
   Api["Api<br/>2 types"]
   ApiKeys["ApiKeys<br/>15 types"]
@@ -26,7 +27,7 @@ flowchart LR
   Huihuistore["Huihuistore<br/>10 types"]
   Infrastructure["Infrastructure<br/>4 types"]
   ItemTypes["ItemTypes<br/>5 types"]
-  Items["Items<br/>14 types"]
+  Items["Items<br/>15 types"]
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>12 types"]
@@ -52,6 +53,10 @@ flowchart LR
   Access --> Security
   Access --> Users
   Admin --> Security
+  Almanax --> Common
+  Almanax --> Items
+  Almanax --> Notifications
+  Almanax --> Security
   AndroidApps --> Common
   AndroidApps --> Security
   Api --> Application

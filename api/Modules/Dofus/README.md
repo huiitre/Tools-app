@@ -19,10 +19,10 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
 | 4a | Ateliers + tags | `/dofus/workshops`, `/dofus/workshop/tags`, tags d'atelier | livrée |
 | 4b | Objets et ingrédients d'atelier | 7 routes | livrée |
 | 4c | Liens, classes, métiers d'atelier, import | 8 routes | livrée |
-| 5 | Almanax, planificateur 6 h, notifications | 5 routes | à faire |
+| 5 | Almanax, planificateur 6 h, notifications | 5 routes | livrée |
 | 6 | Prix HDV | `POST /dofus/item/prices`, `PUT /dofus/item/prices/batch` | à faire |
 | 7 | Synchronisation Dofus 3 et Retro | `POST /dofus/{gameVersionId}/sync` | à faire |
-| 8 | Suppression du code Java, du Bruno v3 et de `clientV3Dofus` | | à faire |
+| 8 | Suppression du code Java, du Bruno v3, de `clientV3Dofus` et de la route interne `/internal/notifications` | | à faire |
 
 ## Règles métier
 
@@ -53,6 +53,13 @@ lit les mêmes tables. Le front bascule à chaque étape (`clientCoreDofus` au l
   atelier à moi avec ses objets à leur multiplicateur, dans le même ordre, ingrédients directs
   seulement, rien d'obtenu ; plus les classes, métiers, tags (les miens de cette version) et liens
   choisis. Tout ou rien.
+- Almanax du jour (`AlmanaxCalendar`) : chaque almanax a des motifs de date « jour/mois/année », une
+  partie pouvant valoir `*`. Le motif le plus précis l'emporte (date complète, puis jour et mois, puis
+  mois seul) ; à égalité, l'almanax qui a le moins de motifs, puis le premier de la table. Calendrier
+  d'aujourd'hui (date UTC) à dans deux ans inclus, offrandes en objets Dofus 3. Les balises
+  `{{monsterRace,N::Nom}}` de la description deviennent `<b>Nom</b>`.
+- Abonnement à un almanax : un par utilisateur et par almanax. Chaque jour à 6 h UTC, les abonnés de
+  l'almanax du jour reçoivent une notification « Almanax - <nom> » (type INFO, corps : la description).
 - Le front envoie la version choisie dans `X-Game-Version-Id` et le serveur dans
   `X-Game-Serve-Id` (orthographe d'origine conservée, voir `DofusHeaders`).
 
@@ -89,6 +96,13 @@ reprendre le type exact de chaque colonne.
 `monster_drop` (monstre → objet lâché), `monster` (`is_boss`), `monster_image`,
 `monster_subarea`, `subarea`, `area`. Les zones de l'aire « Expéditions » sont exclues.
 
+### Tables de l'almanax (étape 5)
+
+| Table | Colonnes utiles |
+|---|---|
+| `almanax` | `id`, `asset_id`, `name`, `description` (balises du jeu), `dates` (`jsonb`, liste de motifs), `item_id`, `item_quantity` (nullables, jamais nuls en base) |
+| `almanax_subscription` | `user_id`, `almanax_id`, `date` (jour choisi, non nul), unique `(user_id, almanax_id)` |
+
 ### Tables des ateliers (étape 4)
 
 | Table | Colonnes utiles |
@@ -114,6 +128,11 @@ Toutes les tables filles sont en `ON DELETE CASCADE` sur l'atelier, `workshop_ha
 | `GET` | `/dofus/item/metadata/batch?assetIds=…` | READ_ONLY Dofus |
 | `GET` | `/dofus/workshop/breeds` | USER Dofus |
 | `GET` | `/dofus/workshop/jobs` | USER Dofus |
+| `GET` | `/dofus/almanax` | READ_ONLY Dofus |
+| `GET` | `/dofus/almanax/subscriptions` | READ_ONLY Dofus |
+| `POST` | `/dofus/almanax/subscriptions` (corps : `almanaxId`, `date`) | USER Dofus |
+| `DELETE` | `/dofus/almanax/subscriptions/{almanaxId}` | USER Dofus |
+| `POST` | `/dofus/almanax/subscriptions/admin/sync` | ADMIN Dofus |
 
 | `GET` | `/dofus/catalogue/search?q=&page=&pageSize=&sort=&dir=` | READ_ONLY Dofus |
 | `GET` | `/dofus/catalogue/columns` | READ_ONLY global |
@@ -195,4 +214,17 @@ Les référentiels exigent `X-Game-Version-Id` (sauf `game-versions`) ; le catal
   (Java : 500). L'import est une seule transaction écrite directement par les dépôts (les use cases
   ouvrent chacun la leur, non imbriquable) ; les objets copiés gardent l'ordre de l'atelier source
   (Java : ordre aléatoire d'une `HashMap`).
+- *11/12/2026* — Almanax : calendrier (731 jours, 2,5 Mo) et abonnements comparés à Java : identiques.
+  Les notifications créées par la passe C# et par la passe Java pour le même abonné sont identiques
+  (titre, corps, type, destinataire). La passe appelle directement `NotificationService` ; le
+  planificateur Java est désactivé (bean retiré) pour ne pas notifier deux fois. Pas de rattrapage au
+  démarrage, contrairement à Valorant : un redéploiement renverrait les notifications du jour.
+- *11/12/2026* — Almanax, écarts voulus : déjà abonné `409` (Java : 400), pas abonné `404` (Java :
+  400), almanax inconnu `404` et date absente `400` (Java : 500), déclenchement manuel réservé aux
+  ADMIN du module (Java : ouvert à tout compte connecté, `@RequiredRole` n'y étant pas appliqué). Date
+  du jour en UTC, comme l'API Java en production (en développement, elle tourne à l'heure de Paris).
+- *11/12/2026* — La route interne `/internal/notifications` (`X-Internal-Token`) reste jusqu'à
+  l'étape 8 : le déclenchement manuel Java l'utilise encore, et c'était son seul appelant.
+- *11/12/2026* — Lecture d'un objet complet mise en commun (`Items/Infrastructure/ItemRows`) entre
+  ateliers et almanax.
 

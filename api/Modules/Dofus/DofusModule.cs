@@ -1,3 +1,8 @@
+using Tools.Api.Modules.Dofus.Almanax.Application.Ports;
+using Tools.Api.Modules.Dofus.Almanax.Application.Services;
+using Tools.Api.Modules.Dofus.Almanax.Application.Usecases;
+using Tools.Api.Modules.Dofus.Almanax.Infrastructure;
+using Tools.Api.Modules.Dofus.Almanax.Infrastructure.Scheduling;
 using Tools.Api.Modules.Dofus.Breeds.Application.Ports;
 using Tools.Api.Modules.Dofus.Breeds.Application.Usecases;
 using Tools.Api.Modules.Dofus.Breeds.Infrastructure;
@@ -50,6 +55,17 @@ public static class DofusModule
         builder.Services.AddScoped<SearchCatalogueUseCase>();
         builder.Services.AddScoped<GetCatalogueColumnsUseCase>();
         builder.Services.AddScoped<GetCatalogueRecipeUseCase>();
+
+        // Almanax : calendrier, abonnements et notification quotidienne des abonnés.
+        builder.Services.AddScoped<IAlmanaxReader, PostgresAlmanaxReader>();
+        builder.Services.AddScoped<IAlmanaxSubscriptionRepository, PostgresAlmanaxSubscriptionRepository>();
+        builder.Services.AddScoped<AlmanaxSubscriptionNotifier>();
+        builder.Services.AddScoped<GetAlmanaxCalendarUseCase>();
+        builder.Services.AddScoped<GetMyAlmanaxSubscriptionsUseCase>();
+        builder.Services.AddScoped<AddAlmanaxSubscriptionUseCase>();
+        builder.Services.AddScoped<RemoveAlmanaxSubscriptionUseCase>();
+        builder.Services.AddScoped<TriggerAlmanaxNotificationsUseCase>();
+        builder.Services.AddHostedService<AlmanaxNotificationSchedulerService>();
 
         // Ateliers et leurs tags.
         builder.Services.AddScoped<IWorkshopRepository, PostgresWorkshopRepository>();

@@ -21,6 +21,7 @@ flowchart LR
   end
   subgraph Infrastructure
   ItemDetailsLoader["ItemDetailsLoader"]
+  ItemRows["ItemRows"]
   JavaHashMapOrder["JavaHashMapOrder"]
   PostgresItemRepository["PostgresItemRepository"]
   end

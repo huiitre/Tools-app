@@ -1,0 +1,18 @@
+info:
+  name: Se desabonner
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/dofus/almanax/subscriptions/89"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  `204`. USER Dofus. `404 ALMANAX_SUBSCRIPTION_NOT_FOUND` : pas abonné (Java : 400).

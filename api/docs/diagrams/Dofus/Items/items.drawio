@@ -17,46 +17,49 @@
           <mxGeometry x="450" y="0" width="140" height="30" as="geometry" />
         </mxCell>
         <mxCell id="AreaView" value="AreaView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="342" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="414" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="DofusItemsController" value="DofusItemsController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="666" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="738" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="FarmZoneView" value="FarmZoneView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="378" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="450" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="GetItemsMetadataUseCase" value="GetItemsMetadataUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="666" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="738" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IItemRepository" value="IItemRepository" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="666" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="738" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ItemDetailsLoader" value="ItemDetailsLoader" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="162" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="234" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ItemImageView" value="ItemImageView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="522" width="200" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ItemLightView" value="ItemLightView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="0" y="594" width="200" height="40" as="geometry" />
         </mxCell>
+        <mxCell id="ItemLightView" value="ItemLightView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="0" y="666" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ItemRows" value="ItemRows" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="0" y="162" width="200" height="40" as="geometry" />
+        </mxCell>
         <mxCell id="ItemView" value="ItemView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="450" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="522" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="JavaHashMapOrder" value="JavaHashMapOrder" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="0" y="90" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="MonsterImageView" value="MonsterImageView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="234" width="200" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="MonsterView" value="MonsterView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="0" y="306" width="200" height="40" as="geometry" />
         </mxCell>
+        <mxCell id="MonsterView" value="MonsterView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="0" y="378" width="200" height="40" as="geometry" />
+        </mxCell>
         <mxCell id="PostgresItemRepository" value="PostgresItemRepository" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="666" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="738" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="SubareaView" value="SubareaView" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="414" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="486" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="DofusItemsController" target="GetItemsMetadataUseCase">
           <mxGeometry relative="1" as="geometry" />

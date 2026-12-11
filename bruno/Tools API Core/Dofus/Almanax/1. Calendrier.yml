@@ -1,0 +1,20 @@
+info:
+  name: Calendrier
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/dofus/almanax"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  D'aujourd'hui (date UTC) à dans deux ans inclus, un élément par jour qui a un almanax : `id`, `name`,
+  `description` (races de monstres en `<b>`), `date`, `item` (images et zones de farm), `quantity`.
+  Le motif de date le plus précis l'emporte, puis l'almanax qui a le moins de dates. READ_ONLY Dofus.

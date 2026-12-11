@@ -3,11 +3,10 @@ package fr.huiitre.tools.modules.dofus.almanax.infrastructure.scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 
 import fr.huiitre.tools.modules.dofus.almanax.application.usecase.AlmanaxSubscriptionNotifier;
 
-@Component
+//* Désactivé : la notification quotidienne des abonnés vit dans api/Modules/Dofus/Almanax.
 public class AlmanaxSubscriptionScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(AlmanaxSubscriptionScheduler.class);
