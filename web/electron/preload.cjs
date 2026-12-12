@@ -66,6 +66,13 @@ contextBridge.exposeInMainWorld('electron', {
   onElectronLog: (callback) => ipcRenderer.on('electron:log', (_, entry) => callback(entry)),
   offElectronLog: () => ipcRenderer.removeAllListeners('electron:log'),
 
+  // Overlays (process hôte à part)
+  openOverlay: (options) => ipcRenderer.invoke('overlay:open', options),
+  updateOverlay: (id, state) => ipcRenderer.invoke('overlay:update', id, state),
+  closeOverlay: (id) => ipcRenderer.invoke('overlay:close', id),
+  onOverlayEvent: (callback) => ipcRenderer.on('overlay:event', (_, event) => callback(event)),
+  onOverlayClosed: (callback) => ipcRenderer.on('overlay:closed', (_, id) => callback(id)),
+
   // Google OAuth
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
   startGoogleLoopback: () => ipcRenderer.invoke('auth:google-loopback-start'),

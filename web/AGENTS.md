@@ -123,6 +123,26 @@ d'elle-même, et `xdotool`/`wmctrl` ne la voient pas : la fenêtre switcher pass
 focus. Forcer X11 (`ozone-platform=x11`) a été essayé le 13/11/2026 : le process GPU plante en boucle
 (`exit_code=139`, pilote NVIDIA) et l'application ne s'affiche plus. Ne pas réintroduire tel quel.
 
+**Overlays génériques (12/12/2026)** : fenêtres au-dessus d'un jeu plein écran, transparentes, sans prise
+de focus. Elles vivent dans un **process à part**, le même exécutable relancé avec `--overlay-host`
+(branchement en tête de `main.cjs`), qui seul passe en X11 sous Linux : l'application reste en Wayland.
+`--ozone-platform=x11` n'a d'effet que sur la ligne de commande (`appendSwitch` : GPU `exit 139`, aucune
+fenêtre). Fichiers : `electron/overlay/` (`OverlayHost.cjs` côté hôte, `OverlayHostClient.cjs` qui le lance
+à la première ouverture et lui parle en lignes JSON sur stdin/stdout préfixées `@@tools-overlay`,
+`overlayWindowOptions.cjs`, `OverlayPrefs.cjs` : position par overlay dans `userData/overlay-prefs.json`),
+`ipc/overlay.ipc.cjs`, `preloads/overlay.cjs` (`window.overlay`). Linux : `type: 'notification'` (KWin la
+garde au-dessus) ; Windows : `alwaysOnTop` niveau `screen-saver` + `focusable: false` (non testé).
+Déplacement : KWin ignore le glisser d'une fenêtre notification, l'hôte suit donc le curseur
+(`getCursorScreenPoint` toutes les 16 ms) du mousedown au mouseup ; toute la carte se déplace sauf boutons,
+liens et champs. `moveTop()` toutes les 2 s. Une position hors des écrans branchés retombe sur l'écran
+principal. Front : `src/modules/Core/Overlay/` — route `/overlay/:id` (`meta.overlay`, le garde du routeur la
+laisse passer sans session), `OverlayFrame.vue` (titre, croix, contour coloré, **chacun facultatif**, contenu
+en slot), `overlay.registry.ts` (clé → composant, un module y ajoute le sien), `services/overlay.service.ts`
+(`openOverlay({ id, component, props, title?, closable?, borderColor? })`, `updateOverlay`, `closeOverlay`,
+`onOverlayEvent`, `onOverlayClosed`), `useOverlayContent().emit(name, payload)` pour qu'un composant affiché
+renvoie un événement à la fenêtre principale. Les données d'un overlay viennent toujours de la fenêtre
+principale : la fenêtre d'overlay n'a ni session ni store. Composant de démonstration : `core-demo`.
+
 ### IPC Pattern
 
 All IPC goes through the preload context bridge. The renderer calls `window.electron.<method>()`, which maps to `ipcRenderer.invoke()` or `ipcRenderer.on()`. Handlers in `electron/ipc/*.ipc.cjs` register with `ipcMain.handle()`.
@@ -134,6 +154,7 @@ Key channels:
 - `autofocus:*` — monitor and redirect window focus between game accounts
 - `capture:*` — capture tshark Dofus 3 : état, sniffer de prix (`capture:price-list`, `capture:item-offers`)
 - `update-available` / `apply-update` — electron-updater flow
+- `overlay:*` — ouvrir, mettre à jour, fermer un overlay ; `overlay:event` / `overlay:closed` reviennent à la fenêtre principale
 
 ## Capture Dofus 3 (tshark) — autofocus, sniffer HDV et détection des fenêtres
 

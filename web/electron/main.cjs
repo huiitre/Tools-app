@@ -1,3 +1,9 @@
+// Le même exécutable sert d'hôte aux overlays, dans un process à part (voir overlay/OverlayHost.cjs).
+if (process.argv.includes('--overlay-host')) {
+  require('./overlay/OverlayHost.cjs').start()
+  return
+}
+
 const { app, BrowserWindow, ipcMain, nativeImage, session, shell, protocol, net } = require('electron')
 const { autoUpdater } = require('electron-updater')
 const path = require('path')
@@ -9,6 +15,7 @@ const { registerAutofocusIpc } = require('./ipc/autofocus.ipc.cjs')
 const { registerLogsIpc } = require('./ipc/logs.ipc.cjs')
 const { registerCaptureIpc } = require('./ipc/capture.ipc.cjs')
 const { registerAuthIpc } = require('./ipc/auth.ipc.cjs')
+const { registerOverlayIpc, stopOverlayHost } = require('./ipc/overlay.ipc.cjs')
 const logger = require('./logger/LoggerService.cjs')
 
 // Lancée depuis le menu ou un raccourci, l'AppImage n'a pas de terminal : stdout/stderr sont des
@@ -252,6 +259,7 @@ app.whenReady().then(() => {
   registerAutofocusIpc(switcherService)
   registerCaptureIpc()
   registerAuthIpc(() => mainWindow)
+  registerOverlayIpc(() => mainWindow)
   createWindow()
 
   app.on('activate', () => {
@@ -262,6 +270,7 @@ app.whenReady().then(() => {
 // tshark est un process enfant : sans arrêt explicite il peut survivre à l'application.
 app.on('before-quit', () => {
   require('./capture/Dofus3CaptureService.cjs').stopAll()
+  stopOverlayHost()
 })
 
 app.on('window-all-closed', () => {

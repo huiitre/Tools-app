@@ -23,6 +23,7 @@ import { routes as palworldRoutes } from '@/modules/Palworld/palworld.routes';
 import { routes as temtemRoutes } from '@/modules/Temtem/temtem.routes';
 import { routes as translationRoutes } from '@/modules/Translation/translation.routes';
 import { routes as todolistRoutes } from '@/modules/Todolist/todolist.routes';
+import { routes as overlayRoutes } from '@/modules/Core/Overlay/overlay.routes';
 
 const isElectron = navigator.userAgent.includes('Electron')
 
@@ -37,6 +38,7 @@ export const routes = [
   ...temtemRoutes,
   ...translationRoutes,
   ...todolistRoutes,
+  ...overlayRoutes,
   {
     name: 'home',
     path: '/',
@@ -87,6 +89,9 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
+  //* Fenêtre d'overlay : process à part, sans session ; ses données viennent de la fenêtre principale.
+  if (to.meta.overlay === true) return true;
+
   const ui = useUIStore();
   const auth = useAuthStore();
 
