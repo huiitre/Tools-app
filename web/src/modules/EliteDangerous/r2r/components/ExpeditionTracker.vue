@@ -136,6 +136,7 @@ function onBodyToggle(sysIndex: number, bodyId: number, checked: boolean) {
 
   if (checked) {
     if (!bodies.includes(bodyId)) bodies.push(bodyId)
+    copyNextSystem(sysIndex)
     const sys     = allSystems.value[nextIdx]
     const allDone = sys?.bodies.every(b => bodies.includes(b.id64))
     if (allDone) { scheduleSave(nextIdx + 1, []); return }
@@ -147,7 +148,14 @@ function onBodyToggle(sysIndex: number, bodyId: number, checked: boolean) {
 }
 
 function onSystemDone(sysIndex: number) {
+  copyNextSystem(sysIndex)
   scheduleSave(sysIndex + 1, [])
+}
+
+// Valider une planète ou un système prépare le saut suivant : son nom part dans le presse-papiers.
+function copyNextSystem(sysIndex: number) {
+  const next = allSystems.value[sysIndex + 1]
+  if (next) copy(next.name)
 }
 
 async function onRevertTo(sysIndex: number) {

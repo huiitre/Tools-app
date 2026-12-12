@@ -32,6 +32,7 @@ flowchart LR
   subgraph Infrastructure
   PostgresExpeditionRepository["PostgresExpeditionRepository"]
   SpanshJsonRouteImporter["SpanshJsonRouteImporter"]
+  SpanshTouristRouteConverter["SpanshTouristRouteConverter"]
   end
   DeleteExpeditionUseCase --> IExpeditionRepository
   ExpeditionsController --> DeleteExpeditionUseCase
