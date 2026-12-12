@@ -5,6 +5,7 @@ import { useDofusConfigStore } from "@/modules/Dofus/preferences/preferences.sto
 import { useRiotStore } from "@/modules/Riot/riot.store";
 import { useGameServersStore } from "@/modules/Core/GameServers/store/gameServers.store";
 import { useTodolistStore } from "@/modules/Todolist/todolist.store";
+import { useR2rStore } from "@/modules/EliteDangerous/r2r/store/r2r.store";
 
 export const resetSessionStores = () => {
 
@@ -15,6 +16,8 @@ export const resetSessionStores = () => {
   useRiotStore().clearAll();
   // Données personnelles : le compte suivant ne doit jamais voir les listes du précédent.
   useTodolistStore().$reset();
+  // L'overlay Road to Riches montre la route du compte qui se déconnecte : il se ferme.
+  useR2rStore().showInOverlay(null);
 
   // unsubscribeLive() avant $reset() : l'abonnement au hub vit hors du state Pinia, $reset()
   // seul ne le couperait pas et en perdrait la référence.

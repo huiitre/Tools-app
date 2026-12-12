@@ -1,4 +1,10 @@
-const { app, BrowserWindow, ipcMain, nativeImage, session, shell, protocol, net } = require('electron')
+// Le même exécutable sert d'hôte aux overlays, dans un process à part (voir overlay/OverlayHost.cjs).
+if (process.argv.includes('--overlay-host')) {
+  require('./overlay/OverlayHost.cjs').start()
+  return
+}
+
+const { app, BrowserWindow, clipboard, ipcMain, nativeImage, session, shell, protocol, net } = require('electron')
 const { autoUpdater } = require('electron-updater')
 const path = require('path')
 const { createSwitcherWindow, getSwitcherWindow } = require('./windows/dofusSwitcher.cjs')
@@ -9,6 +15,7 @@ const { registerAutofocusIpc } = require('./ipc/autofocus.ipc.cjs')
 const { registerLogsIpc } = require('./ipc/logs.ipc.cjs')
 const { registerCaptureIpc } = require('./ipc/capture.ipc.cjs')
 const { registerAuthIpc } = require('./ipc/auth.ipc.cjs')
+const { registerOverlayIpc, stopOverlayHost, writeClipboardThroughHost } = require('./ipc/overlay.ipc.cjs')
 const logger = require('./logger/LoggerService.cjs')
 
 // Lancée depuis le menu ou un raccourci, l'AppImage n'a pas de terminal : stdout/stderr sont des
@@ -234,6 +241,10 @@ app.whenReady().then(() => {
   app.setAsDefaultProtocolClient('tools')
 
   ipcMain.handle('shell:open-external', (_, url) => shell.openExternal(url))
+  // Le presse-papiers du navigateur exige le focus ; sans focus, sous Wayland, seul l'hôte des overlays (X11) y arrive.
+  ipcMain.handle('clipboard:write-text', (_, text) => {
+    if (!writeClipboardThroughHost(String(text))) clipboard.writeText(String(text))
+  })
 
   const { pathToFileURL } = require('url')
   protocol.handle('app', (request) => {
@@ -252,6 +263,7 @@ app.whenReady().then(() => {
   registerAutofocusIpc(switcherService)
   registerCaptureIpc()
   registerAuthIpc(() => mainWindow)
+  registerOverlayIpc(() => mainWindow)
   createWindow()
 
   app.on('activate', () => {
@@ -262,6 +274,7 @@ app.whenReady().then(() => {
 // tshark est un process enfant : sans arrêt explicite il peut survivre à l'application.
 app.on('before-quit', () => {
   require('./capture/Dofus3CaptureService.cjs').stopAll()
+  stopOverlayHost()
 })
 
 app.on('window-all-closed', () => {

@@ -33,7 +33,7 @@ flowchart LR
   Mail["Mail<br/>12 types"]
   Notifications["Notifications<br/>17 types"]
   Realtime["Realtime<br/>11 types"]
-  RoadToRiches["RoadToRiches<br/>21 types"]
+  RoadToRiches["RoadToRiches<br/>22 types"]
   Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>18 types"]

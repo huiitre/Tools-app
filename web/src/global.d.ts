@@ -1,4 +1,5 @@
 import type { CaptureStatus, CapturePriceList, CaptureItemOffers } from '@/modules/Dofus/capture/capture.types'
+import type { OverlayEvent, OverlayOpenOptions, OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
 
 interface ElectronLogEntry {
   id: string
@@ -12,6 +13,19 @@ interface ElectronLogEntry {
 declare global {
   interface Window {
     google?: any
+    // Présent seulement dans une fenêtre d'overlay (preloads/overlay.cjs).
+    overlay?: {
+      getState: () => Promise<OverlayState | null>
+      onState: (callback: (state: OverlayState) => void) => void
+      resize: (width: number, height: number) => void
+      getLocked: () => Promise<boolean>
+      setLocked: (locked: boolean) => void
+      dragStart: () => void
+      dragStop: () => void
+      emit: (name: string, payload?: unknown) => void
+      copy: (text: string) => void
+      close: () => void
+    }
     electron?: {
       onUpdateAvailable: (callback: () => void) => void
       onDownloadProgress: (callback: (percent: number) => void) => void
@@ -74,6 +88,15 @@ declare global {
       clearElectronLogs: () => Promise<{ success: boolean }>;
       onElectronLog: (callback: (entry: ElectronLogEntry) => void) => void;
       offElectronLog: () => void;
+
+      writeClipboard: (text: string) => Promise<void>;
+
+      // Overlays
+      openOverlay: (options: OverlayOpenOptions) => Promise<void>;
+      updateOverlay: (id: string, state: OverlayState) => Promise<void>;
+      closeOverlay: (id: string) => Promise<void>;
+      onOverlayEvent: (callback: (event: OverlayEvent) => void) => void;
+      onOverlayClosed: (callback: (id: string) => void) => void;
 
       // Google OAuth
       openExternal: (url: string) => Promise<void>;

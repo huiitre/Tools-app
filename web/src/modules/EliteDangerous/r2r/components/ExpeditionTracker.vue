@@ -4,16 +4,20 @@ import { useR2rStore } from '../store/r2r.store'
 import SystemCard from './SystemCard.vue'
 import type { R2rSystem } from '../types/r2r.types'
 import toast from '@/services/toast'
+import { routeSystems } from '../utils/r2rRoute'
+import { copyText } from '../utils/r2rClipboard'
+import { useR2rOverlayStore } from '../overlay/r2rOverlay.store'
+import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 
 const store = useR2rStore()
+const overlay = useR2rOverlayStore()
+const overlaySupported = isOverlaySupported()
 
 const expedition   = computed(() => store.currentExpedition!)
 const routeData    = computed(() => expedition.value?.parsedRouteData)
 const params       = computed(() => routeData.value?.parameters ?? {})
 
-const allSystems   = computed<R2rSystem[]>(() =>
-  (routeData.value?.result ?? []).filter(s => s.bodies?.length > 0)
-)
+const allSystems   = computed<R2rSystem[]>(() => expedition.value ? routeSystems(expedition.value) : [])
 
 const curIdx       = computed(() => expedition.value?.currentSystemIndex ?? 0)
 const curBodies    = computed(() => expedition.value?.currentBodiesDone ?? [])
@@ -118,41 +122,18 @@ function formatCr(v: number) {
   return v + ' Cr'
 }
 
-/* ── SAVE ───────────────────────────────────────────────── */
-let saveTimer: ReturnType<typeof setTimeout> | null = null
-function scheduleSave(sysIdx: number, bodies: number[]) {
-  if (saveTimer) clearTimeout(saveTimer)
-  saveTimer = setTimeout(async () => {
-    try { await store.saveProgress(sysIdx, bodies) }
-    catch { toast.error('Erreur lors de la sauvegarde') }
-  }, 350)
-}
-
 /* ── INTERACTIONS ───────────────────────────────────────── */
 function onBodyToggle(sysIndex: number, bodyId: number, checked: boolean) {
-  if (sysIndex !== curIdx.value) return
-  const bodies = [...curBodies.value]
-  let nextIdx  = curIdx.value
-
-  if (checked) {
-    if (!bodies.includes(bodyId)) bodies.push(bodyId)
-    const sys     = allSystems.value[nextIdx]
-    const allDone = sys?.bodies.every(b => bodies.includes(b.id64))
-    if (allDone) { scheduleSave(nextIdx + 1, []); return }
-  } else {
-    const i = bodies.indexOf(bodyId)
-    if (i !== -1) bodies.splice(i, 1)
-  }
-  scheduleSave(nextIdx, bodies)
+  store.toggleBody(expedition.value, sysIndex, bodyId, checked)
 }
 
 function onSystemDone(sysIndex: number) {
-  scheduleSave(sysIndex + 1, [])
+  store.completeSystem(expedition.value, sysIndex)
 }
 
 async function onRevertTo(sysIndex: number) {
   try {
-    await store.saveProgress(sysIndex, [])
+    await store.saveProgress(expedition.value, sysIndex, [])
     toast.success(`Progression reprise au système #${sysIndex + 1}`)
   } catch {
     toast.error('Erreur lors de la mise à jour')
@@ -160,22 +141,18 @@ async function onRevertTo(sysIndex: number) {
 }
 
 /* ── COPY ───────────────────────────────────────────────── */
-async function copy(text: string) {
-  if (!text || text === '?') return
-  try { await navigator.clipboard.writeText(text) }
-  catch {
-    const ta = document.createElement('textarea')
-    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'
-    document.body.appendChild(ta); ta.select()
-    document.execCommand('copy'); document.body.removeChild(ta)
-  }
-  toast.success(`Copié : ${text}`)
+function copy(text: string) {
+  copyText(text)
 }
 
 /* ── ACTIONS ────────────────────────────────────────────── */
 async function doExport() {
   const name = expedition.value.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()
   await store.exportExpedition(expedition.value.id, `${name}.json`)
+}
+
+function toggleOverlay() {
+  overlay.toggle(expedition.value)
 }
 
 async function doRename() {
@@ -206,6 +183,11 @@ async function doRename() {
       </div>
 
       <div class="tracker-actions">
+        <button
+          v-if="overlaySupported"
+          :class="overlay.isShowing(expedition.id) ? '' : 'outline'"
+          @click="toggleOverlay"
+        >{{ overlay.isShowing(expedition.id) ? "Fermer l'overlay" : 'Overlay' }}</button>
         <button class="outline" @click="doRename">Renommer</button>
         <button class="outline" @click="doExport">Exporter JSON</button>
         <button class="outline secondary" @click="store.closeExpedition()">← Retour</button>

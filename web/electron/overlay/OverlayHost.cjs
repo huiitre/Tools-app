@@ -1,0 +1,178 @@
+const { app, BrowserWindow, clipboard, ipcMain, screen } = require('electron')
+const path = require('path')
+const readline = require('readline')
+const { overlayWindowOptions } = require('./overlayWindowOptions.cjs')
+const { HOST_MESSAGE_PREFIX } = require('./overlayProtocol.cjs')
+
+// Hôte des overlays, process lancé avec `--overlay-host` : seul en X11 sous Linux, ordres sur stdin, réponses sur stdout.
+
+const DRAG_TICK_MS = 16
+const DEFAULT_OFFSET = 80
+const RAISE_EVERY_MS = 2000
+
+// id de l'overlay → { win, state, drag, locked }
+const overlays = new Map()
+
+function send(message) {
+  process.stdout.write(`${HOST_MESSAGE_PREFIX}${JSON.stringify(message)}\n`)
+}
+
+function overlayOf(sender) {
+  for (const [id, overlay] of overlays) {
+    if (!overlay.win.isDestroyed() && overlay.win.webContents === sender) return { id, overlay }
+  }
+  return null
+}
+
+function contentUrl(id) {
+  const hash = `/overlay/${encodeURIComponent(id)}`
+  if (process.env.ELECTRON_DEV === 'true') return { url: `http://localhost:5173/#${hash}` }
+  return { file: path.join(__dirname, '..', '..', 'dist', 'index.html'), hash }
+}
+
+// Position retenue si elle tombe sur un écran branché, sinon un coin de l'écran principal.
+function resolvePosition(position) {
+  if (position) {
+    const visible = screen.getAllDisplays().some(({ bounds }) =>
+      position.x >= bounds.x && position.x < bounds.x + bounds.width
+      && position.y >= bounds.y && position.y < bounds.y + bounds.height)
+    if (visible) return position
+  }
+  const { workArea } = screen.getPrimaryDisplay()
+  return { x: workArea.x + DEFAULT_OFFSET, y: workArea.y + DEFAULT_OFFSET }
+}
+
+function open({ id, state, position, locked }) {
+  const existing = overlays.get(id)
+  if (existing && !existing.win.isDestroyed()) {
+    update({ id, state })
+    return
+  }
+
+  const preload = path.join(__dirname, '..', 'preloads', 'overlay.cjs')
+  const win = new BrowserWindow(overlayWindowOptions(process.platform, preload, resolvePosition(position)))
+  win.setAlwaysOnTop(true, 'screen-saver')
+  overlays.set(id, { win, state, drag: null, locked: locked === true })
+
+  const target = contentUrl(id)
+  if (target.url) win.loadURL(target.url)
+  else win.loadFile(target.file, { hash: target.hash })
+
+  win.once('ready-to-show', () => win.showInactive())
+  win.on('closed', () => {
+    const overlay = overlays.get(id)
+    if (overlay) clearInterval(overlay.drag)
+    overlays.delete(id)
+    send({ type: 'closed', id })
+  })
+}
+
+function update({ id, state }) {
+  const overlay = overlays.get(id)
+  if (!overlay || overlay.win.isDestroyed()) return
+  overlay.state = state
+  overlay.win.webContents.send('overlay:state', state)
+}
+
+// Sous Linux, une fenêtre Wayland sans focus ne peut pas écrire le presse-papiers ; un client X11 le peut.
+function writeClipboard({ text }) {
+  clipboard.writeText(String(text))
+}
+
+function close({ id }) {
+  const overlay = overlays.get(id)
+  if (overlay && !overlay.win.isDestroyed()) overlay.win.close()
+}
+
+// Une fenêtre notification ne se déplace pas à la souris (KWin l'ignore) : on suit le curseur.
+function startDrag(id, overlay) {
+  if (overlay.locked) return
+  clearInterval(overlay.drag)
+  const cursor = screen.getCursorScreenPoint()
+  const [x, y] = overlay.win.getPosition()
+  const grab = { dx: cursor.x - x, dy: cursor.y - y }
+  overlay.drag = setInterval(() => {
+    if (overlay.win.isDestroyed()) return
+    const point = screen.getCursorScreenPoint()
+    overlay.win.setPosition(point.x - grab.dx, point.y - grab.dy)
+  }, DRAG_TICK_MS)
+}
+
+function stopDrag(id, overlay) {
+  if (!overlay.drag) return
+  clearInterval(overlay.drag)
+  overlay.drag = null
+  const [x, y] = overlay.win.getPosition()
+  send({ type: 'moved', id, position: { x, y } })
+}
+
+function registerWindowIpc() {
+  ipcMain.handle('overlay:get-state', (event) => overlayOf(event.sender)?.overlay.state ?? null)
+
+  ipcMain.handle('overlay:get-locked', (event) => overlayOf(event.sender)?.overlay.locked ?? false)
+  ipcMain.on('overlay:set-locked', (event, locked) => {
+    const found = overlayOf(event.sender)
+    if (!found) return
+    found.overlay.locked = locked === true
+    send({ type: 'locked', id: found.id, locked: found.overlay.locked })
+  })
+
+  ipcMain.on('overlay:resize', (event, size) => {
+    const found = overlayOf(event.sender)
+    if (found) found.overlay.win.setContentSize(Math.ceil(size.width), Math.ceil(size.height))
+  })
+  ipcMain.on('overlay:drag-start', (event) => {
+    const found = overlayOf(event.sender)
+    if (found) startDrag(found.id, found.overlay)
+  })
+  ipcMain.on('overlay:drag-stop', (event) => {
+    const found = overlayOf(event.sender)
+    if (found) stopDrag(found.id, found.overlay)
+  })
+  ipcMain.on('overlay:emit', (event, name, payload) => {
+    const found = overlayOf(event.sender)
+    if (found) send({ type: 'event', id: found.id, name, payload })
+  })
+  ipcMain.on('overlay:copy', (_, text) => writeClipboard({ text }))
+  ipcMain.on('overlay:close', (event) => {
+    const found = overlayOf(event.sender)
+    if (found) found.overlay.win.close()
+  })
+}
+
+function listenToApplication() {
+  const commands = { open, update, close, clipboard: writeClipboard }
+  const input = readline.createInterface({ input: process.stdin })
+  input.on('line', (line) => {
+    try {
+      const message = JSON.parse(line)
+      commands[message.type]?.(message)
+    } catch {
+      // Ligne illisible : ignorée, l'application ne parle qu'en JSON.
+    }
+  })
+  // L'application est partie (fermée ou plantée) : l'hôte n'a plus de raison d'exister.
+  input.on('close', () => app.exit(0))
+}
+
+function start() {
+  // Profil séparé : deux process Chromium ne partagent pas un même dossier de profil.
+  app.setPath('userData', path.join(app.getPath('userData'), 'overlay-host'))
+
+  // L'hôte vit tant que l'application vit, même sans aucun overlay ouvert.
+  app.on('window-all-closed', () => {})
+
+  app.whenReady().then(() => {
+    registerWindowIpc()
+    listenToApplication()
+    // Un autre programme peut passer au-dessus : on remonte les overlays, sauf pendant un déplacement.
+    setInterval(() => {
+      for (const overlay of overlays.values()) {
+        if (!overlay.drag && !overlay.win.isDestroyed()) overlay.win.moveTop()
+      }
+    }, RAISE_EVERY_MS)
+    send({ type: 'ready' })
+  })
+}
+
+module.exports = { start }
