@@ -14,6 +14,7 @@ const RAISE_EVERY_MS = 2000
 const overlays = new Map()
 
 function send(message) {
+  if (process.stdout.destroyed) return
   process.stdout.write(`${HOST_MESSAGE_PREFIX}${JSON.stringify(message)}\n`)
 }
 
@@ -156,6 +157,14 @@ function listenToApplication() {
 }
 
 function start() {
+  // Tube fermé (EPIPE) : l'application est partie pendant que l'hôte lui écrivait, l'hôte s'arrête aussi.
+  for (const stream of [process.stdout, process.stderr]) {
+    stream.on('error', (err) => {
+      if (err.code !== 'EPIPE') throw err
+      app.exit(0)
+    })
+  }
+
   // Profil séparé : deux process Chromium ne partagent pas un même dossier de profil.
   app.setPath('userData', path.join(app.getPath('userData'), 'overlay-host'))
 
