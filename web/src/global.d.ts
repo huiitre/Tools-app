@@ -18,9 +18,12 @@ declare global {
       getState: () => Promise<OverlayState | null>
       onState: (callback: (state: OverlayState) => void) => void
       resize: (width: number, height: number) => void
+      getLocked: () => Promise<boolean>
+      setLocked: (locked: boolean) => void
       dragStart: () => void
       dragStop: () => void
       emit: (name: string, payload?: unknown) => void
+      copy: (text: string) => void
       close: () => void
     }
     electron?: {
@@ -85,6 +88,8 @@ declare global {
       clearElectronLogs: () => Promise<{ success: boolean }>;
       onElectronLog: (callback: (entry: ElectronLogEntry) => void) => void;
       offElectronLog: () => void;
+
+      writeClipboard: (text: string) => Promise<void>;
 
       // Overlays
       openOverlay: (options: OverlayOpenOptions) => Promise<void>;

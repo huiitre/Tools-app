@@ -2,10 +2,15 @@
 defineProps<{
   title?: string
   closable?: boolean
+  lockable?: boolean
+  locked?: boolean
   borderColor?: string
 }>()
 
-const emit = defineEmits<{ (e: 'close'): void }>()
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'toggle-lock'): void
+}>()
 </script>
 
 <template>
@@ -14,9 +19,19 @@ const emit = defineEmits<{ (e: 'close'): void }>()
     :class="{ bordered: !!borderColor }"
     :style="borderColor ? { '--overlay-accent': borderColor } : undefined"
   >
-    <div v-if="title || closable" class="overlay-header">
+    <div v-if="title || closable || lockable" class="overlay-header">
       <span v-if="title" class="overlay-title">{{ title }}</span>
-      <button v-if="closable" class="overlay-close" title="Fermer" @click="emit('close')">✕</button>
+      <span class="overlay-buttons">
+        <button
+          v-if="lockable"
+          class="overlay-button"
+          :title="locked ? 'Déverrouiller la position' : 'Verrouiller la position'"
+          @click="emit('toggle-lock')"
+        >
+          <i class="mdi" :class="locked ? 'mdi-lock-outline' : 'mdi-lock-open-variant-outline'" />
+        </button>
+        <button v-if="closable" class="overlay-button" title="Fermer" @click="emit('close')">✕</button>
+      </span>
     </div>
     <div class="overlay-content">
       <slot />
@@ -51,8 +66,14 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 .overlay-title { flex: 1; }
 
-.overlay-close {
-  margin: 0 0 0 auto;
+.overlay-buttons {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.overlay-button {
+  margin: 0;
   padding: 0 4px;
   width: auto;
   background: none;

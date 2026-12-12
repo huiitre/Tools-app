@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen } = require('electron')
+const { app, BrowserWindow, clipboard, ipcMain, screen } = require('electron')
 const path = require('path')
 const readline = require('readline')
 const { overlayWindowOptions } = require('./overlayWindowOptions.cjs')
@@ -10,7 +10,7 @@ const DRAG_TICK_MS = 16
 const DEFAULT_OFFSET = 80
 const RAISE_EVERY_MS = 2000
 
-// id de l'overlay → { win, state, drag }
+// id de l'overlay → { win, state, drag, locked }
 const overlays = new Map()
 
 function send(message) {
@@ -42,7 +42,7 @@ function resolvePosition(position) {
   return { x: workArea.x + DEFAULT_OFFSET, y: workArea.y + DEFAULT_OFFSET }
 }
 
-function open({ id, state, position }) {
+function open({ id, state, position, locked }) {
   const existing = overlays.get(id)
   if (existing && !existing.win.isDestroyed()) {
     update({ id, state })
@@ -52,7 +52,7 @@ function open({ id, state, position }) {
   const preload = path.join(__dirname, '..', 'preloads', 'overlay.cjs')
   const win = new BrowserWindow(overlayWindowOptions(process.platform, preload, resolvePosition(position)))
   win.setAlwaysOnTop(true, 'screen-saver')
-  overlays.set(id, { win, state, drag: null })
+  overlays.set(id, { win, state, drag: null, locked: locked === true })
 
   const target = contentUrl(id)
   if (target.url) win.loadURL(target.url)
@@ -74,6 +74,11 @@ function update({ id, state }) {
   overlay.win.webContents.send('overlay:state', state)
 }
 
+// Sous Linux, une fenêtre Wayland sans focus ne peut pas écrire le presse-papiers ; un client X11 le peut.
+function writeClipboard({ text }) {
+  clipboard.writeText(String(text))
+}
+
 function close({ id }) {
   const overlay = overlays.get(id)
   if (overlay && !overlay.win.isDestroyed()) overlay.win.close()
@@ -81,6 +86,7 @@ function close({ id }) {
 
 // Une fenêtre notification ne se déplace pas à la souris (KWin l'ignore) : on suit le curseur.
 function startDrag(id, overlay) {
+  if (overlay.locked) return
   clearInterval(overlay.drag)
   const cursor = screen.getCursorScreenPoint()
   const [x, y] = overlay.win.getPosition()
@@ -103,6 +109,14 @@ function stopDrag(id, overlay) {
 function registerWindowIpc() {
   ipcMain.handle('overlay:get-state', (event) => overlayOf(event.sender)?.overlay.state ?? null)
 
+  ipcMain.handle('overlay:get-locked', (event) => overlayOf(event.sender)?.overlay.locked ?? false)
+  ipcMain.on('overlay:set-locked', (event, locked) => {
+    const found = overlayOf(event.sender)
+    if (!found) return
+    found.overlay.locked = locked === true
+    send({ type: 'locked', id: found.id, locked: found.overlay.locked })
+  })
+
   ipcMain.on('overlay:resize', (event, size) => {
     const found = overlayOf(event.sender)
     if (found) found.overlay.win.setContentSize(Math.ceil(size.width), Math.ceil(size.height))
@@ -119,6 +133,7 @@ function registerWindowIpc() {
     const found = overlayOf(event.sender)
     if (found) send({ type: 'event', id: found.id, name, payload })
   })
+  ipcMain.on('overlay:copy', (_, text) => writeClipboard({ text }))
   ipcMain.on('overlay:close', (event) => {
     const found = overlayOf(event.sender)
     if (found) found.overlay.win.close()
@@ -126,7 +141,7 @@ function registerWindowIpc() {
 }
 
 function listenToApplication() {
-  const commands = { open, update, close }
+  const commands = { open, update, close, clipboard: writeClipboard }
   const input = readline.createInterface({ input: process.stdin })
   input.on('line', (line) => {
     try {

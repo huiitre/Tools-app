@@ -23,8 +23,9 @@ class OverlayHostClient {
   open(options) {
     const { id, ...state } = options
     const position = this.prefs.getPosition(id)
+    const locked = this.prefs.isLocked(id)
     this.openIds.add(id)
-    this._send({ type: 'open', id, state, position })
+    this._send({ type: 'open', id, state, position, locked })
   }
 
   update(id, state) {
@@ -33,6 +34,13 @@ class OverlayHostClient {
 
   close(id) {
     if (this.openIds.has(id)) this._send({ type: 'close', id })
+  }
+
+  // Faux si l'hôte ne tourne pas : l'appelant écrit alors lui-même.
+  writeClipboard(text) {
+    if (!this.host || !this.ready) return false
+    this.host.stdin.write(`${JSON.stringify({ type: 'clipboard', text })}\n`)
+    return true
   }
 
   stop() {
@@ -92,6 +100,8 @@ class OverlayHostClient {
       this.pending = []
     } else if (message.type === 'moved') {
       this.prefs.setPosition(message.id, message.position)
+    } else if (message.type === 'locked') {
+      this.prefs.setLocked(message.id, message.locked)
     } else if (message.type === 'event') {
       this.listener.onEvent({ id: message.id, name: message.name, payload: message.payload })
     } else if (message.type === 'closed') {

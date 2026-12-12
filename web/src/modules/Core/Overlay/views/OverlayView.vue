@@ -9,6 +9,7 @@ import type { OverlayState } from '../types/overlay.types'
 const state = ref<OverlayState | null>(null)
 const content = shallowRef<Component | null>(null)
 const root = ref<HTMLElement | null>(null)
+const locked = ref(false)
 let resizeObserver: ResizeObserver | null = null
 
 const props = computed(() => state.value?.props ?? {})
@@ -23,7 +24,7 @@ function applyState(next: OverlayState | null) {
 
 // Toute la carte se déplace à la souris, sauf ce qui se clique.
 function onMouseDown(event: MouseEvent) {
-  if (event.button !== 0) return
+  if (event.button !== 0 || locked.value) return
   const target = event.target as HTMLElement
   if (target.closest('button, a, input, select, textarea, label')) return
   window.overlay?.dragStart()
@@ -31,6 +32,11 @@ function onMouseDown(event: MouseEvent) {
 
 function onMouseUp() {
   window.overlay?.dragStop()
+}
+
+function toggleLock() {
+  locked.value = !locked.value
+  window.overlay?.setLocked(locked.value)
 }
 
 function closeOverlay() {
@@ -54,6 +60,7 @@ onMounted(async () => {
   window.overlay?.onState(applyState)
   window.addEventListener('mouseup', onMouseUp)
   applyState(await window.overlay?.getState() ?? null)
+  locked.value = await window.overlay?.getLocked() ?? false
 
   resizeObserver = new ResizeObserver(fitWindow)
   if (root.value) resizeObserver.observe(root.value)
@@ -66,13 +73,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="overlay-root" @mousedown="onMouseDown">
+  <div ref="root" class="overlay-root" :class="{ locked }" @mousedown="onMouseDown">
     <OverlayFrame
       v-if="state"
       :title="state.title"
       :closable="state.closable"
+      :lockable="state.lockable"
+      :locked="locked"
       :border-color="state.borderColor"
       @close="closeOverlay"
+      @toggle-lock="toggleLock"
     >
       <component :is="content" v-if="content" v-bind="props" />
       <span v-else class="missing">Composant inconnu : {{ state.component }}</span>
@@ -84,6 +94,8 @@ onBeforeUnmount(() => {
 .overlay-root {
   display: inline-block;
   cursor: move;
+
+  &.locked { cursor: default; }
 }
 
 .missing { color: #e57373; }

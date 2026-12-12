@@ -142,6 +142,15 @@ en slot), `overlay.registry.ts` (clé → composant, un module y ajoute le sien)
 `onOverlayEvent`, `onOverlayClosed`), `useOverlayContent().emit(name, payload)` pour qu'un composant affiché
 renvoie un événement à la fenêtre principale. Les données d'un overlay viennent toujours de la fenêtre
 principale : la fenêtre d'overlay n'a ni session ni store. Composant de démonstration : `core-demo`.
+Cadenas facultatif (`lockable`) : fermé, l'overlay ne se déplace plus (refusé aussi par l'hôte) ; état
+mémorisé avec la position. Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })`.
+**Presse-papiers** : `window.electron.writeClipboard(text)` (IPC `clipboard:write-text`). Sous Wayland, une
+fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
+tant que l'hôte des overlays tourne, l'écriture passe par lui (X11, accepté sans focus) ; dans un overlay,
+`useOverlayContent().copy(text)`. Premier utilisateur : l'overlay Road to Riches
+(`modules/EliteDangerous/r2r/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
+Piège de test : fenêtre principale cachée derrière d'autres, ses `<Transition>` restent figées
+(`fade-leave-active`) ; sans effet pour l'utilisateur.
 
 ### IPC Pattern
 

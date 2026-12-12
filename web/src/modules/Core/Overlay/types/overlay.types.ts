@@ -4,6 +4,7 @@ export interface OverlayState {
   props?: Record<string, unknown>
   title?: string
   closable?: boolean
+  lockable?: boolean
   borderColor?: string
 }
 
@@ -13,6 +14,7 @@ export interface OverlayOpenOptions {
   props?: Record<string, unknown>
   title?: string
   closable?: boolean
+  lockable?: boolean
   borderColor?: string
 }
 
@@ -20,4 +22,9 @@ export interface OverlayEvent {
   id: string
   name: string
   payload?: unknown
+}
+
+export interface OverlaySubscriber {
+  onEvent: (name: string, payload: unknown) => void
+  onClosed: () => void
 }

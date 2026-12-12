@@ -5,10 +5,10 @@ const logger = require('../logger/LoggerService.cjs')
 
 const SVC = 'OverlayPrefs'
 
-// Position de chaque overlay, retrouvée à sa prochaine ouverture (fichier, comme les préférences du switcher).
+// Position et verrou de chaque overlay, retrouvés à sa prochaine ouverture (fichier, comme les préférences du switcher).
 class OverlayPrefs {
   constructor() {
-    this.positions = null
+    this.prefs = null
   }
 
   _file() {
@@ -16,26 +16,41 @@ class OverlayPrefs {
   }
 
   _load() {
-    if (this.positions) return this.positions
+    if (this.prefs) return this.prefs
+    let saved = {}
     try {
-      this.positions = JSON.parse(fs.readFileSync(this._file(), 'utf8')).positions ?? {}
+      saved = JSON.parse(fs.readFileSync(this._file(), 'utf8'))
     } catch {
-      this.positions = {}
+      // Pas encore de fichier : préférences vides.
     }
-    return this.positions
+    this.prefs = { positions: saved.positions ?? {}, locked: saved.locked ?? {} }
+    return this.prefs
   }
 
-  getPosition(id) {
-    return this._load()[id] ?? null
-  }
-
-  setPosition(id, position) {
-    this._load()[id] = position
+  _save() {
     try {
-      fs.writeFileSync(this._file(), JSON.stringify({ positions: this.positions }, null, 2))
+      fs.writeFileSync(this._file(), JSON.stringify(this.prefs, null, 2))
     } catch (e) {
       logger.warn(SVC, `Écriture impossible : ${e.message}`)
     }
+  }
+
+  getPosition(id) {
+    return this._load().positions[id] ?? null
+  }
+
+  setPosition(id, position) {
+    this._load().positions[id] = position
+    this._save()
+  }
+
+  isLocked(id) {
+    return this._load().locked[id] === true
+  }
+
+  setLocked(id, locked) {
+    this._load().locked[id] = locked
+    this._save()
   }
 }
 

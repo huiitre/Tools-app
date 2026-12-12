@@ -2,11 +2,19 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { R2rExpeditionDetail, R2rExpeditionSummary, R2rRouteData } from '../types/r2r.types'
 import * as r2rFetch from '../fetch/r2r.fetch'
+import { routeSystems } from '../utils/r2rRoute'
+import { copyText } from '../utils/r2rClipboard'
+import toast from '@/services/toast'
+
+const SAVE_DELAY_MS = 350
 
 export const useR2rStore = defineStore('r2r', () => {
   const expeditions = ref<R2rExpeditionSummary[]>([])
   const currentExpedition = ref<R2rExpeditionDetail | null>(null)
   const loading = ref(false)
+  // Expédition affichée dans l'overlay : survit au changement de page et au retour à la liste.
+  const overlayExpedition = ref<R2rExpeditionDetail | null>(null)
+  let saveTimer: ReturnType<typeof setTimeout> | null = null
 
   async function fetchExpeditions() {
     loading.value = true
@@ -19,6 +27,11 @@ export const useR2rStore = defineStore('r2r', () => {
   }
 
   async function loadExpedition(id: string) {
+    // Même objet que l'overlay : une case cochée d'un côté se voit aussitôt de l'autre.
+    if (overlayExpedition.value?.id === id) {
+      currentExpedition.value = overlayExpedition.value
+      return
+    }
     loading.value = true
     try {
       const { data } = await r2rFetch.fetchExpedition(id)
@@ -33,14 +46,59 @@ export const useR2rStore = defineStore('r2r', () => {
     currentExpedition.value = null
   }
 
-  async function saveProgress(systemIndex: number, bodiesDone: number[]) {
-    if (!currentExpedition.value) return
-    const id = currentExpedition.value.id
-    currentExpedition.value.currentSystemIndex = systemIndex
-    currentExpedition.value.currentBodiesDone = bodiesDone
-    const summary = expeditions.value.find(e => e.id === id)
+  function applyProgress(expedition: R2rExpeditionDetail, systemIndex: number, bodiesDone: number[]) {
+    expedition.currentSystemIndex = systemIndex
+    expedition.currentBodiesDone = bodiesDone
+    const summary = expeditions.value.find(e => e.id === expedition.id)
     if (summary) summary.currentSystemIndex = systemIndex
-    await r2rFetch.updateProgress(id, systemIndex, bodiesDone)
+  }
+
+  async function saveProgress(expedition: R2rExpeditionDetail, systemIndex: number, bodiesDone: number[]) {
+    applyProgress(expedition, systemIndex, bodiesDone)
+    await r2rFetch.updateProgress(expedition.id, systemIndex, bodiesDone)
+  }
+
+  // Affiché tout de suite, enregistré après une courte pause : plusieurs cases cochées d'affilée font un seul appel.
+  function scheduleSave(expedition: R2rExpeditionDetail, systemIndex: number, bodiesDone: number[]) {
+    applyProgress(expedition, systemIndex, bodiesDone)
+    if (saveTimer) clearTimeout(saveTimer)
+    saveTimer = setTimeout(async () => {
+      try { await r2rFetch.updateProgress(expedition.id, expedition.currentSystemIndex, expedition.currentBodiesDone) }
+      catch { toast.error('Erreur lors de la sauvegarde') }
+    }, SAVE_DELAY_MS)
+  }
+
+  // Valider une planète ou un système prépare le saut suivant : son nom part dans le presse-papiers.
+  function copyNextSystem(expedition: R2rExpeditionDetail, systemIndex: number) {
+    const next = routeSystems(expedition)[systemIndex + 1]
+    if (next) copyText(next.name)
+  }
+
+  // Une planète cochée sur le système en cours ; la dernière fait passer au système suivant.
+  function toggleBody(expedition: R2rExpeditionDetail, systemIndex: number, bodyId: number, checked: boolean) {
+    if (systemIndex !== expedition.currentSystemIndex) return
+    const bodies = [...expedition.currentBodiesDone]
+
+    if (checked) {
+      if (!bodies.includes(bodyId)) bodies.push(bodyId)
+      copyNextSystem(expedition, systemIndex)
+      const allDone = routeSystems(expedition)[systemIndex]?.bodies.every(b => bodies.includes(b.id64))
+      if (allDone) { scheduleSave(expedition, systemIndex + 1, []); return }
+    } else {
+      const i = bodies.indexOf(bodyId)
+      if (i !== -1) bodies.splice(i, 1)
+    }
+    scheduleSave(expedition, systemIndex, bodies)
+  }
+
+  function completeSystem(expedition: R2rExpeditionDetail, systemIndex: number) {
+    if (systemIndex !== expedition.currentSystemIndex) return
+    copyNextSystem(expedition, systemIndex)
+    scheduleSave(expedition, systemIndex + 1, [])
+  }
+
+  function showInOverlay(expedition: R2rExpeditionDetail | null) {
+    overlayExpedition.value = expedition
   }
 
   async function importExpedition(formData: FormData): Promise<string> {
@@ -54,6 +112,7 @@ export const useR2rStore = defineStore('r2r', () => {
     const summary = expeditions.value.find(e => e.id === id)
     if (summary) summary.name = name
     if (currentExpedition.value?.id === id) currentExpedition.value.name = name
+    if (overlayExpedition.value?.id === id) overlayExpedition.value.name = name
   }
 
   async function exportExpedition(id: string, filename: string) {
@@ -70,16 +129,21 @@ export const useR2rStore = defineStore('r2r', () => {
     await r2rFetch.deleteExpedition(id)
     expeditions.value = expeditions.value.filter(e => e.id !== id)
     if (currentExpedition.value?.id === id) currentExpedition.value = null
+    if (overlayExpedition.value?.id === id) overlayExpedition.value = null
   }
 
   return {
     expeditions,
     currentExpedition,
+    overlayExpedition,
     loading,
     fetchExpeditions,
     loadExpedition,
     closeExpedition,
     saveProgress,
+    toggleBody,
+    completeSystem,
+    showInOverlay,
     importExpedition,
     renameExpedition,
     exportExpedition,

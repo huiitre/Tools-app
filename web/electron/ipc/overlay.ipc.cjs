@@ -21,8 +21,13 @@ function registerOverlayIpc(getMainWindow) {
   ipcMain.handle('overlay:close', (_, id) => client.close(id))
 }
 
+// Pendant une partie Tools n'a pas le focus : l'hôte des overlays écrit le presse-papiers à sa place.
+function writeClipboardThroughHost(text) {
+  return client?.writeClipboard(text) ?? false
+}
+
 function stopOverlayHost() {
   client?.stop()
 }
 
-module.exports = { registerOverlayIpc, stopOverlayHost }
+module.exports = { registerOverlayIpc, stopOverlayHost, writeClipboardThroughHost }

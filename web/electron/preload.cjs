@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld('electron', {
   onElectronLog: (callback) => ipcRenderer.on('electron:log', (_, entry) => callback(entry)),
   offElectronLog: () => ipcRenderer.removeAllListeners('electron:log'),
 
+  writeClipboard: (text) => ipcRenderer.invoke('clipboard:write-text', text),
+
   // Overlays (process hôte à part)
   openOverlay: (options) => ipcRenderer.invoke('overlay:open', options),
   updateOverlay: (id, state) => ipcRenderer.invoke('overlay:update', id, state),
