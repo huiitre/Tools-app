@@ -149,7 +149,9 @@ fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifi�
 tant que l'hôte des overlays tourne, l'écriture passe par lui (X11, accepté sans focus) ; dans un overlay,
 `useOverlayContent().copy(text)`. Premier utilisateur : l'overlay Road to Riches
 (`modules/EliteDangerous/r2r/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
-Piège de test : fenêtre principale cachée derrière d'autres, ses `<Transition>` restent figées
+Fermeture de Tools : l'hôte voit ses fenêtres se fermer et écrit dans un tube déjà fermé (EPIPE) ; il
+écoute donc l'erreur sur stdout/stderr et s'arrête (sans ça : popup « A JavaScript error occurred » et
+hôte orphelin, vu le 12/12/2026). Piège de test : fenêtre principale cachée derrière d'autres, ses `<Transition>` restent figées
 (`fade-leave-active`) ; sans effet pour l'utilisateur.
 
 ### IPC Pattern
