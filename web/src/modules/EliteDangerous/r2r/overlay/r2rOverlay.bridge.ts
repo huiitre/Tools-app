@@ -35,9 +35,9 @@ export function showR2rOverlay(expedition: R2rExpeditionDetail): void {
   requested.value = true
 }
 
-// Le suivi continue sans l'overlay.
+// Fermer l'overlay arrête aussi le suivi ; le rouvrir le reprend.
 export function hideR2rOverlay(): void {
-  requested.value = false
+  useR2rStore().stopTracking()
 }
 
 function connectOverlay(): void {
@@ -60,8 +60,9 @@ function connectOverlay(): void {
     if (!next) {
       // Suivi arrêté : l'overlay ne doit pas revenir tout seul au prochain suivi.
       requested.value = false
-      if (isOpen) await closeOverlay(OVERLAY_ID)
+      if (!isOpen) return
       isOpen = false
+      await closeOverlay(OVERLAY_ID)
       return
     }
     if (isOpen) {
@@ -78,9 +79,13 @@ function connectOverlay(): void {
       const event = payload as R2rOverlayToggleBody
       r2r.checkBody(r2r.trackedExpedition, event.stepIndex, event.bodyId, event.checked)
     },
-    onClosed() {
+    onClosed(byUser) {
+      // Fermé par Tools lui-même : déjà pris en compte.
+      if (!isOpen) return
       isOpen = false
       requested.value = false
+      // Quitter Tools ferme aussi l'overlay, sans arrêter le suivi.
+      if (byUser) r2r.stopTracking()
     },
   })
 }

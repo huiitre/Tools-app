@@ -29,11 +29,11 @@ async function onSelect(id: string) {
   }
 }
 
-// La route ouverte suit la position en jeu d'office ; celle affichée dans l'overlay garde la main.
+// La route ouverte suit la position en jeu ; celle affichée dans l'overlay garde la main.
 function followOpenedRoute() {
   const expedition = store.currentExpedition
   if (!expedition || store.isTracked(expedition.id) || isR2rOverlayOpen()) return
-  store.trackExpedition(expedition)
+  store.trackUnlessPaused(expedition)
 }
 
 async function onDelete(id: string) {

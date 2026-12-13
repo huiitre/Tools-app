@@ -152,6 +152,12 @@ async function doExport() {
   await store.exportExpedition(props.expedition.id, `${name}.json`)
 }
 
+// Arrêter le suivi ferme aussi l'overlay ; le reprendre ne l'ouvre pas.
+function toggleTracking() {
+  if (store.isTracked(props.expedition.id)) store.stopTracking()
+  else store.trackExpedition(props.expedition)
+}
+
 function toggleOverlay() {
   if (isR2rOverlayShowing(props.expedition.id)) hideR2rOverlay()
   else showR2rOverlay(props.expedition)
@@ -185,6 +191,11 @@ async function doRename() {
       </div>
 
       <div class="tracker-actions">
+        <button
+          v-if="overlaySupported"
+          class="outline"
+          @click="toggleTracking"
+        >{{ store.isTracked(expedition.id) ? 'Arrêter le suivi' : 'Reprendre le suivi' }}</button>
         <button
           v-if="overlaySupported"
           :class="isR2rOverlayShowing(expedition.id) ? '' : 'outline'"

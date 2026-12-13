@@ -146,7 +146,8 @@ en slot), `overlay.registry.ts` (clé → composant, un module y ajoute le sien)
 renvoie un événement à la fenêtre principale. Les données d'un overlay viennent toujours de la fenêtre
 principale : la fenêtre d'overlay n'a ni session ni store. Composant de démonstration : `core-demo`.
 Cadenas facultatif (`lockable`) : fermé, l'overlay ne se déplace plus (refusé aussi par l'hôte) ; état
-mémorisé avec la position. Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })`.
+mémorisé avec la position. Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })` ;
+`onClosed(byUser)` distingue la croix de l'overlay d'une fermeture par Tools (ou avec lui).
 **Presse-papiers** : `window.electron.writeClipboard(text)` (IPC `clipboard:write-text`). Sous Wayland, une
 fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
 l'écriture passe donc par l'hôte des overlays (X11, accepté sans focus), lancé au besoin même sans overlay ouvert ; dans un overlay,

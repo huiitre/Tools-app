@@ -27,6 +27,13 @@ function expedition(stepIndex = 0): R2rExpeditionDetail {
   }
 }
 
+// Stockage du poste, simulé.
+const storage = new Map<string, string>()
+vi.stubGlobal('localStorage', {
+  getItem: (key: string) => storage.get(key) ?? null,
+  setItem: (key: string, value: string) => { storage.set(key, value) },
+})
+
 let store: ReturnType<typeof useR2rStore>
 let navigation: ReturnType<typeof useNavigationStore>
 
@@ -37,9 +44,11 @@ const step = () => store.trackedExpedition?.currentSystemIndex
 
 beforeEach(() => {
   vi.useFakeTimers()
+  vi.clearAllTimers()
   setActivePinia(createPinia())
   copied.length = 0
   saved.length = 0
+  storage.clear()
   navigation = useNavigationStore()
   store = useR2rStore()
 })
@@ -212,5 +221,56 @@ describe('précédent, actuel, suivant', () => {
     expect(names()).toEqual(['C', 'D', undefined])
     arrive(500)
     expect(names()).toEqual(['D', 'S500', undefined])
+  })
+})
+
+describe('arrêt et reprise du suivi', () => {
+  const at = (id64: number, arrivedAt: string, live: boolean) =>
+    navigation.arriveInSystem({ system: { id64, name: `S${id64}`, x: 0, y: 0, z: 0 }, arrivedAt, live })
+
+  it("suivi arrêté : un détour par un système plus loin n'avance rien et ne copie rien", () => {
+    const route = expedition()
+    store.trackExpedition(route)
+    arrive(1)
+    store.stopTracking()
+    copied.length = 0
+    arrive(3)
+    expect(store.trackedExpedition).toBeNull()
+    expect(route.currentSystemIndex).toBe(0)
+    expect(copied).toEqual([])
+  })
+
+  it("l'arrêt est retenu : rouvrir la route ne relance pas le suivi", () => {
+    store.trackExpedition(expedition())
+    store.stopTracking()
+    setActivePinia(createPinia())
+    store = useR2rStore()
+    store.trackUnlessPaused(expedition())
+    expect(store.trackedExpedition).toBeNull()
+    store.trackUnlessPaused({ ...expedition(), id: 'autre' })
+    expect(store.isTracked('autre')).toBe(true)
+  })
+
+  it('reprendre ignore les sauts du détour, puis avance au saut suivant', async () => {
+    vi.setSystemTime('2026-12-13T12:00:00Z')
+    store.trackExpedition({ ...expedition(1), updatedAt: '2026-12-13T10:00:00Z' })
+    store.stopTracking()
+    at(4, '2026-12-13T11:00:00Z', true)
+    at(500, '2026-12-13T11:30:00Z', true)
+    store.trackExpedition({ ...expedition(1), updatedAt: '2026-12-13T10:00:00Z' })
+    expect(step()).toBe(1)
+    await vi.runAllTimersAsync()
+    expect(saved).toEqual([[1, []]])
+
+    // Tools relancé dans la même partie : le détour reste ignoré.
+    const reopened = { ...expedition(1), updatedAt: store.trackedExpedition!.updatedAt }
+    store.trackUnlessPaused(reopened)
+    expect(step()).toBe(1)
+
+    at(2, '2026-12-13T12:10:00Z', true)
+    expect(step()).toBe(1)
+    expect(copied).toEqual(['C'])
+    at(3, '2026-12-13T12:20:00Z', true)
+    expect(step()).toBe(2)
   })
 })
