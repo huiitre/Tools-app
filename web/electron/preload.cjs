@@ -75,6 +75,14 @@ contextBridge.exposeInMainWorld('electron', {
   onOverlayEvent: (callback) => ipcRenderer.on('overlay:event', (_, event) => callback(event)),
   onOverlayClosed: (callback) => ipcRenderer.on('overlay:closed', (_, id) => callback(id)),
 
+  // Journal Elite Dangerous
+  startEliteJournal: () => ipcRenderer.invoke('elite-journal:start'),
+  stopEliteJournal: () => ipcRenderer.invoke('elite-journal:stop'),
+  setEliteJournalFolder: (folder) => ipcRenderer.invoke('elite-journal:set-folder', folder),
+  browseEliteJournalFolder: () => ipcRenderer.invoke('elite-journal:browse-folder'),
+  onEliteJournalBatch: (callback) => ipcRenderer.on('elite-journal:batch', (_, batch) => callback(batch)),
+  onEliteJournalStatus: (callback) => ipcRenderer.on('elite-journal:status', (_, status) => callback(status)),
+
   // Google OAuth
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
   startGoogleLoopback: () => ipcRenderer.invoke('auth:google-loopback-start'),

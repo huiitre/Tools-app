@@ -1,34 +1,32 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
-import type { R2rStepSystem } from '../types/r2r.types'
+import type { R2rTrackedNext, R2rTrackedSystem } from '../types/r2r.types'
 import { bodyShortName } from '../utils/r2rRoute'
 
 const props = defineProps<{
-  systemIndex: number
-  systemCount: number
-  system: R2rStepSystem | null
+  stepIndex: number
+  stepCount: number
+  previous: string | null
+  current: R2rTrackedSystem | null
+  next: R2rTrackedNext | null
 }>()
 
 const COPIED_FEEDBACK_MS = 1200
 
 const { emit, copy } = useOverlayContent()
-const copied = ref(false)
+const copiedName = ref<string | null>(null)
 let copiedTimer: ReturnType<typeof setTimeout> | null = null
 
-function copySystemName(name: string) {
+function copyName(name: string) {
   copy(name)
-  copied.value = true
+  copiedName.value = name
   if (copiedTimer) clearTimeout(copiedTimer)
-  copiedTimer = setTimeout(() => { copied.value = false }, COPIED_FEEDBACK_MS)
+  copiedTimer = setTimeout(() => { copiedName.value = null }, COPIED_FEEDBACK_MS)
 }
 
 function toggleBody(bodyId: number, checked: boolean) {
-  emit('toggle-body', { systemIndex: props.systemIndex, bodyId, checked })
-}
-
-function completeSystem() {
-  emit('complete-system', { systemIndex: props.systemIndex })
+  emit('toggle-body', { stepIndex: props.stepIndex, bodyId, checked })
 }
 
 function formatDistance(ls: number): string {
@@ -37,27 +35,43 @@ function formatDistance(ls: number): string {
 </script>
 
 <template>
-  <div v-if="system" class="r2r-overlay">
-    <div class="system">
-      <button class="system-name" title="Copier le nom du système" @click="copySystemName(system.name)">{{ system.name }}</button>
-      <span v-if="copied" class="copied">Copié</span>
-      <span class="system-meta">{{ systemIndex + 1 }} / {{ systemCount }} · {{ system.jumps }} saut{{ system.jumps > 1 ? 's' : '' }}</span>
+  <div class="r2r-overlay">
+    <div v-if="previous" class="system previous">
+      <button class="system-name" title="Copier le nom du système" @click="copyName(previous)">{{ previous }}</button>
+      <span class="tag">{{ copiedName === previous ? 'Copié' : 'Précédent' }}</span>
     </div>
 
-    <label v-for="body in system.bodies" :key="body.id64" class="body" :class="{ done: body.done }">
-      <input
-        type="checkbox"
-        :checked="body.done"
-        @change="toggleBody(body.id64, ($event.target as HTMLInputElement).checked)"
-      />
-      <span class="body-label">{{ bodyShortName(system.name, body.name) }}</span>
-      <span v-if="body.subtype" class="body-subtype">{{ body.subtype }}</span>
-      <span class="body-distance">{{ formatDistance(body.distance) }}</span>
-    </label>
+    <div class="system current">
+      <button v-if="current" class="system-name" title="Copier le nom du système" @click="copyName(current.name)">{{ current.name }}</button>
+      <span v-else class="unknown">Position inconnue</span>
+      <span class="tag">{{ current && copiedName === current.name ? 'Copié' : 'Actuel' }}</span>
+    </div>
 
-    <button class="complete" @click="completeSystem">Système terminé</button>
+    <template v-if="current">
+      <div v-if="!current.onRoute" class="off-route">Hors itinéraire</div>
+      <label v-for="body in current.bodies" :key="body.id64" class="body" :class="{ done: body.done }">
+        <input
+          type="checkbox"
+          :checked="body.done"
+          :disabled="!current.editable"
+          @change="toggleBody(body.id64, ($event.target as HTMLInputElement).checked)"
+        />
+        <span class="body-label">{{ bodyShortName(current.name, body.name) }}</span>
+        <span v-if="body.subtype" class="body-subtype">{{ body.subtype }}</span>
+        <span class="body-distance">{{ formatDistance(body.distance) }}</span>
+      </label>
+    </template>
+
+    <div class="system next">
+      <button v-if="next" class="system-name" title="Copier le nom du système" @click="copyName(next.name)">{{ next.name }}</button>
+      <span v-else class="finished">Fin de la route</span>
+      <span class="tag">{{ next && copiedName === next.name ? 'Copié' : 'Suivant' }}</span>
+    </div>
+
+    <div class="progress">
+      {{ Math.min(stepIndex, stepCount) }} / {{ stepCount }}<template v-if="next?.jumps"> · {{ next.jumps }} saut{{ next.jumps > 1 ? 's' : '' }}</template>
+    </div>
   </div>
-  <div v-else class="r2r-overlay finished">Route terminée</div>
 </template>
 
 <style lang="scss" scoped>
@@ -72,7 +86,6 @@ function formatDistance(ls: number): string {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  margin-bottom: 4px;
 }
 
 .system-name {
@@ -81,22 +94,47 @@ function formatDistance(ls: number): string {
   width: auto;
   background: none;
   border: none;
-  color: #f0a040;
+  color: inherit;
   font: inherit;
-  font-weight: 600;
   cursor: copy;
 
   &:hover { text-decoration: underline; }
 }
 
-.copied { color: #3ecf8e; font-size: 12px; }
-.system-meta { margin-left: auto; color: #999; font-size: 12px; }
+.tag {
+  margin-left: auto;
+  color: #999;
+  font-size: 11px;
+}
+
+.previous {
+  opacity: 0.6;
+
+  .system-name { text-decoration: line-through; }
+}
+
+.current {
+  .tag { color: #3ecf8e; }
+  .system-name { color: #f0a040; font-weight: 600; }
+}
+
+.next {
+  margin-top: 3px;
+
+  .system-name { font-weight: 600; }
+}
+
+.unknown { color: #999; font-style: italic; }
+.off-route { color: #999; font-size: 12px; }
+.finished { color: #3ecf8e; }
 
 .body {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   margin: 0;
+  width: auto;
+  color: inherit;
   cursor: pointer;
 
   &.done { opacity: 0.45; text-decoration: line-through; }
@@ -111,20 +149,7 @@ function formatDistance(ls: number): string {
 
 .body-label { font-weight: 600; }
 .body-subtype { color: #aaa; font-size: 12px; }
-.body-distance { margin-left: auto; color: #999; font-size: 12px; }
+.body-distance { color: #999; font-size: 12px; }
 
-.complete {
-  align-self: flex-end;
-  margin: 6px 0 0;
-  padding: 2px 10px;
-  width: auto;
-  background: #222;
-  border: 1px solid #666;
-  border-radius: 4px;
-  color: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.finished { color: #3ecf8e; }
+.progress { color: #777; font-size: 11px; }
 </style>

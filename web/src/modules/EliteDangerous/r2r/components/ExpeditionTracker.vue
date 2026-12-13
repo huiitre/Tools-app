@@ -2,23 +2,26 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useR2rStore } from '../store/r2r.store'
 import SystemCard from './SystemCard.vue'
-import type { R2rSystem } from '../types/r2r.types'
+import type { R2rExpeditionDetail, R2rSystem } from '../types/r2r.types'
 import toast from '@/services/toast'
 import { routeSystems } from '../utils/r2rRoute'
 import { copyText } from '../utils/r2rClipboard'
+import { hideR2rOverlay, isR2rOverlayShowing, showR2rOverlay } from '../overlay/r2rOverlay.bridge'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
+
+// Reçue de la page : fermer la route dans le store ne vide pas l'écran pendant qu'il disparaît.
+const props = defineProps<{ expedition: R2rExpeditionDetail }>()
 
 const store = useR2rStore()
 const overlaySupported = isOverlaySupported()
 
-const expedition   = computed(() => store.currentExpedition!)
-const routeData    = computed(() => expedition.value?.parsedRouteData)
+const routeData    = computed(() => props.expedition.parsedRouteData)
 const params       = computed(() => routeData.value?.parameters ?? {})
 
-const allSystems   = computed<R2rSystem[]>(() => expedition.value ? routeSystems(expedition.value) : [])
+const allSystems   = computed<R2rSystem[]>(() => routeSystems(props.expedition))
 
-const curIdx       = computed(() => expedition.value?.currentSystemIndex ?? 0)
-const curBodies    = computed(() => expedition.value?.currentBodiesDone ?? [])
+const curIdx       = computed(() => props.expedition.currentSystemIndex)
+const curBodies    = computed(() => props.expedition.currentBodiesDone)
 
 /* ── FILTER ─────────────────────────────────────────────── */
 const searchQuery = ref('')
@@ -122,16 +125,16 @@ function formatCr(v: number) {
 
 /* ── INTERACTIONS ───────────────────────────────────────── */
 function onBodyToggle(sysIndex: number, bodyId: number, checked: boolean) {
-  store.toggleBody(expedition.value, sysIndex, bodyId, checked)
+  store.toggleBody(props.expedition, sysIndex, bodyId, checked)
 }
 
 function onSystemDone(sysIndex: number) {
-  store.completeSystem(expedition.value, sysIndex)
+  store.completeSystem(props.expedition, sysIndex)
 }
 
 async function onRevertTo(sysIndex: number) {
   try {
-    await store.saveProgress(expedition.value, sysIndex, [])
+    await store.saveProgress(props.expedition, sysIndex, [])
     toast.success(`Progression reprise au système #${sysIndex + 1}`)
   } catch {
     toast.error('Erreur lors de la mise à jour')
@@ -145,18 +148,18 @@ function copy(text: string) {
 
 /* ── ACTIONS ────────────────────────────────────────────── */
 async function doExport() {
-  const name = expedition.value.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()
-  await store.exportExpedition(expedition.value.id, `${name}.json`)
+  const name = props.expedition.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()
+  await store.exportExpedition(props.expedition.id, `${name}.json`)
 }
 
 function toggleOverlay() {
-  if (store.isTracked(expedition.value.id)) store.stopTracking()
-  else store.trackExpedition(expedition.value)
+  if (isR2rOverlayShowing(props.expedition.id)) hideR2rOverlay()
+  else showR2rOverlay(props.expedition)
 }
 
 async function doRename() {
-  const n = prompt('Nouveau nom :', expedition.value.name)
-  if (n?.trim()) await store.renameExpedition(expedition.value.id, n.trim())
+  const n = prompt('Nouveau nom :', props.expedition.name)
+  if (n?.trim()) await store.renameExpedition(props.expedition.id, n.trim())
 }
 </script>
 
@@ -184,9 +187,9 @@ async function doRename() {
       <div class="tracker-actions">
         <button
           v-if="overlaySupported"
-          :class="store.isTracked(expedition.id) ? '' : 'outline'"
+          :class="isR2rOverlayShowing(expedition.id) ? '' : 'outline'"
           @click="toggleOverlay"
-        >{{ store.isTracked(expedition.id) ? "Fermer l'overlay" : 'Overlay' }}</button>
+        >{{ isR2rOverlayShowing(expedition.id) ? "Fermer l'overlay" : 'Overlay' }}</button>
         <button class="outline" @click="doRename">Renommer</button>
         <button class="outline" @click="doExport">Exporter JSON</button>
         <button class="outline secondary" @click="store.closeExpedition()">← Retour</button>

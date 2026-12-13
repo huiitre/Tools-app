@@ -146,13 +146,34 @@ Cadenas facultatif (`lockable`) : fermé, l'overlay ne se déplace plus (refusé
 mémorisé avec la position. Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })`.
 **Presse-papiers** : `window.electron.writeClipboard(text)` (IPC `clipboard:write-text`). Sous Wayland, une
 fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
-tant que l'hôte des overlays tourne, l'écriture passe par lui (X11, accepté sans focus) ; dans un overlay,
+l'écriture passe donc par l'hôte des overlays (X11, accepté sans focus), lancé au besoin même sans overlay ouvert ; dans un overlay,
 `useOverlayContent().copy(text)`. Premier utilisateur : l'overlay Road to Riches
 (`modules/EliteDangerous/r2r/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
 Fermeture de Tools : l'hôte voit ses fenêtres se fermer et écrit dans un tube déjà fermé (EPIPE) ; il
 écoute donc l'erreur sur stdout/stderr et s'arrête (sans ça : popup « A JavaScript error occurred » et
 hôte orphelin, vu le 12/12/2026). Piège de test : fenêtre principale cachée derrière d'autres, ses `<Transition>` restent figées
 (`fade-leave-active`) ; sans effet pour l'utilisateur.
+
+**Journal d'Elite Dangerous (13/12/2026)** : socle commun à toutes les pages Elite. Chaîne : fichier → Electron →
+distributeur → adaptateur du domaine → store métier → pages et overlays. **Seul l'adaptateur connaît le journal.**
+- `electron/eliteJournal/` : `journalFolder.cjs` (détection : bibliothèques Steam/Proton sous Linux, `Saved Games` sous
+  Windows), `JournalReader.cjs` (relit la dernière session puis relève les nouvelles lignes chaque seconde),
+  `JournalService.cjs` (dossier, état), `JournalPrefs.cjs` (`userData/elite-journal-prefs.json`). Electron transmet
+  **tous** les événements sans filtre ni métier : une nouvelle page n'a pas à y toucher.
+- `src/modules/EliteDangerous/shared/journal/` : `subscribeJournal({ onReset, handlers })` abonne un adaptateur aux
+  types d'événements voulus ; branché tardivement, il reçoit la session en cours. `live` vaut `false` pour un événement relu :
+  ne déclencher aucune action (copie, annonce) dans ce cas. `onReset` : nouvelle session (lancement du jeu) ou autre dossier.
+- Un domaine du jeu = un dossier `shared/<domaine>/` de trois fichiers : `<domaine>.types.ts` (format métier),
+  `<domaine>.journal.ts` (adaptateur : événements → format métier), `<domaine>.store.ts` (état, sans source connue).
+  L'adaptateur se branche dans `shared/useEliteBackgroundSession.ts`. Un domaine ne connaît aucune page : supprimer ou
+  renommer un sous-module (r2r…) ne le touche pas.
+- `shared/navigation/` : où est le commandant (`currentSystem`, `lastArrival`, `nearbyBody`, `dockedStation`), d'où il
+  vient (`arrivals`, depuis le lancement du jeu) et où il va (`jumpTarget`). Le jeu annonce souvent la cible suivante
+  avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Le contenu d'un système
+  (étoiles, planètes, signaux) n'est pas de la navigation : futur domaine à part.
+- Démarré par `useEliteBackgroundSession` (`App.vue`) pour un compte qui a le module. Dossier réglable dans
+  `Settings > Modules > Elite Dangerous`.
+- Tests : `tests/electron/` (hors de `electron/`, qui est embarqué dans l'application) et les `*.spec.ts` de `shared/`.
 
 ### IPC Pattern
 

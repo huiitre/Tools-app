@@ -59,8 +59,8 @@ export interface R2rExpeditionDetail {
   updatedAt: string
 }
 
-// L'étape en cours d'une expédition : son système et l'état de ses planètes.
-export interface R2rStepBody {
+// Une expédition suivie, vue depuis la position en jeu.
+export interface R2rTrackedBody {
   id64: number
   name: string
   subtype: string
@@ -68,17 +68,29 @@ export interface R2rStepBody {
   done: boolean
 }
 
-export interface R2rStepSystem {
+export interface R2rTrackedSystem {
   name: string
-  jumps: number
-  bodies: R2rStepBody[]
+  // false : système traversé entre deux étapes, sans planète à visiter.
+  onRoute: boolean
+  // Ses planètes ne se cochent que s'il est l'étape en cours.
+  editable: boolean
+  bodies: R2rTrackedBody[]
 }
 
-export interface R2rStep {
-  systemIndex: number
-  systemCount: number
-  // Absent quand la route est terminée.
-  system: R2rStepSystem | null
+export interface R2rTrackedNext {
+  name: string
+  // null quand on n'est pas sur l'étape d'avant : le nombre de sauts restants n'est pas connu.
+  jumps: number | null
+}
+
+export interface R2rTracking {
+  stepIndex: number
+  stepCount: number
+  previous: string | null
+  // Absent quand la position en jeu n'est pas connue.
+  current: R2rTrackedSystem | null
+  // Absent à la fin de la route.
+  next: R2rTrackedNext | null
 }
 
 export interface R2rSource {

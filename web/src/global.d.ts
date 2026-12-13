@@ -1,5 +1,6 @@
 import type { CaptureStatus, CapturePriceList, CaptureItemOffers } from '@/modules/Dofus/capture/capture.types'
 import type { OverlayEvent, OverlayOpenOptions, OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
+import type { JournalBatch, JournalFolderResult, JournalStatus } from '@/modules/EliteDangerous/shared/journal/journal.types'
 
 interface ElectronLogEntry {
   id: string
@@ -97,6 +98,14 @@ declare global {
       closeOverlay: (id: string) => Promise<void>;
       onOverlayEvent: (callback: (event: OverlayEvent) => void) => void;
       onOverlayClosed: (callback: (id: string) => void) => void;
+
+      // Journal Elite Dangerous
+      startEliteJournal: () => Promise<JournalStatus>;
+      stopEliteJournal: () => Promise<void>;
+      setEliteJournalFolder: (folder: string | null) => Promise<JournalFolderResult>;
+      browseEliteJournalFolder: () => Promise<string | null>;
+      onEliteJournalBatch: (callback: (batch: JournalBatch) => void) => void;
+      onEliteJournalStatus: (callback: (status: JournalStatus) => void) => void;
 
       // Google OAuth
       openExternal: (url: string) => Promise<void>;

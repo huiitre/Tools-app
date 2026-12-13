@@ -64,7 +64,13 @@ const emit = defineEmits<{
   font-weight: 600;
 }
 
-.overlay-title { flex: 1; }
+.overlay-title {
+  // Largeur nulle au départ : un titre long se coupe au lieu d'élargir l'overlay.
+  flex: 1 1 0;
+  width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .overlay-buttons {
   display: flex;
