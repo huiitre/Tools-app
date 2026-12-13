@@ -33,6 +33,17 @@ Critères d'acceptation :
 - [ ] Quand je coche un système entier, le nom du système suivant est copié.
 - [ ] Au dernier système, rien n'est copié.
 
+### US-4 — Faire avancer la route avec mes sauts (Electron)
+
+**En tant qu'** explorateur, **je veux** que l'itinéraire suive ma position en jeu **afin de** ne plus valider les systèmes à la main.
+
+Critères d'acceptation :
+- [ ] Quand j'arrive sur une étape, elle devient l'étape en cours et le nom de la suivante est copié.
+- [ ] Quand je quitte une étape, elle est terminée, même si toutes ses planètes ne sont pas cochées.
+- [ ] Quand je saute plus loin dans la route, les étapes intermédiaires sont terminées.
+- [ ] Dans un système hors itinéraire, rien ne change et rien n'est copié.
+- [ ] Ouvrir la route suffit, sans bouton à activer et sans rien copier ; les sauts faits entre-temps sont rattrapés.
+
 ### US-3 — Suivre la route dans un overlay au-dessus du jeu (Electron)
 
 **En tant qu'** explorateur, **je veux** un overlay avec le système en cours et ses planètes **afin de** cocher ma progression sans quitter le jeu.
@@ -41,7 +52,10 @@ Critères d'acceptation :
 - [x] Le bouton « Overlay » du suivi d'une expédition l'ouvre ; sur l'expédition affichée, il le ferme. Un seul overlay à la fois : une autre expédition remplace son contenu.
 - [x] L'overlay reste ouvert en changeant de page ; la page reflète les cases cochées dans l'overlay, et inversement.
 - [x] Titre « ◈ <nom de l'expédition> », croix pour fermer, cadenas (ouvert par défaut) qui fige sa position.
-- [x] Cocher toutes les planètes ou « Système terminé » passe au système suivant et copie son nom ; un clic sur le nom du système le copie.
+- [ ] Il affiche l'étape précédente (barrée), le système actuel avec ses planètes à cocher, et l'étape suivante ; un clic sur un nom le copie.
+- [ ] Entre deux étapes, le système traversé est affiché « hors itinéraire ».
+- [ ] Cocher toutes les planètes ne change pas de système : c'est le saut qui fait avancer (US-4). Plus de bouton « Système terminé ».
+- [ ] Le fermer n'arrête pas le suivi.
 
 Front seulement (`web/src/modules/EliteDangerous/r2r/overlay/`), aucune route ajoutée.
 
@@ -58,7 +72,13 @@ Front seulement (`web/src/modules/EliteDangerous/r2r/overlay/`), aucune route aj
 
 - *12/12/2026* — La progression (cocher, terminer, enregistrer après 350 ms) vit dans `r2r.store` (`toggleBody`, `completeSystem`) : la page et l'overlay l'appellent, sans copie de la règle. L'état est appliqué tout de suite, seul l'appel à l'API attend.
 - *12/12/2026* — L'expédition suivie (`trackedExpedition`) est le même objet que celle de la page quand c'est la même : `loadExpedition` la réutilise au lieu de la recharger.
-- *13/12/2026* — `r2r.store` ne connaît pas l'overlay : il expose l'expédition suivie et son étape en cours (`trackedStep`), qu'une page peut afficher telle quelle. `overlay/r2rOverlay.bridge.ts` (simple service, pas un store) les transmet à la fenêtre d'overlay et renvoie ses clics au store, sans calcul.
+- *13/12/2026* — `r2r.store` ne connaît pas l'overlay : il expose l'expédition suivie et `tracking` (étape précédente, système actuel, étape suivante), qu'une page peut afficher tel quel. `overlay/r2rOverlay.bridge.ts` (simple service, pas un store) le transmet à la fenêtre d'overlay et renvoie ses clics au store, sans calcul.
+- *13/12/2026* — Le suivi est automatique, sans réglage par route (demande de l'utilisateur) : la route ouverte suit la position en jeu jusqu'à ce qu'une autre soit ouverte, même en quittant la page ou en fermant l'overlay. Une route affichée dans l'overlay garde la main tant qu'il est ouvert. À l'ouverture, les sauts faits depuis la dernière sauvegarde sont rattrapés.
+- *13/12/2026* — Le système suivant n'est copié qu'à l'arrivée d'un saut sur une étape : jamais en ouvrant l'overlay ni en démarrant le suivi (demande de l'utilisateur).
+- *13/12/2026* — Cocher toutes les planètes termine le système depuis la page, pas depuis l'overlay (`toggleBody` / `checkBody`) : en jeu, c'est le saut qui fait avancer.
+
+- *13/12/2026* — Le journal du jeu est lu par Electron et distribué aux domaines du front (`web/src/modules/EliteDangerous/shared/`, détail dans `web/AGENTS.md`) : journal → adaptateur → store métier. Socle de toutes les futures pages Elite, sans lien avec un sous-module ; premier domaine : la navigation (position, systèmes traversés, prochaine cible). Aucune route API.
+- *13/12/2026* — L'expédition suivie avance toute seule avec la position en jeu (`r2r.store` lit le store de navigation, jamais le journal) : arriver sur une étape la rend courante et copie la suivante, la quitter la termine même si toutes ses planètes ne sont pas cochées, arriver plus loin termine les étapes d'avant, un système hors itinéraire ou une étape déjà faite ne change rien (`utils/r2rProgress.ts`). Les arrivées relues au démarrage sont ignorées.
 
 ## Hors périmètre
 

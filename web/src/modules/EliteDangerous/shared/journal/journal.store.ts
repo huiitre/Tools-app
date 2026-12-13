@@ -1,0 +1,42 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import { dispatchJournalBatch, resetJournal } from './journal.dispatcher'
+import type { JournalFolderResult, JournalStatus } from './journal.types'
+
+// Pilotage de la lecture du journal (démarrage, dossier, état). Les données du jeu vivent dans les stores métier.
+export const useEliteJournalStore = defineStore('eliteJournal', () => {
+  const status = ref<JournalStatus>({ state: 'stopped', folder: null, customFolder: null, file: null })
+  let listening = false
+
+  function listen() {
+    if (listening || !window.electron) return
+    listening = true
+    window.electron.onEliteJournalBatch(dispatchJournalBatch)
+    window.electron.onEliteJournalStatus((next) => { status.value = next })
+  }
+
+  async function start() {
+    listen()
+    await window.electron?.startEliteJournal()
+  }
+
+  async function stop() {
+    await window.electron?.stopEliteJournal()
+    resetJournal()
+  }
+
+  // null = revenir à la détection automatique.
+  async function setFolder(folder: string | null): Promise<JournalFolderResult> {
+    if (!window.electron) return { success: false, error: "Disponible seulement dans l'application." }
+    const result = await window.electron.setEliteJournalFolder(folder)
+    // L'ancien dossier ne compte plus, même si le nouveau ne contient encore aucun journal.
+    if (result.success && status.value.state !== 'reading') resetJournal()
+    return result
+  }
+
+  async function browseFolder(): Promise<string | null> {
+    return await window.electron?.browseEliteJournalFolder() ?? null
+  }
+
+  return { status, start, stop, setFolder, browseFolder }
+})
