@@ -197,6 +197,15 @@ function createWindow() {
     }, UPDATE_CHECK_INTERVAL_MS)
   }
 
+  // Vérification à l'ouverture de la note de version ; une version trouvée est annoncée par 'update-available'.
+  ipcMain.handle('check-update', async () => {
+    try {
+      await autoUpdater.checkForUpdates()
+    } catch {
+      // déjà journalisé par 'error'
+    }
+  })
+
   ipcMain.handle('switcher:open', () => {
     logger.info('Main', 'Ouverture de la fenêtre Switcher')
     createSwitcherWindow()

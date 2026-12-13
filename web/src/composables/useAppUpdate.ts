@@ -17,7 +17,8 @@ updateService.onUpdateReady(() => {
   updateState.value = 'ready'
 })
 
-export function useAppUpdate() {
+// Surveillance périodique du web, à lancer une seule fois (bouton du header) ; Electron a la sienne.
+export function useUpdatePolling() {
   const { isWeb } = useEnv()
 
   onMounted(() => {
@@ -27,6 +28,19 @@ export function useAppUpdate() {
     }, 10 * 1000)
     onUnmounted(() => clearInterval(interval))
   })
+}
+
+// État partagé par tous les écrans : un téléchargement lancé d'un endroit se suit depuis les autres.
+export function useAppUpdate() {
+  async function checkForUpdate(): Promise<void> {
+    // Version déjà trouvée : ne pas relancer une vérification pendant son téléchargement.
+    if (updateState.value !== 'idle') return
+    try {
+      await updateService.checkForUpdate()
+    } catch {
+      // Hors ligne : la surveillance périodique prendra le relais.
+    }
+  }
 
   function startDownload() {
     updateState.value = 'downloading'
@@ -37,6 +51,7 @@ export function useAppUpdate() {
   return {
     updateState,
     downloadProgress,
+    checkForUpdate,
     startDownload,
     applyUpdate: () => updateService.applyUpdate(),
   }

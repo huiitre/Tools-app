@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('electron', {
   onUpdateAvailable: (callback) => ipcRenderer.on('update-available', () => callback()),
   onDownloadProgress: (callback) => ipcRenderer.on('download-progress', (_, percent) => callback(percent)),
   onUpdateReady: (callback) => ipcRenderer.on('update-downloaded', () => callback()),
+  checkUpdate: () => ipcRenderer.invoke('check-update'),
   startDownload: () => ipcRenderer.send('start-download'),
   applyUpdate: () => ipcRenderer.send('apply-update'),
   openSwitcher: () => {

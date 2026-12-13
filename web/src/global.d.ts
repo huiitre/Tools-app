@@ -31,6 +31,7 @@ declare global {
       onUpdateAvailable: (callback: () => void) => void
       onDownloadProgress: (callback: (percent: number) => void) => void
       onUpdateReady: (callback: () => void) => void
+      checkUpdate: () => Promise<void>
       startDownload: () => void
       applyUpdate: () => void
       openSwitcher: () => void

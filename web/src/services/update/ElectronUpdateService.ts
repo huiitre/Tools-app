@@ -1,6 +1,10 @@
 import type { IUpdateService } from '@/services/update/IUpdateService'
 
 export class ElectronUpdateService implements IUpdateService {
+  async checkForUpdate(): Promise<void> {
+    await window.electron?.checkUpdate()
+  }
+
   onUpdateAvailable(callback: () => void): void {
     window.electron?.onUpdateAvailable(callback)
   }

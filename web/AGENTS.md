@@ -117,6 +117,9 @@ afficher (page Google figée, aucun lancement du handler dans `journalctl --user
 **Mises à jour Electron** : vérifiées au chargement de la fenêtre principale **et toutes les 5 minutes**
 (`UPDATE_CHECK_INTERVAL_MS` dans `main.cjs`), en production seulement ; la vérification périodique
 s'arrête dès qu'une version est trouvée. Plus fréquent risquerait d'être limité par GitHub.
+La note de version (`/downloads`, ouverte par le numéro de version du footer) lance aussi une vérification (IPC `check-update`)
+et propose la mise à jour sous le titre (`UpdateBanner.vue`) ; aucun bouton de vérification dans le footer (demande de l'utilisateur).
+Ne pas se fier à la note de version pour annoncer une mise à jour : elle paraît avant les fichiers (1 min 17 s pour la 2.75.0).
 
 **Linux : Electron tourne en Wayland natif.** Une fenêtre Wayland ne peut pas se mettre au premier plan
 d'elle-même, et `xdotool`/`wmctrl` ne la voient pas : la fenêtre switcher passe derrière le jeu à chaque

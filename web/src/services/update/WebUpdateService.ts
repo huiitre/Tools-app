@@ -2,6 +2,11 @@ import { pwa } from "@/services/update/pwa"
 import type { IUpdateService } from '@/services/update/IUpdateService'
 
 export class WebUpdateService implements IUpdateService {
+  async checkForUpdate(): Promise<void> {
+    const registration = await navigator.serviceWorker?.getRegistration()
+    await registration?.update()
+  }
+
   onUpdateAvailable(_callback: () => void): void {
     // Web: le SW télécharge automatiquement, onUpdateReady se déclenche directement
   }

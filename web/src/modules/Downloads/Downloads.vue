@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useOS } from '@/composables/useOS'
 import { useReleases } from '@/modules/Downloads/composables/useReleases'
+import UpdateBanner from '@/modules/Downloads/components/UpdateBanner.vue'
 
 const { isWindows, isLinux } = useOS()
 const { latest, releases, loading, error } = useReleases()
@@ -25,6 +26,7 @@ const { latest, releases, loading, error } = useReleases()
         <h1 class="hero-version">
           Tools <span class="version-tag">v{{ latest.version }}</span>
         </h1>
+        <UpdateBanner :latest="latest" />
         <p class="hero-subtitle">Application de bureau disponible sur Windows et Linux.</p>
 
         <div class="hero-actions">

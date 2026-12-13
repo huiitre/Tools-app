@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useAppUpdate } from '@/composables/useAppUpdate'
+import { useAppUpdate, useUpdatePolling } from '@/composables/useAppUpdate'
 import { useEnv } from '@/composables/useEnv'
 
 const { updateState, downloadProgress, startDownload, applyUpdate } = useAppUpdate()
 const { isElectron } = useEnv()
+useUpdatePolling()
 
 const showModal = ref(false)
 </script>
