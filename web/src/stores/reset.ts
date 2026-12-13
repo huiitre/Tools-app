@@ -16,8 +16,8 @@ export const resetSessionStores = () => {
   useRiotStore().clearAll();
   // Données personnelles : le compte suivant ne doit jamais voir les listes du précédent.
   useTodolistStore().$reset();
-  // L'overlay Road to Riches montre la route du compte qui se déconnecte : il se ferme.
-  useR2rStore().showInOverlay(null);
+  // La route suivie appartient au compte qui se déconnecte : arrêter le suivi ferme aussi l'overlay.
+  useR2rStore().stopTracking();
 
   // unsubscribeLive() avant $reset() : l'abonnement au hub vit hors du state Pinia, $reset()
   // seul ne le couperait pas et en perdrait la référence.

@@ -4,9 +4,11 @@ import { useR2rStore } from './store/r2r.store'
 import ExpeditionList from './components/ExpeditionList.vue'
 import ExpeditionTracker from './components/ExpeditionTracker.vue'
 import ImportModal from './components/ImportModal.vue'
+import { startR2rOverlay } from './overlay/r2rOverlay.bridge'
 import toast from '@/services/toast'
 
 const store = useR2rStore()
+startR2rOverlay()
 
 const showImportModal = ref(false)
 const view = computed(() => store.currentExpedition ? 'tracker' : 'list')

@@ -6,11 +6,9 @@ import type { R2rSystem } from '../types/r2r.types'
 import toast from '@/services/toast'
 import { routeSystems } from '../utils/r2rRoute'
 import { copyText } from '../utils/r2rClipboard'
-import { useR2rOverlayStore } from '../overlay/r2rOverlay.store'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 
 const store = useR2rStore()
-const overlay = useR2rOverlayStore()
 const overlaySupported = isOverlaySupported()
 
 const expedition   = computed(() => store.currentExpedition!)
@@ -152,7 +150,8 @@ async function doExport() {
 }
 
 function toggleOverlay() {
-  overlay.toggle(expedition.value)
+  if (store.isTracked(expedition.value.id)) store.stopTracking()
+  else store.trackExpedition(expedition.value)
 }
 
 async function doRename() {
@@ -185,9 +184,9 @@ async function doRename() {
       <div class="tracker-actions">
         <button
           v-if="overlaySupported"
-          :class="overlay.isShowing(expedition.id) ? '' : 'outline'"
+          :class="store.isTracked(expedition.id) ? '' : 'outline'"
           @click="toggleOverlay"
-        >{{ overlay.isShowing(expedition.id) ? "Fermer l'overlay" : 'Overlay' }}</button>
+        >{{ store.isTracked(expedition.id) ? "Fermer l'overlay" : 'Overlay' }}</button>
         <button class="outline" @click="doRename">Renommer</button>
         <button class="outline" @click="doExport">Exporter JSON</button>
         <button class="outline secondary" @click="store.closeExpedition()">← Retour</button>

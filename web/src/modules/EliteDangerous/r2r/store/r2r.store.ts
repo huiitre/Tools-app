@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import type { R2rExpeditionDetail, R2rExpeditionSummary, R2rRouteData } from '../types/r2r.types'
+import { computed, ref } from 'vue'
+import type { R2rExpeditionDetail, R2rExpeditionSummary, R2rRouteData, R2rStep } from '../types/r2r.types'
 import * as r2rFetch from '../fetch/r2r.fetch'
-import { routeSystems } from '../utils/r2rRoute'
+import { currentStep, routeSystems } from '../utils/r2rRoute'
 import { copyText } from '../utils/r2rClipboard'
 import toast from '@/services/toast'
 
@@ -12,8 +12,9 @@ export const useR2rStore = defineStore('r2r', () => {
   const expeditions = ref<R2rExpeditionSummary[]>([])
   const currentExpedition = ref<R2rExpeditionDetail | null>(null)
   const loading = ref(false)
-  // Expédition affichée dans l'overlay : survit au changement de page et au retour à la liste.
-  const overlayExpedition = ref<R2rExpeditionDetail | null>(null)
+  // Expédition suivie en jeu : survit au changement de page et au retour à la liste.
+  const trackedExpedition = ref<R2rExpeditionDetail | null>(null)
+  const trackedStep = computed<R2rStep | null>(() => trackedExpedition.value ? currentStep(trackedExpedition.value) : null)
   let saveTimer: ReturnType<typeof setTimeout> | null = null
 
   async function fetchExpeditions() {
@@ -27,9 +28,9 @@ export const useR2rStore = defineStore('r2r', () => {
   }
 
   async function loadExpedition(id: string) {
-    // Même objet que l'overlay : une case cochée d'un côté se voit aussitôt de l'autre.
-    if (overlayExpedition.value?.id === id) {
-      currentExpedition.value = overlayExpedition.value
+    // Même objet que l'expédition suivie : une case cochée d'un côté se voit aussitôt de l'autre.
+    if (trackedExpedition.value?.id === id) {
+      currentExpedition.value = trackedExpedition.value
       return
     }
     loading.value = true
@@ -97,8 +98,17 @@ export const useR2rStore = defineStore('r2r', () => {
     scheduleSave(expedition, systemIndex + 1, [])
   }
 
-  function showInOverlay(expedition: R2rExpeditionDetail | null) {
-    overlayExpedition.value = expedition
+  function isTracked(id: string): boolean {
+    return trackedExpedition.value?.id === id
+  }
+
+  // Une seule expédition suivie à la fois : en suivre une autre remplace la précédente.
+  function trackExpedition(expedition: R2rExpeditionDetail) {
+    trackedExpedition.value = expedition
+  }
+
+  function stopTracking() {
+    trackedExpedition.value = null
   }
 
   async function importExpedition(formData: FormData): Promise<string> {
@@ -112,7 +122,7 @@ export const useR2rStore = defineStore('r2r', () => {
     const summary = expeditions.value.find(e => e.id === id)
     if (summary) summary.name = name
     if (currentExpedition.value?.id === id) currentExpedition.value.name = name
-    if (overlayExpedition.value?.id === id) overlayExpedition.value.name = name
+    if (trackedExpedition.value?.id === id) trackedExpedition.value.name = name
   }
 
   async function exportExpedition(id: string, filename: string) {
@@ -129,13 +139,14 @@ export const useR2rStore = defineStore('r2r', () => {
     await r2rFetch.deleteExpedition(id)
     expeditions.value = expeditions.value.filter(e => e.id !== id)
     if (currentExpedition.value?.id === id) currentExpedition.value = null
-    if (overlayExpedition.value?.id === id) overlayExpedition.value = null
+    if (trackedExpedition.value?.id === id) trackedExpedition.value = null
   }
 
   return {
     expeditions,
     currentExpedition,
-    overlayExpedition,
+    trackedExpedition,
+    trackedStep,
     loading,
     fetchExpeditions,
     loadExpedition,
@@ -143,7 +154,9 @@ export const useR2rStore = defineStore('r2r', () => {
     saveProgress,
     toggleBody,
     completeSystem,
-    showInOverlay,
+    isTracked,
+    trackExpedition,
+    stopTracking,
     importExpedition,
     renameExpedition,
     exportExpedition,
