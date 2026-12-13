@@ -107,14 +107,14 @@ class OverlayHostClient {
       this.listener.onEvent({ id: message.id, name: message.name, payload: message.payload })
     } else if (message.type === 'closed') {
       this.openIds.delete(message.id)
-      this.listener.onClosed(message.id)
+      this.listener.onClosed(message.id, message.byUser === true)
     }
   }
 
   _onHostExit(code) {
     if (code === 0 || code === null) logger.info(SVC, `Hôte des overlays arrêté (code ${code})`)
     else logger.error(SVC, `Hôte des overlays arrêté (code ${code}) : ${this.stderrTail.join(' | ')}`)
-    for (const id of this.openIds) this.listener.onClosed(id)
+    for (const id of this.openIds) this.listener.onClosed(id, false)
     this.openIds.clear()
     this.host = null
     this.ready = false

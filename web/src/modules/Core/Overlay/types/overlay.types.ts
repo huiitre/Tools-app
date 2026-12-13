@@ -24,7 +24,13 @@ export interface OverlayEvent {
   payload?: unknown
 }
 
+export interface OverlayClosed {
+  id: string
+  // true : croix de l'overlay ; false : fermé par Tools, ou avec lui.
+  byUser: boolean
+}
+
 export interface OverlaySubscriber {
   onEvent: (name: string, payload: unknown) => void
-  onClosed: () => void
+  onClosed: (byUser: boolean) => void
 }

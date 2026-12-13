@@ -4,6 +4,7 @@ import type { R2rExpeditionDetail, R2rExpeditionSummary, R2rRouteData, R2rTracki
 import * as r2rFetch from '../fetch/r2r.fetch'
 import { routeSystems } from '../utils/r2rRoute'
 import { copyText } from '../utils/r2rClipboard'
+import { isRoutePaused, setRoutePaused } from '../utils/r2rPausedRoutes'
 import { stepAfterArrival, trackingFrom } from '../utils/r2rProgress'
 import { useNavigationStore } from '@/modules/EliteDangerous/shared/navigation/navigation.store'
 import toast from '@/services/toast'
@@ -114,7 +115,18 @@ export const useR2rStore = defineStore('r2r', () => {
   // Une seule expédition suivie à la fois : en suivre une autre remplace la précédente.
   function trackExpedition(expedition: R2rExpeditionDetail) {
     trackedExpedition.value = expedition
-    catchUp(trackedExpedition.value)
+    if (!isRoutePaused(expedition.id)) {
+      catchUp(trackedExpedition.value)
+      return
+    }
+    // Reprise après un arrêt : la route repart d'où elle était ; l'enregistrer périme les sauts faits entre-temps.
+    setRoutePaused(expedition.id, false)
+    scheduleSave(trackedExpedition.value, expedition.currentSystemIndex, expedition.currentBodiesDone)
+  }
+
+  // À l'ouverture d'une route : suivie d'office, sauf si l'utilisateur a arrêté son suivi.
+  function trackUnlessPaused(expedition: R2rExpeditionDetail) {
+    if (!isRoutePaused(expedition.id)) trackExpedition(expedition)
   }
 
   // Au démarrage du suivi, sans rien copier : rejoue les arrivées survenues depuis la dernière sauvegarde, puis se cale sur la position.
@@ -150,7 +162,10 @@ export const useR2rStore = defineStore('r2r', () => {
     followArrival(trackedExpedition.value, previous?.system.id64 ?? null, arrival.system.id64)
   }, { flush: 'sync' })
 
+  // Arrêt demandé par l'utilisateur : la route ne sera plus suivie tant qu'il ne la reprend pas.
   function stopTracking() {
+    if (!trackedExpedition.value) return
+    setRoutePaused(trackedExpedition.value.id, true)
     trackedExpedition.value = null
   }
 
@@ -183,6 +198,7 @@ export const useR2rStore = defineStore('r2r', () => {
     expeditions.value = expeditions.value.filter(e => e.id !== id)
     if (currentExpedition.value?.id === id) currentExpedition.value = null
     if (trackedExpedition.value?.id === id) trackedExpedition.value = null
+    setRoutePaused(id, false)
   }
 
   return {
@@ -200,6 +216,7 @@ export const useR2rStore = defineStore('r2r', () => {
     completeSystem,
     isTracked,
     trackExpedition,
+    trackUnlessPaused,
     stopTracking,
     importExpedition,
     renameExpedition,

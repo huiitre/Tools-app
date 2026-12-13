@@ -64,7 +64,7 @@ function open({ id, state, position, locked }) {
     const overlay = overlays.get(id)
     if (overlay) clearInterval(overlay.drag)
     overlays.delete(id)
-    send({ type: 'closed', id })
+    send({ type: 'closed', id, byUser: overlay?.closedByUser === true })
   })
 }
 
@@ -137,7 +137,9 @@ function registerWindowIpc() {
   ipcMain.on('overlay:copy', (_, text) => writeClipboard({ text }))
   ipcMain.on('overlay:close', (event) => {
     const found = overlayOf(event.sender)
-    if (found) found.overlay.win.close()
+    if (!found) return
+    found.overlay.closedByUser = true
+    found.overlay.win.close()
   })
 }
 

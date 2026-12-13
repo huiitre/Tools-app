@@ -74,7 +74,7 @@ contextBridge.exposeInMainWorld('electron', {
   updateOverlay: (id, state) => ipcRenderer.invoke('overlay:update', id, state),
   closeOverlay: (id) => ipcRenderer.invoke('overlay:close', id),
   onOverlayEvent: (callback) => ipcRenderer.on('overlay:event', (_, event) => callback(event)),
-  onOverlayClosed: (callback) => ipcRenderer.on('overlay:closed', (_, id) => callback(id)),
+  onOverlayClosed: (callback) => ipcRenderer.on('overlay:closed', (_, closed) => callback(closed)),
 
   // Journal Elite Dangerous
   startEliteJournal: () => ipcRenderer.invoke('elite-journal:start'),

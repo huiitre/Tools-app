@@ -1,4 +1,4 @@
-import type { OverlayEvent, OverlayOpenOptions, OverlayState, OverlaySubscriber } from '../types/overlay.types'
+import type { OverlayClosed, OverlayEvent, OverlayOpenOptions, OverlayState, OverlaySubscriber } from '../types/overlay.types'
 
 // Les overlays n'existent que dans l'application Electron : ailleurs, ces appels ne font rien.
 
@@ -10,7 +10,7 @@ function listen(): void {
   if (listening || !window.electron) return
   listening = true
   window.electron.onOverlayEvent((event: OverlayEvent) => subscribers.get(event.id)?.onEvent(event.name, event.payload))
-  window.electron.onOverlayClosed((id: string) => subscribers.get(id)?.onClosed())
+  window.electron.onOverlayClosed(({ id, byUser }: OverlayClosed) => subscribers.get(id)?.onClosed(byUser))
 }
 
 // L'IPC ne transporte que des objets simples : les proxys réactifs de Vue sont recopiés à plat.

@@ -13,7 +13,7 @@ function registerOverlayIpc(getMainWindow) {
 
   client = new OverlayHostClient(new OverlayPrefs(), {
     onEvent: (event) => toMainWindow('overlay:event', event),
-    onClosed: (id) => toMainWindow('overlay:closed', id),
+    onClosed: (id, byUser) => toMainWindow('overlay:closed', { id, byUser }),
   })
 
   ipcMain.handle('overlay:open', (_, options) => client.open(options))
