@@ -57,7 +57,8 @@ Front seulement (`web/src/modules/EliteDangerous/r2r/overlay/`), aucune route aj
 - *12/12/2026* — Les champs absents de l'itinéraire touristique restent vides (`subtype` vide, valeurs à 0) : l'utilisateur veut voir les planètes, pas de valeurs.
 
 - *12/12/2026* — La progression (cocher, terminer, enregistrer après 350 ms) vit dans `r2r.store` (`toggleBody`, `completeSystem`) : la page et l'overlay l'appellent, sans copie de la règle. L'état est appliqué tout de suite, seul l'appel à l'API attend.
-- *12/12/2026* — L'expédition de l'overlay (`overlayExpedition`) est le même objet que celle de la page quand c'est la même : `loadExpedition` la réutilise au lieu de la recharger.
+- *12/12/2026* — L'expédition suivie (`trackedExpedition`) est le même objet que celle de la page quand c'est la même : `loadExpedition` la réutilise au lieu de la recharger.
+- *13/12/2026* — `r2r.store` ne connaît pas l'overlay : il expose l'expédition suivie et son étape en cours (`trackedStep`), qu'une page peut afficher telle quelle. `overlay/r2rOverlay.bridge.ts` (simple service, pas un store) les transmet à la fenêtre d'overlay et renvoie ses clics au store, sans calcul.
 
 ## Hors périmètre
 

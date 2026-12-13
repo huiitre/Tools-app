@@ -59,6 +59,28 @@ export interface R2rExpeditionDetail {
   updatedAt: string
 }
 
+// L'étape en cours d'une expédition : son système et l'état de ses planètes.
+export interface R2rStepBody {
+  id64: number
+  name: string
+  subtype: string
+  distance: number
+  done: boolean
+}
+
+export interface R2rStepSystem {
+  name: string
+  jumps: number
+  bodies: R2rStepBody[]
+}
+
+export interface R2rStep {
+  systemIndex: number
+  systemCount: number
+  // Absent quand la route est terminée.
+  system: R2rStepSystem | null
+}
+
 export interface R2rSource {
   id: string
   label: string

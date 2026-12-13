@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
-import type { R2rOverlaySystem } from './r2rOverlay.types'
+import type { R2rStepSystem } from '../types/r2r.types'
+import { bodyShortName } from '../utils/r2rRoute'
 
 const props = defineProps<{
   systemIndex: number
   systemCount: number
-  system: R2rOverlaySystem | null
+  system: R2rStepSystem | null
 }>()
 
 const COPIED_FEEDBACK_MS = 1200
@@ -49,7 +50,7 @@ function formatDistance(ls: number): string {
         :checked="body.done"
         @change="toggleBody(body.id64, ($event.target as HTMLInputElement).checked)"
       />
-      <span class="body-label">{{ body.label }}</span>
+      <span class="body-label">{{ bodyShortName(system.name, body.name) }}</span>
       <span v-if="body.subtype" class="body-subtype">{{ body.subtype }}</span>
       <span class="body-distance">{{ formatDistance(body.distance) }}</span>
     </label>
