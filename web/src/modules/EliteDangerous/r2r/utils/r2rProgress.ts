@@ -1,76 +1,44 @@
 import type { StarSystem } from '@/modules/EliteDangerous/shared/navigation/navigation.types'
-import type { R2rSystem, R2rTrackedSystem, R2rTracking } from '../types/r2r.types'
+import type { R2rStepLocation, R2rSystem, R2rTracking } from '../types/r2r.types'
 
-// Étape en cours après une arrivée dans un système :
-// - quitter l'étape en cours la termine, même si toutes ses planètes ne sont pas cochées ;
-// - arriver sur une étape plus loin termine celles d'avant ;
-// - un système hors itinéraire ou une étape déjà faite ne change rien.
-export function stepAfterArrival(
-  systems: R2rSystem[],
-  stepIndex: number,
-  leftSystemId: number | null,
-  arrivedSystemId: number,
-): number {
-  const hasLeftStep = systems[stepIndex]?.id64 === leftSystemId && leftSystemId !== arrivedSystemId
-  const nextIndex = hasLeftStep ? stepIndex + 1 : stepIndex
-
-  for (let i = nextIndex; i < systems.length; i++) {
-    if (systems[i].id64 === arrivedSystemId) return i
-  }
-  return nextIndex
+// Étape en cours après une arrivée dans un système : seule l'arrivée sur l'étape suivante termine celle en cours.
+// Quitter l'étape pour un détour, ou traverser une étape plus lointaine, ne change rien.
+export function stepAfterArrival(systems: R2rSystem[], stepIndex: number, arrivedSystemId: number): number {
+  return systems[stepIndex + 1]?.id64 === arrivedSystemId ? stepIndex + 1 : stepIndex
 }
 
-// Où se trouve un système dans l'itinéraire : l'étape en cours d'abord, sinon la plus proche avant, puis après.
-function positionOf(systems: R2rSystem[], stepIndex: number, systemId: number): number | null {
-  for (let i = Math.min(stepIndex, systems.length - 1); i >= 0; i--) {
-    if (systems[i].id64 === systemId) return i
-  }
-  for (let i = stepIndex + 1; i < systems.length; i++) {
-    if (systems[i].id64 === systemId) return i
-  }
-  return null
+function locationFrom(step: R2rSystem, here: StarSystem | null): R2rStepLocation {
+  if (!here) return 'unknown'
+  return here.id64 === step.id64 ? 'here' : 'elsewhere'
 }
 
-function trackedSystem(
-  systems: R2rSystem[],
-  stepIndex: number,
-  bodiesDone: number[],
-  here: StarSystem,
-  position: number | null,
-): R2rTrackedSystem {
-  if (position === null) return { name: here.name, onRoute: false, editable: false, bodies: [] }
-  return {
-    name: systems[position].name,
-    onRoute: true,
-    editable: position === stepIndex,
-    bodies: systems[position].bodies.map(body => ({
-      id64: body.id64,
-      name: body.name,
-      subtype: body.subtype,
-      distance: body.distance_to_arrival,
-      done: position < stepIndex || (position === stepIndex && bodiesDone.includes(body.id64)),
-    })),
-  }
-}
-
-// Itinéraire vu depuis la position en jeu : étape précédente, système actuel, étape suivante.
+// Itinéraire autour de l'étape en cours. La position en jeu dit seulement si le commandant s'y trouve.
 export function trackingFrom(
   systems: R2rSystem[],
   stepIndex: number,
   bodiesDone: number[],
   here: StarSystem | null,
+  active: boolean,
 ): R2rTracking {
-  const position = here ? positionOf(systems, stepIndex, here.id64) : null
-  const nextIndex = position === stepIndex ? stepIndex + 1 : stepIndex
-  // Le système où l'on est n'est pas aussi affiché comme précédent.
-  const previousIndex = position === nextIndex - 1 ? nextIndex - 2 : nextIndex - 1
-  const next = systems[nextIndex]
+  const step = systems[stepIndex]
+  const next = systems[stepIndex + 1]
 
   return {
+    active,
     stepIndex,
     stepCount: systems.length,
-    previous: systems[previousIndex]?.name ?? null,
-    current: here ? trackedSystem(systems, stepIndex, bodiesDone, here, position) : null,
-    next: next ? { name: next.name, jumps: position === nextIndex - 1 ? next.jumps : null } : null,
+    previous: systems[stepIndex - 1]?.name ?? null,
+    current: step ? {
+      name: step.name,
+      location: locationFrom(step, here),
+      bodies: step.bodies.map(body => ({
+        id64: body.id64,
+        name: body.name,
+        subtype: body.subtype,
+        distance: body.distance_to_arrival,
+        done: bodiesDone.includes(body.id64),
+      })),
+    } : null,
+    next: next ? { name: next.name, jumps: next.jumps } : null,
   }
 }

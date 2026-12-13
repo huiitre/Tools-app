@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
-import type { R2rTrackedNext, R2rTrackedSystem } from '../types/r2r.types'
+import type { R2rStepLocation, R2rTrackedNext, R2rTrackedSystem } from '../types/r2r.types'
 import { bodyShortName } from '../utils/r2rRoute'
 
 const props = defineProps<{
+  active: boolean
   stepIndex: number
   stepCount: number
   previous: string | null
@@ -13,6 +14,12 @@ const props = defineProps<{
 }>()
 
 const COPIED_FEEDBACK_MS = 1200
+
+const LOCATION_LABELS: Record<R2rStepLocation, string> = {
+  here: 'Actuel',
+  elsewhere: 'Hors itinéraire',
+  unknown: 'Position inconnue',
+}
 
 const { emit, copy } = useOverlayContent()
 const copiedName = ref<string | null>(null)
@@ -36,24 +43,26 @@ function formatDistance(ls: number): string {
 
 <template>
   <div class="r2r-overlay">
+    <div class="status" :class="{ active }">
+      <span class="dot" />
+      {{ active ? 'Suivi actif' : 'Suivi inactif' }}
+    </div>
+
     <div v-if="previous" class="system previous">
       <button class="system-name" title="Copier le nom du système" @click="copyName(previous)">{{ previous }}</button>
       <span class="tag">{{ copiedName === previous ? 'Copié' : 'Précédent' }}</span>
     </div>
 
-    <div class="system current">
-      <button v-if="current" class="system-name" title="Copier le nom du système" @click="copyName(current.name)">{{ current.name }}</button>
-      <span v-else class="unknown">Position inconnue</span>
-      <span class="tag">{{ current && copiedName === current.name ? 'Copié' : 'Actuel' }}</span>
+    <div v-if="current" class="system current" :class="current.location">
+      <button class="system-name" title="Copier le nom du système" @click="copyName(current.name)">{{ current.name }}</button>
+      <span class="tag">{{ copiedName === current.name ? 'Copié' : LOCATION_LABELS[current.location] }}</span>
     </div>
 
     <template v-if="current">
-      <div v-if="!current.onRoute" class="off-route">Hors itinéraire</div>
       <label v-for="body in current.bodies" :key="body.id64" class="body" :class="{ done: body.done }">
         <input
           type="checkbox"
           :checked="body.done"
-          :disabled="!current.editable"
           @change="toggleBody(body.id64, ($event.target as HTMLInputElement).checked)"
         />
         <span class="body-label">{{ bodyShortName(current.name, body.name) }}</span>
@@ -65,7 +74,7 @@ function formatDistance(ls: number): string {
     <div class="system next">
       <button v-if="next" class="system-name" title="Copier le nom du système" @click="copyName(next.name)">{{ next.name }}</button>
       <span v-else class="finished">Fin de la route</span>
-      <span class="tag">{{ next && copiedName === next.name ? 'Copié' : 'Suivant' }}</span>
+      <span v-if="next" class="tag">{{ copiedName === next.name ? 'Copié' : 'Suivant' }}</span>
     </div>
 
     <div class="progress">
@@ -80,6 +89,23 @@ function formatDistance(ls: number): string {
   flex-direction: column;
   gap: 3px;
   min-width: 260px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #999;
+  font-size: 11px;
+
+  &.active .dot { background: #3ecf8e; }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5484d;
 }
 
 .system {
@@ -114,8 +140,9 @@ function formatDistance(ls: number): string {
 }
 
 .current {
-  .tag { color: #3ecf8e; }
   .system-name { color: #f0a040; font-weight: 600; }
+  &.here .tag { color: #3ecf8e; }
+  &.elsewhere .tag { color: #f0a040; font-weight: 600; }
 }
 
 .next {
@@ -124,8 +151,6 @@ function formatDistance(ls: number): string {
   .system-name { font-weight: 600; }
 }
 
-.unknown { color: #999; font-style: italic; }
-.off-route { color: #999; font-size: 12px; }
 .finished { color: #3ecf8e; }
 
 .body {

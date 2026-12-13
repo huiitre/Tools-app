@@ -39,7 +39,8 @@ let navigation: ReturnType<typeof useNavigationStore>
 
 const arrive = (id64: number, live = true) =>
   navigation.arriveInSystem({ system: { id64, name: `S${id64}`, x: 0, y: 0, z: 0 }, arrivedAt: '', live })
-const names = () => [store.tracking?.previous, store.tracking?.current?.name, store.tracking?.next?.name]
+const shown = () => store.displayedTracking
+const names = () => [shown()?.previous, shown()?.current?.name, shown()?.next?.name]
 const step = () => store.trackedExpedition?.currentSystemIndex
 
 beforeEach(() => {
@@ -62,7 +63,7 @@ describe("suivi de l'itinéraire avec la position en jeu", () => {
     expect(copied).toEqual(['B'])
   })
 
-  it('quitter une étape la termine, les sauts intermédiaires ne changent plus rien', async () => {
+  it("quitter une étape ne la termine pas, arriver sur la suivante si", async () => {
     arrive(900, false)
     store.trackExpedition(expedition())
     arrive(1)
@@ -70,25 +71,37 @@ describe("suivi de l'itinéraire avec la position en jeu", () => {
     copied.length = 0
     arrive(500)
     arrive(501)
-    expect(step()).toBe(1)
-    expect(store.trackedExpedition?.currentBodiesDone).toEqual([])
+    expect(step()).toBe(0)
+    expect(store.trackedExpedition?.currentBodiesDone).toEqual([11])
     expect(copied).toEqual([])
     arrive(2)
     expect(step()).toBe(1)
+    expect(store.trackedExpedition?.currentBodiesDone).toEqual([])
     expect(copied).toEqual(['C'])
     await vi.runAllTimersAsync()
     expect(saved[saved.length - 1]).toEqual([1, []])
   })
 
-  it("sauter directement d'une étape à la suivante, ou plus loin", () => {
+  it("revenir d'un détour sur l'étape en cours copie de nouveau la suivante", () => {
     arrive(900, false)
     store.trackExpedition(expedition())
     arrive(1)
-    arrive(2)
-    expect(step()).toBe(1)
+    arrive(500)
+    copied.length = 0
+    arrive(1)
+    expect(step()).toBe(0)
+    expect(copied).toEqual(['B'])
+  })
+
+  it("traverser une étape plus lointaine ne change rien", () => {
+    arrive(900, false)
+    store.trackExpedition(expedition())
+    arrive(1)
+    copied.length = 0
+    arrive(3)
     arrive(4)
-    expect(step()).toBe(3)
-    expect(copied).toEqual(['B', 'C'])
+    expect(step()).toBe(0)
+    expect(copied).toEqual([])
   })
 
   it('garde les planètes cochées tant que le système n’est pas quitté', () => {
@@ -116,19 +129,13 @@ describe("suivi de l'itinéraire avec la position en jeu", () => {
     expect(copied).toEqual([])
   })
 
-  it('quitter la dernière étape termine la route', () => {
+  it('quitter la dernière étape ne la termine pas : elle se coche depuis la page', () => {
     store.trackExpedition(expedition(3))
     arrive(4)
     arrive(500)
+    expect(step()).toBe(3)
+    store.completeSystem(store.trackedExpedition!, 3)
     expect(step()).toBe(4)
-    expect(store.tracking?.next).toBeNull()
-  })
-
-  it('démarrer le suivi sur une étape la prend en compte, sans rien copier', () => {
-    arrive(2, false)
-    store.trackExpedition(expedition())
-    expect(step()).toBe(1)
-    expect(copied).toEqual([])
   })
 
   it('relancer le jeu sur place ne copie rien', () => {
@@ -159,7 +166,8 @@ describe("suivi de l'itinéraire avec la position en jeu", () => {
     store.checkBody(store.trackedExpedition!, 0, 11, true)
     store.checkBody(store.trackedExpedition!, 0, 12, true)
     expect(step()).toBe(0)
-    expect(store.tracking?.current?.bodies.map(b => b.done)).toEqual([true, true])
+    store.displayExpedition(store.trackedExpedition!)
+    expect(shown()?.current?.bodies.map(b => b.done)).toEqual([true, true])
     store.checkBody(store.trackedExpedition!, 0, 12, false)
     expect(store.trackedExpedition?.currentBodiesDone).toEqual([11])
     store.toggleBody(store.trackedExpedition!, 0, 12, true)
@@ -169,58 +177,97 @@ describe("suivi de l'itinéraire avec la position en jeu", () => {
   it('rattrape les sauts faits sans suivi depuis la dernière sauvegarde', () => {
     const at = (id64: number, arrivedAt: string) =>
       navigation.arriveInSystem({ system: { id64, name: `S${id64}`, x: 0, y: 0, z: 0 }, arrivedAt, live: false })
-    at(3, '2026-12-13T09:00:00Z')
+    at(2, '2026-12-13T09:00:00Z')
     at(1, '2026-12-13T11:00:00Z')
     at(500, '2026-12-13T12:00:00Z')
     store.trackExpedition({ ...expedition(), updatedAt: '2026-12-13T10:00:00Z' })
-    // Le passage en 3, antérieur à la sauvegarde, ne compte pas ; l'étape 1 a été quittée.
+    // Le passage en 2, antérieur à la sauvegarde, ne compte pas.
+    expect(step()).toBe(0)
+    at(2, '2026-12-13T13:00:00Z')
+    store.trackExpedition({ ...expedition(), updatedAt: '2026-12-13T10:00:00Z' })
     expect(step()).toBe(1)
     expect(copied).toEqual([])
   })
 })
 
-describe('précédent, actuel, suivant', () => {
+describe('précédent, étape en cours, suivant', () => {
+  const follow = (stepIndex = 0) => {
+    const route = expedition(stepIndex)
+    store.trackExpedition(route)
+    store.displayExpedition(route)
+  }
+
   it('sur une étape', () => {
-    store.trackExpedition(expedition())
+    follow()
     arrive(1)
     expect(names()).toEqual([null, 'A', 'B'])
+    expect(shown()?.current?.location).toBe('here')
     arrive(2)
     expect(names()).toEqual(['A', 'B', 'C'])
-    expect(store.tracking?.current?.editable).toBe(true)
-    expect(store.tracking?.next?.jumps).toBe(1)
+    expect(shown()?.current?.location).toBe('here')
   })
 
-  it('entre deux étapes', () => {
-    store.trackExpedition(expedition())
-    arrive(1)
+  it("en détour, l'étape en cours reste affichée avec ses planètes", () => {
+    follow(1)
+    arrive(2)
+    store.checkBody(store.trackedExpedition!, 1, 21, true)
     arrive(500)
-    expect(names()).toEqual(['A', 'S500', 'B'])
-    expect(store.tracking?.current).toMatchObject({ onRoute: false, bodies: [] })
-    expect(store.tracking?.next?.jumps).toBeNull()
-  })
-
-  it('système terminé depuis la page alors que le commandant y est encore', () => {
-    store.trackExpedition(expedition(1))
-    arrive(2)
-    store.completeSystem(store.trackedExpedition!, 1)
     expect(names()).toEqual(['A', 'B', 'C'])
-    expect(store.tracking?.current?.editable).toBe(false)
-    expect(store.tracking?.current?.bodies.every(b => b.done)).toBe(true)
+    expect(shown()?.current?.location).toBe('elsewhere')
+    expect(shown()?.current?.bodies.map(b => b.done)).toEqual([true, false])
   })
 
-  it('retour volontaire sur une étape déjà faite', () => {
-    store.trackExpedition(expedition(3))
-    arrive(1)
-    expect(names()).toEqual(['C', 'A', 'D'])
-  })
-
-  it('position inconnue, puis fin de route', () => {
-    store.trackExpedition(expedition(3))
-    expect(names()).toEqual(['C', undefined, 'D'])
-    arrive(4)
+  it('position inconnue, dernière étape, puis route terminée', () => {
+    follow(3)
     expect(names()).toEqual(['C', 'D', undefined])
-    arrive(500)
-    expect(names()).toEqual(['D', 'S500', undefined])
+    expect(shown()?.current?.location).toBe('unknown')
+    store.completeSystem(store.trackedExpedition!, 3)
+    expect(shown()?.current).toBeNull()
+    expect(shown()?.previous).toBe('D')
+  })
+})
+
+describe("l'affichage (overlay) et le suivi sont indépendants", () => {
+  it("arrêter ou reprendre le suivi garde l'affichage et change seulement le statut", () => {
+    const route = expedition()
+    store.trackExpedition(route)
+    store.displayExpedition(route)
+    expect(shown()?.active).toBe(true)
+    store.stopTracking()
+    expect(store.isDisplayed('x')).toBe(true)
+    expect(shown()?.active).toBe(false)
+    store.trackExpedition(store.displayedExpedition!)
+    expect(shown()?.active).toBe(true)
+  })
+
+  it('afficher ou masquer ne démarre ni n’arrête le suivi', () => {
+    store.displayExpedition(expedition())
+    expect(store.trackedExpedition).toBeNull()
+    store.trackExpedition(store.displayedExpedition!)
+    store.hideExpedition()
+    expect(store.isTracked('x')).toBe(true)
+  })
+
+  it("rouvrir la route depuis la liste garde l'objet affiché, même suivi arrêté", async () => {
+    store.displayExpedition(expedition())
+    await store.loadExpedition('x')
+    store.checkBody(store.currentExpedition!, 0, 11, true)
+    expect(shown()?.current?.bodies[0].done).toBe(true)
+  })
+
+  it("suivi arrêté : arriver sur l'étape suivante n'est pas enregistré, même après la reprise", () => {
+    vi.setSystemTime('2026-12-13T12:00:00Z')
+    const route = expedition()
+    store.trackExpedition(route)
+    store.displayExpedition(route)
+    store.stopTracking()
+    navigation.arriveInSystem({ system: { id64: 2, name: 'B', x: 0, y: 0, z: 0 }, arrivedAt: '2026-12-13T11:00:00Z', live: true })
+    expect(names()).toEqual([null, 'A', 'B'])
+    store.trackExpedition(store.displayedExpedition!)
+    expect(names()).toEqual([null, 'A', 'B'])
+    // Tools relancé sans nouveau saut.
+    store.trackExpedition({ ...expedition(), updatedAt: store.trackedExpedition!.updatedAt })
+    expect(step()).toBe(0)
   })
 })
 
