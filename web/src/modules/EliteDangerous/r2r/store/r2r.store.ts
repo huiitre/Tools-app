@@ -17,11 +17,19 @@ export const useR2rStore = defineStore('r2r', () => {
   const loading = ref(false)
   // Expédition suivie en jeu : survit au changement de page et au retour à la liste.
   const trackedExpedition = ref<R2rExpeditionDetail | null>(null)
+  // Expédition affichée hors de la page (ex. overlay), suivie ou non.
+  const displayedExpedition = ref<R2rExpeditionDetail | null>(null)
   const navigation = useNavigationStore()
-  const tracking = computed<R2rTracking | null>(() => {
-    const expedition = trackedExpedition.value
+  const displayedTracking = computed<R2rTracking | null>(() => {
+    const expedition = displayedExpedition.value
     if (!expedition) return null
-    return trackingFrom(routeSystems(expedition), expedition.currentSystemIndex, expedition.currentBodiesDone, navigation.currentSystem)
+    return trackingFrom(
+      routeSystems(expedition),
+      expedition.currentSystemIndex,
+      expedition.currentBodiesDone,
+      navigation.currentSystem,
+      isTracked(expedition.id),
+    )
   })
   let saveTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -36,9 +44,10 @@ export const useR2rStore = defineStore('r2r', () => {
   }
 
   async function loadExpedition(id: string) {
-    // Même objet que l'expédition suivie : une case cochée d'un côté se voit aussitôt de l'autre.
-    if (trackedExpedition.value?.id === id) {
-      currentExpedition.value = trackedExpedition.value
+    // Même objet que l'expédition suivie ou affichée : une case cochée d'un côté se voit aussitôt de l'autre.
+    const alreadyLoaded = [trackedExpedition.value, displayedExpedition.value].find(e => e?.id === id)
+    if (alreadyLoaded) {
+      currentExpedition.value = alreadyLoaded
       return
     }
     loading.value = true
@@ -112,6 +121,19 @@ export const useR2rStore = defineStore('r2r', () => {
     return trackedExpedition.value?.id === id
   }
 
+  function isDisplayed(id: string): boolean {
+    return displayedExpedition.value?.id === id
+  }
+
+  // Afficher ou masquer une expédition ne change rien à son suivi.
+  function displayExpedition(expedition: R2rExpeditionDetail) {
+    displayedExpedition.value = expedition
+  }
+
+  function hideExpedition() {
+    displayedExpedition.value = null
+  }
+
   // Une seule expédition suivie à la fois : en suivre une autre remplace la précédente.
   function trackExpedition(expedition: R2rExpeditionDetail) {
     trackedExpedition.value = expedition
@@ -129,37 +151,31 @@ export const useR2rStore = defineStore('r2r', () => {
     if (!isRoutePaused(expedition.id)) trackExpedition(expedition)
   }
 
-  // Au démarrage du suivi, sans rien copier : rejoue les arrivées survenues depuis la dernière sauvegarde, puis se cale sur la position.
+  // Au démarrage du suivi, sans rien copier : rejoue les arrivées survenues depuis la dernière sauvegarde.
   function catchUp(expedition: R2rExpeditionDetail) {
-    if (!navigation.currentSystem) return
     const systems = routeSystems(expedition)
     const savedAt = Date.parse(expedition.updatedAt)
     let stepIndex = expedition.currentSystemIndex
-    let leftSystemId: number | null = null
 
     for (const arrival of navigation.arrivals) {
-      if (Date.parse(arrival.arrivedAt) > savedAt) {
-        stepIndex = stepAfterArrival(systems, stepIndex, leftSystemId, arrival.system.id64)
-      }
-      leftSystemId = arrival.system.id64
+      if (Date.parse(arrival.arrivedAt) > savedAt) stepIndex = stepAfterArrival(systems, stepIndex, arrival.system.id64)
     }
-    stepIndex = stepAfterArrival(systems, stepIndex, null, navigation.currentSystem.id64)
     if (stepIndex !== expedition.currentSystemIndex) scheduleSave(expedition, stepIndex, [])
   }
 
-  // Le commandant est arrivé dans un système : l'itinéraire avance et le système suivant est prêt à coller.
-  function followArrival(expedition: R2rExpeditionDetail, leftSystemId: number | null, arrivedSystemId: number) {
+  // Le commandant est arrivé dans un système : sur l'étape en cours ou la suivante, le nom d'après est prêt à coller.
+  function followArrival(expedition: R2rExpeditionDetail, arrivedSystemId: number, byJump: boolean) {
     const systems = routeSystems(expedition)
-    const stepIndex = stepAfterArrival(systems, expedition.currentSystemIndex, leftSystemId, arrivedSystemId)
+    const stepIndex = stepAfterArrival(systems, expedition.currentSystemIndex, arrivedSystemId)
     if (stepIndex !== expedition.currentSystemIndex) scheduleSave(expedition, stepIndex, [])
-    // Sans système de départ, ce n'est pas un saut mais une connexion au jeu : rien à copier.
-    if (leftSystemId !== null && systems[stepIndex]?.id64 === arrivedSystemId) copyNextSystem(expedition, stepIndex)
+    if (byJump && systems[stepIndex]?.id64 === arrivedSystemId) copyNextSystem(expedition, stepIndex)
   }
 
   // Synchrone : chaque arrivée est traitée, même si plusieurs sont lues d'un coup.
   watch(() => navigation.lastArrival, (arrival, previous) => {
     if (!arrival?.live || !trackedExpedition.value) return
-    followArrival(trackedExpedition.value, previous?.system.id64 ?? null, arrival.system.id64)
+    // Sans arrivée précédente, ce n'est pas un saut mais une connexion au jeu.
+    followArrival(trackedExpedition.value, arrival.system.id64, previous !== null)
   }, { flush: 'sync' })
 
   // Arrêt demandé par l'utilisateur : la route ne sera plus suivie tant qu'il ne la reprend pas.
@@ -181,6 +197,7 @@ export const useR2rStore = defineStore('r2r', () => {
     if (summary) summary.name = name
     if (currentExpedition.value?.id === id) currentExpedition.value.name = name
     if (trackedExpedition.value?.id === id) trackedExpedition.value.name = name
+    if (displayedExpedition.value?.id === id) displayedExpedition.value.name = name
   }
 
   async function exportExpedition(id: string, filename: string) {
@@ -198,6 +215,7 @@ export const useR2rStore = defineStore('r2r', () => {
     expeditions.value = expeditions.value.filter(e => e.id !== id)
     if (currentExpedition.value?.id === id) currentExpedition.value = null
     if (trackedExpedition.value?.id === id) trackedExpedition.value = null
+    if (displayedExpedition.value?.id === id) displayedExpedition.value = null
     setRoutePaused(id, false)
   }
 
@@ -205,7 +223,8 @@ export const useR2rStore = defineStore('r2r', () => {
     expeditions,
     currentExpedition,
     trackedExpedition,
-    tracking,
+    displayedExpedition,
+    displayedTracking,
     loading,
     fetchExpeditions,
     loadExpedition,
@@ -215,6 +234,9 @@ export const useR2rStore = defineStore('r2r', () => {
     toggleBody,
     completeSystem,
     isTracked,
+    isDisplayed,
+    displayExpedition,
+    hideExpedition,
     trackExpedition,
     trackUnlessPaused,
     stopTracking,

@@ -6,7 +6,6 @@ import type { R2rExpeditionDetail, R2rSystem } from '../types/r2r.types'
 import toast from '@/services/toast'
 import { routeSystems } from '../utils/r2rRoute'
 import { copyText } from '../utils/r2rClipboard'
-import { hideR2rOverlay, isR2rOverlayShowing, showR2rOverlay } from '../overlay/r2rOverlay.bridge'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 
 // Reçue de la page : fermer la route dans le store ne vide pas l'écran pendant qu'il disparaît.
@@ -152,15 +151,15 @@ async function doExport() {
   await store.exportExpedition(props.expedition.id, `${name}.json`)
 }
 
-// Arrêter le suivi ferme aussi l'overlay ; le reprendre ne l'ouvre pas.
+// Suivi et overlay sont indépendants : l'un ne change jamais l'autre.
 function toggleTracking() {
   if (store.isTracked(props.expedition.id)) store.stopTracking()
   else store.trackExpedition(props.expedition)
 }
 
 function toggleOverlay() {
-  if (isR2rOverlayShowing(props.expedition.id)) hideR2rOverlay()
-  else showR2rOverlay(props.expedition)
+  if (store.isDisplayed(props.expedition.id)) store.hideExpedition()
+  else store.displayExpedition(props.expedition)
 }
 
 async function doRename() {
@@ -198,9 +197,9 @@ async function doRename() {
         >{{ store.isTracked(expedition.id) ? 'Arrêter le suivi' : 'Reprendre le suivi' }}</button>
         <button
           v-if="overlaySupported"
-          :class="isR2rOverlayShowing(expedition.id) ? '' : 'outline'"
+          :class="store.isDisplayed(expedition.id) ? '' : 'outline'"
           @click="toggleOverlay"
-        >{{ isR2rOverlayShowing(expedition.id) ? "Fermer l'overlay" : 'Overlay' }}</button>
+        >{{ store.isDisplayed(expedition.id) ? "Fermer l'overlay" : 'Overlay' }}</button>
         <button class="outline" @click="doRename">Renommer</button>
         <button class="outline" @click="doExport">Exporter JSON</button>
         <button class="outline secondary" @click="store.closeExpedition()">← Retour</button>
