@@ -28,6 +28,8 @@ public sealed class SyncDofusDataUseCase(
     protected override RoleCode RequiredRole => RoleCode.Tech;
     protected override ModuleCode? RequiredModule => ModuleCode.Dofus;
 
+    protected override ApiKeyScope? RequiredScope => ApiKeyScope.DofusSync;
+
     public async Task<DofusSyncResult> Execute(int gameVersionId)
     {
         var gameVersion = await gameRepository.FindVersionById(gameVersionId)

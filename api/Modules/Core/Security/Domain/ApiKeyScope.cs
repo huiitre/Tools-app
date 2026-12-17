@@ -11,7 +11,8 @@ public enum ApiKeyScope
     TemtemSync,
     TranslationTranslate,
     HuihuistorePublish,
-    CoreLlmChat
+    CoreLlmChat,
+    DofusSync
 }
 
 public static class ApiKeyScopes
@@ -26,7 +27,8 @@ public static class ApiKeyScopes
         ["temtem:sync"] = ApiKeyScope.TemtemSync,
         ["translation:translate"] = ApiKeyScope.TranslationTranslate,
         ["huihuistore:publish"] = ApiKeyScope.HuihuistorePublish,
-        ["core.llm:chat"] = ApiKeyScope.CoreLlmChat
+        ["core.llm:chat"] = ApiKeyScope.CoreLlmChat,
+        ["dofus:sync"] = ApiKeyScope.DofusSync
     };
 
     // Un code inconnu ne vaut jamais un droit.
