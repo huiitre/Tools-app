@@ -1,0 +1,19 @@
+info:
+  name: Opérations d'un compte
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{apiUrl}}/bourse/accounts/{{bourseAccountId}}/operations"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Opérations déchiffrées, les plus récentes d'abord : `id`, `instrumentId`, `instrumentName`, `type`
+  (`BUY`/`SELL`), `date`, `quantity`, `price`, `grossAmount`, `fees`, `netAmount` (montants positifs).

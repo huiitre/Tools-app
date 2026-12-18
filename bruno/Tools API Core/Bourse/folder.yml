@@ -1,0 +1,17 @@
+info:
+  name: Bourse
+  type: folder
+  seq: 10
+
+request:
+  auth: inherit
+
+docs: |-
+  Module Bourse : comptes titres importés depuis les relevés du courtier, cours quotidiens
+  (Yahoo Finance), comparaison avec les livrets et prévisions. Voir `api/Modules/Bourse/README.md`.
+
+  **Rôle minimum : USER dans le module `bourse`** (ADMIN du module pour modifier un taux de livret).
+  Un compte d'un autre utilisateur est introuvable : `404 BOURSE_ACCOUNT_NOT_FOUND`, jamais `403`.
+
+  Ordre conseillé : 1 → 2 → 4 → 5 → 6 → 7 → 9. Les requêtes posent `bourseAccountId` et
+  `bourseInstrumentId`.

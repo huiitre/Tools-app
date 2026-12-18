@@ -1,0 +1,18 @@
+info:
+  name: Supprimer un compte
+  type: http
+  seq: 16
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/bourse/accounts/{{bourseAccountId}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Supprime le compte, ses imports et ses opérations. `204`, ou `404 BOURSE_ACCOUNT_NOT_FOUND`.

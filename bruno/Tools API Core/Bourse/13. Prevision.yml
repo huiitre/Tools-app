@@ -1,0 +1,38 @@
+info:
+  name: Prévision
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{apiUrl}}/bourse/projection"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "allocations": [
+          { "instrumentId": {{bourseInstrumentId}}, "amount": 10000 }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  « Si je place X € sur tel instrument, combien dans 1, 2, 3, 5, 10 ans ? » Instruments suivis
+  seulement, 10 au plus.
+
+  Par instrument : `historyFrom`, `historyYears`, `reliable` (5 ans d'historique ou plus),
+  `medianAnnualReturn`, `annualVolatility`, `scenarios[]` (`years`, `pessimistic`, `median`,
+  `optimistic` : déciles 10 / 50 / 90 d'une loi log-normale tirée de l'historique). `scenarios` vide
+  sous deux mois de cours. `savings[]` : la somme totale sur chaque livret au taux actuel.
+
+  - `400 BOURSE_PROJECTION_EMPTY` / `BOURSE_PROJECTION_TOO_MANY` / `BOURSE_PROJECTION_AMOUNT_INVALID`.
+  - `404 BOURSE_INSTRUMENT_NOT_FOLLOWED`.

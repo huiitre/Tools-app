@@ -1,0 +1,37 @@
+info:
+  name: Suivre un instrument
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{apiUrl}}/bourse/instruments"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "isin": "LU1681043599"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const json = res.getBody();
+        if (json && json.id) {
+          bru.setVar('bourseInstrumentId', json.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Ajoute un instrument à comparer, par ISIN (créé et chargé depuis Yahoo Finance s'il est inconnu).
+  Réponse `201` : l'instrument. Mêmes erreurs que « Rattacher un libellé ».

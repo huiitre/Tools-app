@@ -5,8 +5,10 @@
 ```mermaid
 flowchart LR
   Access["Access<br/>23 types"]
+  Accounts["Accounts<br/>22 types"]
   Admin["Admin<br/>7 types"]
   Almanax["Almanax<br/>15 types"]
+  Analysis["Analysis<br/>37 types"]
   AndroidApps["AndroidApps<br/>37 types"]
   Api["Api<br/>2 types"]
   ApiKeys["ApiKeys<br/>15 types"]
@@ -17,7 +19,8 @@ flowchart LR
   Breeds["Breeds<br/>7 types"]
   Catalog["Catalog<br/>26 types"]
   Catalogue["Catalogue<br/>11 types"]
-  Common["Common<br/>25 types"]
+  Common["Common<br/>31 types"]
+  Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Feedback["Feedback<br/>12 types"]
@@ -25,7 +28,9 @@ flowchart LR
   GameServers["GameServers<br/>81 types"]
   Health["Health<br/>5 types"]
   Huihuistore["Huihuistore<br/>10 types"]
+  Imports["Imports<br/>24 types"]
   Infrastructure["Infrastructure<br/>4 types"]
+  Instruments["Instruments<br/>20 types"]
   ItemTypes["ItemTypes<br/>5 types"]
   Items["Items<br/>23 types"]
   Jobs["Jobs<br/>5 types"]
@@ -34,6 +39,7 @@ flowchart LR
   Notifications["Notifications<br/>17 types"]
   Realtime["Realtime<br/>11 types"]
   RoadToRiches["RoadToRiches<br/>22 types"]
+  Savings["Savings<br/>11 types"]
   Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>18 types"]
@@ -52,11 +58,21 @@ flowchart LR
   Access --> Realtime
   Access --> Security
   Access --> Users
+  Accounts --> Analysis
+  Accounts --> Common
+  Accounts --> Imports
+  Accounts --> Instruments
+  Accounts --> Security
   Admin --> Security
   Almanax --> Common
   Almanax --> Items
   Almanax --> Notifications
   Almanax --> Security
+  Analysis --> Accounts
+  Analysis --> Contributions
+  Analysis --> Instruments
+  Analysis --> Savings
+  Analysis --> Security
   AndroidApps --> Common
   AndroidApps --> Security
   Api --> Application
@@ -80,6 +96,10 @@ flowchart LR
   Catalogue --> Game
   Catalogue --> Items
   Catalogue --> Security
+  Contributions --> Analysis
+  Contributions --> Common
+  Contributions --> Instruments
+  Contributions --> Security
   Creatures --> Security
   Creatures --> Techniques
   Creatures --> Traits
@@ -93,7 +113,14 @@ flowchart LR
   GameServers --> Users
   Huihuistore --> AndroidApps
   Huihuistore --> Security
+  Imports --> Accounts
+  Imports --> Common
+  Imports --> Instruments
+  Imports --> Security
   Infrastructure --> Common
+  Instruments --> Common
+  Instruments --> Contributions
+  Instruments --> Security
   ItemTypes --> Security
   Items --> Common
   Items --> Game
@@ -106,6 +133,8 @@ flowchart LR
   Notifications --> Realtime
   Notifications --> Security
   RoadToRiches --> Security
+  Savings --> Common
+  Savings --> Security
   ServerData --> Common
   ServerData --> Security
   Settings --> Security

@@ -1,0 +1,31 @@
+info:
+  name: Modifier un taux de livret
+  type: http
+  seq: 15
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/bourse/savings/LIVRET_A/rates"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "effectiveFrom": "2027-02-01",
+        "rate": 1.5
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  **ADMIN du module `bourse`.** Ajoute un taux à partir d'une date, ou remplace celui de cette date.
+  `rate` en pourcentage (1.7 = 1,7 %). `204`.
+
+  - `400 BOURSE_RATE_DATE_REQUIRED` / `BOURSE_RATE_INVALID` ; `404 BOURSE_SAVINGS_PRODUCT_NOT_FOUND`.

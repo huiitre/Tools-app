@@ -1,0 +1,18 @@
+info:
+  name: Lister mes instruments
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{apiUrl}}/bourse/instruments"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Instruments suivis : détenus (rattachés à un libellé) ou ajoutés pour comparer. `historyFrom` = premier cours connu.

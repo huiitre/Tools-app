@@ -329,7 +329,7 @@ qu'au premier `/auth/refresh`. L'event ne fait qu'écourter l'attente.
 Une route de module déclare `meta: { requireModule: '<code>' }`, avec le code de
 `tools_core.module.code`. La meta se pose sur la route **parente** : vue-router fusionne les meta
 de tous les records d'une navigation, une déclaration couvre donc tous les enfants. Tous les
-modules la portent (`dofus`, `riot`, `elite_dangerous`, `palworld`, `temtem`, `translation`, `todolist`).
+modules la portent (`dofus`, `riot`, `elite_dangerous`, `palworld`, `temtem`, `translation`, `todolist`, `bourse`).
 
 - **Le routeur prévient.** `router.beforeEach` appelle `isModuleAllowed(to)`
   (`src/router/moduleAccess.ts`), qui délègue à `auth.hasModuleAccess(code, READ_ONLY)` : refus →
@@ -623,6 +623,14 @@ de recopier ces 144 données synchronisées en TypeScript. La sélection est vol
 
 Le **trait** d'un membre d'équipe n'est pas encore choisissable : la table
 `team_member_technique` n'a pas d'équivalent pour les traits, ce sera une migration.
+
+## Module Bourse (`src/modules/Bourse/`, 18/12/2026)
+
+Une page, `/bourse` (route `bourse`, `requireModule: 'bourse'`), client `clientCore`. API, règles, front et
+décisions : `api/Modules/Bourse/README.md`. Store vidé à la déconnexion (`resetSessionStores`, `clearAll`).
+Pièges : un `input type="number"` avec `min` et `step` refuse en silence toute valeur hors du pas (mettre
+`step="any"`) ; dans un tableau, le reset global met padding et interligne à zéro (à remettre dans le style scopé du composant ;
+pas de `.scss` partagé : un style commun se factorise en composant, sinon il reste répété et scopé).
 
 ## Module Traduction (`src/modules/Translation/`, 11/11/2026)
 

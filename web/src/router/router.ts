@@ -22,6 +22,7 @@ import { routes as eliteDangerousRoutes } from '@/modules/EliteDangerous/eliteda
 import { routes as palworldRoutes } from '@/modules/Palworld/palworld.routes';
 import { routes as temtemRoutes } from '@/modules/Temtem/temtem.routes';
 import { routes as translationRoutes } from '@/modules/Translation/translation.routes';
+import { routes as bourseRoutes } from '@/modules/Bourse/bourse.routes';
 import { routes as todolistRoutes } from '@/modules/Todolist/todolist.routes';
 import { routes as overlayRoutes } from '@/modules/Core/Overlay/overlay.routes';
 
@@ -37,6 +38,7 @@ export const routes = [
   ...palworldRoutes,
   ...temtemRoutes,
   ...translationRoutes,
+  ...bourseRoutes,
   ...todolistRoutes,
   ...overlayRoutes,
   {

@@ -1,4 +1,5 @@
 using Tools.Api.Composition;
+using Tools.Api.Modules.Bourse;
 using Tools.Api.Modules.Core;
 using Tools.Api.Modules.Core.Auth;
 using Tools.Api.Modules.Core.Common;
@@ -24,6 +25,7 @@ builder.AddCoreHost();
 // La plateforme est enregistrée en bloc ; les modules métier viendront à la suite, un appel
 // par module, à mesure qu'ils sont repris de l'API Java.
 builder.AddCoreModules();
+builder.AddBourseModule();
 builder.AddDofusModule();
 builder.AddEliteDangerousModule();
 builder.AddHealthTrackingModule();

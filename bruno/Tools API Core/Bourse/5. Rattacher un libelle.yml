@@ -1,0 +1,46 @@
+info:
+  name: Rattacher un libellé
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/bourse/label-mappings"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "broker": "FORTUNEO",
+        "label": "iShares MSCI World Swap PEA ETF",
+        "isin": "IE0002XZSHO1"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const json = res.getBody();
+        if (json && json.id) {
+          bru.setVar('bourseInstrumentId', json.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Rattache le libellé d'un titre dans les relevés du courtier à un ISIN, une fois pour tous les
+  imports suivants. Un ISIN encore inconnu est cherché chez Yahoo Finance, l'instrument est créé et
+  son historique de cours chargé. Il rejoint les instruments suivis de l'appelant.
+
+  Réponse `200` : l'instrument (`id`, `isin`, `ticker`, `name`, `currency`, `lastClose`,
+  `lastCloseDate`, `historyFrom`), `id` rangé dans `bourseInstrumentId`.
+
+  - `400 BOURSE_ISIN_INVALID` (format ou chiffre de contrôle) ; `404 BOURSE_ISIN_UNKNOWN`.
+  - `503 BOURSE_MARKET_DATA_UNAVAILABLE` — Yahoo Finance injoignable.

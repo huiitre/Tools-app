@@ -1,8 +1,8 @@
 namespace Tools.Api.Modules.Riot.Valorant.Application.Core.Ports;
 
 // Chiffrement du refresh token stocké en base (AES-GCM côté Java, colonnes `encrypted_refresh` et
-// `encryption_iv`). L'API C# n'a pas encore de service de chiffrement transverse : le besoin est
-// déclaré ici, et remontera dans le Core le jour où un deuxième module en aura un.
+// `encryption_iv`). Le Core a depuis un chiffrement transverse de même format (`ITextCipher`, utilisé
+// par Bourse) ; Riot n'y est pas encore passé.
 public interface IValorantTokenCipher
 {
     string GenerateIv();
