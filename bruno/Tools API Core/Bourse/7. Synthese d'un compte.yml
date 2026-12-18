@@ -1,0 +1,28 @@
+info:
+  name: Synthèse d'un compte
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{apiUrl}}/bourse/accounts/{{bourseAccountId}}/summary"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Tout ce que le site du courtier n'affiche pas, au dernier cours connu :
+
+  - `total`, `holdings[]`, `lots[]` (un par achat) : `performance` = `invested`, `proceeds`, `fees`,
+    `value`, `gain`, `gainRate`, `annualizedReturn` (TRI, null sous 30 jours de détention).
+  - `savings[]` : les mêmes versements aux mêmes dates sur chaque livret (règle des quinzaines).
+  - `alternatives[]` : les mêmes versements sur chaque autre instrument suivi ; `performance` null si
+    l'instrument n'a pas de cours à la date du premier versement.
+  - `tax` (PEA seulement) : date des 5 ans, impôt et net d'une vente totale maintenant et après 5 ans.
+  - `chart` : `dates` (une par semaine) et `series` (`invested`, `portfolio`, livrets, instruments).
+
+  `404 BOURSE_ACCOUNT_NOT_FOUND` si le compte n'est pas à l'appelant.

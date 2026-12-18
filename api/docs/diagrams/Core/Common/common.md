@@ -14,11 +14,15 @@ flowchart LR
   subgraph Application
   AppException["AppException"]
   ErrorKind["ErrorKind"]
+  ITextCipher(["ITextCipher"])
   ITransaction(["ITransaction"])
   ITransactionManager(["ITransactionManager"])
   end
   subgraph Infrastructure
+  AesGcmTextCipher["AesGcmTextCipher"]
   AppOptions["AppOptions"]
+  DateOnlyTypeHandler["DateOnlyTypeHandler"]
+  EncryptionOptions["EncryptionOptions"]
   PostgresConnectionString["PostgresConnectionString"]
   PostgresSession["PostgresSession"]
   PostgresTransactionManager["PostgresTransactionManager"]
@@ -26,6 +30,8 @@ flowchart LR
   subgraph Autre
   CommonModule["CommonModule"]
   end
+  AesGcmTextCipher --> EncryptionOptions
+  AesGcmTextCipher -.-> ITextCipher
   ApiExceptionHandler --> ApiProblemDetailsFactory
   PostgresTransactionManager --> PostgresSession
   PostgresTransactionManager -.-> ITransactionManager

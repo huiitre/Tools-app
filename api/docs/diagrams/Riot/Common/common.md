@@ -5,7 +5,6 @@
 ```mermaid
 flowchart LR
   subgraph Infrastructure
-  DateOnlyTypeHandler["DateOnlyTypeHandler"]
   RiotDatabase["RiotDatabase"]
   ValorantAssetJson["ValorantAssetJson"]
   ValorantAssetUrlBuilder["ValorantAssetUrlBuilder"]

@@ -1,0 +1,31 @@
+info:
+  name: Importer un relevé
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{apiUrl}}/bourse/accounts/{{bourseAccountId}}/imports"
+  body:
+    type: multipartForm
+    data:
+      - name: File
+        type: file
+        value:
+          - /chemin/vers/HistoriqueOperationsBourse.zip
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  **Multipart**, champ `File`, même fichier que l'aperçu. Enregistre les lignes nouvelles, montants
+  chiffrés. Une ligne déjà importée (même relevé ou relevé qui chevauche) est ignorée.
+
+  Réponse `201` : `{ id, importedAt, periodFrom, periodTo, linesRead, linesAdded }`.
+
+  - `400 BOURSE_LABELS_UNMAPPED` — un libellé n'est rattaché à aucun ISIN : rien n'est importé.
+  - Mêmes erreurs de lecture que l'aperçu.

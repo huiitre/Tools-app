@@ -1,0 +1,33 @@
+info:
+  name: Enregistrer mes versements mensuels
+  type: http
+  seq: 18
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/bourse/contributions"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "contributions": [
+          { "instrumentId": {{bourseInstrumentId}}, "monthlyAmount": 100 }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Remplace toute la liste ; une liste vide supprime tout. Rend la liste enregistrée. Instruments suivis
+  seulement, 10 au plus, un par instrument. Ne plus suivre un instrument retire son versement.
+
+  - `400 BOURSE_CONTRIBUTION_TOO_MANY` / `BOURSE_CONTRIBUTION_AMOUNT_INVALID` / `BOURSE_CONTRIBUTION_DUPLICATE`.
+  - `404 BOURSE_INSTRUMENT_NOT_FOLLOWED`.

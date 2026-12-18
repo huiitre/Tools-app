@@ -1,0 +1,45 @@
+info:
+  name: Créer un compte
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/bourse/accounts"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "broker": "FORTUNEO",
+        "kind": "PEA",
+        "label": "Mon PEA",
+        "openedOn": "2024-12-17"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const json = res.getBody();
+        if (json && json.id) {
+          bru.setVar('bourseAccountId', json.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  `broker` (code d'un courtier pris en charge), `kind` (`PEA` ou `CTO`), `label`, `openedOn`
+  (date d'ouverture : point de départ des 5 ans du PEA). Le numéro de compte n'est jamais demandé.
+
+  Réponse `201` : `{ id, broker, kind, label, openedOn }`, `id` rangé dans `bourseAccountId`.
+
+  - `400 BOURSE_BROKER_UNSUPPORTED` / `BOURSE_ACCOUNT_KIND_INVALID` / `BOURSE_ACCOUNT_LABEL_REQUIRED`
+    / `BOURSE_ACCOUNT_OPENED_ON_REQUIRED` / `BOURSE_ACCOUNT_OPENED_ON_FUTURE`.

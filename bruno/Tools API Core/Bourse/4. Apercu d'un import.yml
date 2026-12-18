@@ -1,0 +1,34 @@
+info:
+  name: Aperçu d'un import
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{apiUrl}}/bourse/accounts/{{bourseAccountId}}/imports/preview"
+  body:
+    type: multipartForm
+    data:
+      - name: File
+        type: file
+        value:
+          - /chemin/vers/HistoriqueOperationsBourse.zip
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  **Multipart**, champ `File` : le zip téléchargé chez Fortuneo (PEA → « Historique des opérations »)
+  ou le CSV qu'il contient. Rien n'est enregistré.
+
+  Réponse `200` : `periodFrom`, `periodTo`, `linesRead`, `linesToAdd`, `linesAlreadyImported`,
+  `labels` (`label`, `lines`, `instrumentId`, `instrumentName`, `isin`). Un libellé dont
+  `instrumentId` est null doit être rattaché (« Rattacher un libellé ») avant l'import.
+
+  - `400 BOURSE_STATEMENT_INVALID` — pas un relevé Fortuneo, ligne illisible, opération inconnue
+    (seul `Achat Comptant` est reconnu), devise autre que l'euro. Le message nomme la ligne.
+  - `400 BOURSE_STATEMENT_EMPTY` / `BOURSE_STATEMENT_TOO_LARGE` (5 Mo) / `BOURSE_STATEMENT_NO_OPERATION`.

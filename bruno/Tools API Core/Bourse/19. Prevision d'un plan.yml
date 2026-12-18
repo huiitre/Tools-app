@@ -1,0 +1,42 @@
+info:
+  name: Prévision d'un plan
+  type: http
+  seq: 19
+
+http:
+  method: POST
+  url: "{{apiUrl}}/bourse/projection/plan"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "accountId": {{bourseAccountId}},
+        "initial": [],
+        "monthly": [
+          { "instrumentId": {{bourseInstrumentId}}, "monthlyAmount": 100 }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Évolution sur 10 ans d'un point de départ (`accountId` : titres du compte à leur valeur du jour ; `initial` :
+  sommes saisies ; les deux se cumulent, tous deux facultatifs) alimenté chaque mois par `monthly`.
+  Simulation de 5 000 trajectoires mois par mois (graine fixe), même choc de marché pour tous les titres ;
+  courtage ignoré.
+
+  Réponse : `initial`, `monthly`, `instruments[]` (montants, `lastClose`, historique, `reliable`, `medians` : médian à chaque horizon du titre
+  simulé seul avec ses montants),
+  `scenarios[]` à 1, 2, 3, 5, 10 ans (`invested`, `pessimistic`, `median`, `optimistic` : déciles 10 / 50 / 90),
+  `savings[]` (mêmes versements sur chaque livret au taux actuel, `values` par horizon), `chart` (un point par mois).
+
+  - `400 BOURSE_PROJECTION_EMPTY` / `BOURSE_PROJECTION_AMOUNT_INVALID` / `BOURSE_CONTRIBUTION_*`.
+  - `404 BOURSE_ACCOUNT_NOT_FOUND` / `BOURSE_INSTRUMENT_NOT_FOLLOWED`.

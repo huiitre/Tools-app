@@ -18,7 +18,8 @@ public enum ModuleCode
     Palworld,
     Temtem,
     Codename,
-    Translation
+    Translation,
+    Bourse
 }
 
 public static class ModuleCodes
@@ -36,7 +37,8 @@ public static class ModuleCodes
         ["palworld"] = ModuleCode.Palworld,
         ["temtem"] = ModuleCode.Temtem,
         ["codename"] = ModuleCode.Codename,
-        ["translation"] = ModuleCode.Translation
+        ["translation"] = ModuleCode.Translation,
+        ["bourse"] = ModuleCode.Bourse
     };
 
     // Un code inconnu ne doit jamais valoir un droit : il retourne null. Un module créé en base

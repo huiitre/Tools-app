@@ -1,7 +1,7 @@
 using System.Data;
 using Dapper;
 
-namespace Tools.Api.Modules.Riot.Common.Infrastructure;
+namespace Tools.Api.Modules.Core.Common.Infrastructure;
 
 // **Dapper ne connaît pas DateOnly en écriture.** Il refuse le type avant même d'atteindre le
 // pilote : « The member SeenAt of type System.DateOnly cannot be used as a parameter value ».
@@ -10,9 +10,8 @@ namespace Tools.Api.Modules.Riot.Common.Infrastructure;
 // Ce gestionnaire ne fait donc que débloquer le sens écriture, en passant la valeur telle quelle
 // à Npgsql, qui sait quoi en faire.
 //
-// L'enregistrement est **global à Dapper**, pas au module. Il est posé ici parce que Riot est le
-// premier code de l'API à manipuler une date sans heure (`valorant_store_history.seen_at`) ; il
-// remontera dans le Core le jour où un deuxième module en aura besoin.
+// L'enregistrement est **global à Dapper** : il est fait une fois, dans CommonModule, pour tous
+// les modules (Riot `valorant_store_history.seen_at`, Bourse).
 public sealed class DateOnlyTypeHandler : SqlMapper.TypeHandler<DateOnly>
 {
     public override void SetValue(IDbDataParameter parameter, DateOnly value)

@@ -1,9 +1,11 @@
+using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using Tools.Api.Modules.Core.Common.Api.Errors;
 using Tools.Api.Modules.Core.Common.Application.Exceptions;
 using Tools.Api.Modules.Core.Common.Application.Ports;
 using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.Core.Common.Infrastructure.Encryption;
 
 namespace Tools.Api.Modules.Core.Common;
 
@@ -20,6 +22,7 @@ public static class CommonModule
 
         AddErrorContract(builder.Services);
         AddPostgres(builder.Services, builder.Configuration);
+        AddEncryption(builder);
 
         return builder;
     }
@@ -66,9 +69,23 @@ public static class CommonModule
             ?? configuration.GetConnectionString("Postgres")
             ?? throw new InvalidOperationException("Connection string Postgres manquante");
 
+        // Réglage global de Dapper, sans lequel toute écriture portant une date sans heure échoue.
+        SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
+
         services.AddSingleton(NpgsqlDataSource.Create(connectionString));
         services.AddScoped<PostgresSession>();
         services.AddScoped<ITransactionManager, PostgresTransactionManager>();
+    }
+
+    // TOOLS_ENCRYPTION_KEY est déjà fournie à tous les environnements : la reprendre évite un second secret.
+    private static void AddEncryption(IHostApplicationBuilder builder)
+    {
+        builder.Services.Configure<EncryptionOptions>(builder.Configuration.GetSection(EncryptionOptions.SectionName));
+        builder.Services.PostConfigure<EncryptionOptions>(options =>
+            options.MasterKey = string.IsNullOrWhiteSpace(options.MasterKey)
+                ? builder.Configuration["TOOLS_ENCRYPTION_KEY"] ?? string.Empty
+                : options.MasterKey);
+        builder.Services.AddSingleton<ITextCipher, AesGcmTextCipher>();
     }
 
     // Endpoints de vérification du contrat d'erreur, mappés uniquement en environnement

@@ -1,4 +1,3 @@
-using Dapper;
 using Microsoft.Extensions.Options;
 using Tools.Api.Modules.Core.Common.Infrastructure;
 using Tools.Api.Modules.Riot.Common.Infrastructure;
@@ -43,9 +42,6 @@ public static class RiotModule
 
     private static void AddInfrastructure(IHostApplicationBuilder builder)
     {
-        // Réglage global de Dapper, sans lequel toute écriture portant une date sans heure échoue.
-        SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
-
         builder.Services.AddScoped<RiotDatabase>();
         builder.Services.AddSingleton<ValorantAssetUrlBuilder>();
 

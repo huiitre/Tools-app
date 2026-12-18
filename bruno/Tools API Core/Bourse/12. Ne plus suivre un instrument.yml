@@ -1,0 +1,19 @@
+info:
+  name: Ne plus suivre un instrument
+  type: http
+  seq: 12
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/bourse/instruments/{{bourseInstrumentId}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Retire l'instrument de la liste de l'appelant ; opérations et cours conservés. `204`, ou
+  `404 BOURSE_INSTRUMENT_NOT_FOLLOWED`.
