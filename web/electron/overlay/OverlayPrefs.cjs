@@ -24,7 +24,19 @@ class OverlayPrefs {
       // Pas encore de fichier : préférences vides.
     }
     this.prefs = { positions: saved.positions ?? {}, locked: saved.locked ?? {} }
+    this._renameLegacyIds()
     return this.prefs
+  }
+
+  // shortcut: identifiants d'avant un renommage (Road to Riches → itinéraires, 19/12/2026), à retirer une fois Tools ouvert sur chaque poste.
+  _renameLegacyIds() {
+    const renamed = { 'elite-r2r': 'elite-itinerary' }
+    for (const [oldId, newId] of Object.entries(renamed)) {
+      for (const table of [this.prefs.positions, this.prefs.locked]) {
+        if (oldId in table && !(newId in table)) table[newId] = table[oldId]
+        delete table[oldId]
+      }
+    }
   }
 
   _save() {

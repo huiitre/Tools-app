@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Tools.Api.Modules.Core.Common.Application.Exceptions;
-using Tools.Api.Modules.EliteDangerous.RoadToRiches.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
 using Xunit;
 
 namespace Tools.Api.UnitTests.Modules.EliteDangerous;
@@ -81,6 +81,6 @@ public sealed class SpanshJsonRouteImporterTests
         var error = Assert.Throws<AppException>(() =>
             Importer.Parse(Encoding.UTF8.GetBytes("""{ "result": { "foo": 1 } }"""), "other.json"));
 
-        Assert.Equal("R2R_INVALID_JSON_FORMAT", error.Code);
+        Assert.Equal("ITINERARY_INVALID_JSON_FORMAT", error.Code);
     }
 }

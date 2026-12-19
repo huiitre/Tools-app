@@ -236,7 +236,7 @@ Deux cas valent d'être notés, parce que le nom seul induit en erreur :
 
 ### Elite Dangerous, premier module métier (2026-08-24)
 
-`Modules/EliteDangerous/RoadToRiches/` est le premier module repris de l'API Java, dont le module
+`Modules/EliteDangerous/RoadToRiches/` (renommé `Itineraries/` le 19/12/2026) est le premier module repris de l'API Java, dont le module
 correspondant a été supprimé dans la foulée. Il a été choisi pour sa taille — une table, sept
 routes, aucun ordonnanceur, aucun appel sortant — afin que ce soit la **forme** de la migration qui
 soit éprouvée, pas son volume.
@@ -245,7 +245,7 @@ Trois décisions valent pour les modules suivants :
 
 - **La route ne reprend pas les abréviations internes.** `/elite-dangerous/expeditions`, et non
   `/elite-dangerous/r2r/expeditions` : la ressource, ce sont les expéditions. La table conserve son
-  nom (`tools_elite_dangerous.r2r_expedition`) — renommer une URL ne renomme pas un schéma.
+  nom (`tools_elite_dangerous.r2r_expedition`) — renommer une URL ne renomme pas un schéma. Le 19/12/2026, tout le sous-module est renommé « itinéraires planifiés » : route `/elite-dangerous/itineraries`, table `tools_elite_dangerous.itinerary` (`V2.88.0`, `ALTER TABLE … RENAME`, sans copie).
 - **Le module métier déclare son `RequiredModule`.** Les sept use cases exigent `RoleCode.User`
   **dans** `ModuleCode.EliteDangerous`, jamais dans le rôle global : un administrateur du site
   absent du module n'y entre pas.

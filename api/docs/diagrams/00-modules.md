@@ -33,12 +33,12 @@ flowchart LR
   Instruments["Instruments<br/>20 types"]
   ItemTypes["ItemTypes<br/>5 types"]
   Items["Items<br/>23 types"]
+  Itineraries["Itineraries<br/>22 types"]
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>12 types"]
   Notifications["Notifications<br/>17 types"]
   Realtime["Realtime<br/>11 types"]
-  RoadToRiches["RoadToRiches<br/>22 types"]
   Savings["Savings<br/>11 types"]
   Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
@@ -126,13 +126,13 @@ flowchart LR
   Items --> Game
   Items --> ItemTypes
   Items --> Security
+  Itineraries --> Security
   Jobs --> Common
   Jobs --> Security
   Llm --> Security
   Mail --> Security
   Notifications --> Realtime
   Notifications --> Security
-  RoadToRiches --> Security
   Savings --> Common
   Savings --> Security
   ServerData --> Common

@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { useItineraryStore } from './store/itinerary.store'
+import ItineraryList from './components/ItineraryList.vue'
+import ItineraryTracker from './components/ItineraryTracker.vue'
+import ImportModal from './components/ImportModal.vue'
+import { startItineraryOverlay } from './overlay/itineraryOverlay.bridge'
+import toast from '@/services/toast'
+
+const store = useItineraryStore()
+startItineraryOverlay()
+
+const showImportModal = ref(false)
+
+onMounted(async () => {
+  try {
+    await store.fetchItineraries()
+  } catch {
+    toast.error('Erreur lors du chargement des itinéraires')
+  }
+})
+
+async function onSelect(id: string) {
+  try {
+    await store.loadItinerary(id)
+    followOpenedRoute()
+  } catch {
+    toast.error("Erreur lors du chargement de l'itinéraire")
+  }
+}
+
+// La route ouverte suit la position en jeu, sauf si l'overlay en affiche une autre : celle-là garde la main.
+function followOpenedRoute() {
+  const itinerary = store.currentItinerary
+  if (!itinerary || store.isTracked(itinerary.id)) return
+  if (store.displayedItinerary && !store.isDisplayed(itinerary.id)) return
+  store.trackUnlessPaused(itinerary)
+}
+
+async function onDelete(id: string) {
+  if (!confirm('Supprimer cet itinéraire ?')) return
+  try {
+    await store.removeItinerary(id)
+    toast.success('Itinéraire supprimé')
+  } catch {
+    toast.error('Erreur lors de la suppression')
+  }
+}
+
+async function onImported(id: string) {
+  showImportModal.value = false
+  await onSelect(id)
+}
+</script>
+
+<template>
+  <div class="itinerary-page">
+    <Transition name="fade" mode="out-in">
+      <ItineraryTracker
+        v-if="store.currentItinerary"
+        :key="store.currentItinerary.id"
+        :itinerary="store.currentItinerary"
+      />
+      <ItineraryList
+        v-else
+        :itineraries="store.itineraries"
+        :loading="store.loading"
+        @select="onSelect"
+        @delete="onDelete"
+        @import="showImportModal = true"
+      />
+    </Transition>
+
+    <ImportModal
+      v-if="showImportModal"
+      @close="showImportModal = false"
+      @imported="onImported"
+    />
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.itinerary-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>

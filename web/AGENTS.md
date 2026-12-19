@@ -151,8 +151,8 @@ mémorisé avec la position. Événements : un seul écouteur IPC, `subscribeOve
 **Presse-papiers** : `window.electron.writeClipboard(text)` (IPC `clipboard:write-text`). Sous Wayland, une
 fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
 l'écriture passe donc par l'hôte des overlays (X11, accepté sans focus), lancé au besoin même sans overlay ouvert ; dans un overlay,
-`useOverlayContent().copy(text)`. Premier utilisateur : l'overlay Road to Riches
-(`modules/EliteDangerous/r2r/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
+`useOverlayContent().copy(text)`. Premier utilisateur : l'overlay des itinéraires planifiés, ex-Road to Riches
+(`modules/EliteDangerous/itinerary/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
 Fermeture de Tools : l'hôte voit ses fenêtres se fermer et écrit dans un tube déjà fermé (EPIPE) ; il
 écoute donc l'erreur sur stdout/stderr et s'arrête (sans ça : popup « A JavaScript error occurred » et
 hôte orphelin, vu le 12/12/2026). Piège de test : fenêtre principale cachée derrière d'autres, ses `<Transition>` restent figées
@@ -170,7 +170,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
 - Un domaine du jeu = un dossier `shared/<domaine>/` de trois fichiers : `<domaine>.types.ts` (format métier),
   `<domaine>.journal.ts` (adaptateur : événements → format métier), `<domaine>.store.ts` (état, sans source connue).
   L'adaptateur se branche dans `shared/useEliteBackgroundSession.ts`. Un domaine ne connaît aucune page : supprimer ou
-  renommer un sous-module (r2r…) ne le touche pas.
+  renommer un sous-module (itinerary…) ne le touche pas.
 - `shared/navigation/` : où est le commandant (`currentSystem`, `lastArrival`, `nearbyBody`, `dockedStation`), d'où il
   vient (`arrivals`, depuis le lancement du jeu) et où il va (`jumpTarget`). Le jeu annonce souvent la cible suivante
   avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Le contenu d'un système
