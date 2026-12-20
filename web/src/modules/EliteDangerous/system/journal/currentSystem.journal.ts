@@ -43,6 +43,8 @@ interface ScanEvent extends JournalEvent {
   Volcanism?: string
   Materials?: NamedShare[]
   OrbitalPeriod?: number
+  MassEM?: number
+  StellarMass?: number
 }
 
 interface SignalsEvent extends JournalEvent {
@@ -97,6 +99,8 @@ function toDetails(event: ScanEvent): BodyDetails {
     materials: toShares(event.Materials),
     orbitalPeriodS: event.OrbitalPeriod ?? null,
     wasFootfalled: event.WasFootfalled ?? null,
+    massEm: event.MassEM ?? null,
+    stellarMass: event.StellarMass ?? null,
   }
 }
 

@@ -8,6 +8,8 @@ import { useBodyFilterStore } from '@/modules/EliteDangerous/system/store/bodyFi
 import { bodyTypeLabel, formatLs, starLabel } from '../bodyLabels'
 import { groupBodies } from '../utils/bodyGroups'
 import { bodyMatches } from '../utils/bodyFilter'
+import { bodyValueAfterMapping, firstMappingPossible } from '../utils/bodyValue'
+import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
 import PlanetGlyph from './PlanetGlyph.vue'
 import StarGlyph from './StarGlyph.vue'
 
@@ -91,7 +93,8 @@ function applySpecies(excluded: string[]) {
         </span>
         <span class="type">{{ body.kind ? bodyTypeLabel(body) : 'Non scanné' }}</span>
         <span class="signals">
-          <span v-if="body.biologicalSignals" class="chip bio" >
+          <i v-if="body.landable" :class="['mdi', 'mdi-shoe-print', 'foot', { untouched: body.details?.wasFootfalled === false }]" :title="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'" :aria-label="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'" />
+          <span v-if="body.biologicalSignals" class="chip bio">
             <i class="mdi mdi-leaf" aria-hidden="true" /> {{ body.biologicalSignals }}
             <template v-if="body.genera.length"> · {{ body.genera.map(genus => genus.label).join(', ') }}</template>
           </span>
@@ -99,10 +102,9 @@ function applySpecies(excluded: string[]) {
           <span v-if="body.geologicalSignals" class="chip geo"><i class="mdi mdi-volcano" aria-hidden="true" /> {{ body.geologicalSignals }}</span>
           <span v-if="body.terraformable" class="chip terra">Terraformable</span>
           <span v-if="body.wasDiscovered === false" class="chip first">Jamais découvert</span>
+          <span v-if="firstMappingPossible(body)" class="chip first-map" title="Personne ne l'a cartographiée : bonus du premier DSS">1er DSS</span>
         </span>
-        <span class="landable">
-          <i v-if="body.landable" class="mdi mdi-rv-truck" title="Atterrissable" aria-label="Atterrissable" />
-        </span>
+        <span class="value" :title="body.kind === 'planet' ? 'Valeur après DSS' : 'Valeur du scan'">{{ bodyValueAfterMapping(body) === null ? '' : formatCredits(bodyValueAfterMapping(body)!) }}</span>
         <span class="distance">{{ formatLs(body.distanceLs) }}</span>
         <ExobioLines
           v-if="exobiology[body.bodyId]"
@@ -205,7 +207,7 @@ function applySpecies(excluded: string[]) {
 
 .row {
   display: grid;
-  grid-template-columns: minmax(7rem, 9rem) minmax(8rem, 13rem) 1fr 1.5rem 5.5rem;
+  grid-template-columns: minmax(7rem, 9rem) minmax(8rem, 13rem) 1fr 5rem 5.5rem;
   align-items: center;
   gap: 0.75rem;
   padding: 0.35rem 0.75rem;
@@ -267,12 +269,21 @@ function applySpecies(excluded: string[]) {
   &.geo { background: rgba(240, 160, 64, 0.15); color: #f0a040; }
   &.terra { background: rgba(108, 182, 255, 0.15); color: #6cb6ff; }
   &.first { background: rgba(245, 197, 66, 0.15); color: #f5c542; }
+  &.first-map { background: rgba(108, 182, 255, 0.15); color: #6cb6ff; }
   &.bonus { background: rgba(245, 197, 66, 0.18); color: #f5c542; font-weight: 700; }
 }
 
-.landable {
+.foot {
   color: var(--pico-muted-color);
-  text-align: center;
+
+  // Couleur d'Elite Nexus pour un premier pas possible.
+  &.untouched { color: #bf5af2; }
+}
+
+.value {
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .distance {

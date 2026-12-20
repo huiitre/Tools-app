@@ -64,6 +64,9 @@ export interface BodyDetails {
   orbitalPeriodS: number | null
   // Un commandant a déjà marché dessus.
   wasFootfalled: boolean | null
+  // Masse en masses terrestres (planète) ou solaires (étoile), pour la valeur de l'astre.
+  massEm: number | null
+  stellarMass: number | null
 }
 
 export type OrganicScanType = 'Log' | 'Sample' | 'Analyse'

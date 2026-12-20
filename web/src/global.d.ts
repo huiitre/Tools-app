@@ -30,6 +30,7 @@ declare global {
       emit: (name: string, payload?: unknown) => void
       copy: (text: string) => void
       close: () => void
+      showTools: () => void
     }
     electron?: {
       onUpdateAvailable: (callback: () => void) => void

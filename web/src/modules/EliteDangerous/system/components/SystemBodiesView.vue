@@ -4,6 +4,8 @@ import type { CurrentSystem } from '@/modules/EliteDangerous/system/types/system
 import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import ExobioLines from '@/modules/EliteDangerous/exobiology/components/ExobioLines.vue'
 import { bodyTypeLabel, formatLs } from '../bodyLabels'
+import { bodyValueAfterMapping, firstMappingPossible } from '../utils/bodyValue'
+import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
 
 // Astres du système courant pour l'overlay : une ligne par astre, espèces dessous, sans store.
 withDefaults(defineProps<{
@@ -39,6 +41,7 @@ withDefaults(defineProps<{
             <span class="body-name">{{ body.shortName }} <i v-if="body.bodyId === nearbyBodyId" class="mdi mdi-account here" title="Tu es ici" aria-label="Tu es ici" /></span>
             <span class="body-type">{{ bodyTypeLabel(body) }}</span>
             <span class="tags">
+              <i v-if="body.landable" :class="['mdi', 'mdi-shoe-print', 'foot', { untouched: body.details?.wasFootfalled === false }]" :title="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'" />
               <span v-if="body.biologicalSignals" class="tag bio">
                 <i class="mdi mdi-leaf" /> {{ body.biologicalSignals }}
               </span>
@@ -46,8 +49,9 @@ withDefaults(defineProps<{
               <span v-if="body.geologicalSignals" class="tag geo"><i class="mdi mdi-volcano" /> {{ body.geologicalSignals }}</span>
               <span v-if="body.terraformable" class="tag terra" title="Terraformable">T</span>
               <span v-if="body.wasDiscovered === false" class="tag first" title="Jamais découvert"><i class="mdi mdi-star-four-points" /></span>
-              <i v-if="body.landable" class="mdi mdi-rv-truck landable" title="Atterrissable" />
+              <span v-if="firstMappingPossible(body)" class="tag first-map" title="Personne ne l'a cartographiée : bonus du premier DSS">1er DSS</span>
             </span>
+            <span class="value" :title="body.kind === 'planet' ? 'Valeur après DSS' : 'Valeur du scan'">{{ bodyValueAfterMapping(body) === null ? '' : formatCredits(bodyValueAfterMapping(body)!) }}</span>
             <span class="distance">{{ formatLs(body.distanceLs) }}</span>
           </div>
           <ExobioLines v-if="exobiology[body.bodyId]" class="exobio-lines" :exobiology="exobiology[body.bodyId]" compact />
@@ -93,7 +97,7 @@ li {
 // Une ligne par astre, jamais de retour à la ligne : le type se coupe s'il manque de place.
 .line {
   display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr) auto 4.2rem;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto 3.8rem 4.2rem;
   align-items: center;
   gap: 0.5rem;
   min-height: 19px;
@@ -127,9 +131,21 @@ li {
   &.geo { background: rgba(240, 160, 64, 0.2); color: #f0a040; }
   &.terra { background: rgba(108, 182, 255, 0.2); color: #6cb6ff; font-weight: 700; }
   &.first { background: rgba(245, 197, 66, 0.2); color: #f5c542; }
+  &.first-map { background: rgba(108, 182, 255, 0.2); color: #6cb6ff; }
 }
 
-.landable { margin-left: 0.35rem; opacity: 0.6; }
+.foot {
+  opacity: 0.6;
+
+  // Couleur d'Elite Nexus pour un premier pas possible.
+  &.untouched { color: #bf5af2; opacity: 1; }
+}
+
+.value {
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 
 .distance {
   opacity: 0.6;

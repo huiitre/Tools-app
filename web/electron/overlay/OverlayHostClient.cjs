@@ -108,6 +108,8 @@ class OverlayHostClient {
       this.prefs.setLocked(message.id, message.locked)
     } else if (message.type === 'event') {
       this.listener.onEvent({ id: message.id, name: message.name, payload: message.payload })
+    } else if (message.type === 'show-tools') {
+      this.listener.onShowTools?.()
     } else if (message.type === 'closed') {
       this.openIds.delete(message.id)
       this.listener.onClosed(message.id, message.byUser === true)

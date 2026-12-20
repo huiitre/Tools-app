@@ -1,4 +1,5 @@
 const { ipcMain } = require('electron')
+const { raiseWindowWithoutFocus } = require('../desktop/raiseWindow.cjs')
 const { OverlayHostClient } = require('../overlay/OverlayHostClient.cjs')
 const { OverlayPrefs } = require('../overlay/OverlayPrefs.cjs')
 
@@ -14,6 +15,8 @@ function registerOverlayIpc(getMainWindow) {
   client = new OverlayHostClient(new OverlayPrefs(), {
     onEvent: (event) => toMainWindow('overlay:event', event),
     onClosed: (id, byUser) => toMainWindow('overlay:closed', { id, byUser }),
+    // Icône de Tools d'un overlay : la fenêtre passe devant, le jeu garde le focus.
+    onShowTools: () => raiseWindowWithoutFocus(getMainWindow()),
   })
 
   ipcMain.handle('overlay:open', (_, options) => client.open(options))

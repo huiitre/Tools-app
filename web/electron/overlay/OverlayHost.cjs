@@ -185,6 +185,8 @@ function registerWindowIpc() {
     if (found) send({ type: 'event', id: found.id, name, payload })
   })
   ipcMain.on('overlay:copy', (_, text) => writeClipboard({ text }))
+  // La fenêtre Tools appartient à l'application : l'hôte transmet seulement la demande.
+  ipcMain.on('overlay:show-tools', () => send({ type: 'show-tools' }))
   ipcMain.on('overlay:close', (event) => {
     const found = overlayOf(event.sender)
     if (!found) return

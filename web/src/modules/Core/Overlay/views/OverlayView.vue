@@ -69,6 +69,10 @@ function closeOverlay() {
   window.overlay?.close()
 }
 
+function showTools() {
+  window.overlay?.showTools()
+}
+
 function fitWindow() {
   if (!root.value || sized.value) return
   const rect = root.value.getBoundingClientRect()
@@ -112,6 +116,7 @@ onBeforeUnmount(() => {
       :title-color="state.titleColor"
       @close="closeOverlay"
       @toggle-lock="toggleLock"
+      @show-tools="showTools"
     >
       <component :is="content" v-if="content" v-bind="props" />
       <span v-else class="missing">Composant inconnu : {{ state.component }}</span>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useEnv } from '@/composables/useEnv'
+
 defineProps<{
   title?: string
   closable?: boolean
@@ -13,7 +15,11 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'toggle-lock'): void
+  (e: 'show-tools'): void
 }>()
+
+// Icône de l'application : chemin relatif dans Electron (fichiers locaux), absolu sur le web.
+const appIcon = `${useEnv().isElectron ? '.' : ''}/pwa-192x192.png`
 </script>
 
 <template>
@@ -23,6 +29,9 @@ const emit = defineEmits<{
     :style="{ '--overlay-accent': borderColor || undefined, '--overlay-title-color': titleColor || undefined }"
   >
     <!-- Sans titre : pas de bandeau, les boutons flottent en haut à droite du contenu. -->
+    <button class="overlay-app" title="Afficher Tools" @click="emit('show-tools')">
+      <img :src="appIcon" alt="Tools">
+    </button>
     <div v-if="title || closable || lockable" class="overlay-header">
       <span v-if="title" class="overlay-title">{{ title }}</span>
       <span class="overlay-buttons">
@@ -72,6 +81,35 @@ const emit = defineEmits<{
       overflow: auto;
     }
   }
+}
+
+.overlay-app {
+  margin: 0;
+  padding: 0;
+  width: auto;
+  background: none;
+  border: none;
+  line-height: 0;
+  cursor: pointer;
+  opacity: 0.75;
+
+  &:hover { opacity: 1; }
+
+  img { width: 16px; height: 16px; border-radius: 3px; }
+}
+
+// Avec un bandeau : l'icône précède le titre, dans le bandeau.
+.overlay-frame:not(.bare) {
+  position: relative;
+
+  .overlay-app {
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    z-index: 1;
+  }
+
+  .overlay-header { padding-left: 30px; }
 }
 
 .overlay-header {
@@ -128,7 +166,14 @@ const emit = defineEmits<{
     &:hover { opacity: 1; }
   }
 
-  // Place des boutons sur la première ligne du contenu.
-  .overlay-content { padding-right: 3rem; }
+  // Icône en haut à gauche, boutons en haut à droite, sur la première ligne du contenu.
+  .overlay-app {
+    position: absolute;
+    top: 8px;
+    left: 6px;
+    z-index: 1;
+  }
+
+  .overlay-content { padding-left: 28px; padding-right: 3rem; }
 }
 </style>
