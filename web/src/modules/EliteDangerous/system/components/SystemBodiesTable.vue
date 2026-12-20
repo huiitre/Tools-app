@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { knownFromTitle } from '@/modules/EliteDangerous/system/utils/knownBodies'
 import { computed, ref } from 'vue'
 import type { BodyCategory, SystemBody } from '@/modules/EliteDangerous/system/types/system.types'
 import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
@@ -90,19 +91,19 @@ function applySpecies(excluded: string[]) {
           <PlanetGlyph :planet-class="body.type" :size="depth > 0 ? 12 : 16" />
           {{ body.shortName }}
           <i v-if="body.bodyId === nearbyBodyId" class="mdi mdi-account here" title="Tu es ici" aria-label="Tu es ici" />
+          <i v-if="body.knownFrom" class="mdi mdi-cloud-outline known" :title="knownFromTitle(body.knownFrom)" :aria-label="knownFromTitle(body.knownFrom)" />
         </span>
         <span class="type">{{ body.kind ? bodyTypeLabel(body) : 'Non scanné' }}</span>
         <span class="signals">
-          <i v-if="body.landable" :class="['mdi', 'mdi-shoe-print', 'foot', { untouched: body.details?.wasFootfalled === false }]" :title="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'" :aria-label="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'" />
+          <span v-if="body.landable" :class="['chip', 'foot', { untouched: body.details?.wasFootfalled === false }]" :title="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'" :aria-label="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'"><i class="mdi mdi-shoe-print" /></span>
           <span v-if="body.biologicalSignals" class="chip bio">
             <i class="mdi mdi-leaf" aria-hidden="true" /> {{ body.biologicalSignals }}
             <template v-if="body.genera.length"> · {{ body.genera.map(genus => genus.label).join(', ') }}</template>
           </span>
-          <span v-if="exobiology[body.bodyId]?.firstLoggedBonus" class="chip bonus" title="Première découverte probable">×5</span>
           <span v-if="body.geologicalSignals" class="chip geo"><i class="mdi mdi-volcano" aria-hidden="true" /> {{ body.geologicalSignals }}</span>
           <span v-if="body.terraformable" class="chip terra">Terraformable</span>
           <span v-if="body.wasDiscovered === false" class="chip first">Jamais découvert</span>
-          <span v-if="firstMappingPossible(body)" class="chip first-map" title="Personne ne l'a cartographiée : bonus du premier DSS">1er DSS</span>
+          <span v-if="firstMappingPossible(body)" class="chip first-map" title="Personne ne l'a cartographiée : bonus du premier DSS">DSS</span>
         </span>
         <span class="value" :title="body.kind === 'planet' ? 'Valeur après DSS' : 'Valeur du scan'">{{ bodyValueAfterMapping(body) === null ? '' : formatCredits(bodyValueAfterMapping(body)!) }}</span>
         <span class="distance">{{ formatLs(body.distanceLs) }}</span>
@@ -269,16 +270,17 @@ function applySpecies(excluded: string[]) {
   &.geo { background: rgba(240, 160, 64, 0.15); color: #f0a040; }
   &.terra { background: rgba(108, 182, 255, 0.15); color: #6cb6ff; }
   &.first { background: rgba(245, 197, 66, 0.15); color: #f5c542; }
-  &.first-map { background: rgba(108, 182, 255, 0.15); color: #6cb6ff; }
-  &.bonus { background: rgba(245, 197, 66, 0.18); color: #f5c542; font-weight: 700; }
-}
-
-.foot {
-  color: var(--pico-muted-color);
-
+  &.foot { background: rgba(127, 127, 127, 0.15); color: var(--pico-muted-color); }
   // Couleur d'Elite Nexus pour un premier pas possible.
-  &.untouched { color: #bf5af2; }
+  &.foot.untouched { background: rgba(191, 90, 242, 0.2); color: #bf5af2; }
+  &.first-map { background: rgba(108, 182, 255, 0.15); color: #6cb6ff; }
 }
+
+.known {
+  opacity: 0.55;
+  font-size: 0.85em;
+}
+
 
 .value {
   font-size: 0.85em;

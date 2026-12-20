@@ -62,7 +62,8 @@ export function bodyExobiology(system: CurrentSystem, body: SystemBody, excluded
 
   for (const organic of body.organics) {
     const species = findSpecies(organic.species)
-    const value = payout(species?.value ?? 0, bonus && organic.wasLogged !== true)
+    const lineBonus = bonus && organic.wasLogged !== true
+    const value = payout(species?.value ?? 0, lineBonus)
     lines.push({
       genus: species?.genus ?? organic.speciesLabel.split(' ')[0],
       species: species?.name ?? organic.speciesLabel,
@@ -72,6 +73,7 @@ export function bodyExobiology(system: CurrentSystem, body: SystemBody, excluded
       expectedValue: value,
       colour: organic.variantLabel && organic.variantLabel.includes(' - ') ? organic.variantLabel.split(' - ')[1] : null,
       samples: organic.samples,
+      bonus: lineBonus,
     })
   }
 
@@ -91,6 +93,7 @@ export function bodyExobiology(system: CurrentSystem, body: SystemBody, excluded
         expectedValue: expectedValue(prediction, bonus),
         colour: prediction.variant,
         samples: 0,
+        bonus,
       })
     }
   }
@@ -99,7 +102,6 @@ export function bodyExobiology(system: CurrentSystem, body: SystemBody, excluded
   return {
     lines,
     signals: body.biologicalSignals,
-    firstLoggedBonus: bonus,
   }
 }
 

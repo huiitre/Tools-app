@@ -1,0 +1,28 @@
+info:
+  name: Get known bodies
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/systems/1998938279618/bodies"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Astres d'un système (`id64` = `SystemAddress` du journal) déjà connus des bases de la galaxie, avant le scan du
+  commandant. Spansh d'abord, EDSM s'il ne répond pas ou ne connaît aucun astre. Cache de 10 min côté API.
+
+  - `source` : `spansh` ou `edsm`.
+  - Astres aux unités et libellés du journal : `type` = StarType ou PlanetClass, `gravity` en m/s², `pressure` en Pa,
+    `orbitalPeriodS` en secondes, `volcanism` comme le journal (« major rocky magma volcanism »).
+  - `biologicalSignals`, `geologicalSignals`, `genera` (symboles `$Codex_Ent_…_Genus_Name;`) : Spansh seulement.
+  - `updatedAt` : dernière donnée reçue par la source sur l'astre.
+  - 204 : aucune source ne connaît d'astre dans ce système.
+
+  Rôle minimum : READ_ONLY.

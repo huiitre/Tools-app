@@ -18,7 +18,7 @@ function blankBody(system: CurrentSystem, bodyId: number, name: string): SystemB
     bodyId, name, shortName: shortBodyName(system.name, name),
     kind: null, type: null, distanceLs: null, landable: false, terraformable: false,
     wasDiscovered: null, wasMapped: null, biologicalSignals: 0, geologicalSignals: 0, genera: [],
-    details: null, organics: [],
+    details: null, organics: [], knownFrom: null,
   }
 }
 
@@ -34,7 +34,7 @@ function sortByDistance(bodies: SystemBody[]): SystemBody[] {
 }
 
 export function recordScan(system: CurrentSystem, scan: ScannedBody): CurrentSystem {
-  return withBody(system, scan.bodyId, scan.name, body => ({ ...body, ...scan, shortName: body.shortName }))
+  return withBody(system, scan.bodyId, scan.name, body => ({ ...body, ...scan, shortName: body.shortName, knownFrom: null }))
 }
 
 export function recordSignals(system: CurrentSystem, signals: BodySignals): CurrentSystem {

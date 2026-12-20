@@ -1,0 +1,31 @@
+info:
+  name: Get footfall
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/systems/2173899376483/footfall?bodyIds=10,5"
+  params:
+    - name: bodyIds
+      value: "10,5"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Foulé ou non, astre par astre, d'après les messages EDDN archivés par EDGalaxyData (règles d'Elite Nexus : un
+  `ScanOrganic` ou un `Scan` qui porte encore `WasFootfalled`, jeu 4.2.1 ou plus).
+
+  - `bodyIds` : 6 au plus, dans l'ordre de priorité ; 400 au-delà.
+  - Une réponse par astre renseigné : `wasFootfalled` nul si aucune donnée exploitable, `seenAt` date de l'observation.
+  - Une requête à la fois vers EDGalaxyData, 20 s au plus par appel, réponse gardée un jour ; à la première panne, les
+    astres restants ne reviennent pas.
+  - Désactivable : `EliteDangerous:Galaxy:FootfallLookupEnabled` à false (liste vide).
+
+  Rôle minimum : READ_ONLY.

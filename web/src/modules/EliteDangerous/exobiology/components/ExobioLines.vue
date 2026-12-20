@@ -50,7 +50,8 @@ function percent(line: ExobioLine): string {
       >
         <i :class="['mdi', STATES[line.state].icon, 'state']" :title="STATES[line.state].label" />
         <span class="species">
-          {{ line.species }}<small v-if="line.colour && !compact"> · {{ line.colour }}</small>
+          <span class="name">{{ line.species }}<small v-if="line.colour && !compact"> · {{ line.colour }}</small></span>
+          <span v-if="line.bonus" class="bonus" title="Premier enregistrement probable : bonus ×5 compris dans la valeur">×5</span>
         </span>
         <span class="likelihood">{{ percent(line) }}</span>
         <span class="value">{{ formatCredits(line.payout) }}</span>
@@ -95,11 +96,29 @@ li {
 .state { color: var(--pico-muted-color); }
 
 .species {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+// Le nom se tronque, le ×5 reste visible.
+.name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 
   small { color: var(--pico-muted-color); font-size: 0.72rem; }
+}
+
+.bonus {
+  flex: none;
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: rgba(245, 197, 66, 0.2);
+  color: #f5c542;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .likelihood,

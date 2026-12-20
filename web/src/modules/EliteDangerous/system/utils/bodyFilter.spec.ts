@@ -12,12 +12,12 @@ function body(overrides: Partial<SystemBody>): SystemBody {
   return {
     bodyId: 1, name: 'S 1', shortName: '1', kind: 'planet', type: 'Icy body', distanceLs: 10, landable: true,
     terraformable: false, wasDiscovered: true, wasMapped: true, biologicalSignals: 0, geologicalSignals: 0, genera: [],
-    details, organics: [], ...overrides,
+    details, organics: [], knownFrom: null, ...overrides,
   }
 }
 
-const line: ExobioLine = { genus: 'Stratum', species: 'Stratum Tectonicas', state: 'probable', likelihood: 0.03, payout: 1, expectedValue: 1, colour: null, samples: 0 }
-const exobio = (lines: ExobioLine[]): BodyExobiology => ({ lines, signals: 1, firstLoggedBonus: false })
+const line: ExobioLine = { genus: 'Stratum', species: 'Stratum Tectonicas', state: 'probable', likelihood: 0.03, payout: 1, expectedValue: 1, colour: null, samples: 0, bonus: false }
+const exobio = (lines: ExobioLine[]): BodyExobiology => ({ lines, signals: 1 })
 
 describe('filtre des astres', () => {
   it('sans catégorie cochée, garde tout', () => {
