@@ -4,6 +4,7 @@
   "author": "Huiitre",
   "private": true,
   "version": "2.70.1",
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "main": "electron/main.cjs",
   "build": {

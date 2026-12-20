@@ -26,7 +26,7 @@ diagrams/
 │   ├── GameServers/ gameservers.drawio + gameservers.md
 │   └── …
 └── EliteDangerous/
-    └── RoadToRiches/
+    └── Itineraries/
 ```
 
 ## Ce qu'ils montrent

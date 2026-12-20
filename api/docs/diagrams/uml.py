@@ -44,7 +44,7 @@ def module_of(path: Path) -> str:
 
 
 def area_of(path: Path) -> str:
-    """Le sous-module : Auth, GameServers, RoadToRiches… Sert de groupe dans le diagramme."""
+    """Le sous-module : Auth, GameServers, Itineraries… Sert de groupe dans le diagramme."""
     parts = path.relative_to(SRC).parts
     return parts[1] if len(parts) > 2 else ""
 

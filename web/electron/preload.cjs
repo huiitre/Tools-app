@@ -83,6 +83,7 @@ contextBridge.exposeInMainWorld('electron', {
   browseEliteJournalFolder: () => ipcRenderer.invoke('elite-journal:browse-folder'),
   onEliteJournalBatch: (callback) => ipcRenderer.on('elite-journal:batch', (_, batch) => callback(batch)),
   onEliteJournalStatus: (callback) => ipcRenderer.on('elite-journal:status', (_, status) => callback(status)),
+  onEliteGameStateFile: (callback) => ipcRenderer.on('elite-journal:state-file', (_, file) => callback(file)),
 
   // Google OAuth
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),

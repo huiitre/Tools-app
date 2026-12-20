@@ -4,7 +4,6 @@ import SettingsNav, { type SettingsSection } from './SettingsNav.vue'
 import AccountProfileSection from './sections/AccountProfileSection.vue'
 import AccountSecuritySection from './sections/AccountSecuritySection.vue'
 import AutofocusMappingSection from './sections/AutofocusMappingSection.vue'
-import EliteJournalSection from './sections/EliteJournalSection.vue'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 
 const auth = useAuthStore()
@@ -26,8 +25,6 @@ const currentSection = ref<SettingsSection>('account-profile')
       <section v-if="currentSection === 'module-dofus'">
         <AutofocusMappingSection />
       </section>
-
-      <EliteJournalSection v-if="currentSection === 'module-elite-dangerous'" />
     </main>
   </div>
 </template>

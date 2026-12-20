@@ -11,7 +11,7 @@ import ValorantSkinDetailModal from '@/modules/Riot/valorant/components/Valorant
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { isModuleAllowed } from '@/router/moduleAccess'
 import { useDofusBackgroundSession } from '@/modules/Dofus/capture/useDofusBackgroundSession'
-import { useEliteBackgroundSession } from '@/modules/EliteDangerous/shared/useEliteBackgroundSession'
+import { useEliteBackgroundSession } from '@/modules/EliteDangerous/journal/useEliteBackgroundSession'
 
 const uiStore = useUIStore()
 const authStore = useAuthStore()

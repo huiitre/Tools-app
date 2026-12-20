@@ -5,7 +5,11 @@ export interface OverlayState {
   title?: string
   closable?: boolean
   lockable?: boolean
+  // Coin bas-droit pour redimensionner, déverrouillé seulement.
+  resizable?: boolean
   borderColor?: string
+  // Texte du bandeau de titre, posé sur borderColor.
+  titleColor?: string
 }
 
 export interface OverlayOpenOptions {
@@ -15,7 +19,9 @@ export interface OverlayOpenOptions {
   title?: string
   closable?: boolean
   lockable?: boolean
+  resizable?: boolean
   borderColor?: string
+  titleColor?: string
 }
 
 export interface OverlayEvent {

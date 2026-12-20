@@ -141,18 +141,23 @@ liens et champs. `moveTop()` toutes les 2 s. Une position hors des écrans branc
 principal. Front : `src/modules/Core/Overlay/` — route `/overlay/:id` (`meta.overlay`, le garde du routeur la
 laisse passer sans session), `OverlayFrame.vue` (titre, croix, contour coloré, **chacun facultatif**, contenu
 en slot), `overlay.registry.ts` (clé → composant, un module y ajoute le sien), `services/overlay.service.ts`
-(`openOverlay({ id, component, props, title?, closable?, borderColor? })`, `updateOverlay`, `closeOverlay`,
+(`openOverlay({ id, component, props, title?, closable?, borderColor?, titleColor? })`, `titleColor` = texte du bandeau posé sur `borderColor`, `updateOverlay`, `closeOverlay`,
 `onOverlayEvent`, `onOverlayClosed`), `useOverlayContent().emit(name, payload)` pour qu'un composant affiché
 renvoie un événement à la fenêtre principale. Les données d'un overlay viennent toujours de la fenêtre
-principale : la fenêtre d'overlay n'a ni session ni store. Composant de démonstration : `core-demo`.
+principale : la fenêtre d'overlay n'a ni session ni store. Composant de démonstration : `core-demo`. Sans `title` (20/12/2026), pas de bandeau : la croix et le cadenas flottent en haut à droite du contenu (classe `bare`) ; l'overlay « Système courant » est ainsi, sans bordure ni titre (choix de l'utilisateur). Couleurs du thème (19/12/2026) : la fenêtre d'overlay ne lit pas les réglages de l'application ; un module passe `readPicoAccent()` (`src/ui/picoTheme.ts` : `--pico-primary-background` en `borderColor`, `--pico-primary-inverse` en `titleColor`) et le relit à chaque changement de thème (`onPicoThemeLoaded`). Fait pour l'overlay des itinéraires.
 Cadenas facultatif (`lockable`) : fermé, l'overlay ne se déplace plus (refusé aussi par l'hôte) ; état
-mémorisé avec la position. Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })` ;
+mémorisé avec la position. **Redimensionnement (20/12/2026, validé)** : option `resizable` (absente = non), coin bas-droit (`.resize-handle` de
+`OverlayView.vue`), visible seulement déverrouillé ; **désactivé pour les overlays Elite** (décision de l'utilisateur, le
+code est gardé). Une taille retenue est ignorée si l'overlay n'est pas `resizable` ; l'hôte suit le curseur comme pour le déplacement (`startResize`, minimum 160 × 80). Une fois
+redimensionné, la fenêtre ne suit plus son contenu (`overlay:resize` ignoré) : le cadre remplit la fenêtre (`filled`)
+et le contenu défile. Double-clic sur le coin : retour à la taille du contenu. Taille mémorisée par overlay
+(`sizes` dans `overlay-prefs.json`, absente = ajustée au contenu). Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })` ;
 `onClosed(byUser)` distingue la croix de l'overlay d'une fermeture par Tools (ou avec lui).
 **Presse-papiers** : `window.electron.writeClipboard(text)` (IPC `clipboard:write-text`). Sous Wayland, une
 fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
 l'écriture passe donc par l'hôte des overlays (X11, accepté sans focus), lancé au besoin même sans overlay ouvert ; dans un overlay,
-`useOverlayContent().copy(text)`. Premier utilisateur : l'overlay Road to Riches
-(`modules/EliteDangerous/r2r/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
+`useOverlayContent().copy(text)`. Premier utilisateur : l'overlay des itinéraires planifiés, ex-Road to Riches
+(`modules/EliteDangerous/itinerary/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
 Fermeture de Tools : l'hôte voit ses fenêtres se fermer et écrit dans un tube déjà fermé (EPIPE) ; il
 écoute donc l'erreur sur stdout/stderr et s'arrête (sans ça : popup « A JavaScript error occurred » et
 hôte orphelin, vu le 12/12/2026). Piège de test : fenêtre principale cachée derrière d'autres, ses `<Transition>` restent figées
@@ -161,23 +166,83 @@ hôte orphelin, vu le 12/12/2026). Piège de test : fenêtre principale cachée 
 **Journal d'Elite Dangerous (13/12/2026)** : socle commun à toutes les pages Elite. Chaîne : fichier → Electron →
 distributeur → adaptateur du domaine → store métier → pages et overlays. **Seul l'adaptateur connaît le journal.**
 - `electron/eliteJournal/` : `journalFolder.cjs` (détection : bibliothèques Steam/Proton sous Linux, `Saved Games` sous
-  Windows), `JournalReader.cjs` (relit la dernière session puis relève les nouvelles lignes chaque seconde),
-  `JournalService.cjs` (dossier, état), `JournalPrefs.cjs` (`userData/elite-journal-prefs.json`). Electron transmet
-  **tous** les événements sans filtre ni métier : une nouvelle page n'a pas à y toucher.
-- `src/modules/EliteDangerous/shared/journal/` : `subscribeJournal({ onReset, handlers })` abonne un adaptateur aux
-  types d'événements voulus ; branché tardivement, il reçoit la session en cours. `live` vaut `false` pour un événement relu :
-  ne déclencher aucune action (copie, annonce) dans ce cas. `onReset` : nouvelle session (lancement du jeu) ou autre dossier.
-- Un domaine du jeu = un dossier `shared/<domaine>/` de trois fichiers : `<domaine>.types.ts` (format métier),
-  `<domaine>.journal.ts` (adaptateur : événements → format métier), `<domaine>.store.ts` (état, sans source connue).
-  L'adaptateur se branche dans `shared/useEliteBackgroundSession.ts`. Un domaine ne connaît aucune page : supprimer ou
-  renommer un sous-module (r2r…) ne le touche pas.
-- `shared/navigation/` : où est le commandant (`currentSystem`, `lastArrival`, `nearbyBody`, `dockedStation`), d'où il
-  vient (`arrivals`, depuis le lancement du jeu) et où il va (`jumpTarget`). Le jeu annonce souvent la cible suivante
-  avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Le contenu d'un système
-  (étoiles, planètes, signaux) n'est pas de la navigation : futur domaine à part.
+  Windows), `JournalReader.cjs` (relit la dernière session puis relève les nouvelles lignes chaque seconde ; depuis le 20/12/2026,
+  toute session, au démarrage comme à la relance du jeu, est précédée d'un lot relu (`sessionStart: true`, `live: false`)
+  des sessions d'avant depuis le dernier `FSDJump` / `CarrierJump`, 20 fichiers au plus : relancer le jeu sans changer
+  de système ne perd plus ses scans ; préféré à IndexedDB, qui raterait ce qui s'est passé Tools fermé),
+  `GameStateFileReader.cjs` (19/12/2026 : fichiers d'état réécrits en entier par le jeu, `Status.json`, `NavRoute.json`,
+  `Cargo.json`…, transmis à chaque modification, IPC `elite-journal:state-file`), `JournalService.cjs` (dossier, état),
+  `JournalPrefs.cjs` (`userData/elite-journal-prefs.json`). Electron transmet **tous** les événements et fichiers sans
+  filtre ni métier : une nouvelle page n'a pas à y toucher.
+- **Organisation du module Elite (19/12/2026, décision de l'utilisateur)** : même convention que les autres modules,
+  un dossier par sous-module dans `src/modules/EliteDangerous/`, sans couches `domain/ application/ infrastructure/`
+  (essayées le même jour puis retirées) :
+  - `journal/` : socle commun (types, distributeur, pilotage d'Electron, `useEliteBackgroundSession.ts` qui branche
+    les adaptateurs).
+  - `navigation/`, `ship/`, `system/` : chacun `store/`, `types/`, `utils/` (règles pures, testées) et `journal/`
+    (adaptateur : événements et fichiers d'état → types du sous-module). `navigation/` et `ship/` n'ont pas de page.
+  - `system/` porte aussi la page « Système courant », ses composants et son overlay. L'overlay affichera plus tard
+    d'autres choses que le système (objectif : dépasser Elite Nexus et Elite Intel) : il quittera alors `system/`.
+  - `itinerary/` : itinéraires planifiés ; `components/` : navigation du module.
+- Distributeur (`journal/journal.dispatcher.ts`) : `subscribeJournal({ onReset, handlers, stateFiles })`
+  abonne un adaptateur aux types d'événements et aux fichiers d'état voulus ; branché tardivement, il reçoit la session
+  en cours et la dernière version de chaque fichier. `live` vaut `false` pour un événement relu : ne déclencher aucune
+  action (copie, annonce) dans ce cas. `onReset` : nouvelle session (lancement du jeu) ou autre dossier ; au lancement du
+  jeu, les fichiers d'état sont relivrés après la remise à zéro (le jeu ne les réécrit pas forcément).
+- `navigation` : où est le commandant (`currentSystem`, `lastArrival`, `nearbyBody`, `dockedStation`), d'où il vient
+  (`arrivals`), où il va (`jumpTarget`, `plottedRoute` lue dans `NavRoute.json`, et `nextJump` : étoile, écopable,
+  sauts restants, dernier saut, longueur du saut (`jumpLy`, route tracée seulement), destination, son étoile, distance restante en suivant la route (`StarPos` de
+  `NavRoute.json`), 2 étapes suivantes ; règles dans `navigation/utils/nextJump.ts`), `jumpStartedAt` (`StartJump`
+  hyperespace jusqu'à l'arrivée ; annulé quand un `Status.json` postérieur n'a plus les bits FSD en charge 1<<17 ni
+  saut 1<<30) et `galaxyMapOpen` (`GuiFocus` 6). Le jeu annonce souvent la
+  cible suivante avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Pendant le saut, `nextJump` montre le système de `StartJump` (`jumpingTo`), pas la cible
+  sélectionnée en plein tunnel (vu le 20/12/2026 : `FSDTarget` suivant 5 s après `StartJump`). `StartJump` n'arrive qu'à la fin de la charge (~15 s).
+- `ship` : carburant (`Status.json`, gardé hors du vaisseau) et capacité du réservoir (`Loadout`).
+- `system` : contenu du système courant (`Scan`, `FSSDiscoveryScan`, `FSSBodySignals`, `SAASignalsFound`,
+  `FSSAllBodiesFound`) : astres triés par distance, type, signaux biologiques et géologiques, genres après le DSS,
+  déjà découvert / cartographié. Ceintures d'astéroïdes ignorées ; événements d'un autre système ignorés.
+  Garde aussi les détails du scan utiles à l'exobiologie (`details` : parents, atmosphère, gravité, température,
+  pression, volcanisme, matériaux, période, `WasFootfalled`), les genres en symboles (`genera` : `symbol` + `label`),
+  les échantillons `ScanOrganic` (`organics` : Log = 1, Sample = +1, Analyse = 3), `StarPos` et habité ou non.
+- `exobiology` (20/12/2026) : prédiction des espèces par astre, portage TypeScript du moteur d'Elite Nexus
+  (`bio_predict.rs`, `exobio.rs`) et de ses données (`data/species.json`, `genera.json`, copiées telles quelles).
+  Règles « telles quelles » pour commencer (décision de l'utilisateur), à améliorer ensuite.
+  `utils/exobioKnowledge.ts` (chargement, recherche par nom ou symbole, régions), `utils/bioPredict.ts` (notation
+  souple par jeu de règles, présence des genres bornée par le nombre de signaux, plafond 0,97, bonus ×5),
+  `utils/bodyExobiology.ts` (astre du store → lignes : échantillonnées / analysées, genre confirmé au DSS, probables).
+  Vérifié identique à l'original sur 4 106 lignes (426 astres avant DSS, 232 après) tirées des journaux réels.
+  Région galactique non fournie (pas de carte des régions) : règles régionales en probabilité neutre.
+  `components/ExobioLines.vue` : toutes les espèces visibles sans survol (état, %, valeur ×5 comprise, couleur),
+  grisées sous 5 M ; liste en colonnes lues de haut en bas. En `compact` (overlay) : une ligne par genre
+  (son espèce la plus rentable), autant que de signaux. Montant moyen estimé (valeur × probabilité) retiré partout le
+  20/12/2026 (jugé inutile par l'utilisateur) ; le ×5 reste en pastille sur la ligne de l'astre. Overlay refait le 20/12/2026
+  (largeur fixe 470 px, une ligne par astre sans retour, plus de défilement interne : l'utilisateur veut tout voir). Dépôt passé en GPL-3.0-or-later (`LICENSE` à la racine, `license` de `package.json`),
+  condition de la reprise de ce code.
+- Page « Système courant » (`system/`, route `elite_dangerous_current_system`) et overlay
+  `elite-current-system` (prochain saut, carburant, astres), ouvert depuis la page. Prochain saut (20/12/2026, modelé sur Elite Nexus) :
+  étoile dessinée à sa couleur (`StarGlyph.vue`, règles `system/utils/starLook.ts`), écopable ou non, carburant en barre (`FuelGauge.vue` : vert, orange sous 50 %, rouge sous 25 %),
+  étapes suivantes, destination et distance en petit. Dans l'overlay, affiché en permanence dès qu'un système est
+  sélectionné (20/12/2026, comme Elite Nexus ; avant : seulement pendant le saut, carte galactique ou 10 s après la sélection).
+  Page refaite le 20/12/2026 (vue en capture sur un vrai journal) : en-tête du système (étoile principale, chiffres
+  clés, bouton Overlay compact), prochain saut en bandeau d'une ligne sous l'en-tête
+  (`NextJumpBand.vue`, absent sans saut prévu), astres en pleine largeur (icône SRV `mdi-rv-truck` pour atterrissable,
+  espèces sous chaque astre biologique). Filtre des astres (20/12/2026, décision de l'utilisateur : sur la page, pas dans les
+  Paramètres) : cases Biologie / Géologie / Terraformables / Mondes notables (un astre passe s'il en coche une ; rien
+  coché = tout) et pop-up « Plantes » (`SpeciesFilterModal.vue`, par genre ou par prix, valeur et ×5) ; une espèce
+  décochée sort des listes et des totaux, une espèce scannée reste. Biologie **sans seuil** de probabilité (ne rater
+  aucune espèce suivie) ; astre pas encore scanné gardé. Règle `system/utils/bodyFilter.ts`, store
+  `bodyFilter.store.ts` (`localStorage` `elite.bodyFilter` ; tri de la pop-up : `elite.speciesSort`). L'overlay applique le même filtre (`shownBodyIds`) et
+  plafonne sa hauteur aux deux tiers de l'écran, la liste des astres défilant au-delà ; un clic sur une barre de
+  défilement ne déplace plus un overlay (`OverlayView.vue`) (`SystemBodiesTable.vue` : groupés par étoile,
+  lunes sous leur planète, règles `system/utils/bodyGroups.ts`, `PlanetGlyph.vue`).
+  L'overlay garde la liste compacte `SystemBodiesView`. Aperçu sans Electron : une page HTML temporaire qui rejoue un
+  journal dans les stores, capturée par `google-chrome --headless --screenshot`, supprimée ensuite. Les composants d'affichage
+  (`NextJumpView`, `SystemBodiesView`) ne lisent que leurs props : la page et l'overlay les partagent. Libellés
+  français des classes de planètes et d'étoiles : `system/bodyLabels.ts`.
 - Démarré par `useEliteBackgroundSession` (`App.vue`) pour un compte qui a le module. Dossier réglable dans
-  `Settings > Modules > Elite Dangerous`.
-- Tests : `tests/electron/` (hors de `electron/`, qui est embarqué dans l'application) et les `*.spec.ts` de `shared/`.
+  l'onglet « Paramètres » du module (`EliteDangerous/settings/`, route `elite_dangerous_settings`), plus dans la page
+  Paramètres générale (20/12/2026).
+- Tests : `tests/electron/` (hors de `electron/`, qui est embarqué dans l'application) et les `*.spec.ts` du module.
 
 ### IPC Pattern
 
@@ -357,6 +422,16 @@ l'intérieur reste l'affaire de l'API : le routeur ouvre la page, il ne prétend
 droit de chaque bouton. Et comme `hasModuleAccess` ignore le rôle global — même règle que
 `UseCaseAuthorizer` —, **un administrateur du site absent d'un module en est redirigé comme tout
 le monde**.
+
+## Sous-menu des modules et paramètres par module (20/12/2026, décision de l'utilisateur)
+
+- Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
+  `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
+  Un seul composant pour que son design change en un seul endroit. Utilisé par la Bourse (onglets locaux) et Elite
+  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`).
+- **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
+  la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
+  à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.
 
 ## Key Configuration
 

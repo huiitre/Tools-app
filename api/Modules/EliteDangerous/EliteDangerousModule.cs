@@ -1,6 +1,6 @@
-using Tools.Api.Modules.EliteDangerous.RoadToRiches.Application.Ports;
-using Tools.Api.Modules.EliteDangerous.RoadToRiches.Application.Usecases;
-using Tools.Api.Modules.EliteDangerous.RoadToRiches.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
 
 namespace Tools.Api.Modules.EliteDangerous;
 
@@ -10,15 +10,15 @@ public static class EliteDangerousModule
     {
         builder.Services.AddSingleton<IRouteImporter, SpanshJsonRouteImporter>();
 
-        builder.Services.AddScoped<IExpeditionRepository, PostgresExpeditionRepository>();
+        builder.Services.AddScoped<IItineraryRepository, PostgresItineraryRepository>();
 
-        builder.Services.AddScoped<ListExpeditionsUseCase>();
-        builder.Services.AddScoped<GetExpeditionUseCase>();
-        builder.Services.AddScoped<ImportExpeditionUseCase>();
+        builder.Services.AddScoped<ListItinerariesUseCase>();
+        builder.Services.AddScoped<GetItineraryUseCase>();
+        builder.Services.AddScoped<ImportItineraryUseCase>();
         builder.Services.AddScoped<UpdateProgressUseCase>();
-        builder.Services.AddScoped<RenameExpeditionUseCase>();
-        builder.Services.AddScoped<ExportExpeditionUseCase>();
-        builder.Services.AddScoped<DeleteExpeditionUseCase>();
+        builder.Services.AddScoped<RenameItineraryUseCase>();
+        builder.Services.AddScoped<ExportItineraryUseCase>();
+        builder.Services.AddScoped<DeleteItineraryUseCase>();
 
         return builder;
     }

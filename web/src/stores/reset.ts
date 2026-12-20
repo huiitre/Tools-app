@@ -5,7 +5,7 @@ import { useDofusConfigStore } from "@/modules/Dofus/preferences/preferences.sto
 import { useRiotStore } from "@/modules/Riot/riot.store";
 import { useGameServersStore } from "@/modules/Core/GameServers/store/gameServers.store";
 import { useTodolistStore } from "@/modules/Todolist/todolist.store";
-import { useR2rStore } from "@/modules/EliteDangerous/r2r/store/r2r.store";
+import { useItineraryStore } from "@/modules/EliteDangerous/itinerary/store/itinerary.store";
 import { useBourseStore } from "@/modules/Bourse/store/bourse.store";
 
 export const resetSessionStores = () => {
@@ -19,9 +19,9 @@ export const resetSessionStores = () => {
   useTodolistStore().$reset();
   useBourseStore().clearAll();
   // La route suivie et celle de l'overlay appartiennent au compte qui se déconnecte.
-  const r2r = useR2rStore();
-  r2r.stopTracking();
-  r2r.hideExpedition();
+  const itinerary = useItineraryStore();
+  itinerary.stopTracking();
+  itinerary.hideItinerary();
 
   // unsubscribeLive() avant $reset() : l'abonnement au hub vit hors du state Pinia, $reset()
   // seul ne le couperait pas et en perdrait la référence.

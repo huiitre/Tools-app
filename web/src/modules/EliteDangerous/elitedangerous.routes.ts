@@ -1,4 +1,6 @@
-import { r2rRoutes } from '@/modules/EliteDangerous/r2r/r2r.routes'
+import { itineraryRoutes } from '@/modules/EliteDangerous/itinerary/itinerary.routes'
+import { settingsRoutes } from '@/modules/EliteDangerous/settings/settings.routes'
+import { systemRoutes } from '@/modules/EliteDangerous/system/system.routes'
 
 export const routes = [
   {
@@ -6,9 +8,11 @@ export const routes = [
     path: '/elite_dangerous',
     component: () => import('@/modules/EliteDangerous/EliteDangerous.vue'),
     meta: { requireAuth: true, requireModule: 'elite_dangerous' },
-    redirect: { name: 'elite_dangerous_r2r' },
+    redirect: { name: 'elite_dangerous_itinerary' },
     children: [
-      ...r2rRoutes,
+      ...itineraryRoutes,
+      ...systemRoutes,
+      ...settingsRoutes,
     ],
   },
 ]

@@ -1,0 +1,23 @@
+info:
+  name: List itineraries
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/itineraries"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Itinéraires de l'appelant, en résumé (`ItinerarySummaryView`).
+
+  Rôle minimum : USER. Sans jeton : 401 `UNAUTHENTICATED`. Avec un compte sans rôle :
+  403 `INSUFFICIENT_ROLE`.
+
+  Le propriétaire n'est pas un paramètre : il vient de l'appelant validé (`CurrentUser`).

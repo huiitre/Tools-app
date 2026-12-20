@@ -1,0 +1,32 @@
+info:
+  name: Rename itinerary
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}/elite-dangerous/itineraries/00000000-0000-0000-0000-000000000000/name"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Itinéraire renommé"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Renomme l'itinéraire. 204 sans corps.
+
+  `name` est obligatoire (`[Required]`) : absent ou vide, ASP.NET rejette en 400 avant
+  d'appeler l'action.
+
+  Rôle minimum : USER.

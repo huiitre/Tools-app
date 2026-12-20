@@ -39,14 +39,22 @@ afterEach(() => {
 })
 
 describe('JournalReader', () => {
-  it('relit toute la dernière session, sans la précédente', async () => {
-    write(OLD, jump('Ancien'))
-    write(CURRENT, jump('A'))
+  it('relit toute la dernière session, précédée des sessions d’avant depuis le dernier saut', async () => {
+    write(OLD, jump('Avant') + jump('Ancien') + '{ "timestamp":"t", "event":"Scan", "StarSystem":"Ancien" }\r\n')
+    write(CURRENT, '{ "timestamp":"t", "event":"Location", "StarSystem":"Ancien" }\r\n')
     write(CURRENT_PART_2, jump('B'))
     await reader.poll()
-    expect(batches.map(systems)).toEqual([['A'], ['B']])
-    expect(batches.map(b => b.sessionStart)).toEqual([true, false])
+    expect(batches.map(systems)).toEqual([['Ancien', 'Ancien'], ['Ancien'], ['B']])
+    expect(batches.map(b => b.sessionStart)).toEqual([true, false, false])
     expect(batches.every(b => b.live === false)).toBe(true)
+  })
+
+  it('remonte plusieurs sessions sans saut jusqu’au dernier saut', async () => {
+    write(OLD, jump('Ancien'))
+    write('Journal.2026-12-13T100000.01.log', '{ "timestamp":"t", "event":"Location", "StarSystem":"Ancien" }\r\n')
+    write(CURRENT, '{ "timestamp":"t", "event":"Location", "StarSystem":"Ancien" }\r\n')
+    await reader.poll()
+    expect(batches.map(systems)).toEqual([['Ancien', 'Ancien'], ['Ancien']])
   })
 
   it('transmet en direct les lignes ajoutées ensuite, une seule fois', async () => {
@@ -75,8 +83,10 @@ describe('JournalReader', () => {
     write(CURRENT, jump('B'))
     write(NEXT, jump('C'))
     await reader.poll()
-    expect(batches.slice(1).map(systems)).toEqual([['B'], ['C']])
-    expect(batches[2]).toMatchObject({ sessionStart: true, live: true })
+    // Reprise depuis le dernier saut (relecture), puis la nouvelle session en direct.
+    expect(batches.slice(1).map(systems)).toEqual([['B'], ['B'], ['C']])
+    expect(batches[2]).toMatchObject({ sessionStart: true, live: false })
+    expect(batches[3]).toMatchObject({ sessionStart: false, live: true })
   })
 
   it('ignore une ligne illisible et garde tous les champs des autres', async () => {
@@ -128,5 +138,30 @@ describe('JournalService', () => {
     expect(service.getStatus()).toEqual({ state: 'reading', folder, customFolder: folder, file: CURRENT })
     expect(batches.map(systems)).toEqual([['A']])
     service.stop()
+  })
+})
+
+describe('GameStateFileReader', () => {
+  it('transmet un fichier d’état à chaque réécriture, et attend un fichier en cours d’écriture', async () => {
+    const { GameStateFileReader } = require('../../electron/eliteJournal/GameStateFileReader.cjs')
+    const files: any[] = []
+    const stateReader = new GameStateFileReader(folder)
+    stateReader.on('file', (file: any) => files.push(file))
+    const status = path.join(folder, 'Status.json')
+
+    fs.writeFileSync(status, '{ "event":"Status", "Fuel":{ "FuelMain":30.5 } }')
+    fs.writeFileSync(path.join(folder, 'NavRoute.json'), '{ "event":"NavRoute", "Rou')
+    write(CURRENT, jump('A'))
+    stateReader.poll()
+    stateReader.poll()
+    expect(files.map(f => f.name)).toEqual(['Status.json'])
+    expect(files[0].content.Fuel.FuelMain).toBe(30.5)
+
+    fs.writeFileSync(status, '{ "event":"Status", "Fuel":{ "FuelMain":28 } }')
+    fs.utimesSync(status, new Date(), new Date(Date.now() + 5000))
+    fs.writeFileSync(path.join(folder, 'NavRoute.json'), '{ "event":"NavRoute", "Route":[] }')
+    stateReader.poll()
+    stateReader.stop()
+    expect(files.map(f => `${f.name} ${f.content.Fuel?.FuelMain ?? ''}`).sort()).toEqual(['NavRoute.json ', 'Status.json 28', 'Status.json 30.5'])
   })
 })
