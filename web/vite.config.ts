@@ -56,7 +56,9 @@ export default defineConfig({
           '**/editor.worker*.js',
           // Cartes Palworld en haute résolution (>2 Mo) : mises en cache à la demande
           // via la règle runtimeCaching "images-cache" ci-dessous, pas au precache.
-          '**/palworld_map*.png'
+          '**/palworld_map*.png',
+          // Carte des régions d'Elite Dangerous (2,4 Mo) : chargée à l'ouverture de la carte galactique.
+          '**/RegionMap*.svg'
         ],
 
         // 6. Runtime : thèmes = NETWORK ONLY (OBLIGATOIRE)
