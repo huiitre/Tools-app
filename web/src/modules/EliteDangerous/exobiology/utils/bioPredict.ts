@@ -474,7 +474,8 @@ function vPressure(p: number, min: number | null, max: number | null): number {
   return v
 }
 
-function regionOk(rule: RegionRule, id: number): boolean {
+// Région galactique acceptée par une règle d'espèce (numéros de CodexEntry.Region).
+export function regionOk(rule: RegionRule, id: number): boolean {
   return (rule.inside === null || rule.inside.includes(id)) && (rule.outside === null || !rule.outside.includes(id))
 }
 

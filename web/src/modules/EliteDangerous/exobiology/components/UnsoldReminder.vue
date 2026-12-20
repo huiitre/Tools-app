@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UnsoldReminder } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
-import { formatCredits } from '../utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 // Rappel à quai d'une station Vista Genomics : ce qu'il reste à vendre. Partagé par la page et l'overlay.
 defineProps<{ reminder: UnsoldReminder }>()

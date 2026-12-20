@@ -17,13 +17,13 @@ export function useEliteBackgroundSession() {
   const journal = useEliteJournalStore()
   const allowed = computed(() => !!auth.user && auth.hasModuleAccess('elite_dangerous', RoleCode.READ_ONLY))
 
-  // Chaque domaine Elite branche ici son adaptateur.
+  // Chaque domaine Elite branche ici son adaptateur ; le commandant d'abord, les autres le lisent.
+  connectCommanderToJournal()
   connectNavigationToJournal()
   connectShipToJournal()
   connectCurrentSystemToJournal()
   connectSamplingToJournal()
   connectExplorationToJournal()
-  connectCommanderToJournal()
 
   watch(allowed, (now, before) => {
     if (now) journal.start()

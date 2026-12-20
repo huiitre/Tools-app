@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { BodyExobiology, ExobioLine, ExobioState } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
-import { formatCredits } from '../utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 // Espèces d'un astre, toutes visibles : état, probabilité, valeur. Partagé par la page et l'overlay (props seules).
 const props = withDefaults(defineProps<{

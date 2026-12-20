@@ -180,7 +180,14 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   un dossier par sous-module dans `src/modules/EliteDangerous/`, sans couches `domain/ application/ infrastructure/`
   (essayées le même jour puis retirées) :
   - `journal/` : socle commun (types, distributeur, pilotage d'Electron, `useEliteBackgroundSession.ts` qui branche
-    les adaptateurs).
+    les adaptateurs). **`journal/journal.events.ts` est le seul endroit qui décrit le format du jeu** (événements et
+    fichiers d'état, champs lus par Tools) : un adaptateur importe ses types de là et n'en déclare aucun (20/12/2026,
+    décision de l'utilisateur, après des types redéclarés dans plusieurs adaptateurs).
+  - **Un seul lecteur par donnée d'identité** : `Commander`/`LoadGame` ne sont lus que par `commander/journal/` ; les
+    autres sous-modules lisent `commander.store` (l'exobiologie y prend le FID). Le commandant est branché en premier.
+    Un même événement lu par deux adaptateurs pour des usages différents reste permis (`Scan` : système courant et
+    découvertes non vendues).
+  - `shared/` : ce qui sert à plusieurs sous-modules (`shared/utils/formatCredits.ts`), comme `shared/` de Temtem.
   - `navigation/`, `ship/`, `system/` : chacun `store/`, `types/`, `utils/` (règles pures, testées) et `journal/`
     (adaptateur : événements et fichiers d'état → types du sous-module). `navigation/` et `ship/` n'ont pas de page.
   - `system/` porte aussi la page « Système courant », ses composants et son overlay. L'overlay affichera plus tard
@@ -194,9 +201,9 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   d'espèces ne retire rien (absente de l'historique ; pas de bouton « vider la liste »).
 - Historique d'exobiologie (20/12/2026, US-5a de `api/Modules/EliteDangerous/README.md`) : `sampling.journal.ts` envoie
   aussi chaque `ScanOrganic`, chaque ligne de `SellOrganicData` et chaque `Died` (perte = prélèvements non vendus avant
-  la remise à zéro), rangés par commandant (`Commander` : FID ; rien n'est envoyé avant lui), au store
+  la remise à zéro), rangés par commandant (FID lu dans `commander.store` ; rien n'est envoyé avant lui), au store
   `exobioHistory.store.ts` : envoi groupé 2 s après le dernier événement, un lot de 500 au plus par commandant, sous
-  le dernier nom vu pour ce FID (`fetch/exobiology.fetch.ts`, corps `{ commander, items }`),
+  le nom du commandant en jeu, sinon le dernier vu pour ce FID (`fetch/exobiology.fetch.ts`, corps `{ commander, items }`),
   seulement avec le rôle User du module. Tout l'historique est renvoyé à chaque démarrage, l'API ignore les doublons ;
   un échec n'est pas retenté (le démarrage suivant le refait).
 - `statistics` (20/12/2026, US-5b, refaite en v0.2 le même jour) : onglet « Statistiques », avant-dernier, une suite de
@@ -211,6 +218,32 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   `v-model:window`, axes verticaux recalés sur la fenêtre (`zeroBased` pour les barres), couleurs relues dans les
   variables Pico au changement de thème. Palette : celle de la Bourse (validée). Piège de capture headless : le temps
   virtuel fige les transitions de Pico, un bouton actif peut paraître ne pas l'être ; vérifier le DOM.
+- `galaxy` (20/12/2026, demande de l'utilisateur) : onglet « Carte galactique », juste après le tableau de bord, une suite de
+  blocs comme les statistiques (d'autres viendront). Premier bloc `components/GalaxyRegionMapBlock.vue` : carte des 42 régions
+  de klightspeed (`EliteDangerousRegionMap`, MIT, copie et licence dans `galaxy/assets/`), SVG inséré tel quel (une région =
+  `path` `Region_NN`, mêmes numéros que `CodexEntry.Region` et les règles de `species.json`), survol entouré, zoom molette
+  autour du curseur et boutons, déplacement au glisser, double-clic = vue d'ensemble (`utils/mapView.ts`, testé). Le zoom
+  réécrit le `viewBox` du SVG (`toViewBox`) au lieu d'un `transform` CSS : `vector-effect: non-scaling-stroke` ignore le
+  zoom CSS et les traits grossissaient à fort zoom. Grille `9rem | carte | 1fr` : points d'intérêt à gauche, carte décalée à gauche pour laisser la place
+  au détail d'une région à droite, qui ne la déplace pas en s'ouvrant (demandes de l'utilisateur). Boutons de zoom au-dessus
+  de la carte. Piège : Pico agrandit la taille de base (`rem`) avec la largeur de l'écran, une largeur en `rem` grandit avec. Clic sur une région (appui sans glisser de plus de 5 px) : surlignée en blanc, détail à droite
+  (`components/RegionDetailPanel.vue`, sous la carte sous 900 px, arrêté au bas de la carte et défilant seul,
+  barre fine, demande de l'utilisateur : la page ne s'allonge pas ;
+  possibles et impossibles côte à côte s'il y a la place, nom d'espèce sans le genre) ; un clic hors des régions garde la
+  région affichée : points d'intérêt de la
+  région (`Landmark.region`), puis seulement les espèces qui dépendent de la région (tous leurs jeux de règles en fixent une),
+  par genre, possibles / impossibles, valeur de base (règles `exobiology/utils/regionSpecies.ts`, testées sur `species.json` ;
+  `regionOk` exporté de `bioPredict.ts`). Choix de l'utilisateur (recommandation) : les 74 espèces possibles partout ne sont pas
+  listées. Liste des points d'intérêt à gauche, compacte (nom seul, détail au survol ; sous la carte sous 900 px) : un
+  clic y centre la carte (zoom ×6) avec un glissement animé (`flyTo`, interrompu par la molette ou le glisser). Repères en vert
+  `#6dff9e` (le beige se voyait mal sur l'orangé), le commandant en bleu, avec un repère façon carte galactique du jeu
+  (pyramide renversée au-dessus d'un point lumineux, demande de l'utilisateur). Le SVG
+  (2,4 Mo) dépasse la limite du précache PWA (2 Mo) : chargé à l'ouverture de l'onglet. Repères (`utils/landmarks.ts`, choix de
+  l'utilisateur, coordonnées EDSM) : Sol, Colonia, Sagittarius A* et Explorer's Anchorage (un seul repère, 3,7 al), Beagle
+  Point, Cœur et Âme, Rosette, NGC 7822 ; repère bleu sur le système courant (`navigation.currentSystem`, passé par la
+  page) ; cercle de la bulle (150 al, chiffre officiel d'avant la colonisation, à l'essai) affiché seulement à fort zoom (rayon
+  ≥ 12 px, zoom jusqu'à ×40). Projection `utils/galaxyProjection.ts` (testée ; vérifiée : Sol en Inner Orion Spur, Beagle Point
+  en The Abyss).
 - `exploration` (20/12/2026, règle et formules d'Elite Nexus) : données de découverte non vendues sur tout l'historique.
   `utils/cartographicValue.ts` (valeur d'un astre : k de la classe, masse, cartographie, efficacité, Odyssey, première
   découverte), `utils/explorationLedger.ts` (systèmes scannés : `Scan`, `FSSDiscoveryScan`, `FSSAllBodiesFound`,
@@ -233,7 +266,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   cible suivante avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Pendant le saut, `nextJump` montre le système de `StartJump` (`jumpingTo`), pas la cible
   sélectionnée en plein tunnel (vu le 20/12/2026 : `FSDTarget` suivant 5 s après `StartJump`). `StartJump` n'arrive qu'à la fin de la charge (~15 s).
 - `ship` : carburant (`Status.json`, gardé hors du vaisseau) et capacité du réservoir (`Loadout`) ; vaisseau piloté (`info` : modèle via `utils/shipNames.ts`, table reprise d'Elite Nexus, nom, immatriculation, rachat, portée max), d'après le dernier `Loadout`.
-- `commander` (20/12/2026, décision de l'utilisateur : **rien en base**, pas d'affichage web) : nom et FID (`Commander`, `LoadGame`), mode de jeu, crédits (`LoadGame` puis `Balance` de `Status.json`), rangs (`Rank`, `Progress`, `Promotion` repart à 0 %). Un `Status.json` antérieur au dernier chargement de partie est ignoré : il appartient au commandant précédent. Noms des rangs en anglais (ceux du jeu, tables d'Elite Nexus) : `utils/ranks.ts`. Colonne `components/CommanderPanel.vue` à gauche du tableau de bord (20/12/2026, demande de l'utilisateur : le reste de la page commence en haut ; collante au défilement, repasse au-dessus sous 900 px ; exploration et exobiologiste mis en avant, autres rangs avec leur barre de progression), absent de l'overlay. L'exobiologie lit encore `Commander` de son côté (`sampling.journal.ts`).
+- `commander` (20/12/2026, décision de l'utilisateur : **rien en base**, pas d'affichage web) : nom et FID (`Commander`, `LoadGame`), mode de jeu, crédits (`LoadGame` puis `Balance` de `Status.json`), rangs (`Rank`, `Progress`, `Promotion` repart à 0 %). Un `Status.json` antérieur au dernier chargement de partie est ignoré : il appartient au commandant précédent. Noms des rangs en anglais (ceux du jeu, tables d'Elite Nexus) : `utils/ranks.ts`. Colonne `components/CommanderPanel.vue` à gauche du tableau de bord (20/12/2026, demande de l'utilisateur : le reste de la page commence en haut ; collante au défilement, repasse au-dessus sous 900 px ; exploration et exobiologiste mis en avant, autres rangs avec leur barre de progression), absent de l'overlay.
 - `system` : contenu du système courant (`Scan`, `FSSDiscoveryScan`, `FSSBodySignals`, `SAASignalsFound`,
   `FSSAllBodiesFound`) : astres triés par distance, type, signaux biologiques et géologiques, genres après le DSS,
   déjà découvert / cartographié. Ceintures d'astéroïdes ignorées ; événements d'un autre système ignorés.
@@ -253,7 +286,10 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   souple par jeu de règles, présence des genres bornée par le nombre de signaux, plafond 0,97, bonus ×5),
   `utils/bodyExobiology.ts` (astre du store → lignes : échantillonnées / analysées, genre confirmé au DSS, probables).
   Vérifié identique à l'original sur 4 106 lignes (426 astres avant DSS, 232 après) tirées des journaux réels.
-  Région galactique non fournie (pas de carte des régions) : règles régionales en probabilité neutre.
+  Région galactique (20/12/2026) : celle du système courant, calculée comme le jeu par `galaxy/utils/galacticRegion.ts`
+  (`regionOfSystem` : coin de la case de génération lu dans `SystemAddress`, puis grille `galaxy/data/regionMap.json` de
+  klightspeed, MIT) ; identique à `CodexEntry.Region` sur les 116 systèmes du codex du journal réel (la position exacte se
+  trompait sur 1). Avant : règles régionales en probabilité neutre.
   Boussole de prélèvement (20/12/2026, V2, modelée sur Elite Nexus) : `exobiology/journal/sampling.journal.ts`
   (ScanOrganic + position de `Status.json` : `Latitude`, `Longitude`, `Heading`, `BodyName`, `PlanetRadius`),
   `store/sampling.store.ts` (série en cours, position), règles `utils/sampling.ts` (haversine, points tournés selon le
@@ -483,7 +519,7 @@ le monde**.
 - Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
   `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
   Un seul composant pour que son design change en un seul endroit. Utilisé par la Bourse (onglets locaux) et Elite
-  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Itinéraires planifiés, Statistiques, Paramètres).
+  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Carte galactique, Itinéraires planifiés, Statistiques, Paramètres).
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
   la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
   à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.

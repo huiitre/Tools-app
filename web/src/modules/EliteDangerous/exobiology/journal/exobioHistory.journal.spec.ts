@@ -30,6 +30,9 @@ beforeEach(async () => {
   vi.clearAllMocks()
   setActivePinia(createPinia())
   dispatcher = await import('@/modules/EliteDangerous/journal/journal.dispatcher')
+  // Comme dans l'application : le commandant est lu par son propre domaine.
+  const { connectCommanderToJournal } = await import('@/modules/EliteDangerous/commander/journal/commander.journal')
+  connectCommanderToJournal()
   const { connectSamplingToJournal } = await import('./sampling.journal')
   connectSamplingToJournal()
 })

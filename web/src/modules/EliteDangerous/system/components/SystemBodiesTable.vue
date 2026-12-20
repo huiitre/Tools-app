@@ -10,7 +10,7 @@ import { bodyTypeLabel, formatLs, starLabel } from '../bodyLabels'
 import { groupBodies } from '../utils/bodyGroups'
 import { bodyMatches } from '../utils/bodyFilter'
 import { bodyValueAfterMapping, firstMappingPossible } from '../utils/bodyValue'
-import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 import PlanetGlyph from './PlanetGlyph.vue'
 import StarGlyph from './StarGlyph.vue'
 

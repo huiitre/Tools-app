@@ -6,7 +6,7 @@ import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/e
 import ExobioLines from '@/modules/EliteDangerous/exobiology/components/ExobioLines.vue'
 import { bodyTypeLabel, formatLs } from '../bodyLabels'
 import { bodyValueAfterMapping, firstMappingPossible } from '../utils/bodyValue'
-import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 // Astres du système courant pour l'overlay : une ligne par astre, espèces dessous, sans store.
 withDefaults(defineProps<{

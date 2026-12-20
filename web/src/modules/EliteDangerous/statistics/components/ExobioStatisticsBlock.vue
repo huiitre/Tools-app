@@ -5,7 +5,7 @@ import type { ChartPanel, ChartSeries, ChartWindow } from '@/components/charts/t
 import { fetchExobioHistory } from '../fetch/statistics.fetch'
 import type { ExobioBucketSize, ExobioHistory } from '../types/statistics.types'
 import { bucketPoints, bucketSizeFor, DAY, deathPoints, fullWindow, HOUR, sampledPoints, samplePayout, scanPoints, soldPoints, windowTotals } from '../utils/exobioStats'
-import { formatCredits, formatCreditsAxis } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { formatCredits, formatCreditsAxis } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 // Premier jour d'Elite Dangerous : borne basse de « tout l'historique ».
 const GAME_RELEASE = new Date(Date.UTC(2014, 11, 16))

@@ -143,7 +143,7 @@ const closeFeedbackModal = () => {
 /* Desktop */
 @media (min-width: 640px) {
   .app-footer {
-    padding: 1rem;
+    padding: 0.5rem 1rem;
   }
 
   .footer-nav {
@@ -151,7 +151,7 @@ const closeFeedbackModal = () => {
   }
 
   .footer-links li {
-    padding: var(--pico-nav-element-spacing-vertical) var(--pico-nav-element-spacing-horizontal);
+    padding: 0.25rem var(--pico-nav-element-spacing-horizontal);
   }
 
   .footer-links {

@@ -1,7 +1,7 @@
 import type { ChartPoint, ChartWindow } from '@/components/charts/timeSeriesChart.types'
 import type { ExobioBucketSize, ExobioDeathEntry, ExobioHistory, ExobioSaleEntry, ExobioSampleEntry, ExobioTotals } from '../types/statistics.types'
 import { payout } from '@/modules/EliteDangerous/exobiology/utils/bioPredict'
-import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR

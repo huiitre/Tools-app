@@ -2,6 +2,7 @@ import type { CurrentSystem, SystemBody } from '@/modules/EliteDangerous/system/
 import type { BodyExobiology, BodyFacts, ExobioLine, SystemStar } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import { expectedValue, firstLoggedBonusLikely, payout, predict, resolveParentStars } from './bioPredict'
 import { findSpecies, JOURNAL_ATM_PA, JOURNAL_G_MS2, speciesInGenus } from './exobioKnowledge'
+import { regionOfSystem } from '@/modules/EliteDangerous/galaxy/utils/galacticRegion'
 
 // Exobiologie d'un astre : espèces scannées au sol, puis prédictions pour les genres qui restent.
 
@@ -38,8 +39,8 @@ export function bodyFacts(system: CurrentSystem, body: SystemBody): BodyFacts | 
     distanceFromArrivalLs: body.distanceLs ?? 0,
     systemName: system.name,
     starPos: system.starPos,
-    // shortcut: région inconnue (pas de carte des régions), règles régionales en probabilité neutre ; ajouter la carte de klightspeed si les prédictions dérivent.
-    region: null,
+    // Région comme le jeu la calcule (case du système), numéro de CodexEntry.Region.
+    region: String(regionOfSystem(system.id64)),
     bioSignalCount: body.biologicalSignals > 0 ? body.biologicalSignals : null,
     systemStars: stars.map(star => star.facts),
     systemBodyClasses: system.bodies.filter(item => item.kind === 'planet' && item.type).map(item => item.type as string),
