@@ -2,7 +2,8 @@ const fs = require('fs')
 const path = require('path')
 const { EventEmitter } = require('events')
 
-const POLL_INTERVAL_MS = 1000
+// Status.json porte la position à la surface : relu souvent pour ne rien ajouter au rythme du jeu (1 à 3 s à pied).
+const POLL_INTERVAL_MS = 100
 
 // Lit les fichiers d'état que le jeu réécrit en entier à côté du journal (Status.json, NavRoute.json, Cargo.json…).
 // Transmet chaque fichier modifié tel quel, sans filtre ni interprétation.

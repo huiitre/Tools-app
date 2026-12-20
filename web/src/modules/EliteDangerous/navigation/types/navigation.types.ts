@@ -28,6 +28,8 @@ export interface DockedStation {
   marketId: number
   name: string
   type: string
+  // Services de la station (« vistagenomics », « exploration »…).
+  services: string[]
 }
 
 // Prochain saut sélectionné dans le jeu.

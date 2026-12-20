@@ -64,7 +64,7 @@ describe('navigation depuis le journal', () => {
 
   it('suit la station, jusqu’au départ', () => {
     play([location('A', 1), docked])
-    expect(navigation.dockedStation).toEqual({ marketId: 4389964547, name: 'Boyer City', type: 'Dodec' })
+    expect(navigation.dockedStation).toEqual({ marketId: 4389964547, name: 'Boyer City', type: 'Dodec', services: [] })
     play([simple('Undocked')])
     expect(navigation.dockedStation).toBeNull()
   })
@@ -72,7 +72,7 @@ describe('navigation depuis le journal', () => {
   it('retrouve planète et station à la connexion', () => {
     play([location('A', 1, { Body: 'A B 1', BodyID: 17, BodyType: 'Planet', Docked: true, StationName: 'Base', StationType: 'CraterPort', MarketID: 5 })])
     expect(navigation.nearbyBody).toEqual({ bodyId: 17, name: 'A B 1' })
-    expect(navigation.dockedStation).toEqual({ marketId: 5, name: 'Base', type: 'CraterPort' })
+    expect(navigation.dockedStation).toEqual({ marketId: 5, name: 'Base', type: 'CraterPort', services: [] })
   })
 
   it('repart de zéro à une nouvelle session', () => {

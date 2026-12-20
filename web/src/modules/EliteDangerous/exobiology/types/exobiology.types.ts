@@ -191,3 +191,73 @@ export interface BodyExobiology {
   // Bonus ×5 attendu (astre jamais foulé, système inhabité).
   firstLoggedBonus: boolean
 }
+
+// Position à la surface d'un astre, lue dans Status.json.
+export interface SurfacePosition {
+  bodyName: string
+  latitude: number
+  longitude: number
+  // Cap en degrés : 0 = nord, 90 = est.
+  heading: number
+  radiusM: number
+}
+
+export interface SamplePoint {
+  latitude: number
+  longitude: number
+}
+
+// Prélèvement lu dans le journal (ScanOrganic).
+export interface OrganicSampleScan {
+  scanType: 'Log' | 'Sample' | 'Analyse'
+  systemAddress: number
+  bodyId: number
+  // Symbole de l'espèce : « $Codex_Ent_Stratum_07_Name; ».
+  speciesSymbol: string
+  speciesLabel: string
+}
+
+// Série de prélèvements d'une espèce, du premier (Log) jusqu'à l'analyse.
+export interface SamplingSeries {
+  systemAddress: number
+  bodyId: number
+  // Astre de la série, pour ne mesurer qu'à sa surface ; null si inconnu (prélèvement fait Tools fermé).
+  bodyName: string | null
+  speciesSymbol: string
+  species: string
+  value: number | null
+  colonyRangeM: number | null
+  // 1 ou 2 : l'analyse (3) termine la série.
+  stage: number
+  // Positions des prélèvements faits pendant que Tools tournait.
+  points: SamplePoint[]
+}
+
+// Prélèvement placé autour du commandant, en mètres : x vers la droite, y droit devant.
+export interface SampleMark {
+  x: number
+  y: number
+  distanceM: number
+}
+
+// Espèce analysée (3 prélèvements) et pas encore vendue chez Vista Genomics.
+export interface UnsoldSample {
+  speciesSymbol: string
+  species: string
+  bodyName: string | null
+  value: number
+  bonusExpected: boolean
+}
+
+// Une espèce d'une vente chez Vista Genomics.
+export interface SoldSample {
+  speciesSymbol: string
+  speciesLabel: string
+  bonus: boolean
+}
+
+// Rappel affiché à quai d'une station Vista Genomics.
+export interface UnsoldReminder {
+  count: number
+  total: number
+}

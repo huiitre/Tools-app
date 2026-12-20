@@ -3,6 +3,9 @@ import type { OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
 import { closeOverlay, openOverlay, subscribeOverlay, updateOverlay } from '@/modules/Core/Overlay/services/overlay.service'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
+import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
+import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
+import { unsoldReminder } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import { systemExobiology } from '@/modules/EliteDangerous/exobiology/utils/bodyExobiology'
 import { useBodyFilterStore } from '@/modules/EliteDangerous/system/store/bodyFilter.store'
@@ -32,6 +35,8 @@ function connectOverlay(): void {
   const navigation = useNavigationStore()
   const ship = useShipStore()
   const current = useCurrentSystemStore()
+  const sampling = useSamplingStore()
+  const unsold = useUnsoldSamplesStore()
   let isOpen = false
 
   const bodyFilter = useBodyFilterStore()
@@ -53,6 +58,10 @@ function connectOverlay(): void {
         shownBodyIds: shownBodyIds.value,
         exobiology: exobiology.value,
         jumping: navigation.jumpStartedAt !== null,
+        sampling: sampling.series,
+        position: sampling.position,
+        nearbyBodyId: navigation.nearbyBody?.bodyId ?? null,
+        unsold: unsoldReminder(navigation.dockedStation, unsold.samples),
       },
     }
   })

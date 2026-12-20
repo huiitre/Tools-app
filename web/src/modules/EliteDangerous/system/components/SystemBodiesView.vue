@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
 import type { CurrentSystem } from '@/modules/EliteDangerous/system/types/system.types'
 import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import ExobioLines from '@/modules/EliteDangerous/exobiology/components/ExobioLines.vue'
@@ -11,6 +12,8 @@ withDefaults(defineProps<{
   exobiology: Record<number, BodyExobiology>
   // Astres retenus par le filtre de la page.
   shownBodyIds: number[]
+  // Astre dont le commandant est proche (croisière orbitale, surface) ; null sinon.
+  nearbyBodyId: number | null
   showHeader?: boolean
 }>(), { showHeader: true })
 </script>
@@ -19,7 +22,10 @@ withDefaults(defineProps<{
   <div class="system-bodies">
     <template v-if="system">
       <div v-if="showHeader" class="header">
-        <strong>{{ system.name }}</strong>
+        <strong>
+          <i v-if="isFirstDiscovery(system)" class="mdi mdi-star-four-points first-system" title="Première découverte : un astre n'avait jamais été découvert" />
+          {{ system.name }}
+        </strong>
         <span class="muted">
           {{ system.bodies.filter(b => b.kind).length }}<template v-if="system.bodyCount !== null"> / {{ system.bodyCount }}</template> astres
           <template v-if="system.allBodiesFound"> · tous trouvés</template>
@@ -30,7 +36,7 @@ withDefaults(defineProps<{
       <ul>
         <li v-for="body in system.bodies.filter(item => shownBodyIds.includes(item.bodyId))" :key="body.bodyId" :class="{ star: body.kind === 'star' }">
           <div class="line">
-            <span class="body-name">{{ body.shortName }}</span>
+            <span class="body-name">{{ body.shortName }} <i v-if="body.bodyId === nearbyBodyId" class="mdi mdi-account here" title="Tu es ici" aria-label="Tu es ici" /></span>
             <span class="body-type">{{ bodyTypeLabel(body) }}</span>
             <span class="tags">
               <span v-if="body.biologicalSignals" class="tag bio">
@@ -59,6 +65,8 @@ withDefaults(defineProps<{
   gap: 4px;
 }
 
+.first-system { color: #f5c542; }
+
 .header {
   display: flex;
   align-items: baseline;
@@ -85,14 +93,16 @@ li {
 // Une ligne par astre, jamais de retour à la ligne : le type se coupe s'il manque de place.
 .line {
   display: grid;
-  grid-template-columns: 2.8rem minmax(0, 1fr) auto 4.2rem;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto 4.2rem;
   align-items: center;
   gap: 0.5rem;
   min-height: 19px;
   white-space: nowrap;
 }
 
-.body-name { font-weight: 600; }
+.body-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
+
+.here { color: #5fd4ff; }
 
 .body-type {
   overflow: hidden;
