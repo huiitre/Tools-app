@@ -1,6 +1,10 @@
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Galaxy.Application;
+using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Galaxy.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
@@ -30,6 +34,30 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<RecordDeathsUseCase>();
         builder.Services.AddScoped<GetExobioHistoryUseCase>();
 
+        builder.Services.AddMemoryCache();
+        builder.Services.Configure<GalaxyOptions>(builder.Configuration.GetSection(GalaxyOptions.SectionName));
+        AddGalaxyClient<SpanshKnownBodiesSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        AddGalaxyClient<EdsmKnownBodiesSource>(builder, EdsmKnownBodiesSource.BaseUrl);
+        AddGalaxyClient<EdGalaxyDataFootfallSource>(builder, EdGalaxyDataFootfallSource.BaseUrl);
+        // Ordre d'essai des bases de la galaxie : Spansh, puis EDSM en secours.
+        builder.Services.AddTransient<IKnownBodiesSource>(services => services.GetRequiredService<SpanshKnownBodiesSource>());
+        builder.Services.AddTransient<IKnownBodiesSource>(services => services.GetRequiredService<EdsmKnownBodiesSource>());
+        builder.Services.AddTransient<IFootfallSource>(services => services.GetRequiredService<EdGalaxyDataFootfallSource>());
+
+        builder.Services.AddScoped<GetKnownBodiesUseCase>();
+        builder.Services.AddScoped<GetBodiesFootfallUseCase>();
+
         return builder;
+    }
+
+    // Services publics : 10 s au plus, client identifié sans rien de personnel (EDSM refuse les appels anonymes).
+    private static void AddGalaxyClient<TClient>(IHostApplicationBuilder builder, string baseUrl) where TClient : class
+    {
+        builder.Services.AddHttpClient<TClient>(client =>
+        {
+            client.BaseAddress = new Uri(baseUrl);
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Tools");
+        });
     }
 }

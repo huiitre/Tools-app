@@ -39,6 +39,8 @@ export interface SystemBody {
   details: BodyDetails | null
   // Espèces scannées au sol, dans l'ordre des premiers échantillons.
   organics: OrganicScan[]
+  // Base de la galaxie (« spansh », « edsm ») qui a fourni l'astre tant que le commandant ne l'a pas scanné ; null sinon.
+  knownFrom: string | null
 }
 
 export interface GenusSignal {
@@ -129,4 +131,47 @@ export interface AtStake {
   samplesCount: number
   discoveriesTotal: number
   discoveriesSystems: number
+}
+
+// Astres d'un système déjà connus d'une base de la galaxie (API), aux unités du journal.
+export interface KnownSystem {
+  id64: number
+  name: string
+  source: string
+  bodies: KnownBody[]
+}
+
+export interface KnownBody {
+  bodyId: number
+  name: string
+  kind: BodyKind
+  type: string
+  distanceLs: number | null
+  landable: boolean
+  terraformable: boolean
+  parents: ParentRef[]
+  luminosity: string | null
+  atmosphere: string | null
+  atmosphereComposition: GasShare[]
+  gravity: number | null
+  temperatureK: number | null
+  pressure: number | null
+  volcanism: string | null
+  materials: GasShare[]
+  orbitalPeriodS: number | null
+  massEm: number | null
+  stellarMass: number | null
+  biologicalSignals: number
+  geologicalSignals: number
+  // Symboles des genres : « $Codex_Ent_Stratum_Genus_Name; ».
+  genera: string[]
+  // Dernière donnée reçue par la base sur l'astre (ISO).
+  updatedAt: string | null
+}
+
+// Foulé selon les messages EDDN archivés ; null si aucune donnée exploitable.
+export interface BodyFootfall {
+  bodyId: number
+  wasFootfalled: boolean | null
+  seenAt: string | null
 }

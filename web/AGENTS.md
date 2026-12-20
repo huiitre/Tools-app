@@ -239,6 +239,12 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   Garde aussi les détails du scan utiles à l'exobiologie (`details` : parents, atmosphère, gravité, température,
   pression, volcanisme, matériaux, période, `WasFootfalled`), les genres en symboles (`genera` : `symbol` + `label`),
   les échantillons `ScanOrganic` (`organics` : Log = 1, Sample = +1, Analyse = 3), `StarPos` et habité ou non.
+- Astres connus avant le scan FSS (20/12/2026, US-7 de `api/Modules/EliteDangerous/README.md`) : à une arrivée en
+  direct, et une fois au démarrage pour le système courant (`onHistoryLoaded` du distributeur, fin du lot de l'historique), `currentSystem.store.loadKnownBodies` appelle l'API (`system/fetch/galaxy.fetch.ts` : Spansh, EDSM
+  en secours, puis foulé par EDGalaxyData). Règles `system/utils/knownBodies.ts` (testées) : astre ajouté avec
+  `knownFrom` (source) tant que le commandant ne l'a pas scanné, astre déjà scanné jamais touché, signaux du
+  commandant prioritaires, foulé demandé pour 6 astres atterrissables et biologiques au plus, sinon « probablement pas »
+  si la base n'a rien depuis Odyssey. Nuage gris `mdi-cloud-outline` à côté du nom (page et overlay).
 - `exobiology` (20/12/2026) : prédiction des espèces par astre, portage TypeScript du moteur d'Elite Nexus
   (`bio_predict.rs`, `exobio.rs`) et de ses données (`data/species.json`, `genera.json`, copiées telles quelles).
   Règles « telles quelles » pour commencer (décision de l'utilisateur), à améliorer ensuite.
@@ -258,7 +264,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   `components/ExobioLines.vue` : toutes les espèces visibles sans survol (état, %, valeur ×5 comprise, couleur),
   grisées sous 5 M ; liste en colonnes lues de haut en bas. En `compact` (overlay) : une ligne par genre
   (son espèce la plus rentable), autant que de signaux. Montant moyen estimé (valeur × probabilité) retiré partout le
-  20/12/2026 (jugé inutile par l'utilisateur) ; le ×5 reste en pastille sur la ligne de l'astre. Overlay refait le 20/12/2026
+  20/12/2026 (jugé inutile par l'utilisateur) ; le ×5 est affiché à côté de chaque espèce concernée. Overlay refait le 20/12/2026
   (largeur fixe 470 px, une ligne par astre sans retour, plus de défilement interne : l'utilisateur veut tout voir). Dépôt passé en GPL-3.0-or-later (`LICENSE` à la racine, `license` de `package.json`),
   condition de la reprise de ce code.
 - Page « Tableau de bord » (ex-« Système courant », renommée le 20/12/2026 ; `system/`, route `elite_dangerous_current_system`). En tête, deux
@@ -269,11 +275,11 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   sélectionné (20/12/2026, comme Elite Nexus ; avant : seulement pendant le saut, carte galactique ou 10 s après la sélection).
   Page refaite le 20/12/2026 (vue en capture sur un vrai journal) : en-tête du système (étoile principale, chiffres
   clés, bouton Overlay compact), prochain saut en bandeau d'une ligne sous l'en-tête
-  (`NextJumpBand.vue`, absent sans saut prévu), astres en pleine largeur (traces de pas `mdi-shoe-print` en tête des pastilles si atterrissable, violet `#bf5af2` d'Elite Nexus si personne n'y a débarqué selon le scan FSS, neutre sinon ou avant le scan ; colonne SRV retirée le 20/12/2026 ; valeur de l'astre en colonne, `system/utils/bodyValue.ts` testé : après DSS pour une planète, bonus compris, scan pour une étoile, pastille « 1er DSS » si personne ne l'a cartographiée, page et overlay ;
+  (`NextJumpBand.vue`, absent sans saut prévu), astres en pleine largeur (traces de pas `mdi-shoe-print` en pastille en tête des pastilles si atterrissable, fond violet `#bf5af2` d'Elite Nexus si personne n'y a débarqué, grise sinon ; colonne SRV retirée le 20/12/2026 ; valeur de l'astre en colonne, `system/utils/bodyValue.ts` testé : après DSS pour une planète, bonus compris, scan pour une étoile, pastille « DSS » si personne ne l'a cartographiée (ex-« 1er DSS », raccourcie le 20/12/2026), page et overlay ; le ×5 n'est plus une pastille de l'astre mais un petit « ×5 » doré à côté de chaque espèce qui le touche (`ExobioLine.bonus` : prédite, ou prélevée hors codex), page et overlay (décision de l'utilisateur, 20/12/2026) ;
   espèces sous chaque astre biologique). Filtre des astres (20/12/2026, décision de l'utilisateur : sur la page, pas dans les
   Paramètres) : cases Biologie / Géologie / Terraformables / Mondes notables (un astre passe s'il en coche une ; rien
   coché = tout) et pop-up « Plantes » (`SpeciesFilterModal.vue`, par genre ou par prix, valeur et ×5) ; une espèce
-  décochée sort des listes et des totaux, une espèce scannée reste. Biologie **sans seuil** de probabilité (ne rater
+  décochée sort des listes et des totaux, une espèce scannée reste. Case « Afficher les éléments masqués » (20/12/2026, page seulement, décochée par défaut, non mémorisée) : aperçu de tout ce que les filtres cachent sans les modifier, astres estompés (`filtered-out`) et espèces décochées estompées avec un œil barré (`ExobioLines` `hiddenSpecies`, la page passe `allExobiology` sans exclusion) ; compteur et totaux inchangés. Biologie **sans seuil** de probabilité (ne rater
   aucune espèce suivie) ; astre pas encore scanné gardé. Règle `system/utils/bodyFilter.ts`, store
   `bodyFilter.store.ts` (`localStorage` `elite.bodyFilter` ; tri de la pop-up : `elite.speciesSort`). L'overlay applique le même filtre (`shownBodyIds`) et
   plafonne sa hauteur aux deux tiers de l'écran, la liste des astres défilant au-delà, et lui garde au moins trois lignes (57 px, 20/12/2026, demande de l'utilisateur) même sous la boussole et le prochain saut ; en bas, une ligne toujours affichée : rond vert « En jeu » ou rouge « Hors ligne » selon le processus du jeu (`gameRunning`), puis prélèvements et découvertes non vendus, chacun masqué à zéro (US-6, props `atStake`) ; un clic sur une barre de

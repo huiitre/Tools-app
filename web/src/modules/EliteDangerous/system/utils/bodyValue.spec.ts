@@ -9,7 +9,7 @@ const details = (massEm: number | null) => ({
 })
 const body = (over: Partial<SystemBody>): SystemBody => ({
   bodyId: 1, name: 'S 1', shortName: '1', kind: 'planet', type: 'Water world', distanceLs: 10, landable: false, terraformable: true,
-  wasDiscovered: true, wasMapped: true, biologicalSignals: 0, geologicalSignals: 0, genera: [], details: details(0.5), organics: [], ...over,
+  wasDiscovered: true, wasMapped: true, biologicalSignals: 0, geologicalSignals: 0, genera: [], details: details(0.5), organics: [], knownFrom: null, ...over,
 })
 
 describe('valeur d\'un astre', () => {

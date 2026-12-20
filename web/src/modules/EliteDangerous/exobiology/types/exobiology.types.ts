@@ -182,14 +182,14 @@ export interface ExobioLine {
   colour: string | null
   // Échantillons pris (0 à 3).
   samples: number
+  // Bonus ×5 de premier enregistrement probable, compris dans payout.
+  bonus: boolean
 }
 
 export interface BodyExobiology {
   lines: ExobioLine[]
   // Signaux biologiques de l'astre : nombre de genres présents.
   signals: number
-  // Bonus ×5 attendu (astre jamais foulé, système inhabité).
-  firstLoggedBonus: boolean
 }
 
 // Position à la surface d'un astre, lue dans Status.json.

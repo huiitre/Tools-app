@@ -4,7 +4,7 @@ import type { SystemBody } from '@/modules/EliteDangerous/system/types/system.ty
 
 const body = (shortName: string, kind: 'star' | 'planet' = 'planet'): SystemBody => ({
   bodyId: 0, name: shortName, shortName, kind, type: null, distanceLs: 0, landable: false, terraformable: false,
-  wasDiscovered: true, wasMapped: true, biologicalSignals: 0, geologicalSignals: 0, genera: [], details: null, organics: [],
+  wasDiscovered: true, wasMapped: true, biologicalSignals: 0, geologicalSignals: 0, genera: [], details: null, organics: [], knownFrom: null,
 })
 
 describe('astres groupés par étoile', () => {

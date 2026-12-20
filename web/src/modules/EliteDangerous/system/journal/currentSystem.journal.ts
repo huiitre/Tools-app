@@ -149,9 +149,11 @@ function toOrganic(event: OrganicEvent): OrganicSample {
 export function connectCurrentSystemToJournal(): void {
   const current = useCurrentSystemStore()
 
-  const onArrival = (event: JournalEvent) => {
+  // Bases de la galaxie interrogées à une arrivée en direct, jamais pour chaque système de l'historique relu.
+  const onArrival = (event: JournalEvent, live: boolean) => {
     const arrival = event as SystemEvent
     current.enterSystem(arrival.SystemAddress, arrival.StarSystem, arrival.StarPos ?? null, (arrival.Population ?? 0) > 0)
+    if (live) void current.loadKnownBodies(arrival.SystemAddress)
   }
 
   const onSignals = (event: JournalEvent) => {
@@ -161,6 +163,10 @@ export function connectCurrentSystemToJournal(): void {
 
   subscribeJournal({
     onReset: () => current.reset(),
+    // Au démarrage, le système où l'on se trouve est interrogé une fois, pas ceux de l'historique.
+    onHistoryLoaded: () => {
+      if (current.system) void current.loadKnownBodies(current.system.id64)
+    },
     handlers: {
       Location: onArrival,
       FSDJump: onArrival,

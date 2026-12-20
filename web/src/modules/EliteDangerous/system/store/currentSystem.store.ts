@@ -2,6 +2,10 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { BodySignals, CurrentSystem, OrganicSample, ScannedBody } from '@/modules/EliteDangerous/system/types/system.types'
 import { emptySystem, recordOrganic, recordScan, recordSignals } from '@/modules/EliteDangerous/system/utils/currentSystem'
+import { footfallCandidates, recordFootfall, recordKnownBodies } from '@/modules/EliteDangerous/system/utils/knownBodies'
+import { fetchFootfall, fetchKnownBodies } from '@/modules/EliteDangerous/system/fetch/galaxy.fetch'
+import { useAuthStore } from '@/modules/Auth/auth.store'
+import { RoleCode } from '@/modules/Auth/types/auth.types'
 
 // Contenu du système courant (étoiles, planètes, signaux). Ne connaît ni la source de ces données, ni les pages qui les lisent.
 export const useCurrentSystemStore = defineStore('eliteCurrentSystem', () => {
@@ -38,9 +42,25 @@ export const useCurrentSystemStore = defineStore('eliteCurrentSystem', () => {
     if (system.value && isCurrent(id64)) system.value = { ...system.value, allBodiesFound: true }
   }
 
+  // Astres déjà connus des bases de la galaxie (Spansh, EDSM), puis leur foulé (EDGalaxyData). Échec : rien n'est ajouté.
+  async function loadKnownBodies(id64: number) {
+    if (!useAuthStore().hasModuleAccess('elite_dangerous', RoleCode.READ_ONLY)) return
+    try {
+      const known = await fetchKnownBodies(id64)
+      if (!known || !system.value || !isCurrent(id64)) return
+      system.value = recordKnownBodies(system.value, known)
+      const candidates = footfallCandidates(system.value)
+      if (candidates.length === 0) return
+      const footfalls = await fetchFootfall(id64, candidates)
+      if (system.value && isCurrent(id64)) system.value = recordFootfall(system.value, footfalls)
+    } catch {
+      // Bases injoignables : la liste reste celle des scans du commandant.
+    }
+  }
+
   function reset() {
     system.value = null
   }
 
-  return { system, enterSystem, addScan, addSignals, addOrganic, setBodyCount, markAllBodiesFound, reset }
+  return { system, enterSystem, loadKnownBodies, addScan, addSignals, addOrganic, setBodyCount, markAllBodiesFound, reset }
 })

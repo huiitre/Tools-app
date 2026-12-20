@@ -23,7 +23,9 @@ flowchart LR
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
+  Exobiology["Exobiology<br/>23 types"]
   Feedback["Feedback<br/>12 types"]
+  Galaxy["Galaxy<br/>17 types"]
   Game["Game<br/>7 types"]
   GameServers["GameServers<br/>81 types"]
   Health["Health<br/>5 types"]
@@ -104,7 +106,9 @@ flowchart LR
   Creatures --> Techniques
   Creatures --> Traits
   Creatures --> Types
+  Exobiology --> Security
   Feedback --> Security
+  Galaxy --> Security
   Game --> Security
   GameServers --> Common
   GameServers --> Notifications

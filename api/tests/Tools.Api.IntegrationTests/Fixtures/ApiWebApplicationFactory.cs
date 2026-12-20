@@ -46,6 +46,7 @@ using Tools.Api.Modules.Dofus.Almanax.Application.Ports;
 using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
 using Tools.Api.Modules.Core.Llm.Application.Ports;
@@ -186,6 +187,16 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IExobioHistoryRepository>();
             services.AddSingleton<IExobioHistoryRepository, InMemoryExobioHistoryRepository>();
+
+            // Bases de la galaxie sans réseau, dans l'ordre de la composition réelle.
+            services.RemoveAll<IKnownBodiesSource>();
+            services.AddKeyedSingleton("spansh", new FakeKnownBodiesSource("spansh"));
+            services.AddKeyedSingleton("edsm", new FakeKnownBodiesSource("edsm"));
+            services.AddSingleton<IKnownBodiesSource>(provider => provider.GetRequiredKeyedService<FakeKnownBodiesSource>("spansh"));
+            services.AddSingleton<IKnownBodiesSource>(provider => provider.GetRequiredKeyedService<FakeKnownBodiesSource>("edsm"));
+            services.RemoveAll<IFootfallSource>();
+            services.AddSingleton<FakeFootfallSource>();
+            services.AddSingleton<IFootfallSource>(provider => provider.GetRequiredService<FakeFootfallSource>());
 
             services.RemoveAll<ITodolistRepository>();
             services.RemoveAll<ITodoRepository>();

@@ -28,6 +28,8 @@ export interface JournalSubscriber {
   handlers: Record<string, JournalHandler>
   // Un traitement par fichier d'état (« Status.json »…), rappelé à chaque réécriture.
   stateFiles?: Record<string, JournalHandler>
+  // Fin de la relecture de l'historique : l'état est celui du moment, sans rejouer d'action par événement.
+  onHistoryLoaded?: () => void
 }
 
 export type JournalState = 'stopped' | 'folder-missing' | 'waiting' | 'reading'

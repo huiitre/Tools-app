@@ -11,6 +11,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Copie du système suivant à la validation (front) | codée le 12/12/2026, validée par l'utilisateur depuis l'overlay |
 | Overlay de suivi (Electron) | codé et validé par l'utilisateur le 12/12/2026 (app dev) |
 | Historique d'exobiologie (US-5 : enregistrement + onglet Statistiques) | codé le 20/12/2026 : API, `V2.89.0` appliquée en local, Bruno, envoi depuis Electron (vérifié en dev : 1 commandant, 583 prélèvements, 124 lignes de vente en base), lecture vérifiée sur la base de dev (décembre : 71 analyses, 4 ventes, 4 135 202 800 cr) ; onglet v0.2 (ECharts, zoom) vu en capture (Chrome headless, données réelles, clair et sombre) ; pas encore ouvert par l'utilisateur dans l'app |
+| Astres connus avant le scan FSS (US-7 : Spansh, EDSM en secours, foulé par EDGalaxyData) | codé le 20/12/2026 : API (sous-module `Galaxy`), Bruno, front (arrivée en direct) ; tests API et web ; adaptateurs vérifiés contre les vrais sites ; rendu vu en capture sur données Spansh réelles ; pas encore vu en jeu |
 | Renommage Road to Riches → itinéraires planifiés | codé le 19/12/2026 (API, front, base `V2.88.0`, Bruno) ; testé en local (build, tests, migration sans perte) ; pas encore essayé dans l'app |
 
 ## User stories
@@ -129,27 +130,46 @@ vendus (calculs du tableau de bord, depuis le journal). Petit, sans prendre de p
   que les blocs « à vendre » du tableau de bord (`unsoldTotal`, `exploration.unsold`), passés par le pont de l'overlay
   (`atStake`). Pas de couleur d'alerte. Front seul, rien côté API.
 
-### US-7 — Connaître un système avant le scan FSS (V5, à faire, noté le 20/12/2026 ; repoussé de la V3 à la V4, puis à la V5 le 20/12/2026)
+### US-7 — Connaître un système avant le scan FSS (V5, codée le 20/12/2026 sauf EDDN en direct ; repoussée de la V3 à la V4, puis à la V5 le 20/12/2026)
 
 En tant que commandant, je veux voir les astres déjà connus d'un système et leurs espèces probables dès mon arrivée,
 avant mon scan FSS, à partir de toutes les sources externes fiables.
 
-- Sources, toutes dans la même version (décision de l'utilisateur : rien laissé de côté) :
-  - **Spansh** (`GET https://spansh.co.uk/api/dump/{id64}`) : astres du système et leurs caractéristiques, donc la
-    prédiction des espèces. Ne dit pas si un astre a été foulé.
-  - **EDGalaxyData** (scans EDDN archivés, astre par astre) : foulé ou non. Service financé par Patreon sans limites
-    publiées : peu d'astres par appel, une requête à la fois, cache d'un jour, désactivable (prudence d'Elite Nexus).
-  - **EDDN en direct** : écoute permanente du flux des scans de tous les joueurs, versée dans une base de la galaxie ;
-    côté API C# (écouteur toujours allumé). Le champ `WasFootfalled` n'y est que depuis le jeu 4.2.1 (fin septembre
-    2025) et certains outils d'envoi le retirent (EDDiscovery, EDDLite, Materials Helper, EDOMH).
-- Appels passés par l'API C# (cache, pas de blocage CORS depuis Tools), seulement à une arrivée en direct, jamais
-  pendant la relecture de l'historique. Spansh : 10 s d'attente au plus, cache de quelques minutes.
-- Affichage discret (lu rarement) : les astres connus s'ajoutent à la liste habituelle, avec leurs espèces probables et
-  le filtre, marqués comme venant d'une source externe tant qu'ils ne sont pas scannés. Rien de connu, ou source muette :
-  rien ne s'affiche.
-- Le scan FSS du commandant remplace ces données (`Scan`, dont `WasFootfalled`) : le ×5 n'est incertain qu'entre
-  l'arrivée et le scan de l'astre. Foulé inconnu : foulé si système habité, probablement pas si aucune donnée sur
-  l'astre depuis Odyssey (2021), sinon inconnu.
+- Recherche des sources (20/12/2026) : la seule référence est le serveur de Frontier (statuts `WasDiscovered`,
+  `WasMapped`, `WasFootfalled` du `Scan`), sans API publique de la galaxie. Tout le reste vient d'EDDN, relais sans
+  stockage alimenté par les outils des joueurs ; Spansh, EDSM et EDGalaxyData en construisent chacun leur base.
+- Sources retenues (décision de l'utilisateur : une implémentation par site) :
+  - **Spansh** (`GET https://spansh.co.uk/api/dump/{id64}`, 404 si inconnu) : astres et caractéristiques, signaux et
+    genres (DSS des autres joueurs). Ne dit pas si un astre a été foulé.
+  - **EDSM** (`GET https://www.edsm.net/api-system-v1/bodies?systemId64=`, `{}` si inconnu), **secours de Spansh** :
+    appelé si Spansh ne répond pas ou ne connaît aucun astre. Même format d'astre, sans signaux.
+  - **EDGalaxyData** (`GET https://edgalaxydata.space/eddn-lookup-v2/bodies/{id64}/{bodyId}`, messages EDDN archivés) :
+    foulé ou non. Règles d'Elite Nexus : messages depuis le 29/09/2025 ; un `ScanOrganic` = foulé, sinon le `Scan` le
+    plus récent qui porte `WasFootfalled` (extrait suivi, 2 au plus par astre), jeu 4.2.1 ou plus, sauf outils qui
+    retirent le champ (EDDiscovery, EDDLite, Materials Helper, EDOMH). Service bénévole sans limites publiées : une
+    requête à la fois, 6 astres par appel, 20 s au plus, réponse gardée un jour, coupé à la première panne,
+    désactivable (`EliteDangerous:Galaxy:FootfallLookupEnabled`).
+  - **EDDN en direct** : écoute permanente dans l'API C#, pour la fraîcheur seulement. **Pas codé**, plus tard.
+- API (sous-module `Galaxy`) : ports `IKnownBodiesSource` (Spansh, EDSM, essayés dans l'ordre d'enregistrement) et
+  `IFootfallSource` (EDGalaxyData) ; adaptateurs HTTP de 10 s, en-tête `User-Agent: Tools` (EDSM refuse les appels
+  anonymes), rien de personnel envoyé. Cache mémoire : astres 10 min (une source en panne n'est pas mise en cache).
+  Astres convertis au format du journal par `EdsmStyleBodyReader` (classes de planètes et d'étoiles, g → m/s²,
+  atm → Pa, jours → s, volcanisme et gaz comme le journal ; conversions d'Elite Nexus).
+- Routes : `GET /elite-dangerous/systems/{id64}/bodies` (204 si personne ne connaît d'astre) et
+  `GET /elite-dangerous/systems/{id64}/footfall?bodyIds=` (6 au plus). Rôle READ_ONLY du module.
+- Front : appel à une arrivée en direct (`Location`, `FSDJump`, `CarrierJump` avec `live`) et, depuis le 20/12/2026, une
+  fois au démarrage pour le système courant (fin de la relecture : sinon la liste perdait les astres connus à chaque
+  relance) ; jamais pour les systèmes de l'historique. Les astres connus s'ajoutent à la liste (`knownFrom` = source), avec prédiction, valeur et filtre comme les
+  autres, marqués d'un nuage gris (« Connu de Spansh, pas encore scanné »). Un astre déjà scanné n'est pas touché ;
+  le scan du commandant remplace l'astre connu ; ses propres signaux priment. Foulé demandé pour les 6 astres
+  atterrissables et biologiques les plus proches au foulé inconnu. Sans réponse d'EDGalaxyData : probablement pas
+  foulé si la base n'a rien reçu sur l'astre depuis Odyssey (19/05/2021), sinon inconnu. Rien de connu, ou source
+  muette : rien ne s'ajoute.
+- Pas de prédiction sur un astre connu sans signaux biologiques (décision de l'utilisateur, 20/12/2026, précision
+  avant tout) : le nombre de signaux est tiré par le jeu (code fermé), seuls le FSS ou Spansh le donnent ; Nexus et les
+  autres outils ne prédisent qu'après les signaux. Piste écartée pour l'instant : statistiques de Canonn par type d'astre.
+- Hors de la liste d'origine : la règle « foulé si système habité » est déjà portée par le ×5 (système habité = jamais
+  de bonus) ; `wasDiscovered` et `wasMapped` restent inconnus pour un astre connu d'une base.
 
 ## Règles métier
 

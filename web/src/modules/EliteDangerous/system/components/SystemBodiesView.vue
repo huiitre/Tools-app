@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { knownFromTitle } from '@/modules/EliteDangerous/system/utils/knownBodies'
 import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
 import type { CurrentSystem } from '@/modules/EliteDangerous/system/types/system.types'
 import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
@@ -38,18 +39,17 @@ withDefaults(defineProps<{
       <ul>
         <li v-for="body in system.bodies.filter(item => shownBodyIds.includes(item.bodyId))" :key="body.bodyId" :class="{ star: body.kind === 'star' }">
           <div class="line">
-            <span class="body-name">{{ body.shortName }} <i v-if="body.bodyId === nearbyBodyId" class="mdi mdi-account here" title="Tu es ici" aria-label="Tu es ici" /></span>
+            <span class="body-name">{{ body.shortName }} <i v-if="body.bodyId === nearbyBodyId" class="mdi mdi-account here" title="Tu es ici" aria-label="Tu es ici" /> <i v-if="body.knownFrom" class="mdi mdi-cloud-outline known" :title="knownFromTitle(body.knownFrom)" :aria-label="knownFromTitle(body.knownFrom)" /></span>
             <span class="body-type">{{ bodyTypeLabel(body) }}</span>
             <span class="tags">
-              <i v-if="body.landable" :class="['mdi', 'mdi-shoe-print', 'foot', { untouched: body.details?.wasFootfalled === false }]" :title="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'" />
+              <span v-if="body.landable" :class="['tag', 'foot', { untouched: body.details?.wasFootfalled === false }]" :title="body.details?.wasFootfalled === false ? 'Atterrissable, personne n\'y a encore débarqué' : 'Atterrissable'"><i class="mdi mdi-shoe-print" /></span>
               <span v-if="body.biologicalSignals" class="tag bio">
                 <i class="mdi mdi-leaf" /> {{ body.biologicalSignals }}
               </span>
-              <span v-if="exobiology[body.bodyId]?.firstLoggedBonus" class="tag bonus" title="Première découverte probable">×5</span>
               <span v-if="body.geologicalSignals" class="tag geo"><i class="mdi mdi-volcano" /> {{ body.geologicalSignals }}</span>
               <span v-if="body.terraformable" class="tag terra" title="Terraformable">T</span>
               <span v-if="body.wasDiscovered === false" class="tag first" title="Jamais découvert"><i class="mdi mdi-star-four-points" /></span>
-              <span v-if="firstMappingPossible(body)" class="tag first-map" title="Personne ne l'a cartographiée : bonus du premier DSS">1er DSS</span>
+              <span v-if="firstMappingPossible(body)" class="tag first-map" title="Personne ne l'a cartographiée : bonus du premier DSS">DSS</span>
             </span>
             <span class="value" :title="body.kind === 'planet' ? 'Valeur après DSS' : 'Valeur du scan'">{{ bodyValueAfterMapping(body) === null ? '' : formatCredits(bodyValueAfterMapping(body)!) }}</span>
             <span class="distance">{{ formatLs(body.distanceLs) }}</span>
@@ -127,19 +127,20 @@ li {
   font-size: 0.8em;
 
   &.bio { background: rgba(62, 207, 142, 0.2); color: #3ecf8e; font-weight: 600; }
-  &.bonus { background: rgba(245, 197, 66, 0.2); color: #f5c542; font-weight: 700; }
   &.geo { background: rgba(240, 160, 64, 0.2); color: #f0a040; }
   &.terra { background: rgba(108, 182, 255, 0.2); color: #6cb6ff; font-weight: 700; }
   &.first { background: rgba(245, 197, 66, 0.2); color: #f5c542; }
+  &.foot { background: rgba(127, 127, 127, 0.15); color: var(--pico-muted-color); }
+  // Couleur d'Elite Nexus pour un premier pas possible.
+  &.foot.untouched { background: rgba(191, 90, 242, 0.2); color: #bf5af2; }
   &.first-map { background: rgba(108, 182, 255, 0.2); color: #6cb6ff; }
 }
 
-.foot {
-  opacity: 0.6;
-
-  // Couleur d'Elite Nexus pour un premier pas possible.
-  &.untouched { color: #bf5af2; opacity: 1; }
+.known {
+  opacity: 0.55;
+  font-size: 0.85em;
 }
+
 
 .value {
   font-size: 0.85em;
