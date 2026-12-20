@@ -7,6 +7,7 @@ import { connectShipToJournal } from '@/modules/EliteDangerous/ship/journal/ship
 import { connectCurrentSystemToJournal } from '@/modules/EliteDangerous/system/journal/currentSystem.journal'
 import { connectSamplingToJournal } from '@/modules/EliteDangerous/exobiology/journal/sampling.journal'
 import { connectExplorationToJournal } from '@/modules/EliteDangerous/exploration/journal/exploration.journal'
+import { connectCommanderToJournal } from '@/modules/EliteDangerous/commander/journal/commander.journal'
 
 // Le journal est lu quelle que soit la page ouverte, tant que le compte connecté a le module Elite.
 export function useEliteBackgroundSession() {
@@ -22,6 +23,7 @@ export function useEliteBackgroundSession() {
   connectCurrentSystemToJournal()
   connectSamplingToJournal()
   connectExplorationToJournal()
+  connectCommanderToJournal()
 
   watch(allowed, (now, before) => {
     if (now) journal.start()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isMeasurable, nearestDistanceM, nearestTurn, recordSample, sampleMarks, surfaceDistanceM } from './sampling'
+import { compassSeries, isMeasurable, nearestDistanceM, nearestTurn, recordSample, sampleMarks, surfaceDistanceM } from './sampling'
 import type { OrganicSampleScan, SurfacePosition } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 
 const RADIUS = 2658222.25
@@ -47,6 +47,20 @@ describe('prélèvements', () => {
     expect(facingEast.x).toBeCloseTo(-100, 3)
     expect(facingEast.y).toBeCloseTo(0, 3)
     expect(nearestDistanceM([facingNorth])).toBeCloseTo(100, 3)
+  })
+})
+
+describe('boussole près de l\'astre', () => {
+  const series = recordSample(null, stratum('Log'), null)
+
+  it('s\'affiche sur l\'astre de la série', () => {
+    expect(compassSeries(series, 4, 1)).toBe(series)
+  })
+
+  it('disparaît quand le commandant quitte l\'astre ou le système', () => {
+    expect(compassSeries(series, null, 1)).toBeNull()
+    expect(compassSeries(series, 7, 1)).toBeNull()
+    expect(compassSeries(series, 4, 2)).toBeNull()
   })
 })
 

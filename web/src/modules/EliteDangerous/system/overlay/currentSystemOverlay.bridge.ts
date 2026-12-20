@@ -4,6 +4,7 @@ import { closeOverlay, openOverlay, subscribeOverlay, updateOverlay } from '@/mo
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
+import { compassSeries } from '@/modules/EliteDangerous/exobiology/utils/sampling'
 import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
 import { unsoldReminder, unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
 import { useExplorationStore } from '@/modules/EliteDangerous/exploration/store/exploration.store'
@@ -62,7 +63,7 @@ function connectOverlay(): void {
         shownBodyIds: shownBodyIds.value,
         exobiology: exobiology.value,
         jumping: navigation.jumpStartedAt !== null,
-        sampling: sampling.series,
+        sampling: compassSeries(sampling.series, navigation.nearbyBody?.bodyId ?? null, current.system?.id64 ?? null),
         position: sampling.position,
         nearbyBodyId: navigation.nearbyBody?.bodyId ?? null,
         unsold: unsoldReminder(navigation.dockedStation, unsold.samples),

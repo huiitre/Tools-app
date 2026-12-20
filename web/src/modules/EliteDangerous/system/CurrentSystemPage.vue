@@ -3,12 +3,15 @@ import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentS
 import { computed } from 'vue'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
+import CommanderBanner from '@/modules/EliteDangerous/commander/components/CommanderBanner.vue'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 import FuelGauge from './components/FuelGauge.vue'
 import NextJumpBand from './components/NextJumpBand.vue'
 import SamplingCompass from '@/modules/EliteDangerous/exobiology/components/SamplingCompass.vue'
 import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
+import { compassSeries } from '@/modules/EliteDangerous/exobiology/utils/sampling'
 import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
 import { unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
 import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
@@ -22,6 +25,7 @@ import { currentSystemOverlayShown, startCurrentSystemOverlay, toggleCurrentSyst
 
 const navigation = useNavigationStore()
 const ship = useShipStore()
+const commander = useCommanderStore()
 const current = useCurrentSystemStore()
 const sampling = useSamplingStore()
 const unsold = useUnsoldSamplesStore()
@@ -35,6 +39,7 @@ const overlaySupported = isOverlaySupported()
 startCurrentSystemOverlay()
 
 const system = computed(() => current.system)
+const compass = computed(() => compassSeries(sampling.series, navigation.nearbyBody?.bodyId ?? null, current.system?.id64 ?? null))
 const bodies = computed(() => system.value?.bodies ?? [])
 const bodyFilter = useBodyFilterStore()
 const exobiology = computed(() => systemExobiology(system.value, bodyFilter.excludedSpecies))
@@ -58,6 +63,10 @@ const stats = computed(() => [
 
 <template>
   <div class="current-system-page">
+    <section v-if="commander.commander" class="card">
+      <CommanderBanner :commander="commander.commander" :ship="ship.info" />
+    </section>
+
     <div class="to-sell">
       <section v-for="item in toSell" :key="item.label" class="card">
         <span class="stat-label"><i :class="['mdi', item.icon]" aria-hidden="true" /> {{ item.label }}</span>
@@ -100,8 +109,8 @@ const stats = computed(() => [
       </button>
     </section>
 
-    <section v-if="sampling.series" class="card">
-      <SamplingCompass :series="sampling.series" :position="sampling.position" />
+    <section v-if="compass" class="card">
+      <SamplingCompass :series="compass" :position="sampling.position" />
     </section>
 
     <section v-if="navigation.nextJump" class="card band">

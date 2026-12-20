@@ -17,10 +17,15 @@ export const useSamplingStore = defineStore('eliteSampling', () => {
     series.value = recordSample(series.value, scan, live ? position.value : null)
   }
 
+  // Mort : la série entamée est perdue.
+  function abandonSeries() {
+    series.value = null
+  }
+
   function reset() {
     series.value = null
     position.value = null
   }
 
-  return { series, position, setPosition, recordScan, reset }
+  return { series, position, setPosition, recordScan, abandonSeries, reset }
 })

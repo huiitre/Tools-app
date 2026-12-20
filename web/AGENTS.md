@@ -232,7 +232,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   saut 1<<30) et `galaxyMapOpen` (`GuiFocus` 6). Le jeu annonce souvent la
   cible suivante avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Pendant le saut, `nextJump` montre le système de `StartJump` (`jumpingTo`), pas la cible
   sélectionnée en plein tunnel (vu le 20/12/2026 : `FSDTarget` suivant 5 s après `StartJump`). `StartJump` n'arrive qu'à la fin de la charge (~15 s).
-- `ship` : carburant (`Status.json`, gardé hors du vaisseau) et capacité du réservoir (`Loadout`).
+- `ship` : carburant (`Status.json`, gardé hors du vaisseau) et capacité du réservoir (`Loadout`) ; vaisseau piloté (`info` : modèle via `utils/shipNames.ts`, table reprise d'Elite Nexus, nom, immatriculation, rachat, portée max), d'après le dernier `Loadout`.
+- `commander` (20/12/2026, décision de l'utilisateur : **rien en base**, pas d'affichage web) : nom et FID (`Commander`, `LoadGame`), mode de jeu, crédits (`LoadGame` puis `Balance` de `Status.json`), rangs (`Rank`, `Progress`, `Promotion` repart à 0 %). Un `Status.json` antérieur au dernier chargement de partie est ignoré : il appartient au commandant précédent. Noms des rangs en anglais (ceux du jeu, tables d'Elite Nexus) : `utils/ranks.ts`. Bandeau `components/CommanderBanner.vue` en tête du tableau de bord (exploration et exobiologiste mis en avant avec barre de progression, autres rangs en petit), absent de l'overlay. L'exobiologie lit encore `Commander` de son côté (`sampling.journal.ts`).
 - `system` : contenu du système courant (`Scan`, `FSSDiscoveryScan`, `FSSBodySignals`, `SAASignalsFound`,
   `FSSAllBodiesFound`) : astres triés par distance, type, signaux biologiques et géologiques, genres après le DSS,
   déjà découvert / cartographié. Ceintures d'astéroïdes ignorées ; événements d'un autre système ignorés.
@@ -256,7 +257,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   Boussole de prélèvement (20/12/2026, V2, modelée sur Elite Nexus) : `exobiology/journal/sampling.journal.ts`
   (ScanOrganic + position de `Status.json` : `Latitude`, `Longitude`, `Heading`, `BodyName`, `PlanetRadius`),
   `store/sampling.store.ts` (série en cours, position), règles `utils/sampling.ts` (haversine, points tournés selon le
-  cap, testées). Un Log ouvre la série, l'analyse la ferme ; un prélèvement relu (`live` faux) compte sans position.
+  cap, testées). Un Log ouvre la série, l'analyse la ferme ; comme dans le jeu (vérifié sur les journaux réels le 20/12/2026), une seule série entamée existe : tout nouveau Log (autre espèce, ou même espèce sur un autre astre) jette les espèces entamées du système (`dropUnfinishedOrganics`, `system/utils/currentSystem.ts`, les analysées restent), `Died` vide la série et les espèces entamées ; quitter l'orbite ne jette rien (le jeu garde la série). Boussole affichée seulement près de l'astre de la série (`compassSeries`, `navigation.nearbyBody`), page et overlay ; un prélèvement relu (`live` faux) compte sans position.
   `components/SamplingCompass.vue` (page et overlay) : commandant au centre, devant en haut, nord qui fait le tour du cadran (rotation par le plus court chemin, `nearestTurn`), cercles de
   colonie rouges dedans / verts dehors, « encore N m » ou « Assez loin ». Mesuré le 20/12/2026 : le jeu ne réécrit la
   position que toutes les 1 à 3 s à pied (rien à l'arrêt) ; `GameStateFileReader` relit donc les fichiers d'état toutes

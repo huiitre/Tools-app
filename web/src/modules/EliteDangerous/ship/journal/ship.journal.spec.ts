@@ -26,3 +26,12 @@ describe('carburant', () => {
     expect(ship.fuel?.main).toBe(20)
   })
 })
+
+describe('vaisseau piloté', () => {
+  it('lit le modèle, le nom, l\'immatriculation, le rachat et la portée dans Loadout', () => {
+    dispatcher.dispatchJournalBatch({ sessionStart: false, live: false, events: [{
+      timestamp: 't', event: 'Loadout', Ship: 'mandalay', ShipName: '', ShipIdent: 'HU-06M', Rebuy: 3198551, MaxJumpRange: 96.853317, FuelCapacity: { Main: 32, Reserve: 0.5 },
+    }] })
+    expect(ship.info).toEqual({ type: 'Mandalay', name: null, ident: 'HU-06M', rebuy: 3198551, maxJumpRangeLy: 96.853317 })
+  })
+})

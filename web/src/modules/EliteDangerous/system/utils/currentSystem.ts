@@ -47,11 +47,24 @@ export function recordSignals(system: CurrentSystem, signals: BodySignals): Curr
   }))
 }
 
+// Le jeu ne garde qu'une série entamée : un nouveau Log jette les autres, une mort les jette toutes. Les analysées restent.
+export function dropUnfinishedOrganics(system: CurrentSystem, keep: { bodyId: number; species: string } | null = null): CurrentSystem {
+  let changed = false
+  const bodies = system.bodies.map(body => {
+    const organics = body.organics.filter(organic => organic.samples >= 3 || (body.bodyId === keep?.bodyId && organic.species === keep.species))
+    if (organics.length === body.organics.length) return body
+    changed = true
+    return { ...body, organics }
+  })
+  return changed ? { ...system, bodies } : system
+}
+
 // « Log » = 1er échantillon (recommencé si l'espèce n'était pas analysée), « Sample » = suivant, « Analyse » = analysée.
 export function recordOrganic(system: CurrentSystem, sample: OrganicSample): CurrentSystem {
   const body = system.bodies.find(item => item.bodyId === sample.bodyId)
   if (!body) return system
-  return withBody(system, body.bodyId, body.name, current => {
+  const kept = sample.scanType === 'Log' ? dropUnfinishedOrganics(system, { bodyId: body.bodyId, species: sample.species }) : system
+  return withBody(kept, body.bodyId, body.name, current => {
     const existing = current.organics.find(organic => organic.species === sample.species)
     const before = existing?.samples ?? 0
     let samples = Math.min(3, before + 1)

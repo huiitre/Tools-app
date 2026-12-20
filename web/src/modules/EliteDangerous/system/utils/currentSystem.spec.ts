@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptySystem, isFirstDiscovery, recordOrganic, recordScan, recordSignals, shortBodyName } from './currentSystem'
+import { dropUnfinishedOrganics, emptySystem, isFirstDiscovery, recordOrganic, recordScan, recordSignals, shortBodyName } from './currentSystem'
 import type { BodyDetails, OrganicSample, ScannedBody } from '@/modules/EliteDangerous/system/types/system.types'
 
 const details: BodyDetails = {
@@ -52,5 +52,42 @@ describe('système courant', () => {
     system = recordOrganic(system, sample('Analyse'))
     system = recordOrganic(system, sample('Log'))
     expect(system.bodies[0].organics).toMatchObject([{ samples: 3 }])
+  })
+
+  describe('série entamée abandonnée, comme dans le jeu', () => {
+    const organic = (bodyId: number, scanType: OrganicSample['scanType'], species: string): OrganicSample =>
+      ({ bodyId, scanType, species, speciesLabel: species, variantLabel: null, wasLogged: false })
+    const twoBodies = () => recordScan(recordScan(emptySystem(1, 'S'), scan(5, 'S 5', 40)), scan(9, 'S 9', 80))
+    const samplesOf = (system: ReturnType<typeof twoBodies>, bodyId: number) =>
+      system.bodies.find(body => body.bodyId === bodyId)!.organics.map(item => [item.species, item.samples])
+
+    it('un Log de la même espèce sur un autre astre jette la série entamée (AB 5 a puis AB 9 g)', () => {
+      let system = recordOrganic(twoBodies(), organic(5, 'Log', 'Araneamus'))
+      system = recordOrganic(system, organic(9, 'Log', 'Araneamus'))
+      expect(samplesOf(system, 5)).toEqual([])
+      expect(samplesOf(system, 9)).toEqual([['Araneamus', 1]])
+    })
+
+    it('un Log d\'une autre espèce sur le même astre jette la série entamée, garde les analysées', () => {
+      let system = recordOrganic(twoBodies(), organic(5, 'Analyse', 'Tectonicas'))
+      system = recordOrganic(system, organic(5, 'Log', 'Araneamus'))
+      system = recordOrganic(system, organic(5, 'Sample', 'Araneamus'))
+      system = recordOrganic(system, organic(5, 'Log', 'Bacterium'))
+      expect(samplesOf(system, 5)).toEqual([['Tectonicas', 3], ['Bacterium', 1]])
+    })
+
+    it('un Sample poursuit la série sans rien jeter', () => {
+      let system = recordOrganic(twoBodies(), organic(5, 'Log', 'Araneamus'))
+      system = recordOrganic(system, organic(5, 'Sample', 'Araneamus'))
+      expect(samplesOf(system, 5)).toEqual([['Araneamus', 2]])
+    })
+
+    it('la mort jette toutes les séries entamées, garde les analysées', () => {
+      let system = recordOrganic(twoBodies(), organic(5, 'Analyse', 'Tectonicas'))
+      system = recordOrganic(system, organic(9, 'Log', 'Araneamus'))
+      system = dropUnfinishedOrganics(system)
+      expect(samplesOf(system, 5)).toEqual([['Tectonicas', 3]])
+      expect(samplesOf(system, 9)).toEqual([])
+    })
   })
 })

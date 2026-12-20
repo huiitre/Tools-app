@@ -181,6 +181,7 @@ export function connectCurrentSystemToJournal(): void {
         const organic = event as OrganicEvent
         current.addOrganic(organic.SystemAddress, toOrganic(organic))
       },
+      Died: () => current.dropUnfinishedSamples(),
       FSSDiscoveryScan: (event) => {
         const discovery = event as DiscoveryEvent
         if (discovery.BodyCount !== undefined) current.setBodyCount(discovery.SystemAddress, discovery.BodyCount)
