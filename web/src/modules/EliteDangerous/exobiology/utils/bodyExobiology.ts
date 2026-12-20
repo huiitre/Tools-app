@@ -1,7 +1,7 @@
 import type { CurrentSystem, SystemBody } from '@/modules/EliteDangerous/system/types/system.types'
 import type { BodyExobiology, BodyFacts, ExobioLine, SystemStar } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import { expectedValue, firstLoggedBonusLikely, payout, predict, resolveParentStars } from './bioPredict'
-import { findSpecies, JOURNAL_ATM_PA, JOURNAL_G_MS2 } from './exobioKnowledge'
+import { findSpecies, JOURNAL_ATM_PA, JOURNAL_G_MS2, speciesInGenus } from './exobioKnowledge'
 
 // Exobiologie d'un astre : espèces scannées au sol, puis prédictions pour les genres qui restent.
 
@@ -52,6 +52,7 @@ export function bodyFacts(system: CurrentSystem, body: SystemBody): BodyFacts | 
 export function bodyExobiology(system: CurrentSystem, body: SystemBody, excludedSpecies: string[] = []): BodyExobiology | null {
   if (body.biologicalSignals === 0 && body.organics.length === 0) return null
   const lines: ExobioLine[] = []
+  const masked: ExobioLine[] = []
   const sampledGenera: string[] = []
 
   for (const organic of body.organics) {
@@ -83,8 +84,8 @@ export function bodyExobiology(system: CurrentSystem, body: SystemBody, excluded
     for (const prediction of predict(facts, genera)) {
       // Un genre déjà scanné au sol n'a plus rien à prédire.
       if (sampledGenera.includes(prediction.genus)) continue
-      if (excludedSpecies.includes(prediction.species)) continue
-      lines.push({
+      const target = excludedSpecies.includes(prediction.species) ? masked : lines
+      target.push({
         genus: prediction.genus,
         species: prediction.species,
         state: prediction.confirmedGenus ? 'confirmed' : 'probable',
@@ -101,8 +102,26 @@ export function bodyExobiology(system: CurrentSystem, body: SystemBody, excluded
   lines.sort((a, b) => b.expectedValue - a.expectedValue || b.likelihood - a.likelihood)
   return {
     lines,
+    maskedFavourites: maskedFavourites(lines, masked, excludedSpecies),
     signals: body.biologicalSignals,
   }
+}
+
+// Par genre, l'espèce masquée par le filtre la plus probable, quand elle l'est plus que les espèces visibles du genre.
+// Genre dont aucune espèce n'est cochée : rien, le commandant l'a écarté.
+export function maskedFavourites(visible: ExobioLine[], masked: ExobioLine[], excludedSpecies: string[]): ExobioLine[] {
+  const favourites: ExobioLine[] = []
+  for (const line of masked) {
+    const genusChecked = speciesInGenus(line.genus).some(species => !excludedSpecies.includes(species.name))
+    if (!genusChecked) continue
+    const best = favourites.find(favourite => favourite.genus === line.genus)
+    if (best && best.likelihood >= line.likelihood) continue
+    const visibleLikelihood = Math.max(0, ...visible.filter(item => item.genus === line.genus).map(item => item.likelihood))
+    if (line.likelihood <= visibleLikelihood) continue
+    if (best) favourites.splice(favourites.indexOf(best), 1)
+    favourites.push(line)
+  }
+  return favourites
 }
 
 // Exobiologie de tous les astres du système qui en ont, par identifiant d'astre.

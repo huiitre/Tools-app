@@ -17,7 +17,7 @@ function body(overrides: Partial<SystemBody>): SystemBody {
 }
 
 const line: ExobioLine = { genus: 'Stratum', species: 'Stratum Tectonicas', state: 'probable', likelihood: 0.03, payout: 1, expectedValue: 1, colour: null, samples: 0, bonus: false }
-const exobio = (lines: ExobioLine[]): BodyExobiology => ({ lines, signals: 1 })
+const exobio = (lines: ExobioLine[]): BodyExobiology => ({ lines, maskedFavourites: [], signals: 1 })
 
 describe('filtre des astres', () => {
   it('sans catégorie cochée, garde tout', () => {
