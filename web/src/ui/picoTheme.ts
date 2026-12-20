@@ -54,6 +54,25 @@ export function setPicoTheme(theme: PicoTheme): void {
   applyPicoTheme(theme)
 }
 
+export interface PicoAccent {
+  background: string
+  text: string
+}
+
+// Couleur d'accent du thème Pico chargé, et la couleur lisible dessus.
+export function readPicoAccent(): PicoAccent {
+  const style = getComputedStyle(document.documentElement)
+  return {
+    background: style.getPropertyValue('--pico-primary-background').trim(),
+    text: style.getPropertyValue('--pico-primary-inverse').trim(),
+  }
+}
+
+// Rappelé à chaque thème Pico chargé : changer de thème remplace la feuille de style, ses variables arrivent avec elle.
+export function onPicoThemeLoaded(callback: () => void): void {
+  document.getElementById(LINK_ID)?.addEventListener('load', callback)
+}
+
 export function initPicoTheme(): void {
   applyPicoTheme(getPicoTheme())
 }

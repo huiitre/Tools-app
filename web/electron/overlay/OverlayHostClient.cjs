@@ -23,9 +23,10 @@ class OverlayHostClient {
   open(options) {
     const { id, ...state } = options
     const position = this.prefs.getPosition(id)
+    const size = this.prefs.getSize(id)
     const locked = this.prefs.isLocked(id)
     this.openIds.add(id)
-    this._send({ type: 'open', id, state, position, locked })
+    this._send({ type: 'open', id, state, position, size, locked })
   }
 
   update(id, state) {
@@ -101,6 +102,8 @@ class OverlayHostClient {
       this.pending = []
     } else if (message.type === 'moved') {
       this.prefs.setPosition(message.id, message.position)
+    } else if (message.type === 'sized') {
+      this.prefs.setSize(message.id, message.size)
     } else if (message.type === 'locked') {
       this.prefs.setLocked(message.id, message.locked)
     } else if (message.type === 'event') {

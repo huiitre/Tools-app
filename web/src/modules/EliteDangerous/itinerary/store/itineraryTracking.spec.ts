@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { ItineraryDetail } from '../types/itinerary.types'
-import { useNavigationStore } from '@/modules/EliteDangerous/shared/navigation/navigation.store'
+import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 
 const copied: string[] = []
 const saved: Array<[number, number[]]> = []

@@ -7,13 +7,19 @@ const { listJournalFiles, sessionOf } = require('./journalFolder.cjs')
 const SVC = 'EliteJournal'
 const POLL_INTERVAL_MS = 1000
 const LINE_FEED = 0x0a
+// Événements d'arrivée dans un système par saut : un lancement du jeu reprend le voyage depuis le dernier.
+const JUMP_EVENTS = ['FSDJump', 'CarrierJump']
+// Fichiers relus au plus pour retrouver le dernier saut (sessions sans saut enchaînées).
+const MAX_CARRY_FILES = 20
 
 // Lit le journal d'un dossier : la dernière session en entier, puis chaque nouvelle ligne.
 // Transmet tous les événements tels quels, sans filtre ni interprétation.
+// Une session est précédée des événements des sessions d'avant depuis le dernier saut : relancer le jeu sans
+// changer de système ne fait pas perdre ce qui y a été scanné.
 //
 // 'batch' : { sessionStart, live, events }
 //   sessionStart : ces événements ouvrent une session, ce qui précède est périmé
-//   live         : false pour la relecture du démarrage, true pour ce qui arrive ensuite
+//   live         : false pour la relecture (démarrage, reprise depuis le dernier saut), true pour ce qui arrive ensuite
 class JournalReader extends EventEmitter {
   constructor(folder) {
     super()
@@ -64,11 +70,41 @@ class JournalReader extends EventEmitter {
 
   async _openFile(file) {
     const sessionStart = this.file === null || sessionOf(file) !== sessionOf(this.file)
+    const carried = sessionStart ? await this._eventsSinceLastJump(file) : []
     const events = await this._readEvents(file, 0, Buffer.alloc(0))
     if (this.stopped) return
     this.file = file
     this.emit('file', file)
+    if (carried.length > 0) {
+      this.emit('batch', { sessionStart: true, live: false, events: carried })
+      this.emit('batch', { sessionStart: false, live: this.live, events })
+      return
+    }
     this.emit('batch', { sessionStart, live: this.live, events })
+  }
+
+  // Événements des fichiers antérieurs à `file`, depuis le dernier saut (inclus).
+  async _eventsSinceLastJump(file) {
+    const earlier = listJournalFiles(this.folder).filter(name => name < file).slice(-MAX_CARRY_FILES)
+    const carried = []
+    for (let i = earlier.length - 1; i >= 0; i--) {
+      const events = await this._readWholeFile(earlier[i])
+      const jump = events.findLastIndex(event => JUMP_EVENTS.includes(event.event))
+      carried.unshift(...events.slice(Math.max(jump, 0)))
+      if (jump >= 0) return carried
+    }
+    return carried
+  }
+
+  // Lecture complète d'un fichier déjà terminé, sans toucher à la position de lecture en cours.
+  async _readWholeFile(file) {
+    try {
+      const text = await fs.promises.readFile(path.join(this.folder, file), 'utf8')
+      return this._parseLines(text)
+    } catch (e) {
+      logger.warn(SVC, `Lecture impossible de ${file} : ${e.message}`)
+      return []
+    }
   }
 
   async _readCurrentFile() {

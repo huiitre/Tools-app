@@ -1,17 +1,20 @@
 const logger = require('../logger/LoggerService.cjs')
 const { JournalReader } = require('./JournalReader.cjs')
+const { GameStateFileReader } = require('./GameStateFileReader.cjs')
 const { detectJournalFolder, isFolder } = require('./journalFolder.cjs')
 
 const SVC = 'EliteJournal'
 
 // Choisit le dossier (réglage de l'utilisateur, sinon détection), lance la lecture et tient son état à jour.
 class JournalService {
-  constructor(prefs, home, { onBatch, onStatus }) {
+  constructor(prefs, home, { onBatch, onStatus, onGameStateFile }) {
     this.prefs = prefs
     this.home = home
     this.onBatch = onBatch
     this.onStatus = onStatus
+    this.onGameStateFile = onGameStateFile ?? (() => {})
     this.reader = null
+    this.stateFiles = null
     this.status = { state: 'stopped', folder: null, customFolder: prefs.getFolder(), file: null }
   }
 
@@ -41,6 +44,10 @@ class JournalService {
       if (batch.sessionStart) logger.info(SVC, `Session ouverte : ${batch.events.length} événements`)
       this.onBatch(batch)
     })
+    const stateFiles = new GameStateFileReader(folder)
+    this.stateFiles = stateFiles
+    stateFiles.on('file', (file) => this.onGameStateFile(file))
+    stateFiles.start()
     await reader.start()
     return this.status
   }
@@ -61,6 +68,8 @@ class JournalService {
   _stopReader() {
     this.reader?.stop()
     this.reader = null
+    this.stateFiles?.stop()
+    this.stateFiles = null
   }
 
   _setStatus(status) {

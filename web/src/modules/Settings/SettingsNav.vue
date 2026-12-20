@@ -3,7 +3,6 @@ export type SettingsSection =
   | 'account-profile'
   | 'account-security'
   | 'module-dofus'
-  | 'module-elite-dangerous'
 
 defineProps<{ currentSection: SettingsSection }>()
 
@@ -28,7 +27,6 @@ const emit = defineEmits<{ (e: 'select', section: SettingsSection): void }>()
         <span class="nav-label">Modules</span>
         <ul>
           <li :class="{ active: currentSection === 'module-dofus' }" @click="emit('select', 'module-dofus')">Dofus</li>
-          <li :class="{ active: currentSection === 'module-elite-dangerous' }" @click="emit('select', 'module-elite-dangerous')">Elite Dangerous</li>
         </ul>
       </div>
     </details>
@@ -49,7 +47,6 @@ const emit = defineEmits<{ (e: 'select', section: SettingsSection): void }>()
         <span class="nav-label">Modules</span>
         <ul>
           <li :class="{ active: currentSection === 'module-dofus' }" @click="emit('select', 'module-dofus')">Dofus</li>
-          <li :class="{ active: currentSection === 'module-elite-dangerous' }" @click="emit('select', 'module-elite-dangerous')">Elite Dangerous</li>
         </ul>
       </div>
     </nav>

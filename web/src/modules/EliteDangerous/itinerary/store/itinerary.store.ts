@@ -6,7 +6,7 @@ import { routeSystems } from '../utils/itineraryRoute'
 import { copyText } from '../utils/itineraryClipboard'
 import { isRoutePaused, setRoutePaused } from '../utils/itineraryPausedRoutes'
 import { stepAfterArrival, trackingFrom } from '../utils/itineraryProgress'
-import { useNavigationStore } from '@/modules/EliteDangerous/shared/navigation/navigation.store'
+import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import toast from '@/services/toast'
 
 const SAVE_DELAY_MS = 350

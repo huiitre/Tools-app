@@ -12,6 +12,7 @@ function registerEliteJournalIpc(getMainWindow) {
   const service = new JournalService(new JournalPrefs(), app.getPath('home'), {
     onBatch: (batch) => toMainWindow('elite-journal:batch', batch),
     onStatus: (status) => toMainWindow('elite-journal:status', status),
+    onGameStateFile: (file) => toMainWindow('elite-journal:state-file', file),
   })
 
   ipcMain.handle('elite-journal:start', () => service.start())

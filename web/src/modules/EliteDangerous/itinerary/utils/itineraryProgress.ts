@@ -1,4 +1,4 @@
-import type { StarSystem } from '@/modules/EliteDangerous/shared/navigation/navigation.types'
+import type { StarSystem } from '@/modules/EliteDangerous/navigation/types/navigation.types'
 import type { ItineraryStepLocation, ItinerarySystem, ItineraryTracking } from '../types/itinerary.types'
 
 // Étape en cours après une arrivée dans un système : seule l'arrivée sur l'étape suivante termine celle en cours.

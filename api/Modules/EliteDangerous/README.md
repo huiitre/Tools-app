@@ -58,6 +58,7 @@ Critères d'acceptation :
 - [ ] Il affiche l'étape précédente (barrée), l'étape en cours avec ses planètes à cocher, et l'étape suivante ; un clic sur un nom le copie.
 - [ ] Il ne montre jamais la position réelle : l'étape en cours porte « Actuel » si j'y suis, « Hors itinéraire » sinon.
 - [ ] En haut, le statut du suivi : point vert « Suivi actif », point rouge « Suivi inactif ».
+- [ ] Un clic sur ce statut arrête ou reprend le suivi, comme le bouton de la page (20/12/2026, affichage inchangé à la demande de l'utilisateur).
 - [ ] Cocher toutes les planètes ne change pas de système : c'est le saut qui fait avancer (US-4). Plus de bouton « Système terminé ».
 - [ ] L'ouvrir ou le fermer (bouton ou croix) ne change jamais le suivi.
 
@@ -81,9 +82,10 @@ Front seulement (`web/src/modules/EliteDangerous/itinerary/overlay/`), aucune ro
 - *13/12/2026* — Le système suivant n'est copié qu'à l'arrivée d'un saut sur une étape : jamais en ouvrant l'overlay ni en démarrant le suivi (demande de l'utilisateur).
 - *13/12/2026* — Cocher toutes les planètes termine le système depuis la page, pas depuis l'overlay (`toggleBody` / `checkBody`) : en jeu, c'est le saut qui fait avancer.
 
-- *13/12/2026* — Le journal du jeu est lu par Electron et distribué aux domaines du front (`web/src/modules/EliteDangerous/shared/`, détail dans `web/AGENTS.md`) : journal → adaptateur → store métier. Socle de toutes les futures pages Elite, sans lien avec un sous-module ; premier domaine : la navigation (position, systèmes traversés, prochaine cible). Aucune route API.
+- *13/12/2026* — Le journal du jeu est lu par Electron et distribué aux domaines du front (`web/src/modules/EliteDangerous/journal/` et un dossier par sous-module depuis le 19/12/2026, détail dans `web/AGENTS.md`) : journal → adaptateur → store métier. Socle de toutes les futures pages Elite, sans lien avec un sous-module ; premier domaine : la navigation (position, systèmes traversés, prochaine cible). Aucune route API.
 - *13/12/2026* — L'itinéraire suivi avance tout seul avec la position en jeu (`itinerary.store` lit le store de navigation, jamais le journal) : seule l'arrivée sur l'étape suivante termine celle en cours (`utils/itineraryProgress.ts`). Quitter une étape ne la termine pas, et une étape plus lointaine ne compte pas : la route tourne souvent dans une même zone, un détour pour vendre ses données en validerait des dizaines d'un coup.
 - *13/12/2026* — L'affichage (overlay) et le suivi sont deux états indépendants du store : aucun des deux boutons ne touche à l'autre.
+- *20/12/2026* — Le statut « Suivi actif / inactif » de l'overlay est cliquable (événement `toggle-tracking`) : le relais appelle `stopTracking` ou `trackItinerary`, comme `ItineraryTracker.vue`. Fermer l'overlay ne touche toujours pas au suivi.
 
 - *19/12/2026* — Sous-module renommé « itinéraires planifiés » (`itinerary`) partout : un seul mot pour l'objet, et « route » réservé à la route tracée dans le jeu (`NavRoute.json`). Table renommée par `ALTER TABLE … RENAME` (`V2.88.0`) : les lignes, avancement compris, ne bougent pas. Codes d'erreur `R2R_*` → `ITINERARY_*` (`R2R_EXPEDITION_NOT_FOUND` → `ITINERARY_NOT_FOUND`). Réglages locaux repris sous le nouveau nom à la première lecture (`r2r_paused_routes`, `r2r_hide_done`, position d'overlay `elite-r2r`), code de reprise à retirer une fois Tools ouvert sur chaque poste.
 

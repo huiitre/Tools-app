@@ -1,15 +1,14 @@
-import { computed, effectScope, watch } from 'vue'
+import { computed, effectScope, ref, watch } from 'vue'
 import { useItineraryStore } from '../store/itinerary.store'
 import type { OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
 import { closeOverlay, openOverlay, subscribeOverlay, updateOverlay } from '@/modules/Core/Overlay/services/overlay.service'
 import type { ItineraryOverlayToggleBody } from './itineraryOverlay.types'
+import { onPicoThemeLoaded, readPicoAccent } from '@/ui/picoTheme'
 
 // Relie le store à la fenêtre d'overlay (process séparé, sans accès aux stores) : montre l'itinéraire affiché, renvoie les clics.
 // Ouvrir ou fermer l'overlay ne change jamais le suivi de la route.
 
 const OVERLAY_ID = 'elite-itinerary'
-const OVERLAY_COLOR = '#c87820'
-
 let started = false
 
 // Démarré une seule fois, hors du composant appelant : l'overlay reste à jour en changeant de page.
@@ -22,6 +21,8 @@ export function startItineraryOverlay(): void {
 function connectOverlay(): void {
   const itinerary = useItineraryStore()
   let isOpen = false
+  const accent = ref(readPicoAccent())
+  onPicoThemeLoaded(() => { accent.value = readPicoAccent() })
 
   const state = computed<OverlayState | null>(() => {
     if (!itinerary.displayedItinerary || !itinerary.displayedTracking) return null
@@ -30,7 +31,8 @@ function connectOverlay(): void {
       title: `◈ ${itinerary.displayedItinerary.name}`,
       closable: true,
       lockable: true,
-      borderColor: OVERLAY_COLOR,
+      borderColor: accent.value.background,
+      titleColor: accent.value.text,
       props: { ...itinerary.displayedTracking },
     }
   })
@@ -52,7 +54,14 @@ function connectOverlay(): void {
 
   subscribeOverlay(OVERLAY_ID, {
     onEvent(name, payload) {
-      if (name !== 'toggle-body' || !itinerary.displayedItinerary) return
+      if (!itinerary.displayedItinerary) return
+      // Même effet que le bouton de suivi de la page d'itinéraire.
+      if (name === 'toggle-tracking') {
+        if (itinerary.isTracked(itinerary.displayedItinerary.id)) itinerary.stopTracking()
+        else itinerary.trackItinerary(itinerary.displayedItinerary)
+        return
+      }
+      if (name !== 'toggle-body') return
       const event = payload as ItineraryOverlayToggleBody
       itinerary.checkBody(itinerary.displayedItinerary, event.stepIndex, event.bodyId, event.checked)
     },

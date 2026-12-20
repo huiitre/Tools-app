@@ -1,4 +1,6 @@
 import { itineraryRoutes } from '@/modules/EliteDangerous/itinerary/itinerary.routes'
+import { settingsRoutes } from '@/modules/EliteDangerous/settings/settings.routes'
+import { systemRoutes } from '@/modules/EliteDangerous/system/system.routes'
 
 export const routes = [
   {
@@ -9,6 +11,8 @@ export const routes = [
     redirect: { name: 'elite_dangerous_itinerary' },
     children: [
       ...itineraryRoutes,
+      ...systemRoutes,
+      ...settingsRoutes,
     ],
   },
 ]

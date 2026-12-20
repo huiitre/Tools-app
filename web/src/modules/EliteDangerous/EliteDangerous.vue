@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import EliteDangerousNav from '@/modules/EliteDangerous/shared/components/EliteDangerousNav.vue'
+import EliteDangerousNav from '@/modules/EliteDangerous/components/EliteDangerousNav.vue'
 </script>
 
 <template>

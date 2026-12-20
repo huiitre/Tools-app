@@ -9,8 +9,10 @@ const { HOST_MESSAGE_PREFIX } = require('./overlayProtocol.cjs')
 const DRAG_TICK_MS = 16
 const DEFAULT_OFFSET = 80
 const RAISE_EVERY_MS = 2000
+const MIN_WIDTH = 160
+const MIN_HEIGHT = 80
 
-// id de l'overlay → { win, state, drag, locked }
+// id de l'overlay → { win, state, drag, size, locked } ; size null = ajustée au contenu
 const overlays = new Map()
 
 function send(message) {
@@ -43,7 +45,7 @@ function resolvePosition(position) {
   return { x: workArea.x + DEFAULT_OFFSET, y: workArea.y + DEFAULT_OFFSET }
 }
 
-function open({ id, state, position, locked }) {
+function open({ id, state, position, size, locked }) {
   const existing = overlays.get(id)
   if (existing && !existing.win.isDestroyed()) {
     update({ id, state })
@@ -53,7 +55,10 @@ function open({ id, state, position, locked }) {
   const preload = path.join(__dirname, '..', 'preloads', 'overlay.cjs')
   const win = new BrowserWindow(overlayWindowOptions(process.platform, preload, resolvePosition(position)))
   win.setAlwaysOnTop(true, 'screen-saver')
-  overlays.set(id, { win, state, drag: null, locked: locked === true })
+  // Taille retenue ignorée si l'overlay n'est pas (ou plus) redimensionnable.
+  const kept = state?.resizable === true ? size ?? null : null
+  if (kept) win.setContentSize(kept.width, kept.height)
+  overlays.set(id, { win, state, drag: null, size: kept, locked: locked === true })
 
   const target = contentUrl(id)
   if (target.url) win.loadURL(target.url)
@@ -107,6 +112,37 @@ function stopDrag(id, overlay) {
   send({ type: 'moved', id, position: { x, y } })
 }
 
+// Coin bas-droit : même principe que le déplacement, la taille suit le curseur.
+function startResize(id, overlay) {
+  if (overlay.locked || overlay.state?.resizable !== true) return
+  clearInterval(overlay.drag)
+  const cursor = screen.getCursorScreenPoint()
+  const [width, height] = overlay.win.getContentSize()
+  overlay.size = { width, height }
+  overlay.drag = setInterval(() => {
+    if (overlay.win.isDestroyed()) return
+    const point = screen.getCursorScreenPoint()
+    overlay.size = {
+      width: Math.max(MIN_WIDTH, width + point.x - cursor.x),
+      height: Math.max(MIN_HEIGHT, height + point.y - cursor.y),
+    }
+    overlay.win.setContentSize(overlay.size.width, overlay.size.height)
+  }, DRAG_TICK_MS)
+}
+
+function stopResize(id, overlay) {
+  if (!overlay.drag) return
+  clearInterval(overlay.drag)
+  overlay.drag = null
+  send({ type: 'sized', id, size: overlay.size })
+}
+
+function resetSize(id, overlay) {
+  if (overlay.locked) return
+  overlay.size = null
+  send({ type: 'sized', id, size: null })
+}
+
 function registerWindowIpc() {
   ipcMain.handle('overlay:get-state', (event) => overlayOf(event.sender)?.overlay.state ?? null)
 
@@ -118,9 +154,23 @@ function registerWindowIpc() {
     send({ type: 'locked', id: found.id, locked: found.overlay.locked })
   })
 
+  // Ajustement au contenu, ignoré quand l'utilisateur a choisi la taille.
   ipcMain.on('overlay:resize', (event, size) => {
     const found = overlayOf(event.sender)
-    if (found) found.overlay.win.setContentSize(Math.ceil(size.width), Math.ceil(size.height))
+    if (found && !found.overlay.size) found.overlay.win.setContentSize(Math.ceil(size.width), Math.ceil(size.height))
+  })
+  ipcMain.handle('overlay:is-sized', (event) => !!overlayOf(event.sender)?.overlay.size)
+  ipcMain.on('overlay:resize-start', (event) => {
+    const found = overlayOf(event.sender)
+    if (found) startResize(found.id, found.overlay)
+  })
+  ipcMain.on('overlay:resize-stop', (event) => {
+    const found = overlayOf(event.sender)
+    if (found) stopResize(found.id, found.overlay)
+  })
+  ipcMain.on('overlay:reset-size', (event) => {
+    const found = overlayOf(event.sender)
+    if (found) resetSize(found.id, found.overlay)
   })
   ipcMain.on('overlay:drag-start', (event) => {
     const found = overlayOf(event.sender)

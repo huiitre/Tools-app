@@ -1,0 +1,135 @@
+<script setup lang="ts">
+import type { CurrentSystem } from '@/modules/EliteDangerous/system/types/system.types'
+import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
+import ExobioLines from '@/modules/EliteDangerous/exobiology/components/ExobioLines.vue'
+import { bodyTypeLabel, formatLs } from '../bodyLabels'
+
+// Astres du système courant pour l'overlay : une ligne par astre, espèces dessous, sans store.
+withDefaults(defineProps<{
+  system: CurrentSystem | null
+  // Par identifiant d'astre ; absent = pas de biologie.
+  exobiology: Record<number, BodyExobiology>
+  // Astres retenus par le filtre de la page.
+  shownBodyIds: number[]
+  showHeader?: boolean
+}>(), { showHeader: true })
+</script>
+
+<template>
+  <div class="system-bodies">
+    <template v-if="system">
+      <div v-if="showHeader" class="header">
+        <strong>{{ system.name }}</strong>
+        <span class="muted">
+          {{ system.bodies.filter(b => b.kind).length }}<template v-if="system.bodyCount !== null"> / {{ system.bodyCount }}</template> astres
+          <template v-if="system.allBodiesFound"> · tous trouvés</template>
+          <template v-else-if="system.bodyCount === null"> · scan de découverte à faire</template>
+          <template v-if="shownBodyIds.length < system.bodies.length"> · {{ shownBodyIds.length }} affichés</template>
+        </span>
+      </div>
+      <ul>
+        <li v-for="body in system.bodies.filter(item => shownBodyIds.includes(item.bodyId))" :key="body.bodyId" :class="{ star: body.kind === 'star' }">
+          <div class="line">
+            <span class="body-name">{{ body.shortName }}</span>
+            <span class="body-type">{{ bodyTypeLabel(body) }}</span>
+            <span class="tags">
+              <span v-if="body.biologicalSignals" class="tag bio">
+                <i class="mdi mdi-leaf" /> {{ body.biologicalSignals }}
+              </span>
+              <span v-if="exobiology[body.bodyId]?.firstLoggedBonus" class="tag bonus" title="Première découverte probable">×5</span>
+              <span v-if="body.geologicalSignals" class="tag geo"><i class="mdi mdi-volcano" /> {{ body.geologicalSignals }}</span>
+              <span v-if="body.terraformable" class="tag terra" title="Terraformable">T</span>
+              <span v-if="body.wasDiscovered === false" class="tag first" title="Jamais découvert"><i class="mdi mdi-star-four-points" /></span>
+              <i v-if="body.landable" class="mdi mdi-rv-truck landable" title="Atterrissable" />
+            </span>
+            <span class="distance">{{ formatLs(body.distanceLs) }}</span>
+          </div>
+          <ExobioLines v-if="exobiology[body.bodyId]" class="exobio-lines" :exobiology="exobiology[body.bodyId]" compact />
+        </li>
+      </ul>
+    </template>
+    <div v-else class="muted">Système inconnu : lance le jeu ou fais un saut.</div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.system-bodies {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.muted { opacity: 0.6; font-size: 0.85em; }
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &.star .body-type { opacity: 0.55; }
+}
+
+// Une ligne par astre, jamais de retour à la ligne : le type se coupe s'il manque de place.
+.line {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) auto 4.2rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 19px;
+  white-space: nowrap;
+}
+
+.body-name { font-weight: 600; }
+
+.body-type {
+  overflow: hidden;
+  opacity: 0.85;
+  text-overflow: ellipsis;
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tag {
+  padding: 0 0.35em;
+  border-radius: 4px;
+  background: rgba(127, 127, 127, 0.2);
+  font-size: 0.8em;
+
+  &.bio { background: rgba(62, 207, 142, 0.2); color: #3ecf8e; font-weight: 600; }
+  &.bonus { background: rgba(245, 197, 66, 0.2); color: #f5c542; font-weight: 700; }
+  &.geo { background: rgba(240, 160, 64, 0.2); color: #f0a040; }
+  &.terra { background: rgba(108, 182, 255, 0.2); color: #6cb6ff; font-weight: 700; }
+  &.first { background: rgba(245, 197, 66, 0.2); color: #f5c542; }
+}
+
+.landable { margin-left: 0.35rem; opacity: 0.6; }
+
+.distance {
+  opacity: 0.6;
+  font-size: 0.85em;
+  text-align: right;
+}
+
+.exobio-lines {
+  margin: 1px 0 4px 2.8rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid rgba(62, 207, 142, 0.4);
+}
+</style>

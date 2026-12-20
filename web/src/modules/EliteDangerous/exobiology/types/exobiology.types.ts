@@ -1,0 +1,193 @@
+// Base de connaissances exobiologie (data/species.json, genera.json) et entrées / sorties de la prédiction.
+
+export type ColourBasis = 'star' | 'element' | 'none'
+
+export interface Genus {
+  // Nom anglais : « Stratum », « Brain Trees ».
+  name: string
+  // Distance minimale entre deux échantillons d'une même espèce, en mètres.
+  colonyRangeM: number
+  // Symbole du genre dans SAASignalsFound.Genuses[].Genus.
+  codex: string | null
+  // Brain Trees et Sinuous Tubers : plusieurs espèces possibles sur un même astre.
+  multipleSpeciesPerBody: boolean
+}
+
+export interface Variant {
+  // Classe d'étoile (« K ») ou élément (« Antimony »).
+  key: string
+  colour: string
+}
+
+export type VolcanismKind = 'any' | 'none' | 'required' | 'match'
+
+// Contrainte de volcanisme, testée sur le texte Scan.Volcanism en minuscules (vide = aucun volcanisme).
+export interface VolcanismRule {
+  kind: VolcanismKind
+  contains: string[]
+  equals: string[]
+  // Avec « match » : accepte aussi l'absence de volcanisme.
+  orNone: boolean
+}
+
+export interface RegionRule {
+  inside: number[] | null
+  outside: number[] | null
+}
+
+export interface StarRequirement {
+  // « B », « AeBe », « N », « D »…
+  starClass: string
+  luminosity: string | null
+}
+
+export interface AtmosphereShare {
+  gas: string
+  percent: number
+}
+
+// Un jeu de règles : conditions où l'espèce a été trouvée. null = pas de contrainte.
+// Unités : g = SurfaceGravity / JOURNAL_G_MS2, atm = SurfacePressure / JOURNAL_ATM_PA, K, secondes-lumière.
+export interface RuleSet {
+  atmospheres: string[] | null
+  bodyTypes: string[] | null
+  minGravityG: number | null
+  maxGravityG: number | null
+  minTempK: number | null
+  maxTempK: number | null
+  minPressureAtm: number | null
+  // Exclusive.
+  maxPressureAtm: number | null
+  volcanism: VolcanismRule
+  regions: RegionRule | null
+  minAtmospherePct: AtmosphereShare[]
+  starInSystem: StarRequirement[] | null
+  parentStar: StarRequirement[] | null
+  systemBodyTypes: string[] | null
+  // « all » (grande nébuleuse ou nébuleuse planétaire) ou « large ».
+  nebula: string | null
+  guardian: boolean
+  tuberZones: string[] | null
+  system: string | null
+  maxOrbitalPeriodS: number | null
+  minDistanceLs: number | null
+}
+
+export type Certainty = 'low' | 'medium' | 'high'
+
+export interface Species {
+  genus: string
+  // Nom complet anglais : « Stratum Tectonicas ».
+  name: string
+  // Valeur de base chez Vista Genomics.
+  value: number
+  // Symbole de l'espèce (ScanOrganic.Species).
+  codex: string
+  colonyRangeM: number
+  certainty: Certainty
+  thargoid: boolean
+  rulesets: RuleSet[]
+  // Critères plus larges (srvsurvey_crosscheck), seulement les champs qu'ils contraignent.
+  crosscheck: RuleSet | null
+  colourBasis: ColourBasis
+  variants: Variant[]
+  aliases: string[]
+}
+
+export interface StarFacts {
+  // StarType du journal : « K », « DA », « M_RedGiant ».
+  starType: string
+  luminosity: string | null
+}
+
+export type ParentKind = 'star' | 'planet' | 'barycentre' | 'ring'
+
+// Un élément de Scan.Parents.
+export interface ParentRef {
+  kind: ParentKind
+  id: number
+}
+
+// Une étoile du système, pour retrouver les étoiles parentes d'un astre.
+export interface SystemStar {
+  bodyId: number
+  // Premier élément de ses propres Parents (ce autour de quoi elle tourne).
+  parent: ParentRef | null
+  distanceLs: number
+  facts: StarFacts
+}
+
+export interface GasShare {
+  name: string
+  percent: number
+}
+
+// Ce que l'on sait d'un astre posable ; une valeur absente rend seulement la prédiction moins précise.
+export interface BodyFacts {
+  planetClass: string
+  atmosphereType: string | null
+  // Texte Atmosphere, utilisé si AtmosphereType manque.
+  atmosphere: string | null
+  atmosphereComposition: GasShare[]
+  gravityG: number | null
+  temperatureK: number | null
+  pressureAtm: number | null
+  volcanism: string | null
+  landable: boolean
+  materials: GasShare[]
+  // Étoiles qui décident de la couleur, la plus proche d'abord, puis l'étoile principale.
+  parentStars: StarFacts[]
+  distanceFromArrivalLs: number
+  systemName: string
+  starPos: number[] | null
+  // Région galactique : nom, symbole « $Codex_RegionName_18; » ou numéro.
+  region: string | null
+  bioSignalCount: number | null
+  systemStars: StarFacts[]
+  systemBodyClasses: string[]
+  orbitalPeriodS: number | null
+  // Inconnu sans catalogue de nébuleuses.
+  nearNebula: boolean | null
+}
+
+// Une espèce candidate pour un astre.
+export interface Prediction {
+  genus: string
+  species: string
+  // Valeur de base chez Vista Genomics.
+  value: number
+  colonyRangeM: number
+  // Probabilité que l'espèce soit sur l'astre, de 0 à 1.
+  likelihood: number
+  // Couleur prévue, quand elle est connue.
+  variant: string | null
+  // Genre confirmé par le scan de surface (DSS).
+  confirmedGenus: boolean
+}
+
+// probable : avant le DSS ; confirmed : genre vu au DSS, espèce encore supposée ; sampled / analysed : scannée au sol.
+export type ExobioState = 'probable' | 'confirmed' | 'sampled' | 'analysed'
+
+// Une espèce affichée pour un astre.
+export interface ExobioLine {
+  genus: string
+  species: string
+  state: ExobioState
+  // Probabilité de 0 à 1 (1 une fois scannée).
+  likelihood: number
+  // Valeur à la vente, bonus de première découverte compris s'il est probable.
+  payout: number
+  // payout × probabilité.
+  expectedValue: number
+  colour: string | null
+  // Échantillons pris (0 à 3).
+  samples: number
+}
+
+export interface BodyExobiology {
+  lines: ExobioLine[]
+  // Signaux biologiques de l'astre : nombre de genres présents.
+  signals: number
+  // Bonus ×5 attendu (astre jamais foulé, système inhabité).
+  firstLoggedBonus: boolean
+}

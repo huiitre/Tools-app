@@ -43,10 +43,16 @@ function formatDistance(ls: number): string {
 
 <template>
   <div class="itinerary-overlay">
-    <div class="status" :class="{ active }">
+    <button
+      type="button"
+      class="status"
+      :class="{ active }"
+      :title="active ? 'Arrêter le suivi' : 'Reprendre le suivi'"
+      @click="emit('toggle-tracking')"
+    >
       <span class="dot" />
       {{ active ? 'Suivi actif' : 'Suivi inactif' }}
-    </div>
+    </button>
 
     <div v-if="previous" class="system previous">
       <button class="system-name" title="Copier le nom du système" @click="copyName(previous)">{{ previous }}</button>
@@ -84,19 +90,31 @@ function formatDistance(ls: number): string {
 </template>
 
 <style lang="scss" scoped>
+// Accent du thème éclairci : lisible sur le fond sombre de l'overlay, quel que soit le thème.
 .itinerary-overlay {
+  --overlay-accent-text: color-mix(in srgb, var(--overlay-accent) 65%, white);
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 260px;
 }
 
+// Bouton sans apparence propre : même rendu que le texte d'avant, cliquable.
 .status {
   display: flex;
+  align-self: flex-start;
   align-items: center;
   gap: 0.4rem;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
   color: #999;
+  font: inherit;
   font-size: 11px;
+  cursor: pointer;
 
   &.active .dot { background: #3ecf8e; }
 }
@@ -140,9 +158,9 @@ function formatDistance(ls: number): string {
 }
 
 .current {
-  .system-name { color: #f0a040; font-weight: 600; }
+  .system-name { color: var(--overlay-accent-text); font-weight: 600; }
   &.here .tag { color: #3ecf8e; }
-  &.elsewhere .tag { color: #f0a040; font-weight: 600; }
+  &.elsewhere .tag { color: var(--overlay-accent-text); font-weight: 600; }
 }
 
 .next {

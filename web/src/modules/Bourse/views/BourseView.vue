@@ -10,6 +10,8 @@ import ImportModal from '../components/ImportModal.vue'
 import BourseModal from '../components/BourseModal.vue'
 import { formatDate } from '../utils/bourseFormat'
 import toast from '@/services/toast'
+import ModuleTabs from '@/components/ui/ModuleTabs.vue'
+import type { ModuleTab } from '@/components/ui/moduleTabs.types'
 
 type Tab = 'account' | 'instruments' | 'projection'
 
@@ -20,7 +22,7 @@ const showImport = ref(false)
 const showDelete = ref(false)
 const deleting = ref(false)
 
-const tabs: { key: Tab; label: string; icon: string }[] = [
+const tabs: ModuleTab[] = [
   { key: 'account', label: 'Compte', icon: 'mdi-wallet-outline' },
   { key: 'instruments', label: 'Instruments', icon: 'mdi-chart-line' },
   { key: 'projection', label: 'Prévision', icon: 'mdi-crystal-ball' },
@@ -50,19 +52,7 @@ async function confirmDelete() {
 <template>
   <div class="bourse">
     <header class="bourse-header">
-      <div class="tabs" role="tablist">
-        <button
-          v-for="t in tabs"
-          :key="t.key"
-          type="button"
-          role="tab"
-          :aria-selected="tab === t.key"
-          :class="{ active: tab === t.key }"
-          @click="tab = t.key"
-        >
-          <i :class="['mdi', t.icon]" aria-hidden="true" /> {{ t.label }}
-        </button>
-      </div>
+      <ModuleTabs :tabs="tabs" :active="tab" @select="tab = $event as Tab" />
     </header>
 
     <div v-if="store.loading && store.accounts.length === 0" aria-busy="true" class="loading">Chargement…</div>
@@ -124,26 +114,6 @@ async function confirmDelete() {
   margin: 0 auto;
 }
 
-.tabs {
-  display: flex;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--pico-muted-border-color);
-
-  button {
-    margin: 0 0 -1px;
-    width: auto;
-    padding: 0.5rem 1rem;
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    color: var(--pico-muted-color);
-    font-size: 0.9rem;
-
-    &:hover { color: inherit; }
-    &.active { color: var(--pico-primary); border-bottom-color: var(--pico-primary); }
-  }
-}
 
 .account-bar {
   display: flex;

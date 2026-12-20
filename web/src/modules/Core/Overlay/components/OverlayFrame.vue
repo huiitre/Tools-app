@@ -5,6 +5,9 @@ defineProps<{
   lockable?: boolean
   locked?: boolean
   borderColor?: string
+  titleColor?: string
+  // Remplit la fenêtre (taille choisie à la main) ; le contenu défile.
+  filled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -16,9 +19,10 @@ const emit = defineEmits<{
 <template>
   <div
     class="overlay-frame"
-    :class="{ bordered: !!borderColor }"
-    :style="borderColor ? { '--overlay-accent': borderColor } : undefined"
+    :class="{ bordered: !!borderColor, filled, bare: !title }"
+    :style="{ '--overlay-accent': borderColor || undefined, '--overlay-title-color': titleColor || undefined }"
   >
+    <!-- Sans titre : pas de bandeau, les boutons flottent en haut à droite du contenu. -->
     <div v-if="title || closable || lockable" class="overlay-header">
       <span v-if="title" class="overlay-title">{{ title }}</span>
       <span class="overlay-buttons">
@@ -42,6 +46,7 @@ const emit = defineEmits<{
 <style lang="scss" scoped>
 .overlay-frame {
   --overlay-accent: #c87820;
+  --overlay-title-color: #111;
   display: inline-block;
   white-space: nowrap;
   min-width: 200px;
@@ -52,6 +57,21 @@ const emit = defineEmits<{
   overflow: hidden;
 
   &.bordered { border: 2px solid var(--overlay-accent); }
+
+  &.filled {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+
+    .overlay-content {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+  }
 }
 
 .overlay-header {
@@ -60,7 +80,7 @@ const emit = defineEmits<{
   gap: 0.75rem;
   padding: 4px 8px;
   background: color-mix(in srgb, var(--overlay-accent) 85%, transparent);
-  color: #111;
+  color: var(--overlay-title-color);
   font-weight: 600;
 }
 
@@ -91,4 +111,24 @@ const emit = defineEmits<{
 }
 
 .overlay-content { padding: 8px; }
+
+.overlay-frame.bare {
+  position: relative;
+
+  .overlay-header {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    z-index: 1;
+    padding: 0;
+    background: none;
+    color: inherit;
+    opacity: 0.6;
+
+    &:hover { opacity: 1; }
+  }
+
+  // Place des boutons sur la première ligne du contenu.
+  .overlay-content { padding-right: 3rem; }
+}
 </style>

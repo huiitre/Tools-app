@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, type Component } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type Component } from 'vue'
 import OverlayFrame from '../components/OverlayFrame.vue'
 import { overlayComponents } from '../overlay.registry'
 import type { OverlayState } from '../types/overlay.types'
@@ -10,6 +10,9 @@ const state = ref<OverlayState | null>(null)
 const content = shallowRef<Component | null>(null)
 const root = ref<HTMLElement | null>(null)
 const locked = ref(false)
+// Taille choisie à la main (coin bas-droit) : la fenêtre ne suit plus le contenu, qui défile.
+const sized = ref(false)
+let resizing = false
 let resizeObserver: ResizeObserver | null = null
 
 const props = computed(() => state.value?.props ?? {})
@@ -27,11 +30,34 @@ function onMouseDown(event: MouseEvent) {
   if (event.button !== 0 || locked.value) return
   const target = event.target as HTMLElement
   if (target.closest('button, a, input, select, textarea, label')) return
+  // Clic sur une barre de défilement : on fait défiler, on ne déplace pas.
+  if (target.scrollHeight > target.clientHeight && event.offsetX >= target.clientWidth) return
   window.overlay?.dragStart()
 }
 
 function onMouseUp() {
+  if (resizing) {
+    resizing = false
+    window.overlay?.resizeStop()
+    return
+  }
   window.overlay?.dragStop()
+}
+
+function startResize() {
+  if (locked.value || !state.value?.resizable) return
+  resizing = true
+  sized.value = true
+  window.overlay?.resizeStart()
+}
+
+// Double-clic sur le coin : la fenêtre reprend la taille de son contenu.
+async function resetSize() {
+  if (locked.value) return
+  sized.value = false
+  window.overlay?.resetSize()
+  await nextTick()
+  fitWindow()
 }
 
 function toggleLock() {
@@ -44,7 +70,7 @@ function closeOverlay() {
 }
 
 function fitWindow() {
-  if (!root.value) return
+  if (!root.value || sized.value) return
   const rect = root.value.getBoundingClientRect()
   window.overlay?.resize(rect.width, rect.height)
 }
@@ -61,6 +87,7 @@ onMounted(async () => {
   window.addEventListener('mouseup', onMouseUp)
   applyState(await window.overlay?.getState() ?? null)
   locked.value = await window.overlay?.getLocked() ?? false
+  sized.value = await window.overlay?.isSized() ?? false
 
   resizeObserver = new ResizeObserver(fitWindow)
   if (root.value) resizeObserver.observe(root.value)
@@ -73,29 +100,57 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="overlay-root" :class="{ locked }" @mousedown="onMouseDown">
+  <div ref="root" class="overlay-root" :class="{ locked, sized }" @mousedown="onMouseDown">
     <OverlayFrame
       v-if="state"
       :title="state.title"
       :closable="state.closable"
       :lockable="state.lockable"
       :locked="locked"
+      :filled="sized"
       :border-color="state.borderColor"
+      :title-color="state.titleColor"
       @close="closeOverlay"
       @toggle-lock="toggleLock"
     >
       <component :is="content" v-if="content" v-bind="props" />
       <span v-else class="missing">Composant inconnu : {{ state.component }}</span>
     </OverlayFrame>
+    <span
+      v-if="state?.resizable && !locked"
+      class="resize-handle"
+      title="Glisser pour redimensionner, double-clic pour revenir à la taille du contenu"
+      @mousedown.stop.prevent="startResize"
+      @dblclick.stop="resetSize"
+    />
   </div>
 </template>
 
 <style lang="scss" scoped>
 .overlay-root {
+  position: relative;
   display: inline-block;
   cursor: move;
 
   &.locked { cursor: default; }
+
+  &.sized {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+.resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  // Deux traits en diagonale, discrets sur le fond sombre.
+  background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0.45) 60%, transparent 60%, transparent 75%, rgba(255, 255, 255, 0.45) 75%, rgba(255, 255, 255, 0.45) 85%, transparent 85%);
+  border-bottom-right-radius: 6px;
 }
 
 .missing { color: #e57373; }
