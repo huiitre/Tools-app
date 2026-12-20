@@ -50,6 +50,11 @@ sous `/api/core`. La cible et le mécanisme de bascule sont décrits dans `api/d
     - PicoCSS pour tout le styling (respecter `/web/doc/pico-css-variables-guide.md`).
     - Electron pour les modules Sniffer/Autofocus.
 
+- **Outils MCP (à venir, décision du 20/12/2026)** : un serveur MCP dans l'application Electron est prévu (conception :
+  `api/docs/ARCHITECTURE.md`, section « Idée : serveur MCP dans l'application Electron »). Dès qu'il existe, toute
+  fonctionnalité dont les données seraient utiles à un assistant IA livre son outil MCP en même temps (fichier `mcp/`
+  du module, qui réutilise les `fetch` et stores existants).
+
 ## Diagrammes
 - Les diagrammes sont **régénérés à chaque `dotnet build`** (cible MSBuild `GenerateDiagrams`,
   incrémentale et sans effet sur le build en cas d'échec). À la main : `npm run api:diagrams`.
