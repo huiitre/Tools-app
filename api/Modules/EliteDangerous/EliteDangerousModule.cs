@@ -1,3 +1,6 @@
+using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Exobiology.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
@@ -19,6 +22,13 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<RenameItineraryUseCase>();
         builder.Services.AddScoped<ExportItineraryUseCase>();
         builder.Services.AddScoped<DeleteItineraryUseCase>();
+
+        builder.Services.AddScoped<IExobioHistoryRepository, PostgresExobioHistoryRepository>();
+
+        builder.Services.AddScoped<RecordSamplesUseCase>();
+        builder.Services.AddScoped<RecordSalesUseCase>();
+        builder.Services.AddScoped<RecordDeathsUseCase>();
+        builder.Services.AddScoped<GetExobioHistoryUseCase>();
 
         return builder;
     }

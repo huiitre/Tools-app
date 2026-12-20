@@ -1,0 +1,34 @@
+info:
+  name: Get history
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/exobiology/history?from=2026-06-01T00:00:00Z&to=2026-07-01T00:00:00Z"
+  params:
+    - name: from
+      value: "2026-06-01T00:00:00Z"
+      type: query
+    - name: to
+      value: "2026-07-01T00:00:00Z"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Historique d'exobiologie de la période `[from, to[` (UTC), tous les commandants de l'utilisateur. Sert l'onglet
+  « Statistiques », qui demande tout l'historique.
+
+  - `samples` : chaque prélèvement (`scanType` : Log, Sample, Analyse), montant attendu `expectedValue` sans bonus +
+    `bonusExpected` ; seule l'analyse rapporte.
+  - `sales` : chaque vente entière (lignes regroupées), `total` réel bonus compris.
+  - `deaths` : chaque mort, analyses perdues et leur montant attendu.
+  - `to` après `from`, sans limite de durée.
+
+  Rôle minimum : READ_ONLY.

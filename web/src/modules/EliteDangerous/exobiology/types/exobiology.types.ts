@@ -261,3 +261,49 @@ export interface UnsoldReminder {
   count: number
   total: number
 }
+
+// Historique envoyé à l'API (statistiques) : format des routes /elite-dangerous/exobiology, envoyé par lots d'un même
+// commandant. Le FID identifie le commandant, son nom peut changer.
+export interface Commander {
+  fid: string
+  name: string
+}
+
+export interface ExobioSampleRecord {
+  sampledAt: string
+  scanType: OrganicSampleScan['scanType']
+  genusSymbol: string
+  speciesSymbol: string
+  speciesName: string
+  variantSymbol: string
+  variantName: string
+  systemAddress: number
+  systemName: string | null
+  bodyId: number
+  bodyName: string | null
+  // Valeur de base, sans le bonus.
+  expectedValue: number
+  bonusExpected: boolean
+}
+
+export interface ExobioSaleRecord {
+  soldAt: string
+  marketId: number
+  stationName: string | null
+  // Position dans la vente : une vente peut contenir deux fois la même espèce.
+  lineIndex: number
+  genusSymbol: string
+  speciesSymbol: string
+  speciesName: string
+  variantSymbol: string
+  variantName: string
+  value: number
+  bonus: number
+}
+
+export interface ExobioDeathRecord {
+  diedAt: string
+  lostCount: number
+  // Bonus ×5 attendu compris.
+  lostExpectedValue: number
+}

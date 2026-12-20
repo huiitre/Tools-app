@@ -112,6 +112,7 @@ declare global {
       onEliteJournalBatch: (callback: (batch: JournalBatch) => void) => void;
       onEliteJournalStatus: (callback: (status: JournalStatus) => void) => void;
       onEliteGameStateFile: (callback: (file: GameStateFile) => void) => void;
+      onEliteGameRunning: (callback: (running: boolean) => void) => void;
 
       // Google OAuth
       openExternal: (url: string) => Promise<void>;

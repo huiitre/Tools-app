@@ -1,0 +1,53 @@
+info:
+  name: Record samples
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/exobiology/samples"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commander": { "fid": "F0000000", "name": "test" },
+        "items": [
+          {
+            "sampledAt": "2026-06-10T18:55:55Z",
+            "scanType": "Log",
+            "genusSymbol": "$Codex_Ent_Stratum_Genus_Name;",
+            "speciesSymbol": "$Codex_Ent_Stratum_07_Name;",
+            "speciesName": "Stratum Tectonicas",
+            "variantSymbol": "$Codex_Ent_Stratum_07_M_Name;",
+            "variantName": "Stratum Tectonicas - Vert",
+            "systemAddress": 7252723115753,
+            "systemName": "Test system",
+            "bodyId": 10,
+            "bodyName": "Test system A 1",
+            "expectedValue": 19010800,
+            "bonusExpected": true
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Corps : `commander` (FID + nom actuel, enregistré ou renommé) et `items`, les lignes de ce commandant.
+
+  Enregistre un lot de prélèvements d'exobiologie (ScanOrganic du journal). Renvoie `{ "inserted": n }`.
+
+  - Rejouable : une ligne déjà connue (même commandant, date, type, système, astre, espèce) est ignorée et non comptée.
+  - `scanType` : `Log`, `Sample` ou `Analyse`. `expectedValue` : valeur de base, sans bonus.
+  - `systemName` et `bodyName` peuvent être `null`.
+  - 1 000 lignes au plus par appel.
+
+  Rôle minimum : USER.

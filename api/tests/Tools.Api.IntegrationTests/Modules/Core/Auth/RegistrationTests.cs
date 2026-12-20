@@ -285,7 +285,8 @@ public sealed class RegistrationTests : IClassFixture<ApiWebApplicationFactory>
     }
 
     [Fact]
-    public async Task Admin_approval_is_not_required_by_default()
+    // Défaut à true depuis le 12/09/2026 : un nouveau compte attend l'activation d'un administrateur.
+    public async Task Admin_approval_is_required_by_default()
     {
         var client = factory.CreateClient();
         await client.PostAsJsonAsync("/auth/register", ValidRegistration);
@@ -293,7 +294,7 @@ public sealed class RegistrationTests : IClassFixture<ApiWebApplicationFactory>
 
         using var response = await client.PostAsync($"/auth/verify-email?token={token}", null);
 
-        Assert.Equal("ACTIVE", await ReadStatus(response));
+        Assert.Equal("PENDING_APPROVAL", await ReadStatus(response));
     }
 
     [Fact]

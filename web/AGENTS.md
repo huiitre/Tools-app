@@ -173,7 +173,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   Remplace la relecture « depuis le dernier saut, 20 fichiers au plus »),
   `GameStateFileReader.cjs` (19/12/2026 : fichiers d'état réécrits en entier par le jeu, `Status.json`, `NavRoute.json`,
   `Cargo.json`…, transmis à chaque modification, IPC `elite-journal:state-file`), `JournalService.cjs` (dossier, état),
-  `JournalPrefs.cjs` (`userData/elite-journal-prefs.json`). Electron transmet **tous** les événements et fichiers sans
+  `JournalPrefs.cjs` (`userData/elite-journal-prefs.json`). `GameProcessWatcher.cjs` (20/12/2026) : jeu lancé ou non, vérifié toutes les 5 s (Linux : premier argument de `/proc/<pid>/cmdline` = `EliteDangerous64.exe`, WatchDog64 le cite aussi dans ses arguments ; Windows : `tasklist`), IPC `elite-journal:game-running`, `gameRunning` du store du journal ; plantage compris, sans attendre `Shutdown`. Electron transmet **tous** les événements et fichiers sans
   filtre ni métier : une nouvelle page n'a pas à y toucher.
 - **Organisation du module Elite (19/12/2026, décision de l'utilisateur)** : même convention que les autres modules,
   un dossier par sous-module dans `src/modules/EliteDangerous/`, sans couches `domain/ application/ infrastructure/`
@@ -191,6 +191,25 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   l'historique réel (19 analyses, 1 375 596 400 cr). Rappel `UnsoldReminder.vue` dans l'overlay à quai d'une station
   qui a le service `vistagenomics` (`DockedStation.services`, lu dans `StationServices`). Une vente sans détail
   d'espèces ne retire rien (absente de l'historique ; pas de bouton « vider la liste »).
+- Historique d'exobiologie (20/12/2026, US-5a de `api/Modules/EliteDangerous/README.md`) : `sampling.journal.ts` envoie
+  aussi chaque `ScanOrganic`, chaque ligne de `SellOrganicData` et chaque `Died` (perte = prélèvements non vendus avant
+  la remise à zéro), rangés par commandant (`Commander` : FID ; rien n'est envoyé avant lui), au store
+  `exobioHistory.store.ts` : envoi groupé 2 s après le dernier événement, un lot de 500 au plus par commandant, sous
+  le dernier nom vu pour ce FID (`fetch/exobiology.fetch.ts`, corps `{ commander, items }`),
+  seulement avec le rôle User du module. Tout l'historique est renvoyé à chaque démarrage, l'API ignore les doublons ;
+  un échec n'est pas retenté (le démarrage suivant le refait).
+- `statistics` (20/12/2026, US-5b, refaite en v0.2 le même jour) : onglet « Statistiques », avant-dernier, une suite de
+  blocs (le premier : « Exobiologie », `components/ExobioStatisticsBlock.vue`). Lit l'API (`GET /elite-dangerous/exobiology/history`,
+  tout l'historique en un appel), donc visible aussi sur le web. Règles pures `utils/exobioStats.ts` (testées : cumuls,
+  ×5 attendu via `payout`, tranches heure / jour / mois en heure locale selon la fenêtre, totaux de la fenêtre visible).
+  Préréglages 24 h → Tout, zoom libre, case « Afficher les Log et Sample » (décochée par défaut), vue tableau.
+- **Graphiques : Apache ECharts** (20/12/2026, décision de l'utilisateur : une librairie fiable plutôt qu'un graphique
+  maison qui s'alourdit). Seul `src/components/charts/TimeSeriesChart.vue` importe ECharts (modules importés un par un,
+  locale FR déclarée dans `vite-env.d.ts`) : panneaux superposés qui partagent l'axe du temps et le zoom, séries `step` /
+  `points` / `bars` décrites par `timeSeriesChart.types.ts`, infobulle en lignes de texte, fenêtre visible en
+  `v-model:window`, axes verticaux recalés sur la fenêtre (`zeroBased` pour les barres), couleurs relues dans les
+  variables Pico au changement de thème. Palette : celle de la Bourse (validée). Piège de capture headless : le temps
+  virtuel fige les transitions de Pico, un bouton actif peut paraître ne pas l'être ; vérifier le DOM.
 - `exploration` (20/12/2026, règle et formules d'Elite Nexus) : données de découverte non vendues sur tout l'historique.
   `utils/cartographicValue.ts` (valeur d'un astre : k de la classe, masse, cartographie, efficacité, Odyssey, première
   découverte), `utils/explorationLedger.ts` (systèmes scannés : `Scan`, `FSSDiscoveryScan`, `FSSAllBodiesFound`,
@@ -256,7 +275,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   décochée sort des listes et des totaux, une espèce scannée reste. Biologie **sans seuil** de probabilité (ne rater
   aucune espèce suivie) ; astre pas encore scanné gardé. Règle `system/utils/bodyFilter.ts`, store
   `bodyFilter.store.ts` (`localStorage` `elite.bodyFilter` ; tri de la pop-up : `elite.speciesSort`). L'overlay applique le même filtre (`shownBodyIds`) et
-  plafonne sa hauteur aux deux tiers de l'écran, la liste des astres défilant au-delà ; un clic sur une barre de
+  plafonne sa hauteur aux deux tiers de l'écran, la liste des astres défilant au-delà, et lui garde au moins trois lignes (57 px, 20/12/2026, demande de l'utilisateur) même sous la boussole et le prochain saut ; en bas, une ligne toujours affichée : rond vert « En jeu » ou rouge « Hors ligne » selon le processus du jeu (`gameRunning`), puis prélèvements et découvertes non vendus, chacun masqué à zéro (US-6, props `atStake`) ; un clic sur une barre de
   défilement ne déplace plus un overlay (`OverlayView.vue`) (`SystemBodiesTable.vue` : groupés par étoile,
   lunes sous leur planète, règles `system/utils/bodyGroups.ts`, `PlanetGlyph.vue`).
   L'overlay garde la liste compacte `SystemBodiesView`. Aperçu sans Electron : une page HTML temporaire qui rejoue un
@@ -456,7 +475,7 @@ le monde**.
 - Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
   `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
   Un seul composant pour que son design change en un seul endroit. Utilisé par la Bourse (onglets locaux) et Elite
-  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Itinéraires planifiés, Paramètres).
+  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Itinéraires planifiés, Statistiques, Paramètres).
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
   la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
   à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.

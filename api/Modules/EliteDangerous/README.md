@@ -10,6 +10,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Import de l'itinéraire touristique Spansh | codé le 12/12/2026, testé en unitaire et sur un export réel ; pas encore essayé dans le navigateur |
 | Copie du système suivant à la validation (front) | codée le 12/12/2026, validée par l'utilisateur depuis l'overlay |
 | Overlay de suivi (Electron) | codé et validé par l'utilisateur le 12/12/2026 (app dev) |
+| Historique d'exobiologie (US-5 : enregistrement + onglet Statistiques) | codé le 20/12/2026 : API, `V2.89.0` appliquée en local, Bruno, envoi depuis Electron (vérifié en dev : 1 commandant, 583 prélèvements, 124 lignes de vente en base), lecture vérifiée sur la base de dev (décembre : 71 analyses, 4 ventes, 4 135 202 800 cr) ; onglet v0.2 (ECharts, zoom) vu en capture (Chrome headless, données réelles, clair et sombre) ; pas encore ouvert par l'utilisateur dans l'app |
 | Renommage Road to Riches → itinéraires planifiés | codé le 19/12/2026 (API, front, base `V2.88.0`, Bruno) ; testé en local (build, tests, migration sans perte) ; pas encore essayé dans l'app |
 
 ## User stories
@@ -64,7 +65,7 @@ Critères d'acceptation :
 
 Front seulement (`web/src/modules/EliteDangerous/itinerary/overlay/`), aucune route ajoutée.
 
-### US-5 — Historique des prélèvements en base (V3, à faire, noté le 20/12/2026)
+### US-5 — Historique des prélèvements en base (V3, codée le 20/12/2026, noté le 20/12/2026)
 
 En tant que commandant, je veux que chaque prélèvement d'exobiologie soit enregistré en base, pour estimer ce que je
 gagne à l'heure ou par jour.
@@ -88,18 +89,52 @@ gagne à l'heure ou par jour.
   doublon (clé unique horodatage + espèce + astre + type de prélèvement) : ce qui a été fait Tools fermé ou hors
   connexion est rattrapé au lancement suivant, et l'historique depuis le premier journal peut être importé.
 - Réalisation : nouvelle table et routes dans l'API C# (entrées Bruno), envoi depuis Tools.
+- Conception validée (20/12/2026) : US-5a (enregistrer) puis US-5b (graphique). Tables `exobio_sample`, `exobio_sale`
+  (une ligne par espèce vendue), `exobio_death` (perte calculée par le front au `Died`), chacune rattachée à la table
+  `commander` (clé étrangère `commander_id`). `commander` : utilisateur + FID (unique), nom mis à jour à chaque envoi,
+  pour qu'un changement de pseudo ne se corrige qu'à un endroit (décision du 20/12/2026). Chaque route reçoit
+  `{ commander: { fid, name }, items: [...] }` : un lot par commandant, sous son nom actuel. Routes d'écriture par lots (`ON CONFLICT DO NOTHING`). Envoi depuis Electron seulement ; le graphique
+  lit l'API, visible sur le web, dans un onglet « Statistiques » placé juste avant « Paramètres » (20/12/2026).
+- *20/12/2026, au codage* : pas de route `sync-state`. Tools renvoie tout l'historique à chaque démarrage et l'API ignore
+  ce qu'elle a déjà : un curseur « dernière date connue » perdrait pour toujours ce qu'un 2e poste envoie en retard
+  (portable hors connexion). Coût mesuré : 583 prélèvements + 124 lignes de vente, 3 appels.
+- US-5a codée le 20/12/2026 : sous-module `Exobiology/`, `V2.89.0`, Bruno `Elite Dangerous/Exobiology`, envoi dans
+  `web/.../exobiology/journal/sampling.journal.ts` + `store/exobioHistory.store.ts`.
+- US-5b codée le 20/12/2026 : `GET /elite-dangerous/exobiology/history?from&to` (période `[from, to[` UTC, 400 jours
+  au plus, rôle READ_ONLY, tous les commandants de l'utilisateur) : analyses seules (Log et Sample ne rapportent rien),
+  ventes regroupées (commandant + instant + station), morts. Onglet « Statistiques » (`web/.../statistics/`) : un mois
+  à la fois (navigation mois précédent / suivant), tuiles prélevé attendu, vendu réel, moyenne par jour joué (jours
+  avec au moins une analyse), perdu à la mort ; graphique des deux cumuls jour par jour, un point par jour de vente,
+  vue tableau. Montant attendu = valeur ×5 si bonus attendu, calculé par le front (`payout`, même règle que la
+  prédiction). Jours en heure locale du navigateur.
+- US-5b refaite le jour même (v0.2, l'utilisateur a jugé la vue par mois insuffisante) : la route n'a plus de limite de
+  durée et renvoie tous les prélèvements (`samples`, avec `scanType` Log / Sample / Analyse) ; le front charge tout
+  l'historique une fois. Graphique sur Apache ECharts (décision de l'utilisateur : passer à une librairie fiable plutôt
+  qu'un graphique maison lourd), via le composant générique `web/src/components/charts/TimeSeriesChart.vue`. Page
+  « Statistiques » = une suite de blocs, le premier « Exobiologie » : préréglages 24 h / 7 j / 30 j (défaut) / 1 an /
+  Tout puis zoom libre (molette, glisser, curseur) jusqu'à l'échantillon ; cumuls prélevé et vendu, morts, barres
+  « prélevé par heure / jour / mois » selon la largeur visible (heure ≤ 3 jours, jour ≤ 4 mois), infobulle par
+  échantillon (espèce et couleur, planète, heure, montant) ; tuiles calculées sur la fenêtre visible (dont « par heure
+  active ») ; case « Afficher les Log et Sample » décochée par défaut (décision de l'utilisateur) ; tableau des
+  prélèvements de la fenêtre avec système et planète.
 
-### US-6 — Montant en jeu dans l'overlay (V3, à faire, pas urgent, noté le 20/12/2026)
+### US-6 — Montant en jeu dans l'overlay (V3, codée le 20/12/2026, pas encore vue en jeu)
 
 En tant que commandant, je veux voir dans l'overlay ce que je perdrais en mourant : prélèvements et découvertes non
 vendus (calculs du tableau de bord, depuis le journal). Petit, sans prendre de place.
 
-### US-7 — Connaître un système avant le scan FSS (V3, à faire, noté le 20/12/2026)
+- Une ligne en bas de l'overlay « Système courant », sous la liste des astres, toujours affichée : rond vert « En jeu »
+  ou rouge « Hors ligne » (processus du jeu, vérifié par Electron toutes les 5 s ; décision de l'utilisateur), puis
+  prélèvements (montant, analyses) et découvertes (montant, systèmes), chacun masqué à zéro. Mêmes calculs
+  que les blocs « à vendre » du tableau de bord (`unsoldTotal`, `exploration.unsold`), passés par le pont de l'overlay
+  (`atStake`). Pas de couleur d'alerte. Front seul, rien côté API.
+
+### US-7 — Connaître un système avant le scan FSS (V4, à faire, noté le 20/12/2026 ; repoussé de la V3 à la V4 le 20/12/2026)
 
 En tant que commandant, je veux voir les astres déjà connus d'un système et leurs espèces probables dès mon arrivée,
 avant mon scan FSS, à partir de toutes les sources externes fiables.
 
-- Sources, toutes dans la V3 (décision de l'utilisateur : rien laissé de côté) :
+- Sources, toutes dans la même version (décision de l'utilisateur : rien laissé de côté) :
   - **Spansh** (`GET https://spansh.co.uk/api/dump/{id64}`) : astres du système et leurs caractéristiques, donc la
     prédiction des espèces. Ne dit pas si un astre a été foulé.
   - **EDGalaxyData** (scans EDDN archivés, astre par astre) : foulé ou non. Service financé par Patreon sans limites
