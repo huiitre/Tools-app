@@ -5,7 +5,7 @@ import type { BodyExobiology, ExobioLine } from '@/modules/EliteDangerous/exobio
 
 const details: BodyDetails = {
   parents: [], luminosity: null, atmosphereType: null, atmosphere: null, atmosphereComposition: [], gravity: null,
-  temperatureK: null, pressure: null, volcanism: null, materials: [], orbitalPeriodS: null, wasFootfalled: false,
+  temperatureK: null, pressure: null, volcanism: null, materials: [], orbitalPeriodS: null, wasFootfalled: false, massEm: null, stellarMass: null,
 }
 
 function body(overrides: Partial<SystemBody>): SystemBody {

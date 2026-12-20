@@ -16,4 +16,5 @@ contextBridge.exposeInMainWorld('overlay', {
   emit: (name, payload) => ipcRenderer.send('overlay:emit', name, payload),
   copy: (text) => ipcRenderer.send('overlay:copy', text),
   close: () => ipcRenderer.send('overlay:close'),
+  showTools: () => ipcRenderer.send('overlay:show-tools'),
 })

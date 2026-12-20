@@ -129,7 +129,7 @@ vendus (calculs du tableau de bord, depuis le journal). Petit, sans prendre de p
   que les blocs « à vendre » du tableau de bord (`unsoldTotal`, `exploration.unsold`), passés par le pont de l'overlay
   (`atStake`). Pas de couleur d'alerte. Front seul, rien côté API.
 
-### US-7 — Connaître un système avant le scan FSS (V4, à faire, noté le 20/12/2026 ; repoussé de la V3 à la V4 le 20/12/2026)
+### US-7 — Connaître un système avant le scan FSS (V5, à faire, noté le 20/12/2026 ; repoussé de la V3 à la V4, puis à la V5 le 20/12/2026)
 
 En tant que commandant, je veux voir les astres déjà connus d'un système et leurs espèces probables dès mon arrivée,
 avant mon scan FSS, à partir de toutes les sources externes fiables.

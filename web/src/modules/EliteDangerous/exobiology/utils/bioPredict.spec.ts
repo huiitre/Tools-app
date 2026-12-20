@@ -115,10 +115,10 @@ describe('espèces décochées', () => {
   const facts = a7()
   let system = emptySystem(1, facts.systemName, facts.starPos, false)
   system = recordScan(system, { bodyId: 2, name: `${facts.systemName} A`, kind: 'star', type: 'M', distanceLs: 0, landable: false, terraformable: false, wasDiscovered: true, wasMapped: true,
-    details: { parents: [{ kind: 'barycentre', id: 1 }], luminosity: 'Va', atmosphereType: null, atmosphere: null, atmosphereComposition: [], gravity: null, temperatureK: null, pressure: null, volcanism: null, materials: [], orbitalPeriodS: null, wasFootfalled: null } })
+    details: { parents: [{ kind: 'barycentre', id: 1 }], luminosity: 'Va', atmosphereType: null, atmosphere: null, atmosphereComposition: [], gravity: null, temperatureK: null, pressure: null, volcanism: null, materials: [], orbitalPeriodS: null, wasFootfalled: null, massEm: null, stellarMass: null } })
   system = recordScan(system, { bodyId: 12, name: `${facts.systemName} A 7`, kind: 'planet', type: facts.planetClass, distanceLs: 142.8, landable: true, terraformable: false, wasDiscovered: true, wasMapped: true,
     details: { parents: [{ kind: 'star', id: 2 }], luminosity: null, atmosphereType: 'CarbonDioxide', atmosphere: facts.atmosphere, atmosphereComposition: facts.atmosphereComposition,
-      gravity: 2.08767, temperatureK: 173.353104, pressure: 6294.248535, volcanism: '', materials: facts.materials, orbitalPeriodS: facts.orbitalPeriodS, wasFootfalled: true } })
+      gravity: 2.08767, temperatureK: 173.353104, pressure: 6294.248535, volcanism: '', materials: facts.materials, orbitalPeriodS: facts.orbitalPeriodS, wasFootfalled: true, massEm: null, stellarMass: null } })
   system = recordSignals(system, { bodyId: 12, name: `${facts.systemName} A 7`, biological: 4, geological: 0, genera: [] })
   const a7Body = system.bodies.find(item => item.bodyId === 12)!
 

@@ -4,7 +4,7 @@ import type { BodyDetails, OrganicSample, ScannedBody } from '@/modules/EliteDan
 
 const details: BodyDetails = {
   parents: [], luminosity: null, atmosphereType: null, atmosphere: null, atmosphereComposition: [], gravity: null,
-  temperatureK: null, pressure: null, volcanism: null, materials: [], orbitalPeriodS: null, wasFootfalled: false,
+  temperatureK: null, pressure: null, volcanism: null, materials: [], orbitalPeriodS: null, wasFootfalled: false, massEm: null, stellarMass: null,
 }
 const scan = (bodyId: number, name: string, distanceLs: number): ScannedBody =>
   ({ bodyId, name, kind: 'planet', type: 'Icy body', distanceLs, landable: true, terraformable: false, wasDiscovered: false, wasMapped: false, details })
