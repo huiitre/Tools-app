@@ -261,7 +261,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
 - `navigation` : où est le commandant (`currentSystem`, `lastArrival`, `nearbyBody`, `dockedStation`), d'où il vient
   (`arrivals`), où il va (`jumpTarget`, `plottedRoute` lue dans `NavRoute.json`, et `nextJump` : étoile, écopable,
   sauts restants, dernier saut, longueur du saut (`jumpLy`, route tracée seulement), destination, son étoile, distance restante en suivant la route (`StarPos` de
-  `NavRoute.json`), 2 étapes suivantes ; règles dans `navigation/utils/nextJump.ts`), `jumpStartedAt` (`StartJump`
+  `NavRoute.json`), 2 étapes suivantes, et `ahead` : **toutes** les étapes restantes, cible et destination comprises (route complète gardée pour d'autres usages, la vue coupe) ; règles dans `navigation/utils/nextJump.ts`), `jumpStartedAt` (`StartJump`
   hyperespace jusqu'à l'arrivée ; annulé quand un `Status.json` postérieur n'a plus les bits FSD en charge 1<<17 ni
   saut 1<<30) et `galaxyMapOpen` (`GuiFocus` 6). Le jeu annonce souvent la
   cible suivante avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Pendant le saut, `nextJump` montre le système de `StartJump` (`jumpingTo`), pas la cible
@@ -309,7 +309,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   petits blocs toujours visibles : prélèvements à vendre et découvertes à vendre (montant, nombre) et overlay
   `elite-current-system` (prochain saut, carburant, astres), ouvert depuis la page. Prochain saut (20/12/2026, modelé sur Elite Nexus) :
   étoile dessinée à sa couleur (`StarGlyph.vue`, règles `system/utils/starLook.ts`), écopable ou non, carburant en barre (`FuelGauge.vue` : vert, orange sous 50 %, rouge sous 25 %),
-  étapes suivantes, destination et distance en petit. Dans l'overlay, affiché en permanence dès qu'un système est
+  étapes suivantes, destination et distance en petit. Barre d'écopage (20/12/2026, modelée sur Elite Intel, demande de l'utilisateur) : `RouteScoopStrip.vue`, les 10 prochaines étoiles de `nextJump.ahead` (prop `max`, 10 par défaut ; 7 au départ, passé à 10 par l’utilisateur) en points reliés par un trait, vert = écopable, cercle rouge = non, bleu = étoile à neutrons (`starWord`), nom au survol ; à droite de « Prochain saut » dans l'overlay, après le nom dans `NextJumpBand` ; la liste des 2 étapes est gardée. Dans l'overlay, affiché en permanence dès qu'un système est
   sélectionné (20/12/2026, comme Elite Nexus ; avant : seulement pendant le saut, carte galactique ou 10 s après la sélection).
   Page refaite le 20/12/2026 (vue en capture sur un vrai journal) : en-tête du système (étoile principale, chiffres
   clés, bouton Overlay compact), prochain saut en bandeau d'une ligne sous l'en-tête
