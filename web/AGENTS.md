@@ -238,7 +238,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   clic y centre la carte (zoom ×6) avec un glissement animé (`flyTo`, interrompu par la molette ou le glisser). Repères en vert
   `#6dff9e` (le beige se voyait mal sur l'orangé), le commandant en bleu, avec un repère façon carte galactique du jeu
   (pyramide renversée au-dessus d'un point lumineux, demande de l'utilisateur). Le SVG
-  (2,4 Mo) dépasse la limite du précache PWA (2 Mo) : chargé à l'ouverture de l'onglet. Repères (`utils/landmarks.ts`, choix de
+  (2,4 Mo) dépasse la limite du précache PWA (2 Mo) : exclu du précache (`globIgnores` de `vite.config.ts`, sinon le build
+  de production échoue, vu le 20/12/2026), chargé à l'ouverture de l'onglet. Repères (`utils/landmarks.ts`, choix de
   l'utilisateur, coordonnées EDSM) : Sol, Colonia, Sagittarius A* et Explorer's Anchorage (un seul repère, 3,7 al), Beagle
   Point, Cœur et Âme, Rosette, NGC 7822 ; repère bleu sur le système courant (`navigation.currentSystem`, passé par la
   page) ; cercle de la bulle (150 al, chiffre officiel d'avant la colonisation, à l'essai) affiché seulement à fort zoom (rayon
