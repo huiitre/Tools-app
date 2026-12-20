@@ -188,6 +188,8 @@ export interface ExobioLine {
 
 export interface BodyExobiology {
   lines: ExobioLine[]
+  // Par genre, l'espèce masquée par le filtre plus probable que celles affichées (grisée, hors totaux).
+  maskedFavourites: ExobioLine[]
   // Signaux biologiques de l'astre : nombre de genres présents.
   signals: number
 }

@@ -135,6 +135,7 @@ export function connectSamplingToJournal(): void {
       },
       // Les analyses non vendues sont perdues : elles sont comptées avant d'être vidées.
       Died: (event) => {
+        sampling.abandonSeries()
         if (commander) {
           history.addDeath(commander.fid, {
             diedAt: event.timestamp,

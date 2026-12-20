@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { BodySignals, CurrentSystem, OrganicSample, ScannedBody } from '@/modules/EliteDangerous/system/types/system.types'
-import { emptySystem, recordOrganic, recordScan, recordSignals } from '@/modules/EliteDangerous/system/utils/currentSystem'
+import { dropUnfinishedOrganics, emptySystem, recordOrganic, recordScan, recordSignals } from '@/modules/EliteDangerous/system/utils/currentSystem'
 import { footfallCandidates, recordFootfall, recordKnownBodies } from '@/modules/EliteDangerous/system/utils/knownBodies'
 import { fetchFootfall, fetchKnownBodies } from '@/modules/EliteDangerous/system/fetch/galaxy.fetch'
 import { useAuthStore } from '@/modules/Auth/auth.store'
@@ -34,6 +34,11 @@ export const useCurrentSystemStore = defineStore('eliteCurrentSystem', () => {
     if (system.value && isCurrent(id64)) system.value = recordOrganic(system.value, sample)
   }
 
+  // Mort : les prélèvements entamés sont perdus.
+  function dropUnfinishedSamples() {
+    if (system.value) system.value = dropUnfinishedOrganics(system.value)
+  }
+
   function setBodyCount(id64: number, count: number) {
     if (system.value && isCurrent(id64)) system.value = { ...system.value, bodyCount: count }
   }
@@ -62,5 +67,5 @@ export const useCurrentSystemStore = defineStore('eliteCurrentSystem', () => {
     system.value = null
   }
 
-  return { system, enterSystem, loadKnownBodies, addScan, addSignals, addOrganic, setBodyCount, markAllBodiesFound, reset }
+  return { system, enterSystem, loadKnownBodies, addScan, addSignals, addOrganic, dropUnfinishedSamples, setBodyCount, markAllBodiesFound, reset }
 })

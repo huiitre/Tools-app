@@ -11,6 +11,12 @@ export function surfaceDistanceM(a: SamplePoint, b: SamplePoint, radiusM: number
 }
 
 // Un Log ouvre une série, Sample la poursuit, l'analyse la termine (null).
+// Boussole affichée seulement près de l'astre de la série : la série reste, le jeu la garde jusqu'au Log suivant.
+export function compassSeries(series: SamplingSeries | null, nearbyBodyId: number | null, systemAddress: number | null): SamplingSeries | null {
+  if (!series || series.bodyId !== nearbyBodyId || series.systemAddress !== systemAddress) return null
+  return series
+}
+
 export function recordSample(series: SamplingSeries | null, scan: OrganicSampleScan, position: SurfacePosition | null): SamplingSeries | null {
   if (scan.scanType === 'Analyse') return null
   const same = series !== null && series.speciesSymbol === scan.speciesSymbol && series.bodyId === scan.bodyId && series.systemAddress === scan.systemAddress

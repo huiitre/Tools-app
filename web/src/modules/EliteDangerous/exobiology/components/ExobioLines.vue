@@ -22,7 +22,24 @@ const STATES: Record<ExobioState, { icon: string; label: string }> = {
   analysed: { icon: 'mdi-check-decagram', label: 'Analysée' },
 }
 
-const lines = computed(() => props.compact ? compactLines(props.exobiology) : props.exobiology.lines)
+interface ShownLine {
+  line: ExobioLine
+  // Espèce masquée par le filtre, plus probable que celles affichées de son genre.
+  favourite: boolean
+}
+
+const lines = computed(() => withFavourites(props.compact ? compactLines(props.exobiology) : props.exobiology.lines, props.exobiology))
+
+// Chaque favorite masquée sous la dernière ligne affichée de son genre ; en fin de liste si le genre n'en a aucune.
+function withFavourites(shown: ExobioLine[], exobiology: BodyExobiology): ShownLine[] {
+  const result: ShownLine[] = shown.map(line => ({ line, favourite: false }))
+  for (const favourite of exobiology.maskedFavourites) {
+    const lastOfGenus = result.map(item => item.line.genus).lastIndexOf(favourite.genus)
+    if (lastOfGenus >= 0) result.splice(lastOfGenus + 1, 0, { line: favourite, favourite: true })
+    else if (!exobiology.lines.some(line => line.genus === favourite.genus)) result.push({ line: favourite, favourite: true })
+  }
+  return result
+}
 
 function compactLines(exobiology: BodyExobiology): ExobioLine[] {
   const seen: string[] = []
@@ -46,14 +63,15 @@ function percent(line: ExobioLine): string {
   <div class="exobio" :class="{ compact }">
     <ul>
       <li
-        v-for="line in lines"
+        v-for="{ line, favourite } in lines"
         :key="line.species"
-        :class="[line.state, { low: line.payout < LOW_VALUE && line.samples === 0, masked: hiddenSpecies.includes(line.species) }]"
+        :class="[line.state, { low: line.payout < LOW_VALUE && line.samples === 0, masked: favourite || hiddenSpecies.includes(line.species) }]"
+        :title="favourite ? 'Masquée par le filtre Plantes, mais plus probable que l\'espèce affichée' : undefined"
       >
         <i :class="['mdi', STATES[line.state].icon, 'state']" :title="STATES[line.state].label" />
         <span class="species">
           <span class="name">{{ line.species }}<small v-if="line.colour && !compact"> · {{ line.colour }}</small></span>
-          <i v-if="hiddenSpecies.includes(line.species)" class="mdi mdi-eye-off-outline hidden-mark" title="Masquée par le filtre Plantes" />
+          <i v-if="favourite || hiddenSpecies.includes(line.species)" class="mdi mdi-eye-off-outline hidden-mark" title="Masquée par le filtre Plantes" />
           <span v-if="line.bonus" class="bonus" title="Premier enregistrement probable : bonus ×5 compris dans la valeur">×5</span>
         </span>
         <span class="likelihood">{{ percent(line) }}</span>
