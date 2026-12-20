@@ -7,6 +7,7 @@ import { starLabel } from '../bodyLabels'
 import { starWord } from '../utils/starLook'
 import StarGlyph from './StarGlyph.vue'
 import FuelGauge from './FuelGauge.vue'
+import RouteScoopStrip from './RouteScoopStrip.vue'
 
 // Prochain saut, comme l'overlay d'Elite Nexus : étoile, écopable, carburant, étapes suivantes, destination.
 const props = defineProps<{
@@ -34,7 +35,10 @@ function formatLy(ly: number): string {
     <div class="header">
       <StarGlyph :star-class="nextJump.starClass" :size="44" />
       <div class="title">
-        <span class="caption">{{ jumping ? 'Saut en cours vers' : 'Prochain saut' }}</span>
+        <span class="caption-row">
+          <span class="caption">{{ jumping ? 'Saut en cours vers' : 'Prochain saut' }}</span>
+          <RouteScoopStrip :steps="nextJump.ahead" />
+        </span>
         <strong class="name">{{ nextJump.name }}</strong>
         <span class="caption">
           {{ starLabel(nextJump.starClass) }}<template v-if="nextJump.jumpLy !== null"> · <strong class="jump-ly">{{ formatJumpLy(nextJump.jumpLy) }}</strong></template>
@@ -91,6 +95,12 @@ function formatLy(ly: number): string {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+}
+
+.caption-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .jump-ly { color: #e6e6e6; font-weight: 600; }

@@ -31,4 +31,6 @@ export interface NextJump {
   remainingLy: number | null
   // Deux étapes après ce saut, destination exclue.
   upcoming: RouteStep[]
+  // Toutes les étapes restantes, cible et destination comprises ; vide hors de la route.
+  ahead: RouteStep[]
 }

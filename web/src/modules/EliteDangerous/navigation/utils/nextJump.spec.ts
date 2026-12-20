@@ -31,6 +31,11 @@ describe('prochain saut', () => {
     expect(next.upcoming.map(step => step.name)).toEqual(['C'])
   })
 
+  it('garde toute la suite de la route, cible et destination comprises', () => {
+    const next = describeNextJump({ id64: 2, name: 'B', starClass: 'M', remainingJumps: null }, route)
+    expect(next.ahead.map(step => step.name)).toEqual(['B', 'C', 'Arrivée'])
+  })
+
   it('signale le dernier saut', () => {
     const next = describeNextJump({ id64: 4, name: 'Arrivée', starClass: 'G', remainingJumps: 1 }, route)
     expect(next.isLastJump).toBe(true)
@@ -38,6 +43,6 @@ describe('prochain saut', () => {
 
   it("se contente du journal pour une cible hors de la route tracée", () => {
     const next = describeNextJump({ id64: 9, name: 'Ailleurs', starClass: 'N', remainingJumps: 2 }, route)
-    expect(next).toMatchObject({ scoopable: false, remainingJumps: 2, isLastJump: false, destination: null, jumpLy: null, remainingLy: null, upcoming: [] })
+    expect(next).toMatchObject({ scoopable: false, remainingJumps: 2, isLastJump: false, destination: null, jumpLy: null, remainingLy: null, upcoming: [], ahead: [] })
   })
 })

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { NextJump } from '@/modules/EliteDangerous/navigation/types/plottedRoute.types'
 import { starWord } from '../utils/starLook'
 import StarGlyph from './StarGlyph.vue'
+import RouteScoopStrip from './RouteScoopStrip.vue'
 
 // Prochain saut sur une ligne, pour la page : étoile, écopable, sauts restants, destination.
 const props = defineProps<{
@@ -18,6 +19,7 @@ const word = computed(() => starWord(props.nextJump.starClass, props.nextJump.sc
     <StarGlyph :star-class="nextJump.starClass" :size="28" />
     <span class="caption">{{ jumping ? 'Saut en cours vers' : 'Prochain saut' }}</span>
     <strong class="name">{{ nextJump.name }}</strong>
+    <RouteScoopStrip :steps="nextJump.ahead" />
     <span v-if="nextJump.jumpLy !== null" class="muted">{{ nextJump.jumpLy.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) }} al</span>
     <span class="word" :class="word.risk">
       <i class="mdi" :class="word.risk === 'ok' ? 'mdi-check-circle' : 'mdi-alert'" aria-hidden="true" />

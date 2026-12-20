@@ -28,6 +28,7 @@ export function describeNextJump(target: JumpTarget, route: PlottedRoute | null)
     jumpLy: onRoute ? routeLength(steps.slice(index - 1, index + 1)) : null,
     remainingLy: onRoute ? routeLength(steps.slice(index - 1)) : null,
     upcoming: onRoute ? steps.slice(index + 1, steps.length - 1).slice(0, 2) : [],
+    ahead: onRoute ? steps.slice(index) : [],
   }
 }
 
