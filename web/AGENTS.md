@@ -166,10 +166,11 @@ hôte orphelin, vu le 12/12/2026). Piège de test : fenêtre principale cachée 
 **Journal d'Elite Dangerous (13/12/2026)** : socle commun à toutes les pages Elite. Chaîne : fichier → Electron →
 distributeur → adaptateur du domaine → store métier → pages et overlays. **Seul l'adaptateur connaît le journal.**
 - `electron/eliteJournal/` : `journalFolder.cjs` (détection : bibliothèques Steam/Proton sous Linux, `Saved Games` sous
-  Windows), `JournalReader.cjs` (relit la dernière session puis relève les nouvelles lignes chaque seconde ; depuis le 20/12/2026,
-  toute session, au démarrage comme à la relance du jeu, est précédée d'un lot relu (`sessionStart: true`, `live: false`)
-  des sessions d'avant depuis le dernier `FSDJump` / `CarrierJump`, 20 fichiers au plus : relancer le jeu sans changer
-  de système ne perd plus ses scans ; préféré à IndexedDB, qui raterait ce qui s'est passé Tools fermé),
+  Windows), `JournalReader.cjs` (depuis le 20/12/2026, décision de l'utilisateur : relit **tout l'historique**, du premier
+  fichier au fichier en cours, en un seul lot `sessionStart: true`, `live: false`, puis relève les nouvelles lignes chaque
+  seconde ; un nouveau fichier, relance du jeu comprise, est la suite du même flux, sans remise à zéro. Mesuré sur le
+  journal réel : 104 fichiers, 84 500 événements, ~0,6 s du fichier aux stores, 42 Mo gardés par le distributeur.
+  Remplace la relecture « depuis le dernier saut, 20 fichiers au plus »),
   `GameStateFileReader.cjs` (19/12/2026 : fichiers d'état réécrits en entier par le jeu, `Status.json`, `NavRoute.json`,
   `Cargo.json`…, transmis à chaque modification, IPC `elite-journal:state-file`), `JournalService.cjs` (dossier, état),
   `JournalPrefs.cjs` (`userData/elite-journal-prefs.json`). Electron transmet **tous** les événements et fichiers sans
@@ -184,11 +185,25 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   - `system/` porte aussi la page « Système courant », ses composants et son overlay. L'overlay affichera plus tard
     d'autres choses que le système (objectif : dépasser Elite Nexus et Elite Intel) : il quittera alors `system/`.
   - `itinerary/` : itinéraires planifiés ; `components/` : navigation du module.
+- Prélèvements non vendus (20/12/2026, règle d'Elite Nexus) : `exobiology/store/unsold.store.ts`, règles
+  `utils/unsoldSamples.ts` (testées). + chaque `ScanOrganic` Analyse (valeur, ×5 attendu comme la prédiction), − chaque
+  `SellOrganicData` (par symbole d'espèce puis nom, ×5 apparié), vidée au `Died`. Vérifié identique à Nexus sur tout
+  l'historique réel (19 analyses, 1 375 596 400 cr). Rappel `UnsoldReminder.vue` dans l'overlay à quai d'une station
+  qui a le service `vistagenomics` (`DockedStation.services`, lu dans `StationServices`). Une vente sans détail
+  d'espèces ne retire rien (absente de l'historique ; pas de bouton « vider la liste »).
+- `exploration` (20/12/2026, règle et formules d'Elite Nexus) : données de découverte non vendues sur tout l'historique.
+  `utils/cartographicValue.ts` (valeur d'un astre : k de la classe, masse, cartographie, efficacité, Odyssey, première
+  découverte), `utils/explorationLedger.ts` (systèmes scannés : `Scan`, `FSSDiscoveryScan`, `FSSAllBodiesFound`,
+  `SAAScanComplete` ; vendus par `MultiSellExplorationData` / `SellExplorationData`, perdus au `Died` ; un système laissé
+  de côté par une vente n'est plus compté), testés. Store `exploration.store.ts` hors réactivité (milliers de systèmes,
+  compteur `version`). Vérifié identique à Nexus sur l'historique réel (58 systèmes, 41 587 905 cr). Estimation : le
+  montant réel n'est connu qu'à la vente.
 - Distributeur (`journal/journal.dispatcher.ts`) : `subscribeJournal({ onReset, handlers, stateFiles })`
   abonne un adaptateur aux types d'événements et aux fichiers d'état voulus ; branché tardivement, il reçoit la session
   en cours et la dernière version de chaque fichier. `live` vaut `false` pour un événement relu : ne déclencher aucune
-  action (copie, annonce) dans ce cas. `onReset` : nouvelle session (lancement du jeu) ou autre dossier ; au lancement du
-  jeu, les fichiers d'état sont relivrés après la remise à zéro (le jeu ne les réécrit pas forcément).
+  action (copie, annonce) dans ce cas. `onReset` : lot de l'historique (démarrage de la lecture, autre dossier) ; les fichiers d'état sont relivrés
+  après la remise à zéro. Tous les adaptateurs s'abonnent au lancement de Tools (`useEliteBackgroundSession`, appelé par
+  `App.vue`), avant la lecture, quelle que soit la page ; le distributeur garde tout l'historique pour un abonné tardif.
 - `navigation` : où est le commandant (`currentSystem`, `lastArrival`, `nearbyBody`, `dockedStation`), d'où il vient
   (`arrivals`), où il va (`jumpTarget`, `plottedRoute` lue dans `NavRoute.json`, et `nextJump` : étoile, écopable,
   sauts restants, dernier saut, longueur du saut (`jumpLy`, route tracée seulement), destination, son étoile, distance restante en suivant la route (`StarPos` de
@@ -212,13 +227,22 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   `utils/bodyExobiology.ts` (astre du store → lignes : échantillonnées / analysées, genre confirmé au DSS, probables).
   Vérifié identique à l'original sur 4 106 lignes (426 astres avant DSS, 232 après) tirées des journaux réels.
   Région galactique non fournie (pas de carte des régions) : règles régionales en probabilité neutre.
+  Boussole de prélèvement (20/12/2026, V2, modelée sur Elite Nexus) : `exobiology/journal/sampling.journal.ts`
+  (ScanOrganic + position de `Status.json` : `Latitude`, `Longitude`, `Heading`, `BodyName`, `PlanetRadius`),
+  `store/sampling.store.ts` (série en cours, position), règles `utils/sampling.ts` (haversine, points tournés selon le
+  cap, testées). Un Log ouvre la série, l'analyse la ferme ; un prélèvement relu (`live` faux) compte sans position.
+  `components/SamplingCompass.vue` (page et overlay) : commandant au centre, devant en haut, nord qui fait le tour du cadran (rotation par le plus court chemin, `nearestTurn`), cercles de
+  colonie rouges dedans / verts dehors, « encore N m » ou « Assez loin ». Mesuré le 20/12/2026 : le jeu ne réécrit la
+  position que toutes les 1 à 3 s à pied (rien à l'arrêt) ; `GameStateFileReader` relit donc les fichiers d'état toutes
+  les 100 ms pour ne rien ajouter, et les points glissent en 1 s d'une position à l'autre (pas d'estimation).
   `components/ExobioLines.vue` : toutes les espèces visibles sans survol (état, %, valeur ×5 comprise, couleur),
   grisées sous 5 M ; liste en colonnes lues de haut en bas. En `compact` (overlay) : une ligne par genre
   (son espèce la plus rentable), autant que de signaux. Montant moyen estimé (valeur × probabilité) retiré partout le
   20/12/2026 (jugé inutile par l'utilisateur) ; le ×5 reste en pastille sur la ligne de l'astre. Overlay refait le 20/12/2026
   (largeur fixe 470 px, une ligne par astre sans retour, plus de défilement interne : l'utilisateur veut tout voir). Dépôt passé en GPL-3.0-or-later (`LICENSE` à la racine, `license` de `package.json`),
   condition de la reprise de ce code.
-- Page « Système courant » (`system/`, route `elite_dangerous_current_system`) et overlay
+- Page « Tableau de bord » (ex-« Système courant », renommée le 20/12/2026 ; `system/`, route `elite_dangerous_current_system`). En tête, deux
+  petits blocs toujours visibles : prélèvements à vendre et découvertes à vendre (montant, nombre) et overlay
   `elite-current-system` (prochain saut, carburant, astres), ouvert depuis la page. Prochain saut (20/12/2026, modelé sur Elite Nexus) :
   étoile dessinée à sa couleur (`StarGlyph.vue`, règles `system/utils/starLook.ts`), écopable ou non, carburant en barre (`FuelGauge.vue` : vert, orange sous 50 %, rouge sous 25 %),
   étapes suivantes, destination et distance en petit. Dans l'overlay, affiché en permanence dès qu'un système est
@@ -238,7 +262,11 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   L'overlay garde la liste compacte `SystemBodiesView`. Aperçu sans Electron : une page HTML temporaire qui rejoue un
   journal dans les stores, capturée par `google-chrome --headless --screenshot`, supprimée ensuite. Les composants d'affichage
   (`NextJumpView`, `SystemBodiesView`) ne lisent que leurs props : la page et l'overlay les partagent. Libellés
-  français des classes de planètes et d'étoiles : `system/bodyLabels.ts`.
+  français des classes de planètes et d'étoiles : `system/bodyLabels.ts`. Première découverte (20/12/2026, règle d'Elite Nexus) :
+  étoile jaune devant le nom du système (page et overlay) dès qu'un astre scanné a `WasDiscovered: false`
+  (`isFirstDiscovery`, `system/utils/currentSystem.ts`) ; même règle pour l'étoile de chaque astre. Bonhomme bleu (`mdi-account`) sur l'astre
+  dont le commandant est proche (`navigation.nearbyBody`, de `ApproachBody` à `LeaveBody`), page et overlay. Étoile unique
+  nommée comme le système (« Eafots CW-E d11-8 », sans lettre) : groupe « Étoile principale » (`starKey`, `bodyGroups.ts`).
 - Démarré par `useEliteBackgroundSession` (`App.vue`) pour un compte qui a le module. Dossier réglable dans
   l'onglet « Paramètres » du module (`EliteDangerous/settings/`, route `elite_dangerous_settings`), plus dans la page
   Paramètres générale (20/12/2026).
@@ -428,7 +456,7 @@ le monde**.
 - Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
   `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
   Un seul composant pour que son design change en un seul endroit. Utilisé par la Bourse (onglets locaux) et Elite
-  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`).
+  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Itinéraires planifiés, Paramètres).
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
   la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
   à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.

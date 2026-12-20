@@ -2,7 +2,9 @@
 import type { NextJump } from '@/modules/EliteDangerous/navigation/types/plottedRoute.types'
 import type { FuelLevel } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { CurrentSystem } from '@/modules/EliteDangerous/system/types/system.types'
-import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
+import type { BodyExobiology, SamplingSeries, SurfacePosition, UnsoldReminder as UnsoldReminderData } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
+import UnsoldReminder from '@/modules/EliteDangerous/exobiology/components/UnsoldReminder.vue'
+import SamplingCompass from '@/modules/EliteDangerous/exobiology/components/SamplingCompass.vue'
 import NextJumpView from '../components/NextJumpView.vue'
 import SystemBodiesView from '../components/SystemBodiesView.vue'
 
@@ -19,17 +21,31 @@ defineProps<{
   // Astres retenus par le filtre de la page.
   shownBodyIds: number[]
   jumping: boolean
+  // Prélèvement en cours : boussole en tête, du premier prélèvement à l'analyse.
+  sampling: SamplingSeries | null
+  position: SurfacePosition | null
+  nearbyBodyId: number | null
+  // À quai d'une station Vista Genomics avec des analyses à vendre ; null sinon.
+  unsold: UnsoldReminderData | null
 }>()
 </script>
 
 <template>
   <div class="current-system-overlay" :style="{ maxHeight }">
+    <template v-if="unsold">
+      <UnsoldReminder :reminder="unsold" />
+      <hr>
+    </template>
+    <template v-if="sampling">
+      <SamplingCompass :series="sampling" :position="position" />
+      <hr>
+    </template>
     <template v-if="nextJump">
       <NextJumpView :next-jump="nextJump" :fuel="fuel" :jumping="jumping" />
       <hr>
     </template>
     <div class="bodies">
-      <SystemBodiesView :system="system" :exobiology="exobiology" :shown-body-ids="shownBodyIds" />
+      <SystemBodiesView :system="system" :exobiology="exobiology" :shown-body-ids="shownBodyIds" :nearby-body-id="nearbyBodyId" />
     </div>
   </div>
 </template>

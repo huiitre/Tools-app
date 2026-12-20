@@ -6,7 +6,7 @@ export interface JournalEvent {
 }
 
 export interface JournalBatch {
-  // Ces événements ouvrent une session (lancement du jeu) : ce qui précède est périmé.
+  // Lot de tout l'historique, relu au démarrage de la lecture : ce qui précède est périmé.
   sessionStart: boolean
   // false : relecture au démarrage de Tools ; true : le jeu vient de l'écrire.
   live: boolean

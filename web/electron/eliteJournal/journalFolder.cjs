@@ -14,11 +14,6 @@ function listJournalFiles(folder) {
   }
 }
 
-// Une session = un lancement du jeu ; un long journal est découpé en plusieurs fichiers de même date.
-function sessionOf(fileName) {
-  return JOURNAL_FILE.exec(fileName)[1]
-}
-
 function isFolder(folder) {
   try {
     return fs.statSync(folder).isDirectory()
@@ -64,4 +59,4 @@ function detectJournalFolder(platform, home) {
   return best
 }
 
-module.exports = { detectJournalFolder, isFolder, listJournalFiles, sessionOf }
+module.exports = { detectJournalFolder, isFolder, listJournalFiles }

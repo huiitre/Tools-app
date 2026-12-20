@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
 import { computed } from 'vue'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
@@ -6,6 +7,12 @@ import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/cur
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 import FuelGauge from './components/FuelGauge.vue'
 import NextJumpBand from './components/NextJumpBand.vue'
+import SamplingCompass from '@/modules/EliteDangerous/exobiology/components/SamplingCompass.vue'
+import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
+import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
+import { unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
+import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { useExplorationStore } from '@/modules/EliteDangerous/exploration/store/exploration.store'
 import StarGlyph from './components/StarGlyph.vue'
 import SystemBodiesTable from './components/SystemBodiesTable.vue'
 import { starLabel } from './bodyLabels'
@@ -16,6 +23,14 @@ import { currentSystemOverlayShown, startCurrentSystemOverlay, toggleCurrentSyst
 const navigation = useNavigationStore()
 const ship = useShipStore()
 const current = useCurrentSystemStore()
+const sampling = useSamplingStore()
+const unsold = useUnsoldSamplesStore()
+const exploration = useExplorationStore()
+// Ce qui attend d'être vendu en station, sur tout l'historique.
+const toSell = computed(() => [
+  { label: 'Prélèvements à vendre', icon: 'mdi-dna', count: `${unsold.samples.length} analyse${unsold.samples.length > 1 ? 's' : ''}`, total: unsoldTotal(unsold.samples) },
+  { label: 'Découvertes à vendre', icon: 'mdi-telescope', count: `${exploration.unsold.systems} système${exploration.unsold.systems > 1 ? 's' : ''}`, total: exploration.unsold.total },
+])
 const overlaySupported = isOverlaySupported()
 startCurrentSystemOverlay()
 
@@ -42,11 +57,21 @@ const stats = computed(() => [
 
 <template>
   <div class="current-system-page">
+    <div class="to-sell">
+      <section v-for="item in toSell" :key="item.label" class="card">
+        <span class="stat-label"><i :class="['mdi', item.icon]" aria-hidden="true" /> {{ item.label }}</span>
+        <span class="value"><strong class="amount">{{ formatCredits(item.total) }}</strong><span class="count">{{ item.count }}</span></span>
+      </section>
+    </div>
+
     <section class="hero card">
       <StarGlyph v-if="mainStar?.type" :star-class="mainStar.type" :size="56" />
       <span v-else class="no-star"><i class="mdi mdi-help" aria-hidden="true" /></span>
       <div class="identity">
-        <h2>{{ system?.name ?? 'Système inconnu' }}</h2>
+        <h2>
+          <i v-if="isFirstDiscovery(system)" class="mdi mdi-star-four-points first-system" title="Première découverte : un astre n'avait jamais été découvert" />
+          {{ system?.name ?? 'Système inconnu' }}
+        </h2>
         <small>
           <template v-if="mainStar?.type">{{ starLabel(mainStar.type) }} · </template>{{ scanState }}
         </small>
@@ -74,13 +99,17 @@ const stats = computed(() => [
       </button>
     </section>
 
+    <section v-if="sampling.series" class="card">
+      <SamplingCompass :series="sampling.series" :position="sampling.position" />
+    </section>
+
     <section v-if="navigation.nextJump" class="card band">
       <NextJumpBand :next-jump="navigation.nextJump" :jumping="navigation.jumpStartedAt !== null" />
     </section>
 
     <section class="card">
       <h4>Astres du système</h4>
-      <SystemBodiesTable v-if="bodies.length" :bodies="bodies" :exobiology="exobiology" />
+      <SystemBodiesTable v-if="bodies.length" :bodies="bodies" :exobiology="exobiology" :nearby-body-id="navigation.nearbyBody?.bodyId ?? null" />
       <div v-else class="empty">
         <i class="mdi mdi-radar" aria-hidden="true" />
         <strong>Aucun astre connu</strong>
@@ -108,6 +137,29 @@ const stats = computed(() => [
   border-radius: var(--pico-border-radius);
 
   h4 { margin: 0 0 0.75rem; font-size: 0.95rem; }
+}
+
+.to-sell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 13rem;
+    padding: 0.6rem 1.1rem;
+  }
+
+  .value {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .amount { color: #f5c542; font-size: 1.15rem; }
+  .count { color: var(--pico-muted-color); font-size: 0.8rem; }
 }
 
 .hero {
@@ -138,6 +190,8 @@ const stats = computed(() => [
     margin: 0;
     font-size: 1.3rem;
   }
+
+  .first-system { color: #f5c542; }
 
   small {
     color: var(--pico-muted-color);

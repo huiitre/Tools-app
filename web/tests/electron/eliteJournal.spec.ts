@@ -39,22 +39,13 @@ afterEach(() => {
 })
 
 describe('JournalReader', () => {
-  it('relit toute la dernière session, précédée des sessions d’avant depuis le dernier saut', async () => {
-    write(OLD, jump('Avant') + jump('Ancien') + '{ "timestamp":"t", "event":"Scan", "StarSystem":"Ancien" }\r\n')
+  it('relit tout l’historique, du plus ancien fichier au fichier en cours, en un seul lot', async () => {
+    write(OLD, jump('Avant') + jump('Ancien'))
     write(CURRENT, '{ "timestamp":"t", "event":"Location", "StarSystem":"Ancien" }\r\n')
     write(CURRENT_PART_2, jump('B'))
     await reader.poll()
-    expect(batches.map(systems)).toEqual([['Ancien', 'Ancien'], ['Ancien'], ['B']])
-    expect(batches.map(b => b.sessionStart)).toEqual([true, false, false])
-    expect(batches.every(b => b.live === false)).toBe(true)
-  })
-
-  it('remonte plusieurs sessions sans saut jusqu’au dernier saut', async () => {
-    write(OLD, jump('Ancien'))
-    write('Journal.2026-12-13T100000.01.log', '{ "timestamp":"t", "event":"Location", "StarSystem":"Ancien" }\r\n')
-    write(CURRENT, '{ "timestamp":"t", "event":"Location", "StarSystem":"Ancien" }\r\n')
-    await reader.poll()
-    expect(batches.map(systems)).toEqual([['Ancien', 'Ancien'], ['Ancien']])
+    expect(batches.map(systems)).toEqual([['Avant', 'Ancien', 'Ancien', 'B']])
+    expect(batches[0]).toMatchObject({ sessionStart: true, live: false })
   })
 
   it('transmet en direct les lignes ajoutées ensuite, une seule fois', async () => {
@@ -77,16 +68,14 @@ describe('JournalReader', () => {
     expect(batches.map(systems)).toEqual([[], ['Éridan']])
   })
 
-  it('ouvre une nouvelle session quand le jeu est relancé, sans perdre la fin de la précédente', async () => {
+  it('poursuit le même flux quand le jeu est relancé, sans perdre la fin de la session précédente', async () => {
     write(CURRENT, jump('A'))
     await reader.poll()
     write(CURRENT, jump('B'))
     write(NEXT, jump('C'))
     await reader.poll()
-    // Reprise depuis le dernier saut (relecture), puis la nouvelle session en direct.
-    expect(batches.slice(1).map(systems)).toEqual([['B'], ['B'], ['C']])
-    expect(batches[2]).toMatchObject({ sessionStart: true, live: false })
-    expect(batches[3]).toMatchObject({ sessionStart: false, live: true })
+    expect(batches.slice(1).map(systems)).toEqual([['B'], ['C']])
+    expect(batches.slice(1).every(b => b.sessionStart === false && b.live === true)).toBe(true)
   })
 
   it('ignore une ligne illisible et garde tous les champs des autres', async () => {

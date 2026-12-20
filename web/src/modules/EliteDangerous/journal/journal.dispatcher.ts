@@ -46,7 +46,7 @@ export function dispatchJournalBatch(batch: JournalBatch): void {
   }
 }
 
-// Jeu relancé : le journal repart de zéro, les fichiers d'état restent ceux du jeu et ne sont réécrits qu'au prochain changement.
+// Historique relu (démarrage de la lecture, autre dossier) : il remplace tout ; les fichiers d'état restent ceux du jeu.
 function startSession(): void {
   sessionEvents = []
   for (const subscriber of subscribers) {

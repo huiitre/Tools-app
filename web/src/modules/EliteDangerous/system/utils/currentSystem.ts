@@ -4,6 +4,11 @@ export function emptySystem(id64: number, name: string, starPos: number[] | null
   return { id64, name, starPos, populated, bodyCount: null, allBodiesFound: false, bodies: [] }
 }
 
+// Première découverte : un astre scanné que personne n'avait découvert (règle d'Elite Nexus).
+export function isFirstDiscovery(system: CurrentSystem | null): boolean {
+  return system?.bodies.some(body => body.wasDiscovered === false) ?? false
+}
+
 export function shortBodyName(systemName: string, bodyName: string): string {
   return bodyName.startsWith(`${systemName} `) ? bodyName.slice(systemName.length + 1) : bodyName
 }

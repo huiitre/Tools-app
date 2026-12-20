@@ -22,6 +22,7 @@ interface StationEvent extends JournalEvent {
   StationName_Localised?: string
   StationType: string
   MarketID: number
+  StationServices?: string[]
 }
 
 interface TargetEvent extends JournalEvent {
@@ -81,6 +82,7 @@ function toStation(event: StationEvent): DockedStation {
     marketId: event.MarketID,
     name: event.StationName_Localised ?? event.StationName,
     type: event.StationType,
+    services: event.StationServices ?? [],
   }
 }
 

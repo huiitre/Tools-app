@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptySystem, recordOrganic, recordScan, recordSignals, shortBodyName } from './currentSystem'
+import { emptySystem, isFirstDiscovery, recordOrganic, recordScan, recordSignals, shortBodyName } from './currentSystem'
 import type { BodyDetails, OrganicSample, ScannedBody } from '@/modules/EliteDangerous/system/types/system.types'
 
 const details: BodyDetails = {
@@ -16,6 +16,12 @@ describe('système courant', () => {
   it('raccourcit le nom des astres', () => {
     expect(shortBodyName('Eafots QV-Y b55-3', 'Eafots QV-Y b55-3 B 3 a')).toBe('B 3 a')
     expect(shortBodyName('Sol', 'Earth')).toBe('Earth')
+  })
+
+  it('est une première découverte dès qu\'un astre scanné n\'avait jamais été découvert', () => {
+    const system = recordScan(emptySystem(1, 'S'), { ...scan(1, 'S 1', 10), wasDiscovered: true })
+    expect(isFirstDiscovery(system)).toBe(false)
+    expect(isFirstDiscovery(recordScan(system, scan(2, 'S 2', 20)))).toBe(true)
   })
 
   it('range les astres par distance, les non scannés à la fin', () => {

@@ -23,6 +23,14 @@ describe('astres groupés par étoile', () => {
     expect(groups[0].bodies.map(b => b.depth)).toEqual([0, 1])
   })
 
+  it("range sous l'étoile principale une étoile unique qui porte le nom du système", () => {
+    const groups = groupBodies([body('Eafots CW-E d11-8', 'star'), body('1'), body('5 a')])
+    expect(groups).toHaveLength(1)
+    expect(groups[0].key).toBe('')
+    expect(groups[0].star?.shortName).toBe('Eafots CW-E d11-8')
+    expect(groups[0].bodies.map(item => item.body.shortName)).toEqual(['1', '5 a'])
+  })
+
   it('place chaque lune sous sa planète, quelle que soit la distance', () => {
     const groups = groupBodies([body('AB 1 f'), body('AB 10'), body('AB 1'), body('AB 2'), body('AB 1 a')])
     expect(groups[0].bodies.map(b => b.body.shortName)).toEqual(['AB 1', 'AB 1 a', 'AB 1 f', 'AB 2', 'AB 10'])

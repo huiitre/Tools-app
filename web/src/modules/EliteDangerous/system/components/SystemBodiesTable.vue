@@ -16,6 +16,8 @@ const props = defineProps<{
   bodies: SystemBody[]
   // Par identifiant d'astre ; absent = pas de biologie.
   exobiology: Record<number, BodyExobiology>
+  // Astre dont le commandant est proche (croisière orbitale, surface) ; null sinon.
+  nearbyBodyId: number | null
 }>()
 
 const filter = useBodyFilterStore()
@@ -85,6 +87,7 @@ function applySpecies(excluded: string[]) {
           <i v-if="depth > 0" class="mdi mdi-subdirectory-arrow-right moon" aria-hidden="true" />
           <PlanetGlyph :planet-class="body.type" :size="depth > 0 ? 12 : 16" />
           {{ body.shortName }}
+          <i v-if="body.bodyId === nearbyBodyId" class="mdi mdi-account here" title="Tu es ici" aria-label="Tu es ici" />
         </span>
         <span class="type">{{ body.kind ? bodyTypeLabel(body) : 'Non scanné' }}</span>
         <span class="signals">
@@ -221,6 +224,8 @@ function applySpecies(excluded: string[]) {
   background: rgba(62, 207, 142, 0.04);
   border-radius: 0 var(--pico-border-radius) var(--pico-border-radius) 0;
 }
+
+.here { color: #5fd4ff; }
 
 .name {
   display: flex;

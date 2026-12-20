@@ -25,13 +25,13 @@ export function groupBodies(bodies: SystemBody[]): BodyGroup[] {
     return group
   }
 
-  // Étoile unique : le jeu lui donne le nom du système, son nom court est vide.
-  const mainStarKey = bodies.find(body => body.kind === 'star')?.shortName ?? ''
+  const mainStar = bodies.find(body => body.kind === 'star')
+  const mainStarKey = mainStar ? starKey(mainStar) : ''
   for (const body of bodies) {
     const tokens = body.shortName.split(' ').filter(token => token !== '')
     const hasStarLetters = tokens.length > 0 && /^[A-Z]+$/.test(tokens[0])
-    if (body.kind === 'star' && (tokens.length <= 1)) {
-      groupOf(body.shortName).star = body
+    if (body.kind === 'star' && (tokens.length <= 1 || !hasStarLetters)) {
+      groupOf(starKey(body)).star = body
       continue
     }
     const key = hasStarLetters ? tokens[0] : mainStarKey
@@ -41,6 +41,11 @@ export function groupBodies(bodies: SystemBody[]): BodyGroup[] {
   // Chaque planète suivie de ses lunes : « 1 », « 1 a », « 1 b », « 2 »…
   for (const group of groups.values()) group.bodies.sort((a, b) => compareNames(a.body.shortName, b.body.shortName))
   return [...groups.values()]
+}
+
+// Étoile unique : le jeu lui donne le nom du système (« Eafots CW-E d11-8 »), pas de lettre.
+function starKey(star: SystemBody): string {
+  return /^[A-Z]+$/.test(star.shortName) ? star.shortName : ''
 }
 
 function compareNames(a: string, b: string): number {

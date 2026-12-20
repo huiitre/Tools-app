@@ -8,10 +8,11 @@ export const routes = [
     path: '/elite_dangerous',
     component: () => import('@/modules/EliteDangerous/EliteDangerous.vue'),
     meta: { requireAuth: true, requireModule: 'elite_dangerous' },
-    redirect: { name: 'elite_dangerous_itinerary' },
+    redirect: { name: 'elite_dangerous_current_system' },
     children: [
-      ...itineraryRoutes,
+      // Ordre des onglets (décision de l'utilisateur) : Système courant en premier.
       ...systemRoutes,
+      ...itineraryRoutes,
       ...settingsRoutes,
     ],
   },
