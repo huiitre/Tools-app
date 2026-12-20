@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
-import CommanderBanner from '@/modules/EliteDangerous/commander/components/CommanderBanner.vue'
+import CommanderPanel from '@/modules/EliteDangerous/commander/components/CommanderPanel.vue'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 import FuelGauge from './components/FuelGauge.vue'
@@ -62,82 +62,110 @@ const stats = computed(() => [
 </script>
 
 <template>
-  <div class="current-system-page">
-    <section v-if="commander.commander" class="card">
-      <CommanderBanner :commander="commander.commander" :ship="ship.info" />
-    </section>
+  <div class="current-system-page" :class="{ 'with-commander': commander.commander }">
+    <aside v-if="commander.commander" class="card commander-column">
+      <CommanderPanel :commander="commander.commander" :ship="ship.info" />
+    </aside>
 
-    <div class="to-sell">
-      <section v-for="item in toSell" :key="item.label" class="card">
-        <span class="stat-label"><i :class="['mdi', item.icon]" aria-hidden="true" /> {{ item.label }}</span>
-        <span class="value"><strong class="amount">{{ formatCredits(item.total) }}</strong><span class="count">{{ item.count }}</span></span>
+    <div class="main-column">
+      <div class="to-sell">
+        <section v-for="item in toSell" :key="item.label" class="card">
+          <span class="stat-label"><i :class="['mdi', item.icon]" aria-hidden="true" /> {{ item.label }}</span>
+          <span class="value"><strong class="amount">{{ formatCredits(item.total) }}</strong><span class="count">{{ item.count }}</span></span>
+        </section>
+      </div>
+
+      <section class="hero card">
+        <StarGlyph v-if="mainStar?.type" :star-class="mainStar.type" :size="56" />
+        <span v-else class="no-star"><i class="mdi mdi-help" aria-hidden="true" /></span>
+        <div class="identity">
+          <h2>
+            <i v-if="isFirstDiscovery(system)" class="mdi mdi-star-four-points first-system" title="Première découverte : un astre n'avait jamais été découvert" />
+            {{ system?.name ?? 'Système inconnu' }}
+          </h2>
+          <small>
+            <template v-if="mainStar?.type">{{ starLabel(mainStar.type) }} · </template>{{ scanState }}
+          </small>
+        </div>
+        <ul class="stats">
+          <li v-for="stat in stats" :key="stat.label">
+            <span class="stat-label"><i :class="['mdi', stat.icon]" aria-hidden="true" /> {{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+          </li>
+          <li>
+            <span class="stat-label">Carburant</span>
+            <FuelGauge v-if="ship.fuel" :fuel="ship.fuel" class="fuel" />
+            <strong v-else>—</strong>
+          </li>
+        </ul>
+        <button
+          v-if="overlaySupported"
+          type="button"
+          class="overlay-button"
+          :class="{ outline: !currentSystemOverlayShown }"
+          @click="toggleCurrentSystemOverlay"
+        >
+          <i class="mdi mdi-picture-in-picture-top-right" aria-hidden="true" />
+          {{ currentSystemOverlayShown ? "Fermer l'overlay" : 'Overlay' }}
+        </button>
+      </section>
+
+      <section v-if="compass" class="card">
+        <SamplingCompass :series="compass" :position="sampling.position" />
+      </section>
+
+      <section v-if="navigation.nextJump" class="card band">
+        <NextJumpBand :next-jump="navigation.nextJump" :jumping="navigation.jumpStartedAt !== null" />
+      </section>
+
+      <section class="card">
+        <h4>Astres du système</h4>
+        <SystemBodiesTable v-if="bodies.length" :bodies="bodies" :exobiology="exobiology" :all-exobiology="allExobiology" :nearby-body-id="navigation.nearbyBody?.bodyId ?? null" />
+        <div v-else class="empty">
+          <i class="mdi mdi-radar" aria-hidden="true" />
+          <strong>Aucun astre connu</strong>
+          <small>Fais un scan de découverte (klaxon) ou scanne les astres.</small>
+        </div>
       </section>
     </div>
-
-    <section class="hero card">
-      <StarGlyph v-if="mainStar?.type" :star-class="mainStar.type" :size="56" />
-      <span v-else class="no-star"><i class="mdi mdi-help" aria-hidden="true" /></span>
-      <div class="identity">
-        <h2>
-          <i v-if="isFirstDiscovery(system)" class="mdi mdi-star-four-points first-system" title="Première découverte : un astre n'avait jamais été découvert" />
-          {{ system?.name ?? 'Système inconnu' }}
-        </h2>
-        <small>
-          <template v-if="mainStar?.type">{{ starLabel(mainStar.type) }} · </template>{{ scanState }}
-        </small>
-      </div>
-      <ul class="stats">
-        <li v-for="stat in stats" :key="stat.label">
-          <span class="stat-label"><i :class="['mdi', stat.icon]" aria-hidden="true" /> {{ stat.label }}</span>
-          <strong>{{ stat.value }}</strong>
-        </li>
-        <li>
-          <span class="stat-label">Carburant</span>
-          <FuelGauge v-if="ship.fuel" :fuel="ship.fuel" class="fuel" />
-          <strong v-else>—</strong>
-        </li>
-      </ul>
-      <button
-        v-if="overlaySupported"
-        type="button"
-        class="overlay-button"
-        :class="{ outline: !currentSystemOverlayShown }"
-        @click="toggleCurrentSystemOverlay"
-      >
-        <i class="mdi mdi-picture-in-picture-top-right" aria-hidden="true" />
-        {{ currentSystemOverlayShown ? "Fermer l'overlay" : 'Overlay' }}
-      </button>
-    </section>
-
-    <section v-if="compass" class="card">
-      <SamplingCompass :series="compass" :position="sampling.position" />
-    </section>
-
-    <section v-if="navigation.nextJump" class="card band">
-      <NextJumpBand :next-jump="navigation.nextJump" :jumping="navigation.jumpStartedAt !== null" />
-    </section>
-
-    <section class="card">
-      <h4>Astres du système</h4>
-      <SystemBodiesTable v-if="bodies.length" :bodies="bodies" :exobiology="exobiology" :all-exobiology="allExobiology" :nearby-body-id="navigation.nearbyBody?.bodyId ?? null" />
-      <div v-else class="empty">
-        <i class="mdi mdi-radar" aria-hidden="true" />
-        <strong>Aucun astre connu</strong>
-        <small>Fais un scan de découverte (klaxon) ou scanne les astres.</small>
-      </div>
-    </section>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .current-system-page {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: 0.75rem;
   width: 100%;
   max-width: 1300px;
   margin: 0 auto;
   padding: 1rem 1.5rem;
+
+  // Commandant en colonne à gauche : le reste de la page commence en haut.
+  &.with-commander {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    max-width: 1560px;
+  }
+}
+
+.main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+// Reste visible quand la liste des astres défile.
+.commander-column {
+  position: sticky;
+  top: 1rem;
+}
+
+// Écran étroit : le commandant repasse au-dessus.
+@media (max-width: 900px) {
+  .current-system-page.with-commander { grid-template-columns: minmax(0, 1fr); }
+  .commander-column { position: static; }
 }
 
 .card {
