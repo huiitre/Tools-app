@@ -157,13 +157,17 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
   atm → Pa, jours → s, volcanisme et gaz comme le journal ; conversions d'Elite Nexus).
 - Routes : `GET /elite-dangerous/systems/{id64}/bodies` (204 si personne ne connaît d'astre) et
   `GET /elite-dangerous/systems/{id64}/footfall?bodyIds=` (6 au plus). Rôle READ_ONLY du module.
-- Front : appel seulement à une arrivée en direct (`Location`, `FSDJump`, `CarrierJump` avec `live`), jamais pendant la
-  relecture. Les astres connus s'ajoutent à la liste (`knownFrom` = source), avec prédiction, valeur et filtre comme les
+- Front : appel à une arrivée en direct (`Location`, `FSDJump`, `CarrierJump` avec `live`) et, depuis le 20/12/2026, une
+  fois au démarrage pour le système courant (fin de la relecture : sinon la liste perdait les astres connus à chaque
+  relance) ; jamais pour les systèmes de l'historique. Les astres connus s'ajoutent à la liste (`knownFrom` = source), avec prédiction, valeur et filtre comme les
   autres, marqués d'un nuage gris (« Connu de Spansh, pas encore scanné »). Un astre déjà scanné n'est pas touché ;
   le scan du commandant remplace l'astre connu ; ses propres signaux priment. Foulé demandé pour les 6 astres
   atterrissables et biologiques les plus proches au foulé inconnu. Sans réponse d'EDGalaxyData : probablement pas
   foulé si la base n'a rien reçu sur l'astre depuis Odyssey (19/05/2021), sinon inconnu. Rien de connu, ou source
   muette : rien ne s'ajoute.
+- Pas de prédiction sur un astre connu sans signaux biologiques (décision de l'utilisateur, 20/12/2026, précision
+  avant tout) : le nombre de signaux est tiré par le jeu (code fermé), seuls le FSS ou Spansh le donnent ; Nexus et les
+  autres outils ne prédisent qu'après les signaux. Piste écartée pour l'instant : statistiques de Canonn par type d'astre.
 - Hors de la liste d'origine : la règle « foulé si système habité » est déjà portée par le ×5 (système habité = jamais
   de bonus) ; `wasDiscovered` et `wasMapped` restent inconnus pour un astre connu d'une base.
 

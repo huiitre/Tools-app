@@ -8,7 +8,9 @@ const props = withDefaults(defineProps<{
   exobiology: BodyExobiology
   // Overlay : une ligne par genre (son espèce la plus rentable), autant que de signaux.
   compact?: boolean
-}>(), { compact: false })
+  // Espèces décochées montrées en aperçu, estompées.
+  hiddenSpecies?: string[]
+}>(), { compact: false, hiddenSpecies: () => [] })
 
 // Sous ce montant, l'espèce ne vaut pas le détour.
 const LOW_VALUE = 5_000_000
@@ -46,11 +48,12 @@ function percent(line: ExobioLine): string {
       <li
         v-for="line in lines"
         :key="line.species"
-        :class="[line.state, { low: line.payout < LOW_VALUE && line.samples === 0 }]"
+        :class="[line.state, { low: line.payout < LOW_VALUE && line.samples === 0, masked: hiddenSpecies.includes(line.species) }]"
       >
         <i :class="['mdi', STATES[line.state].icon, 'state']" :title="STATES[line.state].label" />
         <span class="species">
           <span class="name">{{ line.species }}<small v-if="line.colour && !compact"> · {{ line.colour }}</small></span>
+          <i v-if="hiddenSpecies.includes(line.species)" class="mdi mdi-eye-off-outline hidden-mark" title="Masquée par le filtre Plantes" />
           <span v-if="line.bonus" class="bonus" title="Premier enregistrement probable : bonus ×5 compris dans la valeur">×5</span>
         </span>
         <span class="likelihood">{{ percent(line) }}</span>
@@ -129,6 +132,10 @@ li {
 }
 
 .likelihood { color: var(--pico-muted-color); }
+
+li.masked { opacity: 0.4; }
+
+.hidden-mark { flex: none; font-size: 0.8rem; }
 .value { font-weight: 600; }
 
 .compact {

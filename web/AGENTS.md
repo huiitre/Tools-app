@@ -240,7 +240,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   pression, volcanisme, matériaux, période, `WasFootfalled`), les genres en symboles (`genera` : `symbol` + `label`),
   les échantillons `ScanOrganic` (`organics` : Log = 1, Sample = +1, Analyse = 3), `StarPos` et habité ou non.
 - Astres connus avant le scan FSS (20/12/2026, US-7 de `api/Modules/EliteDangerous/README.md`) : à une arrivée en
-  direct seulement, `currentSystem.store.loadKnownBodies` appelle l'API (`system/fetch/galaxy.fetch.ts` : Spansh, EDSM
+  direct, et une fois au démarrage pour le système courant (`onHistoryLoaded` du distributeur, fin du lot de l'historique), `currentSystem.store.loadKnownBodies` appelle l'API (`system/fetch/galaxy.fetch.ts` : Spansh, EDSM
   en secours, puis foulé par EDGalaxyData). Règles `system/utils/knownBodies.ts` (testées) : astre ajouté avec
   `knownFrom` (source) tant que le commandant ne l'a pas scanné, astre déjà scanné jamais touché, signaux du
   commandant prioritaires, foulé demandé pour 6 astres atterrissables et biologiques au plus, sinon « probablement pas »
@@ -279,7 +279,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   espèces sous chaque astre biologique). Filtre des astres (20/12/2026, décision de l'utilisateur : sur la page, pas dans les
   Paramètres) : cases Biologie / Géologie / Terraformables / Mondes notables (un astre passe s'il en coche une ; rien
   coché = tout) et pop-up « Plantes » (`SpeciesFilterModal.vue`, par genre ou par prix, valeur et ×5) ; une espèce
-  décochée sort des listes et des totaux, une espèce scannée reste. Biologie **sans seuil** de probabilité (ne rater
+  décochée sort des listes et des totaux, une espèce scannée reste. Case « Afficher les éléments masqués » (20/12/2026, page seulement, décochée par défaut, non mémorisée) : aperçu de tout ce que les filtres cachent sans les modifier, astres estompés (`filtered-out`) et espèces décochées estompées avec un œil barré (`ExobioLines` `hiddenSpecies`, la page passe `allExobiology` sans exclusion) ; compteur et totaux inchangés. Biologie **sans seuil** de probabilité (ne rater
   aucune espèce suivie) ; astre pas encore scanné gardé. Règle `system/utils/bodyFilter.ts`, store
   `bodyFilter.store.ts` (`localStorage` `elite.bodyFilter` ; tri de la pop-up : `elite.speciesSort`). L'overlay applique le même filtre (`shownBodyIds`) et
   plafonne sa hauteur aux deux tiers de l'écran, la liste des astres défilant au-delà, et lui garde au moins trois lignes (57 px, 20/12/2026, demande de l'utilisateur) même sous la boussole et le prochain saut ; en bas, une ligne toujours affichée : rond vert « En jeu » ou rouge « Hors ligne » selon le processus du jeu (`gameRunning`), puis prélèvements et découvertes non vendus, chacun masqué à zéro (US-6, props `atStake`) ; un clic sur une barre de

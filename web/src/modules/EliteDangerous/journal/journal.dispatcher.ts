@@ -31,6 +31,15 @@ export function subscribeJournal(subscriber: JournalSubscriber): void {
   subscribers.push(subscriber)
   for (const event of sessionEvents) deliver(subscriber, event, false)
   for (const [name, content] of stateFiles) deliverStateFile(subscriber, name, content, false)
+  if (sessionEvents.length > 0) historyLoaded(subscriber)
+}
+
+function historyLoaded(subscriber: JournalSubscriber): void {
+  try {
+    subscriber.onHistoryLoaded?.()
+  } catch (e) {
+    console.error('[EliteJournal] Fin de relecture impossible à traiter', e)
+  }
 }
 
 export function dispatchGameStateFile(file: GameStateFile): void {
@@ -44,6 +53,7 @@ export function dispatchJournalBatch(batch: JournalBatch): void {
     sessionEvents.push(event)
     for (const subscriber of subscribers) deliver(subscriber, event, batch.live)
   }
+  if (batch.sessionStart) for (const subscriber of subscribers) historyLoaded(subscriber)
 }
 
 // Historique relu (démarrage de la lecture, autre dossier) : il remplace tout ; les fichiers d'état restent ceux du jeu.

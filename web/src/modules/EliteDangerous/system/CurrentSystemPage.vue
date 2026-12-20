@@ -38,6 +38,7 @@ const system = computed(() => current.system)
 const bodies = computed(() => system.value?.bodies ?? [])
 const bodyFilter = useBodyFilterStore()
 const exobiology = computed(() => systemExobiology(system.value, bodyFilter.excludedSpecies))
+const allExobiology = computed(() => systemExobiology(system.value))
 const mainStar = computed(() => bodies.value.find(body => body.kind === 'star' && body.type) ?? null)
 const knownBodies = computed(() => bodies.value.filter(body => body.kind).length)
 const scanState = computed(() => {
@@ -109,7 +110,7 @@ const stats = computed(() => [
 
     <section class="card">
       <h4>Astres du système</h4>
-      <SystemBodiesTable v-if="bodies.length" :bodies="bodies" :exobiology="exobiology" :nearby-body-id="navigation.nearbyBody?.bodyId ?? null" />
+      <SystemBodiesTable v-if="bodies.length" :bodies="bodies" :exobiology="exobiology" :all-exobiology="allExobiology" :nearby-body-id="navigation.nearbyBody?.bodyId ?? null" />
       <div v-else class="empty">
         <i class="mdi mdi-radar" aria-hidden="true" />
         <strong>Aucun astre connu</strong>

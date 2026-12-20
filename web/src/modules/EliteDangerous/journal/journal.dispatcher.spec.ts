@@ -31,6 +31,14 @@ describe('distributeur du journal', () => {
     expect(received).toEqual(['reset', 'A relu', 'B direct'])
   })
 
+  it('signale la fin de la relecture de l\'historique, pas après un lot en direct', () => {
+    const { received, subscriber } = recorder()
+    dispatcher.subscribeJournal({ ...subscriber, onHistoryLoaded: () => { received.push('historique') } })
+    dispatcher.dispatchJournalBatch({ sessionStart: true, live: false, events: [jump('A')] })
+    dispatcher.dispatchJournalBatch({ sessionStart: false, live: true, events: [jump('B')] })
+    expect(received).toEqual(['reset', 'A relu', 'historique', 'B direct'])
+  })
+
   it('rejoue la session en cours à un abonné tardif, jamais comme du direct', () => {
     dispatcher.dispatchJournalBatch({ sessionStart: true, live: true, events: [jump('Ancien')] })
     dispatcher.dispatchJournalBatch({ sessionStart: true, live: true, events: [jump('A')] })
