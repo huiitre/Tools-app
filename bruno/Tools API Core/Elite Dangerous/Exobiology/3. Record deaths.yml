@@ -1,0 +1,43 @@
+info:
+  name: Record deaths
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/exobiology/deaths"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commander": { "fid": "F0000000", "name": "test" },
+        "items": [
+          {
+            "diedAt": "2026-06-12T10:00:00Z",
+            "lostCount": 3,
+            "lostExpectedValue": 57032400
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Corps : `commander` (FID + nom actuel, enregistré ou renommé) et `items`, les lignes de ce commandant.
+
+  Enregistre un lot de morts du commandant avec les analyses non vendues perdues (calculées par Tools). Renvoie
+  `{ "inserted": n }`.
+
+  - Rejouable : clé commandant + date.
+  - `lostExpectedValue` : bonus ×5 attendu compris.
+  - 1 000 lignes au plus par appel.
+
+  Rôle minimum : USER.

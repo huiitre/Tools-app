@@ -5,7 +5,9 @@ import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/na
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
 import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
-import { unsoldReminder } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
+import { unsoldReminder, unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
+import { useExplorationStore } from '@/modules/EliteDangerous/exploration/store/exploration.store'
+import { useEliteJournalStore } from '@/modules/EliteDangerous/journal/journal.store'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import { systemExobiology } from '@/modules/EliteDangerous/exobiology/utils/bodyExobiology'
 import { useBodyFilterStore } from '@/modules/EliteDangerous/system/store/bodyFilter.store'
@@ -37,6 +39,8 @@ function connectOverlay(): void {
   const current = useCurrentSystemStore()
   const sampling = useSamplingStore()
   const unsold = useUnsoldSamplesStore()
+  const exploration = useExplorationStore()
+  const journal = useEliteJournalStore()
   let isOpen = false
 
   const bodyFilter = useBodyFilterStore()
@@ -62,6 +66,13 @@ function connectOverlay(): void {
         position: sampling.position,
         nearbyBodyId: navigation.nearbyBody?.bodyId ?? null,
         unsold: unsoldReminder(navigation.dockedStation, unsold.samples),
+        gameRunning: journal.gameRunning,
+        atStake: {
+          samplesTotal: unsoldTotal(unsold.samples),
+          samplesCount: unsold.samples.length,
+          discoveriesTotal: exploration.unsold.total,
+          discoveriesSystems: exploration.unsold.systems,
+        },
       },
     }
   })

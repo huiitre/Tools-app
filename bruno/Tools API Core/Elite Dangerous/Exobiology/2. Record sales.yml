@@ -1,0 +1,50 @@
+info:
+  name: Record sales
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/exobiology/sales"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commander": { "fid": "F0000000", "name": "test" },
+        "items": [
+          {
+            "soldAt": "2026-06-11T18:09:09Z",
+            "marketId": 4268656643,
+            "stationName": "Test station",
+            "lineIndex": 0,
+            "genusSymbol": "$Codex_Ent_Stratum_Genus_Name;",
+            "speciesSymbol": "$Codex_Ent_Stratum_07_Name;",
+            "speciesName": "Stratum Tectonicas",
+            "variantSymbol": "$Codex_Ent_Stratum_07_K_Name;",
+            "variantName": "Stratum Tectonicas - Vert clair",
+            "value": 19010800,
+            "bonus": 0
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Corps : `commander` (FID + nom actuel, enregistré ou renommé) et `items`, les lignes de ce commandant.
+
+  Enregistre un lot d'espèces vendues (lignes BioData de SellOrganicData), montants réels. Renvoie `{ "inserted": n }`.
+
+  - Rejouable : clé commandant + date + station (`marketId`) + `lineIndex` (position dans la vente).
+  - Non reliées aux prélèvements. `stationName` peut être `null`.
+  - 1 000 lignes au plus par appel.
+
+  Rôle minimum : USER.

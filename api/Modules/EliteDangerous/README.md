@@ -10,6 +10,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Import de l'itinéraire touristique Spansh | codé le 12/12/2026, testé en unitaire et sur un export réel ; pas encore essayé dans le navigateur |
 | Copie du système suivant à la validation (front) | codée le 12/12/2026, validée par l'utilisateur depuis l'overlay |
 | Overlay de suivi (Electron) | codé et validé par l'utilisateur le 12/12/2026 (app dev) |
+| Historique d'exobiologie (US-5 : enregistrement + onglet Statistiques) | codé le 20/12/2026 : API, `V2.89.0` appliquée en local, Bruno, envoi depuis Electron (vérifié en dev : 1 commandant, 583 prélèvements, 124 lignes de vente en base), lecture vérifiée sur la base de dev (décembre : 71 analyses, 4 ventes, 4 135 202 800 cr) ; onglet v0.2 (ECharts, zoom) vu en capture (Chrome headless, données réelles, clair et sombre) ; pas encore ouvert par l'utilisateur dans l'app |
 | Renommage Road to Riches → itinéraires planifiés | codé le 19/12/2026 (API, front, base `V2.88.0`, Bruno) ; testé en local (build, tests, migration sans perte) ; pas encore essayé dans l'app |
 
 ## User stories
@@ -64,6 +65,92 @@ Critères d'acceptation :
 
 Front seulement (`web/src/modules/EliteDangerous/itinerary/overlay/`), aucune route ajoutée.
 
+### US-5 — Historique des prélèvements en base (V3, codée le 20/12/2026, noté le 20/12/2026)
+
+En tant que commandant, je veux que chaque prélèvement d'exobiologie soit enregistré en base, pour estimer ce que je
+gagne à l'heure ou par jour.
+
+- Chaque prélèvement (Log, Sample, Analyse) est enregistré avec : date et heure (horodatage du journal), espèce,
+  variante, système, planète, montant attendu, ×5 attendu ou non. Garder un maximum d'informations.
+- Rien n'est jamais supprimé, même à la mort : on peut compter les prélèvements perdus à une mort (`Died`).
+- **Décision (20/12/2026) : les ventes réelles ne sont pas reliées aux prélèvements.** Une vente (`SellOrganicData`)
+  ne dit ni le système ni la planète, et ses lignes arrivent dans un ordre quelconque (vérifié sur les 6 ventes du
+  journal). L'appariement par espèce, variante et ×5 attendu tombait juste sur 29 groupes sur 30, mais jugé pas assez
+  fiable par l'utilisateur. Les statistiques reposent donc sur les montants attendus.
+- Ventes réelles dans une **autre table**, sans lien avec les prélèvements (accord de l'utilisateur, 20/12/2026) :
+  date, station, montant réel (`SellOrganicData` : valeur et bonus de chaque ligne, exacts). Même rejeu sans doublon.
+- Graphique envisagé : les prélèvements sur un mois (montants attendus cumulés), avec un point par vente réelle ; on
+  voit quand on a vendu et si la vente correspond à peu près à ce qui a été prélevé.
+- Le total « à vendre » du tableau de bord reste calculé depuis le journal, pas lu en base (décision du 20/12/2026) :
+  le journal est la source et la base une copie (décalage possible : envoi en attente, hors connexion, API en panne) ;
+  l'affichage doit marcher en jeu sans réseau ; le calcul est déjà vérifié identique à Elite Nexus. La base sert à ce
+  qui dépasse la partie en cours : statistiques, historique consultable depuis le web.
+- Faisabilité : tout est dans le journal, déjà relu en entier au démarrage de Tools. L'envoi peut être rejoué sans
+  doublon (clé unique horodatage + espèce + astre + type de prélèvement) : ce qui a été fait Tools fermé ou hors
+  connexion est rattrapé au lancement suivant, et l'historique depuis le premier journal peut être importé.
+- Réalisation : nouvelle table et routes dans l'API C# (entrées Bruno), envoi depuis Tools.
+- Conception validée (20/12/2026) : US-5a (enregistrer) puis US-5b (graphique). Tables `exobio_sample`, `exobio_sale`
+  (une ligne par espèce vendue), `exobio_death` (perte calculée par le front au `Died`), chacune rattachée à la table
+  `commander` (clé étrangère `commander_id`). `commander` : utilisateur + FID (unique), nom mis à jour à chaque envoi,
+  pour qu'un changement de pseudo ne se corrige qu'à un endroit (décision du 20/12/2026). Chaque route reçoit
+  `{ commander: { fid, name }, items: [...] }` : un lot par commandant, sous son nom actuel. Routes d'écriture par lots (`ON CONFLICT DO NOTHING`). Envoi depuis Electron seulement ; le graphique
+  lit l'API, visible sur le web, dans un onglet « Statistiques » placé juste avant « Paramètres » (20/12/2026).
+- *20/12/2026, au codage* : pas de route `sync-state`. Tools renvoie tout l'historique à chaque démarrage et l'API ignore
+  ce qu'elle a déjà : un curseur « dernière date connue » perdrait pour toujours ce qu'un 2e poste envoie en retard
+  (portable hors connexion). Coût mesuré : 583 prélèvements + 124 lignes de vente, 3 appels.
+- US-5a codée le 20/12/2026 : sous-module `Exobiology/`, `V2.89.0`, Bruno `Elite Dangerous/Exobiology`, envoi dans
+  `web/.../exobiology/journal/sampling.journal.ts` + `store/exobioHistory.store.ts`.
+- US-5b codée le 20/12/2026 : `GET /elite-dangerous/exobiology/history?from&to` (période `[from, to[` UTC, 400 jours
+  au plus, rôle READ_ONLY, tous les commandants de l'utilisateur) : analyses seules (Log et Sample ne rapportent rien),
+  ventes regroupées (commandant + instant + station), morts. Onglet « Statistiques » (`web/.../statistics/`) : un mois
+  à la fois (navigation mois précédent / suivant), tuiles prélevé attendu, vendu réel, moyenne par jour joué (jours
+  avec au moins une analyse), perdu à la mort ; graphique des deux cumuls jour par jour, un point par jour de vente,
+  vue tableau. Montant attendu = valeur ×5 si bonus attendu, calculé par le front (`payout`, même règle que la
+  prédiction). Jours en heure locale du navigateur.
+- US-5b refaite le jour même (v0.2, l'utilisateur a jugé la vue par mois insuffisante) : la route n'a plus de limite de
+  durée et renvoie tous les prélèvements (`samples`, avec `scanType` Log / Sample / Analyse) ; le front charge tout
+  l'historique une fois. Graphique sur Apache ECharts (décision de l'utilisateur : passer à une librairie fiable plutôt
+  qu'un graphique maison lourd), via le composant générique `web/src/components/charts/TimeSeriesChart.vue`. Page
+  « Statistiques » = une suite de blocs, le premier « Exobiologie » : préréglages 24 h / 7 j / 30 j (défaut) / 1 an /
+  Tout puis zoom libre (molette, glisser, curseur) jusqu'à l'échantillon ; cumuls prélevé et vendu, morts, barres
+  « prélevé par heure / jour / mois » selon la largeur visible (heure ≤ 3 jours, jour ≤ 4 mois), infobulle par
+  échantillon (espèce et couleur, planète, heure, montant) ; tuiles calculées sur la fenêtre visible (dont « par heure
+  active ») ; case « Afficher les Log et Sample » décochée par défaut (décision de l'utilisateur) ; tableau des
+  prélèvements de la fenêtre avec système et planète.
+
+### US-6 — Montant en jeu dans l'overlay (V3, codée le 20/12/2026, pas encore vue en jeu)
+
+En tant que commandant, je veux voir dans l'overlay ce que je perdrais en mourant : prélèvements et découvertes non
+vendus (calculs du tableau de bord, depuis le journal). Petit, sans prendre de place.
+
+- Une ligne en bas de l'overlay « Système courant », sous la liste des astres, toujours affichée : rond vert « En jeu »
+  ou rouge « Hors ligne » (processus du jeu, vérifié par Electron toutes les 5 s ; décision de l'utilisateur), puis
+  prélèvements (montant, analyses) et découvertes (montant, systèmes), chacun masqué à zéro. Mêmes calculs
+  que les blocs « à vendre » du tableau de bord (`unsoldTotal`, `exploration.unsold`), passés par le pont de l'overlay
+  (`atStake`). Pas de couleur d'alerte. Front seul, rien côté API.
+
+### US-7 — Connaître un système avant le scan FSS (V4, à faire, noté le 20/12/2026 ; repoussé de la V3 à la V4 le 20/12/2026)
+
+En tant que commandant, je veux voir les astres déjà connus d'un système et leurs espèces probables dès mon arrivée,
+avant mon scan FSS, à partir de toutes les sources externes fiables.
+
+- Sources, toutes dans la même version (décision de l'utilisateur : rien laissé de côté) :
+  - **Spansh** (`GET https://spansh.co.uk/api/dump/{id64}`) : astres du système et leurs caractéristiques, donc la
+    prédiction des espèces. Ne dit pas si un astre a été foulé.
+  - **EDGalaxyData** (scans EDDN archivés, astre par astre) : foulé ou non. Service financé par Patreon sans limites
+    publiées : peu d'astres par appel, une requête à la fois, cache d'un jour, désactivable (prudence d'Elite Nexus).
+  - **EDDN en direct** : écoute permanente du flux des scans de tous les joueurs, versée dans une base de la galaxie ;
+    côté API C# (écouteur toujours allumé). Le champ `WasFootfalled` n'y est que depuis le jeu 4.2.1 (fin septembre
+    2025) et certains outils d'envoi le retirent (EDDiscovery, EDDLite, Materials Helper, EDOMH).
+- Appels passés par l'API C# (cache, pas de blocage CORS depuis Tools), seulement à une arrivée en direct, jamais
+  pendant la relecture de l'historique. Spansh : 10 s d'attente au plus, cache de quelques minutes.
+- Affichage discret (lu rarement) : les astres connus s'ajoutent à la liste habituelle, avec leurs espèces probables et
+  le filtre, marqués comme venant d'une source externe tant qu'ils ne sont pas scannés. Rien de connu, ou source muette :
+  rien ne s'affiche.
+- Le scan FSS du commandant remplace ces données (`Scan`, dont `WasFootfalled`) : le ×5 n'est incertain qu'entre
+  l'arrivée et le scan de l'astre. Foulé inconnu : foulé si système habité, probablement pas si aucune donnée sur
+  l'astre depuis Odyssey (2021), sinon inconnu.
+
 ## Règles métier
 
 - Le format stocké est toujours celui de Road to Riches : le front ne lit qu'un format.
@@ -92,3 +179,9 @@ Front seulement (`web/src/modules/EliteDangerous/itinerary/overlay/`), aucune ro
 ## Hors périmètre
 
 - Le CSV de l'itinéraire touristique : il ne contient que les noms de systèmes et les sauts.
+- Idées écartées le 20/12/2026 (pas pour l'instant) : gains de la session calculés depuis le journal (les statistiques
+  viendront de la base), historique des découvertes en base, alerte (vocale ou non) à l'arrivée dans un système pour une
+  espèce de valeur (le filtre des astres suffit), premières découvertes du Codex, et relier les ventes réelles aux
+  prélèvements (voir US-5).
+- Recherche de planètes intactes à prélever (comme l'outil « untouched biology » d'Elite Nexus, sur Spansh) : un autre
+  chantier, pas la V3.

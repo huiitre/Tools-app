@@ -119,3 +119,11 @@ export interface BodyFilter {
   // Espèces décochées (nom complet anglais) : hors des listes et des totaux.
   excludedSpecies: string[]
 }
+
+// Ce qu'une mort ferait perdre : prélèvements et découvertes non vendus (mêmes calculs que le tableau de bord).
+export interface AtStake {
+  samplesTotal: number
+  samplesCount: number
+  discoveriesTotal: number
+  discoveriesSystems: number
+}

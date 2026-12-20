@@ -6,6 +6,8 @@ import type { JournalFolderResult, JournalStatus } from './journal.types'
 // Pilotage de la lecture du journal (démarrage, dossier, état). Les données du jeu vivent dans les stores métier.
 export const useEliteJournalStore = defineStore('eliteJournal', () => {
   const status = ref<JournalStatus>({ state: 'stopped', folder: null, customFolder: null, file: null })
+  // Processus du jeu lancé (vérifié par Electron toutes les 5 s).
+  const gameRunning = ref(false)
   let listening = false
 
   function listen() {
@@ -14,6 +16,7 @@ export const useEliteJournalStore = defineStore('eliteJournal', () => {
     window.electron.onEliteJournalBatch(dispatchJournalBatch)
     window.electron.onEliteGameStateFile(dispatchGameStateFile)
     window.electron.onEliteJournalStatus((next) => { status.value = next })
+    window.electron.onEliteGameRunning((running) => { gameRunning.value = running })
   }
 
   async function start() {
@@ -39,5 +42,5 @@ export const useEliteJournalStore = defineStore('eliteJournal', () => {
     return await window.electron?.browseEliteJournalFolder() ?? null
   }
 
-  return { status, start, stop, setFolder, browseFolder }
+  return { status, gameRunning, start, stop, setFolder, browseFolder }
 })

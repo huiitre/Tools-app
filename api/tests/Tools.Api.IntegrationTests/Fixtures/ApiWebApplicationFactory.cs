@@ -45,6 +45,7 @@ using Tools.Api.Modules.Dofus.Jobs.Application.Ports;
 using Tools.Api.Modules.Dofus.Almanax.Application.Ports;
 using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
 using Tools.Api.Modules.Core.Llm.Application.Ports;
@@ -182,6 +183,9 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
                 provider => provider.GetRequiredService<InMemoryTemtemCatalogueRepository>());
             services.RemoveAll<ITemtemTeamRepository>();
             services.AddSingleton<ITemtemTeamRepository, InMemoryTemtemTeamRepository>();
+
+            services.RemoveAll<IExobioHistoryRepository>();
+            services.AddSingleton<IExobioHistoryRepository, InMemoryExobioHistoryRepository>();
 
             services.RemoveAll<ITodolistRepository>();
             services.RemoveAll<ITodoRepository>();

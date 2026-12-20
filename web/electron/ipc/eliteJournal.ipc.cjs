@@ -13,6 +13,7 @@ function registerEliteJournalIpc(getMainWindow) {
     onBatch: (batch) => toMainWindow('elite-journal:batch', batch),
     onStatus: (status) => toMainWindow('elite-journal:status', status),
     onGameStateFile: (file) => toMainWindow('elite-journal:state-file', file),
+    onGameRunning: (running) => toMainWindow('elite-journal:game-running', running),
   })
 
   ipcMain.handle('elite-journal:start', () => service.start())

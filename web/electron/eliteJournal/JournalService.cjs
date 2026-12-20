@@ -1,19 +1,22 @@
 const logger = require('../logger/LoggerService.cjs')
 const { JournalReader } = require('./JournalReader.cjs')
 const { GameStateFileReader } = require('./GameStateFileReader.cjs')
+const { GameProcessWatcher } = require('./GameProcessWatcher.cjs')
 const { detectJournalFolder, isFolder } = require('./journalFolder.cjs')
 
 const SVC = 'EliteJournal'
 
 // Choisit le dossier (réglage de l'utilisateur, sinon détection), lance la lecture et tient son état à jour.
 class JournalService {
-  constructor(prefs, home, { onBatch, onStatus, onGameStateFile }) {
+  constructor(prefs, home, { onBatch, onStatus, onGameStateFile, onGameRunning }) {
     this.prefs = prefs
     this.home = home
     this.onBatch = onBatch
     this.onStatus = onStatus
     this.onGameStateFile = onGameStateFile ?? (() => {})
     this.reader = null
+    this.game = new GameProcessWatcher()
+    this.game.on('running', onGameRunning ?? (() => {}))
     this.stateFiles = null
     this.status = { state: 'stopped', folder: null, customFolder: prefs.getFolder(), file: null }
   }
@@ -25,6 +28,9 @@ class JournalService {
   // Toujours relancé depuis le début de la session : une fenêtre rechargée retrouve tout l'état.
   async start() {
     this._stopReader()
+    // Relancé aussi : une fenêtre rechargée reçoit à nouveau l'état du jeu.
+    this.game.stop()
+    this.game.start()
     const customFolder = this.prefs.getFolder()
     const folder = customFolder ?? detectJournalFolder(process.platform, this.home)
 
@@ -54,6 +60,7 @@ class JournalService {
 
   stop() {
     this._stopReader()
+    this.game.stop()
     this._setStatus({ ...this.status, state: 'stopped', file: null })
   }
 

@@ -19,3 +19,10 @@ declare module 'virtual:pwa-register' {
 }
 
 declare const __APP_VERSION__: string;
+// Traduction française d'ECharts (dates, infobulles), livrée sans types : on reprend le type attendu par registerLocale,
+// qu'ECharts n'exporte pas sous un nom.
+declare module 'echarts/i18n/langFR-obj.js' {
+  import type { registerLocale } from 'echarts/core'
+  const lang: Parameters<typeof registerLocale>[1]
+  export default lang
+}

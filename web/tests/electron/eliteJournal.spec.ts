@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url)
 const { JournalReader } = require('../../electron/eliteJournal/JournalReader.cjs')
 const { JournalService } = require('../../electron/eliteJournal/JournalService.cjs')
 const { detectJournalFolder } = require('../../electron/eliteJournal/journalFolder.cjs')
+const { exeName } = require('../../electron/eliteJournal/GameProcessWatcher.cjs')
 
 const OLD = 'Journal.2026-12-12T232052.01.log'
 const CURRENT = 'Journal.2026-12-13T145800.01.log'
@@ -152,5 +153,13 @@ describe('GameStateFileReader', () => {
     stateReader.poll()
     stateReader.stop()
     expect(files.map(f => `${f.name} ${f.content.Fuel?.FuelMain ?? ''}`).sort()).toEqual(['NavRoute.json ', 'Status.json 28', 'Status.json 30.5'])
+  })
+})
+
+describe('processus du jeu', () => {
+  it('reconnaît l\'exécutable du jeu sous Proton et sous Windows, pas le watchdog', () => {
+    expect(exeName('Z:\\home\\x\\Elite Dangerous\\Products\\elite-dangerous-odyssey-64\\EliteDangerous64.exe')).toBe('elitedangerous64.exe')
+    expect(exeName('C:\\Games\\EliteDangerous64.exe')).toBe('elitedangerous64.exe')
+    expect(exeName('Z:\\home\\x\\Elite Dangerous\\WatchDog64.exe')).toBe('watchdog64.exe')
   })
 })
