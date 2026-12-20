@@ -14,7 +14,7 @@ import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/samp
 import { compassSeries } from '@/modules/EliteDangerous/exobiology/utils/sampling'
 import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
 import { unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
-import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 import { useExplorationStore } from '@/modules/EliteDangerous/exploration/store/exploration.store'
 import StarGlyph from './components/StarGlyph.vue'
 import SystemBodiesTable from './components/SystemBodiesTable.vue'

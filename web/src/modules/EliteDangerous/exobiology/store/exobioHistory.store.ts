@@ -3,6 +3,7 @@ import type { Commander, ExobioDeathRecord, ExobioSaleRecord, ExobioSampleRecord
 import * as exobiologyFetch from '@/modules/EliteDangerous/exobiology/fetch/exobiology.fetch'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
 
 const FLUSH_DELAY_MS = 2000
 // L'API refuse plus de 1 000 lignes par appel.
@@ -19,13 +20,10 @@ interface PendingHistory {
 // hors connexion. Un envoi raté n'est pas retenté : le démarrage suivant le refait.
 export const useExobioHistoryStore = defineStore('eliteExobioHistory', () => {
   let pending = new Map<string, PendingHistory>()
+  const commanderStore = useCommanderStore()
   // Dernier nom vu pour chaque FID : un commandant renommé est envoyé sous son nom actuel, même pour ses anciennes lignes.
   const names = new Map<string, string>()
   let timer: ReturnType<typeof setTimeout> | null = null
-
-  function setCommander(commander: Commander) {
-    names.set(commander.fid, commander.name)
-  }
 
   function pendingOf(fid: string): PendingHistory {
     let history = pending.get(fid)
@@ -36,19 +34,29 @@ export const useExobioHistoryStore = defineStore('eliteExobioHistory', () => {
     return history
   }
 
-  function addSample(fid: string, record: ExobioSampleRecord) {
-    pendingOf(fid).samples.push(record)
+  // Chaque ligne est rangée sous son commandant ; son nom actuel remplace l'ancien.
+  function addSample(commander: Commander, record: ExobioSampleRecord) {
+    names.set(commander.fid, commander.name)
+    pendingOf(commander.fid).samples.push(record)
     scheduleFlush()
   }
 
-  function addSales(fid: string, records: ExobioSaleRecord[]) {
-    pendingOf(fid).sales.push(...records)
+  function addSales(commander: Commander, records: ExobioSaleRecord[]) {
+    names.set(commander.fid, commander.name)
+    pendingOf(commander.fid).sales.push(...records)
     scheduleFlush()
   }
 
-  function addDeath(fid: string, record: ExobioDeathRecord) {
-    pendingOf(fid).deaths.push(record)
+  function addDeath(commander: Commander, record: ExobioDeathRecord) {
+    names.set(commander.fid, commander.name)
+    pendingOf(commander.fid).deaths.push(record)
     scheduleFlush()
+  }
+
+  // Le commandant en jeu donne le nom le plus récent, même renommé après ses derniers prélèvements.
+  function nameOf(fid: string): string {
+    const current = commanderStore.commander
+    return current?.fid === fid ? current.name : names.get(fid) ?? fid
   }
 
   function reset() {
@@ -72,7 +80,7 @@ export const useExobioHistoryStore = defineStore('eliteExobioHistory', () => {
     if (!useAuthStore().hasModuleAccess('elite_dangerous', RoleCode.USER)) return
     try {
       for (const [fid, history] of toSend) {
-        const commander = { fid, name: names.get(fid) ?? fid }
+        const commander = { fid, name: nameOf(fid) }
         for (const chunk of chunks(history.samples)) await exobiologyFetch.recordSamples(commander, chunk)
         for (const chunk of chunks(history.sales)) await exobiologyFetch.recordSales(commander, chunk)
         for (const chunk of chunks(history.deaths)) await exobiologyFetch.recordDeaths(commander, chunk)
@@ -82,7 +90,7 @@ export const useExobioHistoryStore = defineStore('eliteExobioHistory', () => {
     }
   }
 
-  return { setCommander, addSample, addSales, addDeath, reset, flush }
+  return { addSample, addSales, addDeath, reset, flush }
 })
 
 function chunks<T>(items: T[]): T[][] {

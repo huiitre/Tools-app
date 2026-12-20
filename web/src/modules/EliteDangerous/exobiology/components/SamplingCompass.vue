@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { SamplingSeries, SurfacePosition } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import { isMeasurable, nearestDistanceM, nearestTurn, sampleMarks } from '../utils/sampling'
-import { formatCredits } from '../utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 // Boussole du prélèvement en cours : le commandant au centre, devant lui en haut, ses prélèvements et leur
 // distance de colonie autour. Partagée par la page et l'overlay (props seules).

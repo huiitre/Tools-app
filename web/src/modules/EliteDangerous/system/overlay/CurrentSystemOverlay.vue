@@ -3,7 +3,7 @@ import type { NextJump } from '@/modules/EliteDangerous/navigation/types/plotted
 import type { FuelLevel } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { computed } from 'vue'
 import type { AtStake, CurrentSystem } from '@/modules/EliteDangerous/system/types/system.types'
-import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 import type { BodyExobiology, SamplingSeries, SurfacePosition, UnsoldReminder as UnsoldReminderData } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import UnsoldReminder from '@/modules/EliteDangerous/exobiology/components/UnsoldReminder.vue'
 import SamplingCompass from '@/modules/EliteDangerous/exobiology/components/SamplingCompass.vue'

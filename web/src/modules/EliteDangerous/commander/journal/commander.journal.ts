@@ -1,27 +1,11 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
+import type { CommanderEvent, LoadGameEvent, StatusFile } from '@/modules/EliteDangerous/journal/journal.events'
 import type { GameMode, RankKind } from '@/modules/EliteDangerous/commander/types/commander.types'
 import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
 import { RANK_KINDS } from '@/modules/EliteDangerous/commander/utils/ranks'
 
 // Traduit le journal et Status.json en état du commandant : seul fichier de ce domaine à connaître leur format.
-
-interface CommanderEvent extends JournalEvent {
-  FID: string
-  Name: string
-}
-
-interface LoadGameEvent extends JournalEvent {
-  FID: string
-  Commander: string
-  GameMode?: GameMode
-  Group?: string
-  Credits: number
-}
-
-interface StatusFile extends JournalEvent {
-  Balance?: number
-}
 
 // Rank, Progress et Promotion : un champ numérique par échelle concernée.
 function rankFields(event: JournalEvent): Partial<Record<RankKind, number>> {

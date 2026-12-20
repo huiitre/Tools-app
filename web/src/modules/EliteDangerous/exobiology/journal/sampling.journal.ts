@@ -1,69 +1,37 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
+import type { ScanOrganicEvent, SellOrganicDataEvent, StatusFile } from '@/modules/EliteDangerous/journal/journal.events'
 import type { Commander, OrganicSampleScan } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
 import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
 import { useExobioHistoryStore } from '@/modules/EliteDangerous/exobiology/store/exobioHistory.store'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
 import { findSpecies } from '@/modules/EliteDangerous/exobiology/utils/exobioKnowledge'
 import { firstLoggedBonusLikely } from '@/modules/EliteDangerous/exobiology/utils/bioPredict'
 import { unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
 
-// Traduit ScanOrganic, SellOrganicData, Died, Commander et Status.json en prélèvements, ventes, historique et position :
+// Traduit ScanOrganic, SellOrganicData, Died et Status.json en prélèvements, ventes, historique et position :
 // seul fichier de ce domaine à connaître leur format.
 
-interface OrganicEvent extends JournalEvent {
-  ScanType: OrganicSampleScan['scanType']
-  Genus: string
-  Species: string
-  Species_Localised?: string
-  Variant: string
-  Variant_Localised?: string
-  SystemAddress: number
-  Body: number
-  WasLogged?: boolean
-}
-
-interface SellEvent extends JournalEvent {
-  MarketID: number
-  BioData: {
-    Genus: string
-    Species: string
-    Species_Localised?: string
-    Variant: string
-    Variant_Localised?: string
-    Value: number
-    Bonus: number
-  }[]
-}
-
-interface CommanderEvent extends JournalEvent {
-  FID: string
-  Name: string
-}
-
 // Status.json : position présente seulement près de la surface d'un astre.
-interface StatusFile extends JournalEvent {
-  Latitude?: number
-  Longitude?: number
-  Heading?: number
-  BodyName?: string
-  PlanetRadius?: number
-}
-
 export function connectSamplingToJournal(): void {
   const sampling = useSamplingStore()
   const unsold = useUnsoldSamplesStore()
   const current = useCurrentSystemStore()
   const navigation = useNavigationStore()
   const history = useExobioHistoryStore()
-  // Commandant de la session en cours : le jeu l'écrit au chargement de la partie, avant tout prélèvement.
-  let commander: Commander | null = null
+  const commanderStore = useCommanderStore()
+  // Commandant de la session en cours, lu par son propre domaine : le jeu l'écrit avant tout prélèvement.
+  const currentCommander = (): Commander | null => {
+    const state = commanderStore.commander
+    return state ? { fid: state.fid, name: state.name } : null
+  }
 
   // Bonus ×5 attendu, comme pour la prédiction : astre jamais foulé d'un système inhabité. Le système courant a déjà
   // reçu ce ScanOrganic (adaptateur branché avant).
-  const recordOrganic = (organic: OrganicEvent) => {
+  const recordOrganic = (organic: ScanOrganicEvent) => {
     const system = current.system?.id64 === organic.SystemAddress ? current.system : null
     const body = system?.bodies.find(item => item.bodyId === organic.Body) ?? null
     const species = findSpecies(organic.Species) ?? findSpecies(organic.Species_Localised ?? '')
@@ -73,8 +41,9 @@ export function connectSamplingToJournal(): void {
     if (organic.ScanType === 'Analyse') {
       unsold.addAnalysed({ speciesSymbol: organic.Species, species: speciesName, bodyName: body?.name ?? null, value, bonusExpected })
     }
+    const commander = currentCommander()
     if (!commander) return
-    history.addSample(commander.fid, {
+    history.addSample(commander, {
       sampledAt: organic.timestamp,
       scanType: organic.ScanType,
       genusSymbol: organic.Genus,
@@ -96,11 +65,10 @@ export function connectSamplingToJournal(): void {
       sampling.reset()
       unsold.reset()
       history.reset()
-      commander = null
     },
     handlers: {
       ScanOrganic: (event, live) => {
-        const organic = event as OrganicEvent
+        const organic = event as ScanOrganicEvent
         sampling.recordScan({
           scanType: organic.ScanType,
           systemAddress: organic.SystemAddress,
@@ -111,15 +79,16 @@ export function connectSamplingToJournal(): void {
         recordOrganic(organic)
       },
       SellOrganicData: (event) => {
-        const sale = event as SellEvent
+        const sale = event as SellOrganicDataEvent
         unsold.sell(sale.BioData.map(sold => ({
           speciesSymbol: sold.Species,
           speciesLabel: sold.Species_Localised ?? sold.Species,
           bonus: sold.Bonus > 0,
         })))
+        const commander = currentCommander()
         if (!commander) return
         const station = navigation.dockedStation?.marketId === sale.MarketID ? navigation.dockedStation.name : null
-        history.addSales(commander.fid, sale.BioData.map((sold, lineIndex) => ({
+        history.addSales(commander, sale.BioData.map((sold, lineIndex) => ({
           soldAt: sale.timestamp,
           marketId: sale.MarketID,
           stationName: station,
@@ -136,19 +105,15 @@ export function connectSamplingToJournal(): void {
       // Les analyses non vendues sont perdues : elles sont comptées avant d'être vidées.
       Died: (event) => {
         sampling.abandonSeries()
+        const commander = currentCommander()
         if (commander) {
-          history.addDeath(commander.fid, {
+          history.addDeath(commander, {
             diedAt: event.timestamp,
             lostCount: unsold.samples.length,
             lostExpectedValue: unsoldTotal(unsold.samples),
           })
         }
         unsold.reset()
-      },
-      Commander: (event) => {
-        const game = event as CommanderEvent
-        commander = { fid: game.FID, name: game.Name }
-        history.setCommander(commander)
       },
     },
     stateFiles: {

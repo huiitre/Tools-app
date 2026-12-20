@@ -180,7 +180,14 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   un dossier par sous-module dans `src/modules/EliteDangerous/`, sans couches `domain/ application/ infrastructure/`
   (essayées le même jour puis retirées) :
   - `journal/` : socle commun (types, distributeur, pilotage d'Electron, `useEliteBackgroundSession.ts` qui branche
-    les adaptateurs).
+    les adaptateurs). **`journal/journal.events.ts` est le seul endroit qui décrit le format du jeu** (événements et
+    fichiers d'état, champs lus par Tools) : un adaptateur importe ses types de là et n'en déclare aucun (20/12/2026,
+    décision de l'utilisateur, après des types redéclarés dans plusieurs adaptateurs).
+  - **Un seul lecteur par donnée d'identité** : `Commander`/`LoadGame` ne sont lus que par `commander/journal/` ; les
+    autres sous-modules lisent `commander.store` (l'exobiologie y prend le FID). Le commandant est branché en premier.
+    Un même événement lu par deux adaptateurs pour des usages différents reste permis (`Scan` : système courant et
+    découvertes non vendues).
+  - `shared/` : ce qui sert à plusieurs sous-modules (`shared/utils/formatCredits.ts`), comme `shared/` de Temtem.
   - `navigation/`, `ship/`, `system/` : chacun `store/`, `types/`, `utils/` (règles pures, testées) et `journal/`
     (adaptateur : événements et fichiers d'état → types du sous-module). `navigation/` et `ship/` n'ont pas de page.
   - `system/` porte aussi la page « Système courant », ses composants et son overlay. L'overlay affichera plus tard
@@ -194,9 +201,9 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   d'espèces ne retire rien (absente de l'historique ; pas de bouton « vider la liste »).
 - Historique d'exobiologie (20/12/2026, US-5a de `api/Modules/EliteDangerous/README.md`) : `sampling.journal.ts` envoie
   aussi chaque `ScanOrganic`, chaque ligne de `SellOrganicData` et chaque `Died` (perte = prélèvements non vendus avant
-  la remise à zéro), rangés par commandant (`Commander` : FID ; rien n'est envoyé avant lui), au store
+  la remise à zéro), rangés par commandant (FID lu dans `commander.store` ; rien n'est envoyé avant lui), au store
   `exobioHistory.store.ts` : envoi groupé 2 s après le dernier événement, un lot de 500 au plus par commandant, sous
-  le dernier nom vu pour ce FID (`fetch/exobiology.fetch.ts`, corps `{ commander, items }`),
+  le nom du commandant en jeu, sinon le dernier vu pour ce FID (`fetch/exobiology.fetch.ts`, corps `{ commander, items }`),
   seulement avec le rôle User du module. Tout l'historique est renvoyé à chaque démarrage, l'API ignore les doublons ;
   un échec n'est pas retenté (le démarrage suivant le refait).
 - `statistics` (20/12/2026, US-5b, refaite en v0.2 le même jour) : onglet « Statistiques », avant-dernier, une suite de
@@ -233,7 +240,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   cible suivante avant l'arrivée (`FSDTarget` puis `FSDJump`) : l'arrivée n'efface que la cible atteinte. Pendant le saut, `nextJump` montre le système de `StartJump` (`jumpingTo`), pas la cible
   sélectionnée en plein tunnel (vu le 20/12/2026 : `FSDTarget` suivant 5 s après `StartJump`). `StartJump` n'arrive qu'à la fin de la charge (~15 s).
 - `ship` : carburant (`Status.json`, gardé hors du vaisseau) et capacité du réservoir (`Loadout`) ; vaisseau piloté (`info` : modèle via `utils/shipNames.ts`, table reprise d'Elite Nexus, nom, immatriculation, rachat, portée max), d'après le dernier `Loadout`.
-- `commander` (20/12/2026, décision de l'utilisateur : **rien en base**, pas d'affichage web) : nom et FID (`Commander`, `LoadGame`), mode de jeu, crédits (`LoadGame` puis `Balance` de `Status.json`), rangs (`Rank`, `Progress`, `Promotion` repart à 0 %). Un `Status.json` antérieur au dernier chargement de partie est ignoré : il appartient au commandant précédent. Noms des rangs en anglais (ceux du jeu, tables d'Elite Nexus) : `utils/ranks.ts`. Colonne `components/CommanderPanel.vue` à gauche du tableau de bord (20/12/2026, demande de l'utilisateur : le reste de la page commence en haut ; collante au défilement, repasse au-dessus sous 900 px ; exploration et exobiologiste mis en avant, autres rangs avec leur barre de progression), absent de l'overlay. L'exobiologie lit encore `Commander` de son côté (`sampling.journal.ts`).
+- `commander` (20/12/2026, décision de l'utilisateur : **rien en base**, pas d'affichage web) : nom et FID (`Commander`, `LoadGame`), mode de jeu, crédits (`LoadGame` puis `Balance` de `Status.json`), rangs (`Rank`, `Progress`, `Promotion` repart à 0 %). Un `Status.json` antérieur au dernier chargement de partie est ignoré : il appartient au commandant précédent. Noms des rangs en anglais (ceux du jeu, tables d'Elite Nexus) : `utils/ranks.ts`. Colonne `components/CommanderPanel.vue` à gauche du tableau de bord (20/12/2026, demande de l'utilisateur : le reste de la page commence en haut ; collante au défilement, repasse au-dessus sous 900 px ; exploration et exobiologiste mis en avant, autres rangs avec leur barre de progression), absent de l'overlay.
 - `system` : contenu du système courant (`Scan`, `FSSDiscoveryScan`, `FSSBodySignals`, `SAASignalsFound`,
   `FSSAllBodiesFound`) : astres triés par distance, type, signaux biologiques et géologiques, genres après le DSS,
   déjà découvert / cartographié. Ceintures d'astéroïdes ignorées ; événements d'un autre système ignorés.

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Species } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import { allSpecies, FIRST_LOGGED_BONUS_FACTOR } from '../utils/exobioKnowledge'
-import { formatCredits } from '../utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 // Choix des plantes suivies : décochée, une espèce sort des listes et des totaux.
 const props = defineProps<{

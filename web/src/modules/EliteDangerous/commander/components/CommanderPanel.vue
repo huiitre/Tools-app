@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { CommanderRank, CommanderState, GameMode } from '@/modules/EliteDangerous/commander/types/commander.types'
 import type { ShipInfo } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { isTopRank, MAIN_RANK_KINDS, RANK_KIND_LABELS, rankName } from '@/modules/EliteDangerous/commander/utils/ranks'
-import { formatCredits } from '@/modules/EliteDangerous/exobiology/utils/formatCredits'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 import { formatNumber } from '@/utils/formatNumber'
 
 // Colonne du commandant en jeu : solde, vaisseau, mode de jeu et rangs. Props seules.
