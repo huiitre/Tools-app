@@ -92,7 +92,7 @@ export interface ScannedBody {
   distanceLs: number
   landable: boolean
   terraformable: boolean
-  wasDiscovered: boolean
+  wasDiscovered: boolean | null
   wasMapped: boolean
   details: BodyDetails
 }
