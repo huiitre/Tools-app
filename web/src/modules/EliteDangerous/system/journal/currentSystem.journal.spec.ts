@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
+import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
 
 // Événements du journal réel (19/12/2026), réduits aux champs utiles.
 const SYSTEM = 'Scheau Phoe XE-U b50-1'
@@ -40,5 +41,13 @@ describe('système courant depuis le journal', () => {
     play(jump, planet)
     play({ ...jump, StarSystem: 'Autre', SystemAddress: 5 }, planet)
     expect(current.system).toMatchObject({ name: 'Autre', bodies: [] })
+  })
+
+  it('ne prend pas pour une première découverte un astre balisé ou déjà cartographié', () => {
+    play(jump, { ...star, ScanType: 'NavBeaconDetail', WasDiscovered: false }, { ...planet, WasDiscovered: false })
+    expect(current.system?.bodies.map(b => b.wasDiscovered)).toEqual([null, null])
+    expect(isFirstDiscovery(current.system)).toBe(false)
+    play({ ...star, WasDiscovered: false })
+    expect(isFirstDiscovery(current.system)).toBe(true)
   })
 })

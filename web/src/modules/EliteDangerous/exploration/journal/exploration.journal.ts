@@ -1,5 +1,6 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
+import { trustedWasDiscovered } from '@/modules/EliteDangerous/journal/journal.events'
 import type { FileheaderEvent, FssAllBodiesFoundEvent, FssDiscoveryScanEvent, LoadGameEvent, MultiSellExplorationDataEvent, SaaScanCompleteEvent, ScanEvent, SellExplorationDataEvent, SystemArrivalEvent } from '@/modules/EliteDangerous/journal/journal.events'
 import { useExplorationStore } from '@/modules/EliteDangerous/exploration/store/exploration.store'
 
@@ -35,7 +36,7 @@ export function connectExplorationToJournal(): void {
           planetClass: scan.PlanetClass ?? null,
           terraformState: scan.TerraformState ?? null,
           massEm: scan.MassEM ?? null,
-          wasDiscovered: scan.WasDiscovered ?? null,
+          wasDiscovered: trustedWasDiscovered(scan),
           wasMapped: scan.WasMapped ?? null,
         })
       },

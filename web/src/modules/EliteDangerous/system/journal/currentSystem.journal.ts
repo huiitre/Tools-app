@@ -1,5 +1,6 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
+import { trustedWasDiscovered } from '@/modules/EliteDangerous/journal/journal.events'
 import type { BodySignalsEvent, FssAllBodiesFoundEvent, FssDiscoveryScanEvent, NamedShare, ScanEvent, ScanOrganicEvent, SystemArrivalEvent } from '@/modules/EliteDangerous/journal/journal.events'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import type { GasShare, ParentKind, ParentRef } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
@@ -52,7 +53,7 @@ function toScan(event: ScanEvent): ScannedBody | null {
     distanceLs: event.DistanceFromArrivalLS,
     landable: event.Landable === true,
     terraformable: !!event.TerraformState,
-    wasDiscovered: event.WasDiscovered,
+    wasDiscovered: trustedWasDiscovered(event),
     wasMapped: event.WasMapped,
     details: toDetails(event),
   }

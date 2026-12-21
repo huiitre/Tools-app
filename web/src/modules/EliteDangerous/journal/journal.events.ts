@@ -202,3 +202,9 @@ export interface StatusFile extends JournalEvent {
 export interface NavRouteFile extends JournalEvent {
   Route?: Array<{ StarSystem: string; SystemAddress: number; StarClass: string; StarPos: number[] }>
 }
+
+// Système habité : le jeu écrit « jamais découvert » sur un balisage de navigation ou un astre déjà cartographié, à ignorer.
+export function trustedWasDiscovered(scan: ScanEvent): boolean | null {
+  if (scan.WasDiscovered === false && (scan.ScanType === 'NavBeaconDetail' || scan.WasMapped)) return null
+  return scan.WasDiscovered ?? null
+}
