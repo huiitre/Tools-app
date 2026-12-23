@@ -15,7 +15,8 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Itinéraires de l'appelant, en résumé (`ItinerarySummaryView`).
+  Itinéraires de l'appelant, en résumé (`ItinerarySummaryView`), avec leur `type` : `exploration`,
+  `exobiology`, `travel`, `trade` ou `engineers`.
 
   Rôle minimum : USER. Sans jeton : 401 `UNAUTHENTICATED`. Avec un compte sans rôle :
   403 `INSUFFICIENT_ROLE`.

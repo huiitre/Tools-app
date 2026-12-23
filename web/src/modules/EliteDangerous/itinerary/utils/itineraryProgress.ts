@@ -38,7 +38,10 @@ export function trackingFrom(
         distance: body.distance_to_arrival,
         done: bodiesDone.includes(body.id64),
       })),
+      travel: step.travel,
+      trade: step.trade,
+      engineer: step.engineer,
     } : null,
-    next: next ? { name: next.name, jumps: next.jumps } : null,
+    next: next ? { name: next.name, jumps: next.jumps, travel: next.travel } : null,
   }
 }

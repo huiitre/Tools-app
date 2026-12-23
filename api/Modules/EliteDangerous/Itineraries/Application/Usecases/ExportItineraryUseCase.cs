@@ -14,7 +14,7 @@ public sealed class ExportItineraryUseCase(
     protected override RoleCode RequiredRole => RoleCode.User;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    // Rend la route brute telle qu'elle a été importée, sans le reste de l'itinéraire.
+    // Rend la route enregistrée, sans le reste de l'itinéraire ; Tools sait l'importer de nouveau.
     public async Task<string> Execute(Guid itineraryId)
     {
         var routeData = await itineraryRepository.FindRouteDataByIdAndUserId(itineraryId, CurrentUser.UserId);

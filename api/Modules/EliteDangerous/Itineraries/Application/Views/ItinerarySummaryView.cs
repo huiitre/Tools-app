@@ -4,6 +4,7 @@ public sealed record ItinerarySummaryView(
     Guid Id,
     string Name,
     string Source,
+    string Type,
     int CurrentSystemIndex,
     int TotalSystems,
     DateTime CreatedAt,

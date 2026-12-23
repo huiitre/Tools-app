@@ -43,13 +43,14 @@ public class ItinerariesController : ControllerBase
         using var content = new MemoryStream();
         await request.File.CopyToAsync(content);
 
-        var itineraryId = await importItineraryUseCase.Execute(new ImportItineraryCommand(
+        var itineraryIds = await importItineraryUseCase.Execute(new ImportItineraryCommand(
             content.ToArray(),
             request.File.FileName,
             request.Source,
             request.Name));
 
-        return CreatedAtAction(nameof(Get), new { itineraryId }, new { id = itineraryId });
+        // « id » reste le premier itinéraire créé ; « ids » les donne tous.
+        return CreatedAtAction(nameof(Get), new { itineraryId = itineraryIds[0] }, new { id = itineraryIds[0], ids = itineraryIds });
     }
 
     [HttpPatch("{itineraryId:guid}/progress")]

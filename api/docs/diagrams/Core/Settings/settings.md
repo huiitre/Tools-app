@@ -33,6 +33,7 @@ flowchart LR
   BooleanSetting -.-> SettingDefinition
   ChoiceSetting -.-> SettingDefinition
   DecimalSetting -.-> SettingDefinition
+  ISettingValueRepository --> SettingDefinition
   ISettingValueRepository --> SettingResolution
   ISettingValueRepository --> SettingValue
   IntegerSetting -.-> SettingDefinition

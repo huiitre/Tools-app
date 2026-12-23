@@ -1,7 +1,19 @@
+// Ce que contient chaque étape, et donc ce qu'on en affiche.
+export type ItineraryType = 'exploration' | 'exobiology' | 'travel' | 'trade' | 'engineers'
+
+export const ITINERARY_TYPE_LABELS: Record<ItineraryType, string> = {
+  exploration: 'Exploration',
+  exobiology: 'Exobiologie',
+  travel: 'Trajet',
+  trade: 'Commerce',
+  engineers: 'Ingénieurs',
+}
+
 export interface ItinerarySummary {
   id: string
   name: string
   source: string
+  type: ItineraryType
   currentSystemIndex: number
   totalSystems: number
   createdAt: string
@@ -27,11 +39,54 @@ export interface ItineraryBody {
   landmarks?: ItineraryLandmark[]
 }
 
+// Trajet : que faire en arrivant dans le système.
+export interface ItineraryTravelStep {
+  neutron: boolean
+  refuel: boolean
+}
+
+// Quantité à 0 : non précisée (boucle commerciale), le profit est alors celui d'une tonne.
+export interface ItineraryGoods {
+  name: string
+  amount: number
+  price: number
+}
+
+export interface ItineraryTradeStep {
+  station: string
+  distance_to_arrival: number
+  // Secondes depuis 1970 ; 0 si inconnu.
+  prices_updated_at: number
+  sell: ItineraryGoods[]
+  buy: ItineraryGoods[]
+  // Gagné en vendant ici.
+  profit: number
+}
+
+// Grade à 0 : effet expérimental.
+export interface ItineraryEngineerWork {
+  module: string
+  name: string
+  grade: number
+}
+
+export interface ItineraryEngineerStep {
+  name: string
+  works: ItineraryEngineerWork[]
+}
+
+// Une étape : un système, avec le bloc propre au type de l'itinéraire.
 export interface ItinerarySystem {
   id64: number
   name: string
+  // 0 : non donné par la source (commerce, ingénieurs).
   jumps: number
+  // Années-lumière depuis l'étape précédente ; absente des routes de planètes.
+  distance?: number
   bodies: ItineraryBody[]
+  travel?: ItineraryTravelStep
+  trade?: ItineraryTradeStep
+  engineer?: ItineraryEngineerStep
 }
 
 export interface ItineraryRouteData {
@@ -51,6 +106,7 @@ export interface ItineraryDetail {
   id: string
   name: string
   source: string
+  type: ItineraryType
   routeData: string
   parsedRouteData?: ItineraryRouteData
   currentSystemIndex: number
@@ -75,11 +131,15 @@ export interface ItineraryTrackedSystem {
   name: string
   location: ItineraryStepLocation
   bodies: ItineraryTrackedBody[]
+  travel?: ItineraryTravelStep
+  trade?: ItineraryTradeStep
+  engineer?: ItineraryEngineerStep
 }
 
 export interface ItineraryTrackedNext {
   name: string
   jumps: number
+  travel?: ItineraryTravelStep
 }
 
 export interface ItineraryTracking {

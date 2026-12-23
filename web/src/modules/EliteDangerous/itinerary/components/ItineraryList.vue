@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ItinerarySummary } from '../types/itinerary.types'
+import { useItineraryStore } from '../store/itinerary.store'
+import { visibleItineraries } from '../utils/itineraryListView'
+import ItineraryTypeBadge from './ItineraryTypeBadge.vue'
+import ItineraryListFilters from './ItineraryListFilters.vue'
 
 const props = defineProps<{
   itineraries: ItinerarySummary[]
@@ -24,17 +28,15 @@ function formatDate(iso: string) {
   })
 }
 
-const sorted = computed(() =>
-  [...props.itineraries].sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-  )
-)
+const store = useItineraryStore()
+const visible = computed(() => visibleItineraries(props.itineraries, store.selectedTypes, store.sort))
 </script>
 
 <template>
   <div class="itinerary-page">
     <!-- TOOLBAR -->
     <div class="toolbar">
+      <ItineraryListFilters v-if="itineraries.length" :itineraries="itineraries" :visible-count="visible.length" />
       <button class="btn-import" @click="emit('import')">
         <span class="mdi mdi-upload" />
         Importer un itinéraire
@@ -47,23 +49,27 @@ const sorted = computed(() =>
     </div>
 
     <!-- EMPTY -->
-    <div v-else-if="!sorted.length" class="empty-state">
+    <div v-else-if="!itineraries.length" class="empty-state">
       <span class="mdi mdi-rocket-launch empty-icon" />
       <p class="empty-text">Aucun itinéraire enregistré</p>
       <p class="empty-hint">Importez un fichier JSON depuis Spansh pour commencer</p>
     </div>
 
+    <div v-else-if="!visible.length" class="empty-state">
+      <p class="empty-text">Aucun itinéraire de ce type</p>
+    </div>
+
     <!-- GRID -->
     <div v-else class="itinerary-grid">
       <article
-        v-for="exp in sorted"
+        v-for="exp in visible"
         :key="exp.id"
         class="itinerary-card"
         @click="emit('select', exp.id)"
       >
         <div class="card-header">
           <span class="card-name">{{ exp.name }}</span>
-          <span class="card-source">{{ exp.source }}</span>
+          <ItineraryTypeBadge :type="exp.type" />
         </div>
 
         <div class="card-progress">
@@ -82,6 +88,7 @@ const sorted = computed(() =>
               @click.stop="emit('delete', exp.id)"
             />
           </div>
+          <span class="card-source">{{ exp.source }}</span>
         </div>
       </article>
     </div>
@@ -95,11 +102,15 @@ const sorted = computed(() =>
 
 .toolbar {
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
 .btn-import {
+  flex-shrink: 0;
+  width: auto;
+  margin: 0 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -173,18 +184,16 @@ const sorted = computed(() =>
 
 .card-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
 }
 
 .card-name {
   font-weight: 600;
   font-size: 0.95rem;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  // Nom affiché en entier, même sans espace où couper.
+  overflow-wrap: anywhere;
 }
 
 .card-source {
@@ -213,7 +222,9 @@ const sorted = computed(() =>
 .card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.5rem;
+  // Cartes d'une même ligne de hauteurs différentes : pied toujours en bas.
+  margin-top: auto;
 }
 
 .card-date {
@@ -224,6 +235,7 @@ const sorted = computed(() =>
 .card-actions {
   display: flex;
   gap: 0.5rem;
+  margin-left: auto;
   opacity: 0;
   transition: opacity 0.15s;
 }

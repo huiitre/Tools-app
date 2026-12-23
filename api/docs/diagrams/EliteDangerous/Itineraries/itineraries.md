@@ -18,6 +18,7 @@ flowchart LR
   IRouteImporter(["IRouteImporter"])
   ImportItineraryCommand["ImportItineraryCommand"]
   ImportItineraryUseCase["ImportItineraryUseCase"]
+  ImportedRoute["ImportedRoute"]
   ItineraryDetailView["ItineraryDetailView"]
   ItinerarySummaryView["ItinerarySummaryView"]
   ListItinerariesUseCase["ListItinerariesUseCase"]
@@ -28,11 +29,17 @@ flowchart LR
   end
   subgraph Domain
   Itinerary["Itinerary"]
+  ItineraryType["ItineraryType"]
   end
   subgraph Infrastructure
   PostgresItineraryRepository["PostgresItineraryRepository"]
+  SpanshBodyRouteConverter["SpanshBodyRouteConverter"]
+  SpanshEngineerRouteConverter["SpanshEngineerRouteConverter"]
+  SpanshJson["SpanshJson"]
   SpanshJsonRouteImporter["SpanshJsonRouteImporter"]
   SpanshTouristRouteConverter["SpanshTouristRouteConverter"]
+  SpanshTradeRouteConverter["SpanshTradeRouteConverter"]
+  SpanshTravelRouteConverter["SpanshTravelRouteConverter"]
   end
   DeleteItineraryUseCase --> IItineraryRepository
   ExportItineraryUseCase --> IItineraryRepository
@@ -48,10 +55,17 @@ flowchart LR
   ItinerariesController --> ListItinerariesUseCase
   ItinerariesController --> RenameItineraryUseCase
   ItinerariesController --> UpdateProgressUseCase
+  Itinerary --> ItineraryType
   ListItinerariesUseCase --> IItineraryRepository
   PostgresItineraryRepository -.-> IItineraryRepository
   PostgresItineraryRepository --> Itinerary
   RenameItineraryUseCase --> IItineraryRepository
+  SpanshBodyRouteConverter --> ItineraryType
+  SpanshEngineerRouteConverter --> ItineraryType
   SpanshJsonRouteImporter -.-> IRouteImporter
+  SpanshJsonRouteImporter --> ItineraryType
+  SpanshTouristRouteConverter --> ItineraryType
+  SpanshTradeRouteConverter --> ItineraryType
+  SpanshTravelRouteConverter --> ItineraryType
   UpdateProgressUseCase --> IItineraryRepository
 ```

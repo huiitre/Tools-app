@@ -1,19 +1,28 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import GalaxyRegionMapBlock from './components/GalaxyRegionMapBlock.vue'
+import { useFleetCarrierStore } from '@/modules/EliteDangerous/fleetCarrier/store/fleetCarrier.store'
+import { mapCarrierOf } from './utils/mapCarrier'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 
 const navigation = useNavigationStore()
+const fleetCarrier = useFleetCarrierStore()
 const position = computed(() => {
   const system = navigation.currentSystem
   return system ? { name: system.name, x: system.x, z: system.z } : null
 })
+const carrier = computed(() => fleetCarrier.carrier ? mapCarrierOf(fleetCarrier.carrier) : null)
+
+onMounted(() => {
+  // Carte utilisable sans le carrier : pas de message d'erreur.
+  fleetCarrier.load().catch(e => console.warn('[GalaxyMap] Fleet carrier introuvable', e))
+})
 </script>
 
 <template>
-  <!-- Un bloc par sujet ; la carte des régions est le premier. -->
   <div class="galaxy-page">
-    <GalaxyRegionMapBlock :position="position" />
+    <!-- Un bloc par sujet ; la carte des régions est le premier. -->
+    <GalaxyRegionMapBlock :position="position" :carrier="carrier" />
   </div>
 </template>
 

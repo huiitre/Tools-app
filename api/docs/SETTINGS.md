@@ -293,6 +293,10 @@ PostgreSQL, la composition. Les deux paramètres d'inscription (`auth.registrati
 `auth.adminApprovalRequired`) sont déclarés **et lus** — voir `REGISTRATION.md`. Ce sont les
 premiers paramètres réellement consommés par du code.
 
+`elite.carrierBalanceAlert` et `elite.carrierBalanceThresholdMonths` (23/12/2026) sont les premiers paramètres par personne.
+Leur module les écrit par sa propre route (`PUT /elite-dangerous/fleet-carriers/settings`) avec
+`ISettingValueRepository.SaveForUserAsync`, après `Accepts` ; la tâche de fond qui les lit passe par `GetFor`.
+
 `instance.maintenanceMode` a été supprimé le 08/09/2026 sans avoir jamais été lu : un mode
 maintenance doit être visible d'un visiteur anonyme, que la résolution ne sait pas servir, et
 couper le conteneur rend de toute façon tout paramètre applicatif inopérant.
@@ -302,7 +306,7 @@ Manquent dans le Domain, à faire avant les écrans :
 - **`Label` (requis), `Description`, `Section`** sur `SettingDefinition`. Rien ne porte de texte
   aujourd'hui : un écran de réglages afficherait `ui.compactMode`. L'ordre d'affichage suit celui
   de `SettingCatalog.All`, qui est déjà une liste tenue à la main — pas de champ supplémentaire.
-Manquent ensuite : les use cases d'écriture (poser sa valeur, réinitialiser, administrer une
+Manquent ensuite : les use cases d'écriture génériques (poser sa valeur, réinitialiser, administrer une
 valeur globale ou de rôle), les deux routes de lecture, le contrôleur, les entrées Bruno, et le
 frontend — dont `web/src/modules/Settings/settingsConfigMock.ts`, maquette jamais branchée,
 a été supprimé le 26/08/2026 ; un vrai store reste à écrire.

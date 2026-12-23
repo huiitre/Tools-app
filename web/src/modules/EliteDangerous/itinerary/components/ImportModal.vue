@@ -6,7 +6,7 @@ import toast from '@/services/toast'
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'imported', id: string): void
+  (e: 'imported', ids: string[]): void
 }>()
 
 const store = useItineraryStore()
@@ -39,9 +39,9 @@ async function submit() {
     if (itineraryName.value.trim()) {
       formData.append('name', itineraryName.value.trim())
     }
-    const id = await store.importItinerary(formData)
-    toast.success('Itinéraire importé')
-    emit('imported', id)
+    const ids = await store.importItinerary(formData)
+    toast.success(ids.length > 1 ? `${ids.length} itinéraires importés` : 'Itinéraire importé')
+    emit('imported', ids)
   } catch (e: any) {
     toast.error(e?.message || "Erreur lors de l'import")
   } finally {
@@ -52,34 +52,40 @@ async function submit() {
 
 <template>
   <div class="overlay" @click.self="emit('close')">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Importer un itinéraire">
       <div class="modal-header">
-        <h3>Importer un itinéraire</h3>
-        <span class="mdi mdi-close close-btn" @click="emit('close')" />
+        <strong>Importer un itinéraire</strong>
+        <button type="button" class="close-btn" aria-label="Fermer" @click="emit('close')">
+          <i class="mdi mdi-close" />
+        </button>
       </div>
 
-      <div class="modal-body">
+      <!-- Le champ natif, invisible, couvre la zone : clic, clavier et glisser-déposer restent ceux du navigateur. -->
+      <div class="file-zone" :class="{ filled: selectedFile }">
+        <i class="mdi" :class="selectedFile ? 'mdi-file-check-outline' : 'mdi-tray-arrow-up'" aria-hidden="true" />
+        <span class="file-name">{{ selectedFile?.name ?? 'Choisir ou glisser un fichier' }}</span>
+        <span class="hint">{{ selectedFile ? 'Changer' : currentSource()?.accept }}</span>
+        <input type="file" aria-label="Fichier de l'itinéraire" :accept="currentSource()?.accept" @change="onFileChange" />
+      </div>
+
+      <div class="fields">
+        <label>
+          Nom
+          <input v-model="itineraryName" type="text" placeholder="Nom du fichier par défaut" />
+        </label>
+
         <label>
           Source
           <select v-model="selectedSource">
             <option v-for="s in ITINERARY_SOURCES" :key="s.id" :value="s.id">{{ s.label }}</option>
           </select>
         </label>
-
-        <label>
-          Fichier <small>({{ currentSource()?.accept }})</small>
-          <input type="file" :accept="currentSource()?.accept" @change="onFileChange" />
-        </label>
-
-        <label>
-          Nom <small>(optionnel — généré depuis le fichier si vide)</small>
-          <input v-model="itineraryName" type="text" placeholder="Nom de l'itinéraire" />
-        </label>
       </div>
 
       <div class="modal-footer">
-        <button class="secondary" @click="emit('close')" :disabled="loading">Annuler</button>
+        <button type="button" class="btn-cancel" @click="emit('close')" :disabled="loading">Annuler</button>
         <button
+          type="button"
           @click="submit"
           :aria-busy="loading"
           :disabled="!selectedFile || loading"
@@ -95,23 +101,24 @@ async function submit() {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 58%);
+  backdrop-filter: blur(3px);
 }
 
 .modal {
-  background: var(--pico-card-background-color);
-  border: 1px solid var(--pico-card-border-color);
-  border-radius: var(--pico-border-radius);
-  padding: 1.5rem;
-  width: 100%;
-  max-width: 460px;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.85rem;
+  width: min(420px, 100%);
+  padding: 1rem;
+  background: var(--pico-card-background-color);
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 42%);
 }
 
 .modal-header {
@@ -119,42 +126,112 @@ async function submit() {
   align-items: center;
   justify-content: space-between;
 
-  h3 { margin: 0; font-size: 1rem; }
+  strong { font-size: 0.9rem; }
 }
 
 .close-btn {
-  font-size: 1.2rem;
-  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--pico-muted-color);
+  font-size: 1rem;
+
   &:hover { color: var(--pico-color); }
 }
 
-.modal-body {
+.file-zone {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--pico-form-element-border-color);
+  border-radius: var(--pico-border-radius);
+  color: var(--pico-muted-color);
+  font-size: 0.78rem;
+  transition: border-color 0.15s, background-color 0.15s;
 
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-
-    small {
-      font-weight: 400;
-      color: var(--pico-muted-color);
-    }
+  &:hover,
+  &:focus-within {
+    border-color: var(--pico-primary);
+    background: color-mix(in srgb, var(--pico-primary) 6%, transparent);
   }
 
-  input, select { margin: 0; }
+  &.filled {
+    border-style: solid;
+    .file-name { color: var(--pico-color); }
+  }
+
+  .mdi { color: var(--pico-primary); font-size: 1.1rem; }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+
+    &::file-selector-button { cursor: pointer; }
+  }
+}
+
+.file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint { font-size: 0.7rem; }
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  gap: 0.6rem;
+
+  label {
+    margin: 0;
+    color: var(--pico-muted-color);
+    font-size: 0.72rem;
+  }
+
+  input,
+  select {
+    height: 2rem;
+    margin: 0.25rem 0 0;
+    padding-block: 0;
+    padding-left: 0.6rem;
+    font-size: 0.78rem;
+  }
 }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 0.75rem;
+  gap: 0.5rem;
 
-  button { margin: 0; width: auto; }
+  button {
+    width: auto;
+    margin: 0;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.78rem;
+  }
+}
+
+.btn-cancel {
+  border-color: var(--pico-muted-border-color);
+  background: transparent;
+  color: var(--pico-muted-color);
+
+  &:hover:not(:disabled) { color: var(--pico-color); }
 }
 </style>

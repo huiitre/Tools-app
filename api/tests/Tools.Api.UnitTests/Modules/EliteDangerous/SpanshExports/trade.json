@@ -1,0 +1,229 @@
+{
+ "parameters": {},
+ "result": [
+  {
+   "commodities": [
+    {
+     "amount": 200,
+     "destination_commodity": {
+      "buy_price": 0,
+      "demand": 60860,
+      "sell_price": 7439,
+      "supply": 0
+     },
+     "name": "Consumer Technology",
+     "profit": 2097,
+     "source_commodity": {
+      "buy_price": 5342,
+      "demand": 1,
+      "sell_price": 5227,
+      "supply": 98135
+     },
+     "total_profit": 419400
+    }
+   ],
+   "cumulative_profit": 419400,
+   "destination": {
+    "distance_to_arrival": 1564,
+    "market_id": 4207964931,
+    "market_updated_at": 1797882962,
+    "station": "Quetelet Enterprise",
+    "system": "LHS 2122",
+    "system_id64": 7268561069481,
+    "x": 53.6875,
+    "y": -8.65625,
+    "z": 9.90625
+   },
+   "distance": 31.4761969837924,
+   "source": {
+    "distance_to_arrival": 324,
+    "market_id": 128666762,
+    "market_updated_at": 1798012812,
+    "station": "Jameson Memorial",
+    "system": "Shinrarta Dezhra",
+    "system_id64": 3932277478106,
+    "x": 55.71875,
+    "y": 17.59375,
+    "z": 27.15625
+   },
+   "total_profit": 419400
+  },
+  {
+   "commodities": [
+    {
+     "amount": 200,
+     "destination_commodity": {
+      "buy_price": 0,
+      "demand": 3296823,
+      "sell_price": 28159,
+      "supply": 0
+     },
+     "name": "Cryolite",
+     "profit": 18372,
+     "source_commodity": {
+      "buy_price": 9787,
+      "demand": 1,
+      "sell_price": 9441,
+      "supply": 1209245
+     },
+     "total_profit": 3674400
+    }
+   ],
+   "cumulative_profit": 4093800,
+   "destination": {
+    "distance_to_arrival": 1307,
+    "market_id": 4275527171,
+    "market_updated_at": 1795632204,
+    "station": "Senior Territories",
+    "system": "Arynaman",
+    "system_id64": 5371393231696,
+    "x": 36.84375,
+    "y": -40.53125,
+    "z": 1.9375
+   },
+   "distance": 36.9219245926455,
+   "source": {
+    "distance_to_arrival": 1564,
+    "market_id": 4207964931,
+    "market_updated_at": 1797882962,
+    "station": "Quetelet Enterprise",
+    "system": "LHS 2122",
+    "system_id64": 7268561069481,
+    "x": 53.6875,
+    "y": -8.65625,
+    "z": 9.90625
+   },
+   "total_profit": 3674400
+  },
+  {
+   "commodities": [
+    {
+     "amount": 200,
+     "destination_commodity": {
+      "buy_price": 0,
+      "demand": 1110079,
+      "sell_price": 20090,
+      "supply": 0
+     },
+     "name": "CMM Composite",
+     "profit": 14961,
+     "source_commodity": {
+      "buy_price": 5129,
+      "demand": 1,
+      "sell_price": 5018,
+      "supply": 1291772
+     },
+     "total_profit": 2992200
+    }
+   ],
+   "cumulative_profit": 7086000,
+   "destination": {
+    "distance_to_arrival": 657,
+    "market_id": 4209911299,
+    "market_updated_at": 1798005599,
+    "station": "Blish Platform",
+    "system": "Hyades Sector KZ-K a23-2",
+    "system_id64": 40557912804152,
+    "x": 60.1875,
+    "y": -44.78125,
+    "z": -27.8125
+   },
+   "distance": 38.0533265833948,
+   "source": {
+    "distance_to_arrival": 1307,
+    "market_id": 4275527171,
+    "market_updated_at": 1795632204,
+    "station": "Senior Territories",
+    "system": "Arynaman",
+    "system_id64": 5371393231696,
+    "x": 36.84375,
+    "y": -40.53125,
+    "z": 1.9375
+   },
+   "total_profit": 2992200
+  },
+  {
+   "commodities": [
+    {
+     "amount": 3,
+     "destination_commodity": {
+      "buy_price": 0,
+      "demand": 17965,
+      "sell_price": 59540,
+      "supply": 0
+     },
+     "name": "Palladium",
+     "profit": 54717,
+     "source_commodity": {
+      "buy_price": 4823,
+      "demand": 1,
+      "sell_price": 4731,
+      "supply": 3
+     },
+     "total_profit": 164151
+    },
+    {
+     "amount": 88,
+     "destination_commodity": {
+      "buy_price": 0,
+      "demand": 17289,
+      "sell_price": 56494,
+      "supply": 0
+     },
+     "name": "Gold",
+     "profit": 51971,
+     "source_commodity": {
+      "buy_price": 4523,
+      "demand": 1,
+      "sell_price": 4464,
+      "supply": 88
+     },
+     "total_profit": 4573448
+    },
+    {
+     "amount": 109,
+     "destination_commodity": {
+      "buy_price": 0,
+      "demand": 38841,
+      "sell_price": 49395,
+      "supply": 0
+     },
+     "name": "Silver",
+     "profit": 45935,
+     "source_commodity": {
+      "buy_price": 3460,
+      "demand": 1,
+      "sell_price": 3372,
+      "supply": 798
+     },
+     "total_profit": 5006915
+    }
+   ],
+   "cumulative_profit": 16830514,
+   "destination": {
+    "distance_to_arrival": 2,
+    "market_id": 4213523459,
+    "market_updated_at": 1797994631,
+    "station": "Saint Dorthy Mantooth Orbital",
+    "system": "LAWD 15",
+    "system_id64": 2931071895915,
+    "x": 21.84375,
+    "y": -46.5,
+    "z": -23.875
+   },
+   "distance": 38.5836904906076,
+   "source": {
+    "distance_to_arrival": 657,
+    "market_id": 4209911299,
+    "market_updated_at": 1798005599,
+    "station": "Blish Platform",
+    "system": "Hyades Sector KZ-K a23-2",
+    "system_id64": 40557912804152,
+    "x": 60.1875,
+    "y": -44.78125,
+    "z": -27.8125
+   },
+   "total_profit": 9744514
+  }
+ ]
+}

@@ -46,6 +46,7 @@ using Tools.Api.Modules.Dofus.Almanax.Application.Ports;
 using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
@@ -187,6 +188,11 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IExobioHistoryRepository>();
             services.AddSingleton<IExobioHistoryRepository, InMemoryExobioHistoryRepository>();
+
+            services.RemoveAll<IFleetCarrierRepository>();
+            services.AddSingleton<IFleetCarrierRepository, InMemoryFleetCarrierRepository>();
+            services.RemoveAll<ISystemPositionSource>();
+            services.AddSingleton<ISystemPositionSource, FakeSystemPositionSource>();
 
             // Bases de la galaxie sans réseau, dans l'ordre de la composition réelle.
             services.RemoveAll<IKnownBodiesSource>();

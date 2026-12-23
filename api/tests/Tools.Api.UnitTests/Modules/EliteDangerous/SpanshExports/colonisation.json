@@ -1,0 +1,46 @@
+{
+ "parameters": {},
+ "result": {
+  "jumps": [
+   {
+    "body_count": 40,
+    "distance": 0,
+    "distance_to_destination": 18.2205723788387,
+    "estimated_mapping_value": 2622984,
+    "estimated_scan_value": 605861,
+    "id64": 10477373803,
+    "landmark_value": 0,
+    "name": "Sol",
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "body_count": 8,
+    "distance": 12.4289388656616,
+    "distance_to_destination": 13.1012806506654,
+    "estimated_mapping_value": 16748,
+    "estimated_scan_value": 4701,
+    "id64": 5367098657608,
+    "landmark_value": 1000000,
+    "name": "Teegarden's star",
+    "x": -3.375,
+    "y": -7.46875,
+    "z": -9.34375
+   },
+   {
+    "body_count": 20,
+    "distance": 13.1012802124023,
+    "distance_to_destination": 0,
+    "estimated_mapping_value": 145553,
+    "estimated_scan_value": 45221,
+    "id64": 16063848850849,
+    "landmark_value": 15885300,
+    "name": "Stein 2051",
+    "x": -9.46875,
+    "y": 2.4375,
+    "z": -15.375
+   }
+  ]
+ }
+}

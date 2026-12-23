@@ -9,8 +9,9 @@ export const fetchItineraries = () =>
 export const fetchItinerary = (id: string) =>
   clientCore.get<ItineraryDetail>(`${BASE}/${id}`)
 
+// Un fichier peut créer plusieurs itinéraires (boucles commerciales).
 export const importItinerary = (formData: FormData) =>
-  clientCore.post<{ id: string }>(BASE, formData, {
+  clientCore.post<{ ids: string[] }>(BASE, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
 

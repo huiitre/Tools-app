@@ -17,7 +17,7 @@ public sealed class ImportItineraryUseCase(
     protected override RoleCode RequiredRole => RoleCode.User;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public async Task<Guid> Execute(ImportItineraryCommand command)
+    public async Task<List<Guid>> Execute(ImportItineraryCommand command)
     {
         // Le format du fichier appartient à son importeur : le use case ne fait que le choisir.
         var importer = routeImporters.FirstOrDefault(importer => importer.Source == command.Source)
@@ -25,12 +25,18 @@ public sealed class ImportItineraryUseCase(
                 "ITINERARY_UNKNOWN_SOURCE",
                 $"La source « {command.Source} » n'est pas reconnue.");
 
-        var routeData = importer.Parse(command.FileContent, command.FileName);
+        var routes = importer.Parse(command.FileContent, command.FileName);
         var name = await ResolveName(command.Name, command.FileName);
 
-        var itinerary = Itinerary.Create(routeData, name, command.Source);
+        var itineraries = routes
+            .Select((route, index) => Itinerary.Create(
+                route.RouteData,
+                routes.Count > 1 ? $"{name} ({index + 1}/{routes.Count})" : name,
+                command.Source,
+                route.Type))
+            .ToList();
 
-        return await itineraryRepository.Save(CurrentUser.UserId, itinerary);
+        return await itineraryRepository.SaveAll(CurrentUser.UserId, itineraries);
     }
 
     // Le nom est facultatif : à défaut, le fichier le donne, et sinon on numérote.

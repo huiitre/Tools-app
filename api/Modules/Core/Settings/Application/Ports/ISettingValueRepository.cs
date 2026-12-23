@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Tools.Api.Modules.Core.Settings.Domain;
 
 namespace Tools.Api.Modules.Core.Settings.Application.Ports;
@@ -21,4 +22,7 @@ public interface ISettingValueRepository
         IReadOnlyCollection<string> codes,
         long? userId,
         IReadOnlyCollection<string> roleCodes);
+
+    // Pose la valeur d'un utilisateur, ou remplace la sienne. L'appelant l'a déjà validée (SettingDefinition.Accepts).
+    Task SaveForUserAsync(string code, long userId, JsonNode value);
 }

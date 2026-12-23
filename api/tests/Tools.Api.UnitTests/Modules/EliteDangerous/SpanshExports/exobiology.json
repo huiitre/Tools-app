@@ -1,0 +1,242 @@
+{
+ "parameters": {
+  "min_value": "1000000",
+  "radius": "25",
+  "range": "60",
+  "source": {
+   "id64": 10477373803,
+   "name": "Sol",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "result": [
+  {
+   "bodies": [],
+   "id64": "10477373803",
+   "jumps": 1,
+   "name": "Sol",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 431.628592,
+     "estimated_mapping_value": 2221,
+     "estimated_scan_value": 500,
+     "id": 756620801247094177,
+     "id64": "756620801247094177",
+     "landmark_value": 15885300,
+     "landmarks": [
+      {
+       "codex": "$Codex_Ent_Tussocks_15_Name;",
+       "count": 43,
+       "subtype": "Tussock Capillum",
+       "type": "Tussock",
+       "value": 7025800
+      },
+      {
+       "codex": "$Codex_Ent_Fungoids_03_Name;",
+       "count": 39,
+       "subtype": "Fungoida Bullarum",
+       "type": "Fungoida",
+       "value": 3703200
+      },
+      {
+       "codex": "$Codex_Ent_Osseus_04_Name;",
+       "count": 33,
+       "subtype": "Osseus Pumice",
+       "type": "Osseus",
+       "value": 3156300
+      },
+      {
+       "codex": "$Codex_Ent_Bacterial_05_Name;",
+       "count": 24,
+       "subtype": "Bacterium Vesicula",
+       "type": "Bacterium",
+       "value": 1000000
+      },
+      {
+       "codex": "$Codex_Ent_Fonticulus_02_Name;",
+       "count": 42,
+       "subtype": "Fonticulua Campestris",
+       "type": "Fonticulua",
+       "value": 1000000
+      }
+     ],
+     "name": "Stein 2051 B 4 a",
+     "subtype": "Rocky Ice world",
+     "type": "Planet"
+    }
+   ],
+   "id64": "16063848850849",
+   "jumps": 1,
+   "name": "Stein 2051",
+   "x": -9.46875,
+   "y": 2.4375,
+   "z": -15.375
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 931.109895,
+     "estimated_mapping_value": 2221,
+     "estimated_scan_value": 500,
+     "id": 324263616054298987,
+     "id64": "324263616054298987",
+     "landmark_value": 12867000,
+     "landmarks": [
+      {
+       "codex": "$Codex_Ent_Aleoids_01_Name;",
+       "count": 38,
+       "subtype": "Aleoida Arcus",
+       "type": "Aleoida",
+       "value": 7252500
+      },
+      {
+       "codex": "$Codex_Ent_Tussocks_08_Name;",
+       "count": 34,
+       "subtype": "Tussock Albata",
+       "type": "Tussock",
+       "value": 3252500
+      },
+      {
+       "codex": "$Codex_Ent_Stratum_02_Name;",
+       "count": 35,
+       "subtype": "Stratum Paleas",
+       "type": "Stratum",
+       "value": 1362000
+      },
+      {
+       "codex": "$Codex_Ent_Bacterial_01_Name;",
+       "count": 19,
+       "subtype": "Bacterium Aurasus",
+       "type": "Bacterium",
+       "value": 1000000
+      }
+     ],
+     "name": "Lushertha A 5 a",
+     "subtype": "Rocky body",
+     "type": "Planet"
+    }
+   ],
+   "id64": "4442883623275",
+   "jumps": 1,
+   "name": "Lushertha",
+   "x": -7.09375,
+   "y": 2.25,
+   "z": -19.96875
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 419.097886,
+     "estimated_mapping_value": 2221,
+     "estimated_scan_value": 500,
+     "id": 396354821289944489,
+     "id64": "396354821289944489",
+     "landmark_value": 5727600,
+     "landmarks": [
+      {
+       "codex": "$Codex_Ent_Fonticulus_03_Name;",
+       "count": 23,
+       "subtype": "Fonticulua Upupam",
+       "type": "Fonticulua",
+       "value": 5727600
+      }
+     ],
+     "name": "IL Aquarii 2 a",
+     "subtype": "Icy body",
+     "type": "Planet"
+    }
+   ],
+   "id64": "38054081340841",
+   "jumps": 1,
+   "name": "IL Aquarii",
+   "x": -6.15625,
+   "y": -13.34375,
+   "z": 4.78125
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 18.952608,
+     "estimated_mapping_value": 50234,
+     "estimated_scan_value": 11592,
+     "id": 360295238213969321,
+     "id64": "360295238213969321",
+     "landmark_value": 7727700,
+     "landmarks": [
+      {
+       "codex": "$Codex_Ent_Tussocks_04_Name;",
+       "count": 36,
+       "subtype": "Tussock Cultro",
+       "type": "Tussock",
+       "value": 1766600
+      },
+      {
+       "codex": "$Codex_Ent_Fungoids_01_Name;",
+       "count": 24,
+       "subtype": "Fungoida Setisis",
+       "type": "Fungoida",
+       "value": 1670100
+      },
+      {
+       "codex": "$Codex_Ent_Bacterial_06_Name;",
+       "count": 39,
+       "subtype": "Bacterium Alcyoneum",
+       "type": "Bacterium",
+       "value": 1658500
+      },
+      {
+       "codex": "$Codex_Ent_Shrubs_03_Name;",
+       "count": 21,
+       "subtype": "Frutexa Metallicum",
+       "type": "Frutexa",
+       "value": 1632500
+      },
+      {
+       "codex": "$Codex_Ent_Bacterial_05_Name;",
+       "count": 1,
+       "subtype": "Bacterium Vesicula",
+       "type": "Bacterium",
+       "value": 1000000
+      }
+     ],
+     "name": "Flousop A 2",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 80.874133,
+     "estimated_mapping_value": 2221,
+     "estimated_scan_value": 500,
+     "id": 612496817346717097,
+     "id64": "612496817346717097",
+     "landmark_value": 1000000,
+     "landmarks": [
+      {
+       "codex": "$Codex_Ent_Bacterial_05_Name;",
+       "count": 13,
+       "subtype": "Bacterium Vesicula",
+       "type": "Bacterium",
+       "value": 1000000
+      }
+     ],
+     "name": "Flousop A 7",
+     "subtype": "Icy body",
+     "type": "Planet"
+    }
+   ],
+   "id64": "7268024329641",
+   "jumps": 1,
+   "name": "Flousop",
+   "x": -1.625,
+   "y": 16.8125,
+   "z": 4
+  }
+ ]
+}

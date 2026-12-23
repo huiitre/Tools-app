@@ -3,8 +3,8 @@ import ExobioStatisticsBlock from './components/ExobioStatisticsBlock.vue'
 </script>
 
 <template>
-  <!-- Un bloc par sujet ; l'exobiologie est le premier. -->
   <div class="statistics-page">
+    <!-- Un bloc par sujet ; l'exobiologie est le premier. -->
     <ExobioStatisticsBlock />
   </div>
 </template>

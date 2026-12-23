@@ -1,0 +1,385 @@
+{
+ "parameters": {
+  "min_value": "100000",
+  "radius": "100",
+  "range": "60",
+  "source": {
+   "id64": 2553081219419,
+   "name": "Eototari",
+   "x": -97.96875,
+   "y": -80.21875,
+   "z": -147.34375
+  }
+ },
+ "result": [
+  {
+   "bodies": [],
+   "id64": "2553081219419",
+   "jumps": 1,
+   "name": "Eototari",
+   "x": -97.96875,
+   "y": -80.21875,
+   "z": -147.34375
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 140.460767,
+     "estimated_mapping_value": 662754,
+     "estimated_scan_value": 152943,
+     "id": 612492931374191282,
+     "id64": "612492931374191282",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Col 285 Sector OD-S c4-12 A 5",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 201.878416,
+     "estimated_mapping_value": 688102,
+     "estimated_scan_value": 158792,
+     "id": 648521728393155250,
+     "id64": "648521728393155250",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Col 285 Sector OD-S c4-12 A 6",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 253.102695,
+     "estimated_mapping_value": 678552,
+     "estimated_scan_value": 156589,
+     "id": 684550525412119218,
+     "id64": "684550525412119218",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Col 285 Sector OD-S c4-12 A 7",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    }
+   ],
+   "id64": "3382051803826",
+   "jumps": 2,
+   "name": "Col 285 Sector OD-S c4-12",
+   "x": -196.40625,
+   "y": -82.03125,
+   "z": -155.59375
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 408.796147,
+     "estimated_mapping_value": 667429,
+     "estimated_scan_value": 154022,
+     "id": 36030113132808539,
+     "id64": "36030113132808539",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Col 285 Sector KC-V d2-38 1",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 572.249206,
+     "estimated_mapping_value": 654926,
+     "estimated_scan_value": 151136,
+     "id": 72058910151772507,
+     "id64": "72058910151772507",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Col 285 Sector KC-V d2-38 2",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 958.362724,
+     "estimated_mapping_value": 397764,
+     "estimated_scan_value": 91791,
+     "id": 144116504189700443,
+     "id64": "144116504189700443",
+     "is_terraformable": false,
+     "landmark_value": null,
+     "name": "Col 285 Sector KC-V d2-38 4",
+     "subtype": "Water world",
+     "type": "Planet"
+    }
+   ],
+   "id64": "1316113844571",
+   "jumps": 2,
+   "name": "Col 285 Sector KC-V d2-38",
+   "x": -147.75,
+   "y": -151,
+   "z": -171.15625
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 656.299025,
+     "estimated_mapping_value": 709199,
+     "estimated_scan_value": 163661,
+     "id": 36029155547943602,
+     "id64": "36029155547943602",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "HIP 8311 1",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 820.704931,
+     "estimated_mapping_value": 716535,
+     "estimated_scan_value": 165354,
+     "id": 72057952566907570,
+     "id64": "72057952566907570",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "HIP 8311 2",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 2024.661608,
+     "estimated_mapping_value": 430167,
+     "estimated_scan_value": 99269,
+     "id": 144115546604835506,
+     "id64": "144115546604835506",
+     "is_terraformable": false,
+     "landmark_value": null,
+     "name": "HIP 8311 4",
+     "subtype": "Water world",
+     "type": "Planet"
+    }
+   ],
+   "id64": "358528979634",
+   "jumps": 1,
+   "name": "HIP 8311",
+   "x": -138.0625,
+   "y": -156.40625,
+   "z": -161.65625
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 581.411874,
+     "estimated_mapping_value": 689719,
+     "estimated_scan_value": 159166,
+     "id": 144116371305665194,
+     "id64": "144116371305665194",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region NN-T c3-4 A 2",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 30105.428382,
+     "estimated_mapping_value": 701362,
+     "estimated_scan_value": 161852,
+     "id": 396317950438412970,
+     "id64": "396317950438412970",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region NN-T c3-4 B 3",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 30219.20043,
+     "estimated_mapping_value": 437991,
+     "estimated_scan_value": 101074,
+     "id": 432346747457376938,
+     "id64": "432346747457376938",
+     "is_terraformable": false,
+     "landmark_value": null,
+     "name": "Aries Dark Region NN-T c3-4 B 4",
+     "subtype": "Water world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 30335.080652,
+     "estimated_mapping_value": 728370,
+     "estimated_scan_value": 168085,
+     "id": 360289153419449002,
+     "id64": "360289153419449002",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region NN-T c3-4 B 2",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    }
+   ],
+   "id64": "1183229809322",
+   "jumps": 2,
+   "name": "Aries Dark Region NN-T c3-4",
+   "x": -70.46875,
+   "y": -155.28125,
+   "z": -198.6875
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 622.300323,
+     "estimated_mapping_value": 690506,
+     "estimated_scan_value": 159347,
+     "id": 540433992969587027,
+     "id64": "540433992969587027",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 A 3",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 766.666884,
+     "estimated_mapping_value": 1159028,
+     "estimated_scan_value": 267468,
+     "id": 576462789988550995,
+     "id64": "576462789988550995",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 A 4",
+     "subtype": "Water world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 1098.356184,
+     "estimated_mapping_value": 725222,
+     "estimated_scan_value": 167359,
+     "id": 612491587007514963,
+     "id64": "612491587007514963",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 A 5",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 1386.058516,
+     "estimated_mapping_value": 421055,
+     "estimated_scan_value": 97166,
+     "id": 756606775083370835,
+     "id64": "756606775083370835",
+     "is_terraformable": false,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 A 7",
+     "subtype": "Water world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 9098.645854,
+     "estimated_mapping_value": 692998,
+     "estimated_scan_value": 159922,
+     "id": 1044837151235082579,
+     "id64": "1044837151235082579",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 B 4",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 9167.187504,
+     "estimated_mapping_value": 685495,
+     "estimated_scan_value": 158191,
+     "id": 972779557197154643,
+     "id64": "972779557197154643",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 B 2",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 9380.996346,
+     "estimated_mapping_value": 1143739,
+     "estimated_scan_value": 263939,
+     "id": 1008808354216118611,
+     "id64": "1008808354216118611",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 B 3",
+     "subtype": "Water world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 9488.312463,
+     "estimated_mapping_value": 692838,
+     "estimated_scan_value": 159885,
+     "id": 1080865948254046547,
+     "id64": "1080865948254046547",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 B 5",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 10057.81954,
+     "estimated_mapping_value": 707473,
+     "estimated_scan_value": 163263,
+     "id": 1116894745273010515,
+     "id64": "1116894745273010515",
+     "is_terraformable": false,
+     "landmark_value": null,
+     "name": "Aries Dark Region FW-W d1-59 B 6",
+     "subtype": "Ammonia world",
+     "type": "Planet"
+    }
+   ],
+   "id64": "2037685127507",
+   "jumps": 1,
+   "name": "Aries Dark Region FW-W d1-59",
+   "x": -108.65625,
+   "y": -128.28125,
+   "z": -223.03125
+  },
+  {
+   "bodies": [
+    {
+     "distance_to_arrival": 1022.532746,
+     "estimated_mapping_value": 729859,
+     "estimated_scan_value": 168429,
+     "id": 180144343556756138,
+     "id64": "180144343556756138",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "HIP 11266 4",
+     "subtype": "High metal content world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 1499.889812,
+     "estimated_mapping_value": 1265205,
+     "estimated_scan_value": 291970,
+     "id": 288230734613648042,
+     "id64": "288230734613648042",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "HIP 11266 5",
+     "subtype": "Water world",
+     "type": "Planet"
+    },
+    {
+     "distance_to_arrival": 1501.903735,
+     "estimated_mapping_value": 1237623,
+     "estimated_scan_value": 285605,
+     "id": 324259531632612010,
+     "id64": "324259531632612010",
+     "is_terraformable": true,
+     "landmark_value": null,
+     "name": "HIP 11266 6",
+     "subtype": "Water world",
+     "type": "Planet"
+    }
+   ],
+   "id64": "358461936298",
+   "jumps": 2,
+   "name": "HIP 11266",
+   "x": -175,
+   "y": -66.71875,
+   "z": -208.78125
+  }
+ ]
+}

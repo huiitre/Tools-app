@@ -1,0 +1,20 @@
+info:
+  name: Abandon route
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/elite-dangerous/fleet-carriers/1/route"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Annule l'itinéraire du carrier ; son état reste. 204 sans corps. 404 : `FLEET_CARRIER_NOT_FOUND`.
+
+  Rôle minimum : USER.

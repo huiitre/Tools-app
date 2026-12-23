@@ -27,6 +27,7 @@ export interface LoadGameEvent extends JournalEvent {
 // Rank, Progress et Promotion ont un champ numérique par échelle concernée (Combat, Explore…), lus un par un.
 
 export interface LoadoutEvent extends JournalEvent {
+  ShipID: number
   // Symbole du modèle, en minuscules (« mandalay »).
   Ship: string
   ShipName?: string
@@ -59,6 +60,15 @@ export interface StationEvent extends JournalEvent {
   StationType: string
   MarketID: number
   StationServices?: string[]
+}
+
+// Embark et Disembark. Taxi : navette ; Multicrew : vaisseau d'un autre joueur. Station absente sur une planète.
+export interface BoardingEvent extends JournalEvent {
+  Taxi?: boolean
+  Multicrew?: boolean
+  StationName?: string
+  StationType?: string
+  MarketID?: number
 }
 
 export interface FsdTargetEvent extends JournalEvent {
@@ -178,6 +188,87 @@ export interface SellOrganicDataEvent extends JournalEvent {
     Value: number
     Bonus: number
   }[]
+}
+
+// --- Fleet carrier ---
+
+// CarrierType : « FleetCarrier » (personnel) ou « SquadronCarrier » ; absent des anciens journaux et de quelques événements.
+export interface CarrierEvent extends JournalEvent {
+  CarrierID: number
+  CarrierType?: string
+}
+
+export interface CarrierStatsEvent extends CarrierEvent {
+  Callsign: string
+  Name: string
+  DockingAccess?: string
+  FuelLevel: number
+  PendingDecommission: boolean
+  SpaceUsage: { TotalCapacity: number; Cargo: number; CargoSpaceReserved: number; FreeSpace: number }
+  Finance: { CarrierBalance: number; AvailableBalance: number }
+  // Enabled absent d'un service non installé.
+  Crew: Array<{ CrewRole: string; Activated: boolean; Enabled?: boolean }>
+}
+
+export interface CarrierFinanceEvent extends CarrierEvent {
+  CarrierBalance: number
+  AvailableBalance: number
+}
+
+export interface CarrierBankTransferEvent extends CarrierEvent {
+  Deposit?: number
+  Withdraw?: number
+  CarrierBalance: number
+}
+
+export interface CarrierDepositFuelEvent extends CarrierEvent {
+  Total: number
+}
+
+export interface CarrierNameChangedEvent extends CarrierEvent {
+  Callsign: string
+  Name: string
+}
+
+// Écrit à l'arrivée du carrier, même loin du commandant, et à chaque chargement de partie.
+export interface CarrierLocationEvent extends CarrierEvent {
+  StarSystem: string
+  SystemAddress: number
+}
+
+// CarrierJump, quand le commandant est à bord : écrit une fois le carrier arrivé. MarketID = CarrierID.
+export interface CarrierArrivalEvent extends SystemArrivalEvent {
+  MarketID?: number
+}
+
+export interface CarrierJumpRequestEvent extends CarrierEvent {
+  SystemName: string
+  SystemAddress: number
+  Body?: string
+  DepartureTime?: string
+}
+
+// --- Vaisseaux rangés ---
+
+export interface StoredShipsEvent extends JournalEvent {
+  MarketID: number
+  ShipsHere: Array<{ ShipID: number; ShipType: string; Name?: string; Value?: number }>
+  // InTransit : en cours de transfert, sans ShipMarketID.
+  ShipsRemote: Array<{ ShipID: number; ShipType: string; Name?: string; Value?: number; ShipMarketID?: number; InTransit?: boolean }>
+}
+
+export interface ShipyardTransferEvent extends JournalEvent {
+  ShipID: number
+  ShipType: string
+  // Destination, là où est le commandant.
+  MarketID: number
+}
+
+export interface ShipyardSwapEvent extends JournalEvent {
+  ShipID: number
+  StoreShipID?: number
+  StoreOldShip?: string
+  MarketID: number
 }
 
 // --- Fichiers d'état ---

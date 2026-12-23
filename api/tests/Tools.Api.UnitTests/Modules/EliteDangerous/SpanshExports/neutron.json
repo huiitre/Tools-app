@@ -1,0 +1,354 @@
+{
+ "parameters": {
+  "range": "86.13"
+ },
+ "result": {
+  "destination_system": {
+   "id64": 1722986499794,
+   "name": "Scheau Phoe AB-M c24-6",
+   "x": -6030.34375,
+   "y": -50.5,
+   "z": -5123.03125
+  },
+  "distance": 5641.81291516535,
+  "every_jump": [
+   {
+    "distance_jumped": 0,
+    "id64": 10175367355,
+    "neutron_star": false,
+    "system": "Oochoss MN-Q d6-0",
+    "x": -1492.65625,
+    "y": -75.15625,
+    "z": -1770.59375
+   },
+   {
+    "distance_jumped": 74.7251815795898,
+    "id64": 5203889636768,
+    "neutron_star": false,
+    "system": "Oochoss MN-K a49-0",
+    "x": -1521.65625,
+    "y": -31.90625,
+    "z": -1824.1875
+   },
+   {
+    "distance_jumped": 84.1904907226562,
+    "id64": 650016596665,
+    "neutron_star": false,
+    "system": "Outorst LX-L b21-0",
+    "x": -1552.71875,
+    "y": 19.78125,
+    "z": -1882.9375
+   },
+   {
+    "distance_jumped": 84.1075592041016,
+    "id64": 147614353579,
+    "neutron_star": true,
+    "system": "Outorst GK-R d4-4",
+    "x": -1498.59375,
+    "y": 84.03125,
+    "z": -1878.875
+   },
+   {
+    "distance_jumped": 502.303894042969,
+    "id64": 284969420947,
+    "neutron_star": true,
+    "system": "Outorst PR-W d1-8",
+    "x": -1901.90625,
+    "y": 86.0625,
+    "z": -2178.28125
+   },
+   {
+    "distance_jumped": 512.986694335938,
+    "id64": 1454416892122,
+    "neutron_star": false,
+    "system": "Hegeia KP-E c25-5",
+    "x": -2277.5625,
+    "y": 52.78125,
+    "z": -2526.03125
+   },
+   {
+    "distance_jumped": 81.8139724731445,
+    "id64": 113070049387,
+    "neutron_star": true,
+    "system": "Hegeia DC-D d12-3",
+    "x": -2351.03125,
+    "y": 37.5,
+    "z": -2558.625
+   },
+   {
+    "distance_jumped": 513.128601074219,
+    "id64": 9428929880417,
+    "neutron_star": false,
+    "system": "Hegua NG-B b41-4",
+    "x": -2833.09375,
+    "y": 60.5625,
+    "z": -2732.9375
+   },
+   {
+    "distance_jumped": 81.6122817993164,
+    "id64": 632299987273,
+    "neutron_star": false,
+    "system": "Hegua ZN-G b38-0",
+    "x": -2880.96875,
+    "y": 60.15625,
+    "z": -2799.03125
+   },
+   {
+    "distance_jumped": 57.580810546875,
+    "id64": 147312363595,
+    "neutron_star": true,
+    "system": "Hegua UI-K d8-4",
+    "x": -2916.375,
+    "y": 59.6875,
+    "z": -2844.4375
+   },
+   {
+    "distance_jumped": 503.695709228516,
+    "id64": 2792928315443,
+    "neutron_star": true,
+    "system": "Hegua FL-P d5-81",
+    "x": -3320,
+    "y": -2.46875,
+    "z": -3139.28125
+   },
+   {
+    "distance_jumped": 470.022308349609,
+    "id64": 3480055941139,
+    "neutron_star": true,
+    "system": "Sleguae JD-Z d1-101",
+    "x": -3647.21875,
+    "y": -115.625,
+    "z": -3457.15625
+   },
+   {
+    "distance_jumped": 510.219940185547,
+    "id64": 8908810749939,
+    "neutron_star": true,
+    "system": "Phaa Ain SI-B d13-259",
+    "x": -4042.34375,
+    "y": 38.96875,
+    "z": -3740.53125
+   },
+   {
+    "distance_jumped": 512.898986816406,
+    "id64": 4819917998035,
+    "neutron_star": true,
+    "system": "IC 1805 Sector EM-M d7-140",
+    "x": -4432.65625,
+    "y": 14.875,
+    "z": -4072.40625
+   },
+   {
+    "distance_jumped": 515.93603515625,
+    "id64": 1175579627338,
+    "neutron_star": false,
+    "system": "IC 1848 Sector TG-B c14-4",
+    "x": -4644.34375,
+    "y": 132.28125,
+    "z": -4528.03125
+   },
+   {
+    "distance_jumped": 56.1065368652344,
+    "id64": 2139808090019,
+    "neutron_star": true,
+    "system": "IC 1848 Sector VK-O d6-62",
+    "x": -4673.9375,
+    "y": 129.125,
+    "z": -4575.59375
+   },
+   {
+    "distance_jumped": 444.873474121094,
+    "id64": 971493083019,
+    "neutron_star": true,
+    "system": "Phaa Ain FG-Y d28",
+    "x": -5045.78125,
+    "y": 29.96875,
+    "z": -4798.78125
+   },
+   {
+    "distance_jumped": 495.723358154297,
+    "id64": 2826835068787,
+    "neutron_star": true,
+    "system": "Eafots QI-B d13-82",
+    "x": -5489.40625,
+    "y": 6.46875,
+    "z": -5018.75
+   },
+   {
+    "distance_jumped": 476.724182128906,
+    "id64": 1448242810578,
+    "neutron_star": false,
+    "system": "Scheau Phoe CB-M c24-5",
+    "x": -5953.53125,
+    "y": -45.125,
+    "z": -5114.625
+   },
+   {
+    "distance_jumped": 77.4578323364258,
+    "id64": 1722986499794,
+    "neutron_star": false,
+    "system": "Scheau Phoe AB-M c24-6",
+    "x": -6030.34375,
+    "y": -50.5,
+    "z": -5123.03125
+   }
+  ],
+  "job": "60FC0C36-FE64-11F1-B6BA-B07A58230FC5",
+  "range": "86.13",
+  "source_system": {
+   "id64": 10175367355,
+   "name": "Oochoss MN-Q d6-0",
+   "x": -1492.65625,
+   "y": -75.15625,
+   "z": -1770.59375
+  },
+  "supercharge_multiplier": "6",
+  "system_jumps": [
+   {
+    "distance_jumped": 0,
+    "distance_left": 5641.81291516535,
+    "id64": 10175367355,
+    "jumps": 0,
+    "neutron_star": false,
+    "system": "Oochoss MN-Q d6-0",
+    "x": -1492.65625,
+    "y": -75.15625,
+    "z": -1770.59375
+   },
+   {
+    "distance_jumped": 192.615531990706,
+    "distance_left": 5574.89071589216,
+    "id64": 147614353579,
+    "jumps": 3,
+    "neutron_star": true,
+    "system": "Outorst GK-R d4-4",
+    "x": -1498.59375,
+    "y": 84.03125,
+    "z": -1878.875
+   },
+   {
+    "distance_jumped": 502.303893247778,
+    "distance_left": 5072.88853320399,
+    "id64": 284969420947,
+    "jumps": 1,
+    "neutron_star": true,
+    "system": "Outorst PR-W d1-8",
+    "x": -1901.90625,
+    "y": 86.0625,
+    "z": -2178.28125
+   },
+   {
+    "distance_jumped": 590.536154858712,
+    "distance_left": 4485.67318110619,
+    "id64": 113070049387,
+    "jumps": 2,
+    "neutron_star": true,
+    "system": "Hegeia DC-D d12-3",
+    "x": -2351.03125,
+    "y": 37.5,
+    "z": -2558.625
+   },
+   {
+    "distance_jumped": 633.872720643949,
+    "distance_left": 3860.17255296598,
+    "id64": 147312363595,
+    "jumps": 3,
+    "neutron_star": true,
+    "system": "Hegua UI-K d8-4",
+    "x": -2916.375,
+    "y": 59.6875,
+    "z": -2844.4375
+   },
+   {
+    "distance_jumped": 503.695718617029,
+    "distance_left": 3359.09724578504,
+    "id64": 2792928315443,
+    "jumps": 1,
+    "neutron_star": true,
+    "system": "Hegua FL-P d5-81",
+    "x": -3320,
+    "y": -2.46875,
+    "z": -3139.28125
+   },
+   {
+    "distance_jumped": 470.022300418422,
+    "distance_left": 2908.37850818545,
+    "id64": 3480055941139,
+    "jumps": 1,
+    "neutron_star": true,
+    "system": "Sleguae JD-Z d1-101",
+    "x": -3647.21875,
+    "y": -115.625,
+    "z": -3457.15625
+   },
+   {
+    "distance_jumped": 510.219936683253,
+    "distance_left": 2423.10852155378,
+    "id64": 8908810749939,
+    "jumps": 1,
+    "neutron_star": true,
+    "system": "Phaa Ain SI-B d13-259",
+    "x": -4042.34375,
+    "y": 38.96875,
+    "z": -3740.53125
+   },
+   {
+    "distance_jumped": 512.89898817439,
+    "distance_left": 1913.29352920723,
+    "id64": 4819917998035,
+    "jumps": 1,
+    "neutron_star": true,
+    "system": "IC 1805 Sector EM-M d7-140",
+    "x": -4432.65625,
+    "y": 14.875,
+    "z": -4072.40625
+   },
+   {
+    "distance_jumped": 569.620368541902,
+    "distance_left": 1473.69972249109,
+    "id64": 2139808090019,
+    "jumps": 2,
+    "neutron_star": true,
+    "system": "IC 1848 Sector VK-O d6-62",
+    "x": -4673.9375,
+    "y": 129.125,
+    "z": -4575.59375
+   },
+   {
+    "distance_jumped": 444.873461204841,
+    "distance_left": 1039.70024460554,
+    "id64": 971493083019,
+    "jumps": 1,
+    "neutron_star": true,
+    "system": "Phaa Ain FG-Y d28",
+    "x": -5045.78125,
+    "y": 29.96875,
+    "z": -4798.78125
+   },
+   {
+    "distance_jumped": 495.723351882441,
+    "distance_left": 553.835170862573,
+    "id64": 2826835068787,
+    "jumps": 1,
+    "neutron_star": true,
+    "system": "Eafots QI-B d13-82",
+    "x": -5489.40625,
+    "y": 6.46875,
+    "z": -5018.75
+   },
+   {
+    "distance_jumped": 553.835170862573,
+    "distance_left": 0,
+    "id64": 1722986499794,
+    "jumps": 2,
+    "neutron_star": false,
+    "system": "Scheau Phoe AB-M c24-6",
+    "x": -6030.34375,
+    "y": -50.5,
+    "z": -5123.03125
+   }
+  ],
+  "total_jumps": 19,
+  "via": []
+ }
+}

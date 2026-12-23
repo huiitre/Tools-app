@@ -12,6 +12,9 @@ import { useEliteJournalStore } from '@/modules/EliteDangerous/journal/journal.s
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import { systemExobiology } from '@/modules/EliteDangerous/exobiology/utils/bodyExobiology'
 import { useBodyFilterStore } from '@/modules/EliteDangerous/system/store/bodyFilter.store'
+import { useFleetCarrierStore } from '@/modules/EliteDangerous/fleetCarrier/store/fleetCarrier.store'
+import { nextCarrierStep } from '@/modules/EliteDangerous/fleetCarrier/utils/carrierRoute'
+import type { CarrierOverlayState } from '@/modules/EliteDangerous/fleetCarrier/types/fleetCarrier.types'
 import { visibleBodyIds } from '@/modules/EliteDangerous/system/utils/bodyFilter'
 
 // Relie les stores du jeu à la fenêtre d'overlay (process séparé, sans accès aux stores).
@@ -42,12 +45,28 @@ function connectOverlay(): void {
   const unsold = useUnsoldSamplesStore()
   const exploration = useExplorationStore()
   const journal = useEliteJournalStore()
+  const fleetCarrier = useFleetCarrierStore()
+  // Le journal peut ne plus parler du carrier : l'état déjà enregistré suffit.
+  fleetCarrier.load().catch(e => console.warn('[EliteFleetCarrier] Chargement impossible', e))
   let isOpen = false
 
   const bodyFilter = useBodyFilterStore()
   // Même filtre que la page : l'overlay ne reçoit que les astres retenus.
   const exobiology = computed(() => systemExobiology(current.system, bodyFilter.excludedSpecies))
   const shownBodyIds = computed(() => visibleBodyIds(current.system, exobiology.value, bodyFilter.categories))
+
+  const carrier = computed<CarrierOverlayState | null>(() => {
+    const current = fleetCarrier.carrier
+    if (!current) return null
+    return {
+      jump: current.jump,
+      position: current.position,
+      fuel: current.fuel,
+      next: nextCarrierStep(current.route),
+      stepNumber: current.route && current.route.currentIndex >= 0 ? current.route.currentIndex : null,
+      stepCount: current.route ? current.route.steps.length - 1 : 0,
+    }
+  })
 
   const state = computed<OverlayState | null>(() => {
     if (!currentSystemOverlayShown.value) return null
@@ -68,6 +87,7 @@ function connectOverlay(): void {
         nearbyBodyId: navigation.nearbyBody?.bodyId ?? null,
         unsold: unsoldReminder(navigation.dockedStation, unsold.samples),
         gameRunning: journal.gameRunning,
+        carrier: carrier.value,
         atStake: {
           samplesTotal: unsoldTotal(unsold.samples),
           samplesCount: unsold.samples.length,

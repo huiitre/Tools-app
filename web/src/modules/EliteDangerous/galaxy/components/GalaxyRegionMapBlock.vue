@@ -4,11 +4,13 @@ import regionMapUrl from '../assets/RegionMap.svg?url'
 import { centerOf, centerOn, type MapView, toViewBox, zoomAt } from '../utils/mapView'
 import { galaxyToMap, lyToMap } from '../utils/galaxyProjection'
 import { BUBBLE_RADIUS_LY, LANDMARKS, type Landmark } from '../utils/landmarks'
+import type { MapCarrier } from '../utils/mapCarrier'
 import RegionDetailPanel from './RegionDetailPanel.vue'
 
 // Système où est le commandant (coordonnées galactiques), absent sans journal.
 const props = defineProps<{
   position: { name: string; x: number; z: number } | null
+  carrier: MapCarrier | null
 }>()
 
 const ZOOM_STEP = 1.25
@@ -34,10 +36,15 @@ const frameSize = ref(0)
 const resizeObserver = new ResizeObserver(entries => { frameSize.value = entries[0].contentRect.width })
 
 // Position à l'écran d'un point de la galaxie, selon le zoom et le déplacement.
-function toScreen(x: number, z: number) {
+function toPixels(x: number, z: number) {
   const point = galaxyToMap(x, z)
   const size = frameSize.value * view.value.scale
-  return { left: `${view.value.x + point.left * size}px`, top: `${view.value.y + point.top * size}px` }
+  return { left: view.value.x + point.left * size, top: view.value.y + point.top * size }
+}
+
+function toScreen(x: number, z: number) {
+  const { left, top } = toPixels(x, z)
+  return { left: `${left}px`, top: `${top}px` }
 }
 
 // Glissement animé vers une vue : centre en ligne droite, zoom régulier ; un geste de l'utilisateur l'interrompt.
@@ -94,6 +101,19 @@ watch([view, frameSize, svg], async () => {
 
 const markers = computed(() => LANDMARKS.map(landmark => ({ ...landmark, style: toScreen(landmark.x, landmark.z) })))
 const here = computed(() => props.position ? { name: props.position.name, style: toScreen(props.position.x, props.position.z) } : null)
+// Route du carrier : ligne, étapes, et prochain système mis en avant.
+const carrierRoute = computed(() => {
+  const steps = (props.carrier?.route ?? []).map(step => ({ ...step, ...toPixels(step.x, step.z) }))
+  return { steps, line: steps.map(step => `${step.left},${step.top}`).join(' ') }
+})
+const carrierHere = computed(() => {
+  const place = props.carrier?.position
+  return place ? { name: place.name, style: toScreen(place.x, place.z) } : null
+})
+const carrierNext = computed(() => {
+  const next = props.carrier?.next
+  return next ? { name: next.name, style: toScreen(next.x, next.z) } : null
+})
 const bubble = computed(() => {
   const radius = lyToMap(BUBBLE_RADIUS_LY) * frameSize.value * view.value.scale
   if (radius < BUBBLE_MIN_RADIUS_PX) return null
@@ -196,6 +216,17 @@ function resetView() {
           <i :class="['mdi', marker.icon]" aria-hidden="true" />
           <span>{{ marker.label }}</span>
         </div>
+        <svg v-if="carrierRoute.steps.length" class="carrier-route" aria-hidden="true">
+          <polyline :points="carrierRoute.line" />
+          <circle v-for="(step, index) in carrierRoute.steps" :key="index" :cx="step.left" :cy="step.top" r="2.5" :class="{ done: step.done }" />
+        </svg>
+        <div v-if="carrierNext" class="marker carrier next" :style="carrierNext.style" :title="`Prochain saut du carrier : ${carrierNext.name}`">
+          <i class="mdi mdi-target" aria-hidden="true" />
+          <span>{{ carrierNext.name }}</span>
+        </div>
+        <div v-if="carrierHere" class="marker carrier" :style="carrierHere.style" :title="`Fleet carrier : ${carrierHere.name}`">
+          <i class="mdi mdi-ferry" aria-hidden="true" />
+        </div>
         <!-- Repère de position façon carte galactique du jeu : pyramide renversée au-dessus d'un point lumineux. -->
         <div v-if="here" class="marker here" :style="here.style" :title="`Tu es ici : ${here.name}`">
           <svg viewBox="0 0 20 34" width="20" height="34" aria-hidden="true">
@@ -215,6 +246,18 @@ function resetView() {
         <button type="button" class="poi here" :title="position.name" @click="focus(position.x, position.z)">
           <i class="mdi mdi-map-marker-down" aria-hidden="true" />
           <span class="poi-text">Ma position</span>
+        </button>
+      </li>
+      <li v-if="carrier?.position">
+        <button type="button" class="poi carrier" :title="carrier.position.name" @click="focus(carrier.position.x, carrier.position.z)">
+          <i class="mdi mdi-ferry" aria-hidden="true" />
+          <span class="poi-text">Fleet carrier</span>
+        </button>
+      </li>
+      <li v-if="carrier?.next">
+        <button type="button" class="poi carrier" :title="`Prochain saut du carrier : ${carrier.next.name}`" @click="focus(carrier.next.x, carrier.next.z)">
+          <i class="mdi mdi-target" aria-hidden="true" />
+          <span class="poi-text">{{ carrier.next.name }}</span>
         </button>
       </li>
       <li v-for="landmark in LANDMARKS" :key="landmark.key">
@@ -250,6 +293,7 @@ function resetView() {
   // Vert : ressort sur l'orangé de la carte ; le bleu reste au commandant.
   --landmark-color: #6dff9e;
   --here-color: #5fd4ff;
+  --carrier-color: #e08bff;
 
   display: flex;
   flex-direction: column;
@@ -329,6 +373,7 @@ function resetView() {
 
   i { font-size: 0.95rem; line-height: 1; color: var(--landmark-color); }
   &.here i { color: var(--here-color); }
+  &.carrier i { color: var(--carrier-color); }
 }
 
 .poi-text {
@@ -428,6 +473,9 @@ function resetView() {
 
   i { width: 1rem; font-size: 1rem; text-align: center; color: var(--landmark-color); }
 
+  &.carrier i { color: var(--carrier-color); }
+  &.carrier.next { font-weight: 600; }
+
   // Le point lumineux, en bas du repère, est la position exacte.
   &.here {
     transform: translate(-50%, -29px);
@@ -437,6 +485,18 @@ function resetView() {
     .pin-top { fill: #0b2a33; }
     .pin-glow { fill: #e8fbff; filter: drop-shadow(0 0 3px var(--here-color)); }
   }
+}
+
+.carrier-route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  polyline { fill: none; stroke: var(--carrier-color); stroke-width: 1.5; stroke-opacity: 0.8; }
+  circle { fill: var(--carrier-color); }
+  circle.done { fill-opacity: 0.4; }
 }
 
 .bubble {

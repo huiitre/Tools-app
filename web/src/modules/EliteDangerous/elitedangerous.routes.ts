@@ -1,4 +1,5 @@
 import { itineraryRoutes } from '@/modules/EliteDangerous/itinerary/itinerary.routes'
+import { fleetCarrierRoutes } from '@/modules/EliteDangerous/fleetCarrier/fleetCarrier.routes'
 import { statisticsRoutes } from '@/modules/EliteDangerous/statistics/statistics.routes'
 import { settingsRoutes } from '@/modules/EliteDangerous/settings/settings.routes'
 import { systemRoutes } from '@/modules/EliteDangerous/system/system.routes'
@@ -16,6 +17,7 @@ export const routes = [
       ...systemRoutes,
       ...galaxyRoutes,
       ...itineraryRoutes,
+      ...fleetCarrierRoutes,
       ...statisticsRoutes,
       ...settingsRoutes,
     ],
