@@ -35,6 +35,8 @@ public sealed class EdEngineerSource(HttpClient httpClient) : IEliteDataSource
             items,
             [],
             recipes,
+            [],
+            [],
             [new ExtractedFile(EntryDataFile, entryData), new ExtractedFile(BlueprintsFile, blueprints)],
             warnings);
     }

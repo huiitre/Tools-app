@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Tools.Api.Modules.EliteDangerous.Extraction.Application.Data;
 
 namespace Tools.Api.Modules.EliteDangerous.Extraction.Application;
@@ -6,6 +7,8 @@ namespace Tools.Api.Modules.EliteDangerous.Extraction.Application;
 // en donne les valeurs, les suivantes ne remplissent que les champs vides ; une recette ou un module vient
 // entier de la première source qui l'a. Tout écart est rendu en avertissement, jamais corrigé en silence.
 // Un objet à symbole inconnu mais au nom anglais déjà connu est ce même objet : EDEngineer n'a pas les symboles du journal.
+// Ingénieurs fusionnés par nom ; un nom de recette inconnu est rattaché au nom sans surnom (« Tod McQuinn » = « Tod 'The Blaster' McQuinn »).
+// Codes du journal rattachés aux recettes de vaisseau par module et nom, la première source qui les a l'emporte.
 public static class EliteDataMerger
 {
     public static (EliteCatalogue Catalogue, List<string> Warnings) Merge(
@@ -15,6 +18,8 @@ public static class EliteDataMerger
         var items = new Dictionary<string, (EliteItem Item, string Source)>();
         var modules = new Dictionary<long, EliteModule>();
         var recipes = new Dictionary<(RecipeKind, string, string, int?), EliteRecipe>();
+        var engineers = new Dictionary<string, EliteEngineer>();
+        var codes = new Dictionary<(string, string), IReadOnlyList<string>>();
 
         foreach (var (code, data) in sources)
         {
@@ -40,6 +45,16 @@ public static class EliteDataMerger
                 items[item.Symbol] = (FillBlanks(known.Item, item), known.Source);
             }
 
+            foreach (var engineer in data.Engineers)
+            {
+                engineers[engineer.Name] = engineers.TryGetValue(engineer.Name, out var known) ? FillBlanks(known, engineer) : engineer;
+            }
+
+            foreach (var entry in data.RecipeCodes)
+            {
+                codes.TryAdd((entry.Target, entry.Name), entry.Codes);
+            }
+
             foreach (var module in data.Modules)
             {
                 modules.TryAdd(module.FdevId, module);
@@ -56,7 +71,9 @@ public static class EliteDataMerger
             }
         }
 
-        foreach (var recipe in recipes.Values)
+        var finalRecipes = AttachCodes(ResolveEngineers([.. recipes.Values], engineers, warnings), codes, warnings);
+
+        foreach (var recipe in finalRecipes)
         {
             foreach (var ingredient in recipe.Ingredients.Where(ingredient => !items.ContainsKey(ingredient.Symbol)))
             {
@@ -67,7 +84,8 @@ public static class EliteDataMerger
         return (new EliteCatalogue(
             [.. items.Values.Select(entry => entry.Item).OrderBy(item => item.Symbol, StringComparer.Ordinal)],
             [.. modules.Values.OrderBy(module => module.FdevId)],
-            [.. recipes.Values]), warnings);
+            finalRecipes,
+            [.. engineers.Values.OrderBy(engineer => engineer.Name, StringComparer.Ordinal)]), warnings);
     }
 
     // Symbole d'une source → symbole déjà connu portant le même nom anglais ; un nom ambigu n'est pas rattaché.
@@ -95,6 +113,81 @@ public static class EliteDataMerger
         }
         return aliases;
     }
+
+    private static List<EliteRecipe> ResolveEngineers(
+        List<EliteRecipe> recipes, Dictionary<string, EliteEngineer> engineers, List<string> warnings)
+    {
+        if (engineers.Count == 0)
+        {
+            return recipes;
+        }
+        var byShortName = engineers.Keys
+            .GroupBy(WithoutNickname, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single(), StringComparer.OrdinalIgnoreCase);
+        var unknown = new SortedSet<string>(StringComparer.Ordinal);
+
+        string Resolve(string name)
+        {
+            if (engineers.ContainsKey(name))
+            {
+                return name;
+            }
+            if (byShortName.TryGetValue(WithoutNickname(name), out var known))
+            {
+                return known;
+            }
+            unknown.Add(name);
+            return name;
+        }
+
+        var resolved = recipes.Select(recipe => recipe with { Engineers = [.. recipe.Engineers.Select(Resolve)] }).ToList();
+        warnings.AddRange(unknown.Select(name => $"Ingénieur inconnu des sources d'ingénieurs : {name}."));
+        return resolved;
+    }
+
+    private static List<EliteRecipe> AttachCodes(
+        List<EliteRecipe> recipes, Dictionary<(string, string), IReadOnlyList<string>> codes, List<string> warnings)
+    {
+        var used = new HashSet<(string, string)>();
+        var attached = recipes.Select(recipe =>
+        {
+            var key = (recipe.Target, recipe.Name);
+            if (recipe.Kind is not (RecipeKind.ShipBlueprint or RecipeKind.ShipExperimental) || !codes.TryGetValue(key, out var found))
+            {
+                return recipe;
+            }
+            used.Add(key);
+            return recipe with { JournalCodes = found };
+        }).ToList();
+        warnings.AddRange(codes.Keys.Where(key => !used.Contains(key)).Order()
+            .Select(key => $"Codes du journal sans recette : {key.Item1} / {key.Item2}."));
+        return attached;
+    }
+
+    // « Tod 'The Blaster' McQuinn » → « Tod McQuinn ».
+    private static string WithoutNickname(string name) =>
+        string.Join(' ', Regex.Replace(name, "'[^']*'", " ")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+
+    private static EliteEngineer FillBlanks(EliteEngineer kept, EliteEngineer other) => kept with
+    {
+        FdevId = kept.FdevId ?? other.FdevId,
+        System = kept.System ?? other.System,
+        SystemAddress = kept.SystemAddress ?? other.SystemAddress,
+        MarketId = kept.MarketId ?? other.MarketId,
+        Base = kept.Base ?? other.Base,
+        Body = kept.Body ?? other.Body,
+        X = kept.X ?? other.X,
+        Y = kept.Y ?? other.Y,
+        Z = kept.Z ?? other.Z,
+        Discovery = kept.Discovery ?? other.Discovery,
+        Meeting = kept.Meeting ?? other.Meeting,
+        Unlock = kept.Unlock ?? other.Unlock,
+        Reputation = kept.Reputation ?? other.Reputation,
+        PermitRequired = kept.PermitRequired ?? other.PermitRequired,
+        Odyssey = kept.Odyssey ?? other.Odyssey
+    };
 
     private static EliteItem FillBlanks(EliteItem kept, EliteItem other) => kept with
     {

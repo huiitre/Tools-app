@@ -1,0 +1,20 @@
+info:
+  name: Remove from wishlist
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/elite-dangerous/engineering/wishlist/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Retire une ligne de la wishlist. 204. 404 : `ENGINEERING_WISHLIST_LINE_NOT_FOUND` (inconnue ou d'un autre utilisateur).
+
+  Rôle minimum : USER.

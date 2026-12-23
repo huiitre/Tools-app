@@ -68,6 +68,30 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
     public Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds) =>
         Execute("DELETE FROM tools_elite_dangerous.ship_module WHERE fdev_id <> ALL(@Keys)", new { Keys = fdevIds.ToArray() });
 
+    public Task<EliteUpsertOutcome> UpsertEngineer(EliteEngineer engineer) =>
+        Upsert(
+            """
+            INSERT INTO tools_elite_dangerous.engineer AS t
+                (name, fdev_id, system, system_address, market_id, base, body, x, y, z,
+                 discovery, meeting, unlock, reputation, permit_required, odyssey)
+            VALUES (@Name, @FdevId, @System, @SystemAddress, @MarketId, @Base, @Body, @X, @Y, @Z,
+                    @Discovery, @Meeting, @Unlock, @Reputation, @PermitRequired, @Odyssey)
+            ON CONFLICT (name) DO UPDATE SET
+                fdev_id = excluded.fdev_id, system = excluded.system, system_address = excluded.system_address,
+                market_id = excluded.market_id, base = excluded.base, body = excluded.body,
+                x = excluded.x, y = excluded.y, z = excluded.z, discovery = excluded.discovery,
+                meeting = excluded.meeting, unlock = excluded.unlock, reputation = excluded.reputation,
+                permit_required = excluded.permit_required, odyssey = excluded.odyssey
+            WHERE (t.fdev_id, t.system, t.system_address, t.market_id, t.base, t.body, t.x, t.y, t.z,
+                   t.discovery, t.meeting, t.unlock, t.reputation, t.permit_required, t.odyssey)
+                IS DISTINCT FROM
+                  (excluded.fdev_id, excluded.system, excluded.system_address, excluded.market_id, excluded.base,
+                   excluded.body, excluded.x, excluded.y, excluded.z, excluded.discovery, excluded.meeting,
+                   excluded.unlock, excluded.reputation, excluded.permit_required, excluded.odyssey)
+            RETURNING (xmax = 0)
+            """,
+            engineer);
+
     public async Task<Dictionary<string, long>> EnsureEngineers(IReadOnlyCollection<string> names)
     {
         await Execute(
@@ -81,21 +105,27 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
     public Task<int> DeleteEngineersExcept(IReadOnlyCollection<string> names) =>
         Execute("DELETE FROM tools_elite_dangerous.engineer WHERE name <> ALL(@Keys)", new { Keys = names.ToArray() });
 
-    public async Task<(long Id, bool Created)> EnsureRecipe(EliteRecipe recipe)
+    public async Task<(long Id, bool Created, bool Updated)> UpsertRecipe(EliteRecipe recipe)
     {
-        var parameters = new { Kind = KindCode(recipe.Kind), recipe.Target, recipe.Name, Grade = (short?)recipe.Grade };
-        var created = await Connection().QuerySingleOrDefaultAsync<long?>(new CommandDefinition(
+        var parameters = new
+        {
+            Kind = KindCode(recipe.Kind), recipe.Target, recipe.Name, Grade = (short?)recipe.Grade,
+            Codes = recipe.JournalCodes.ToArray()
+        };
+        // Aucune ligne rendue quand rien n'a changé : l'identifiant est alors relu.
+        var written = await Connection().QuerySingleOrDefaultAsync<WrittenRecipe>(new CommandDefinition(
             """
-            INSERT INTO tools_elite_dangerous.recipe (kind, target, name, grade)
-            VALUES (@Kind, @Target, @Name, @Grade)
-            ON CONFLICT ON CONSTRAINT uq_elite_recipe DO NOTHING
-            RETURNING id
+            INSERT INTO tools_elite_dangerous.recipe (kind, target, name, grade, journal_codes)
+            VALUES (@Kind, @Target, @Name, @Grade, @Codes)
+            ON CONFLICT ON CONSTRAINT uq_elite_recipe DO UPDATE SET journal_codes = excluded.journal_codes
+            WHERE recipe.journal_codes IS DISTINCT FROM excluded.journal_codes
+            RETURNING id, (xmax = 0) AS created
             """,
             parameters,
             session.Transaction));
-        if (created is { } id)
+        if (written is not null)
         {
-            return (id, true);
+            return (written.Id, written.Created, !written.Created);
         }
 
         var existing = await Connection().QuerySingleAsync<long>(new CommandDefinition(
@@ -105,7 +135,7 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
             """,
             parameters,
             session.Transaction));
-        return (existing, false);
+        return (existing, false, false);
     }
 
     public Task<int> DeleteRecipesExcept(IReadOnlyCollection<long> ids) =>
@@ -201,4 +231,6 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
 
     private NpgsqlConnection Connection() => session.Connection
         ?? throw new InvalidOperationException("Aucune transaction PostgreSQL n'est ouverte.");
+
+    private sealed record WrittenRecipe(long Id, bool Created);
 }

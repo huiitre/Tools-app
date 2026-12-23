@@ -8,5 +8,7 @@ public sealed record EliteSourceData(
     IReadOnlyList<EliteItem> Items,
     IReadOnlyList<EliteModule> Modules,
     IReadOnlyList<EliteRecipe> Recipes,
+    IReadOnlyList<EliteEngineer> Engineers,
+    IReadOnlyList<EliteRecipeCodes> RecipeCodes,
     IReadOnlyList<ExtractedFile> RawFiles,
     IReadOnlyList<string> Warnings);

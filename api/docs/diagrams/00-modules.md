@@ -23,8 +23,9 @@ flowchart LR
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
+  Engineering["Engineering<br/>40 types"]
   Exobiology["Exobiology<br/>23 types"]
-  Extraction["Extraction<br/>21 types"]
+  Extraction["Extraction<br/>23 types"]
   Extractors["Extractors<br/>21 types"]
   Feedback["Feedback<br/>12 types"]
   FleetCarriers["FleetCarriers<br/>42 types"]
@@ -109,6 +110,7 @@ flowchart LR
   Creatures --> Techniques
   Creatures --> Traits
   Creatures --> Types
+  Engineering --> Security
   Exobiology --> Security
   Extraction --> Extractors
   Extractors --> Access

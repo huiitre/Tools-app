@@ -36,4 +36,14 @@ public sealed class FdevIdsCsvReaderTests
         Assert.Throws<FormatException>(() =>
             FdevIdsCsvReader.ReadCommodities("id,symbol,category,name\n128049152,Platinum,Metals,Platinum,en trop\n"));
     }
+
+    [Fact]
+    public void Lit_les_ingenieurs_avec_leur_identifiant_du_journal()
+    {
+        var engineer = Assert.Single(FdevIdsCsvReader.ReadEngineers(
+            "id,system_address,market_id,name\n300160,3107241104074,128678023,Elvira Martuuk\n"));
+
+        Assert.Equal(("Elvira Martuuk", 300160L, 3107241104074L, 128678023L),
+            (engineer.Name, engineer.FdevId!.Value, engineer.SystemAddress!.Value, engineer.MarketId!.Value));
+    }
 }

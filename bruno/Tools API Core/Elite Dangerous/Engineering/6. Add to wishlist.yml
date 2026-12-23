@@ -1,0 +1,40 @@
+info:
+  name: Add to wishlist
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/engineering/wishlist"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commanderFid": "F0000000",
+        "shipId": 13,
+        "slot": "FrameShiftDrive",
+        "module": "int_hyperdrive_overcharge_size7_class5",
+        "target": "Frame Shift Drive",
+        "blueprint": "Increased FSD Range",
+        "rolls": [0, 0, 1, 2, 4],
+        "experimental": "Mass Manager"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Ajoute une amélioration voulue : un plan avec ses essais par grade et/ou un expérimental. `shipId`, `slot` et `module`
+  sont facultatifs (plan choisi hors vaisseau) ; s'il est donné, le module doit prendre les plans de `target`.
+
+  200 avec la ligne créée. 400 : `ENGINEERING_WISHLIST_INVALID` (plan, grade ou expérimental inconnu, 5 nombres d'essais
+  entre 0 et 50 attendus). 404 : `ENGINEERING_COMMANDER_UNKNOWN` (commandant jamais lu dans le journal).
+
+  Rôle minimum : USER.

@@ -12,7 +12,7 @@ using Tools.Api.Modules.EliteDangerous.Extraction.Application.Ports;
 
 namespace Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure;
 
-// Données de référence Elite : lit toutes les sources, les fusionne et publie items.json, modules.json, recipes.json.
+// Données de référence Elite : lit toutes les sources, les fusionne et publie items, modules, recettes et ingénieurs.
 // L'ordre des sources est celui de leur enregistrement dans EliteDangerousModule, du plus prioritaire au moins.
 public sealed class EliteDangerousExtractor(IEnumerable<IEliteDataSource> sources) : IGameExtractor
 {
@@ -53,7 +53,8 @@ public sealed class EliteDangerousExtractor(IEnumerable<IEliteDataSource> source
             [
                 new ExtractedFile("items.json", JsonSerializer.SerializeToUtf8Bytes(catalogue.Items, Json)),
                 new ExtractedFile("modules.json", JsonSerializer.SerializeToUtf8Bytes(catalogue.Modules, Json)),
-                new ExtractedFile("recipes.json", JsonSerializer.SerializeToUtf8Bytes(catalogue.Recipes, Json))
+                new ExtractedFile("recipes.json", JsonSerializer.SerializeToUtf8Bytes(catalogue.Recipes, Json)),
+                new ExtractedFile("engineers.json", JsonSerializer.SerializeToUtf8Bytes(catalogue.Engineers, Json))
             ],
             [.. read.Select(entry => new SourceFiles(entry.Code, entry.Data.RawFiles))],
             warnings);

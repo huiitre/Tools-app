@@ -7,7 +7,7 @@ namespace Tools.Api.Modules.EliteDangerous.Sync.Application.Services;
 
 // Recharge les données de référence Elite depuis les fichiers de l'extracteur, en une seule transaction.
 // Pas un use case sécurisé : l'extracteur l'appelle sans utilisateur, la route passe par SyncEliteReferenceDataUseCase.
-// Ordre imposé : objets, modules, ingénieurs et recettes, puis liaisons, puis suppressions (les liaisons en dépendent).
+// Ordre imposé : objets, modules, ingénieurs, recettes, puis liaisons, puis suppressions (les liaisons en dépendent).
 public sealed class EliteReferenceSynchronizer(
     IEliteReferenceSource source,
     IEliteReferenceRepository repository,
@@ -19,18 +19,28 @@ public sealed class EliteReferenceSynchronizer(
         var items = Guard(await source.FetchItems(), "items.json");
         var modules = Guard(await source.FetchModules(), "modules.json");
         var recipes = Guard(await source.FetchRecipes(), "recipes.json");
+        var engineers = Guard(await source.FetchEngineers(), "engineers.json");
 
         await using var transaction = await transactionManager.BeginAsync();
 
         var itemCount = await Upsert(items, repository.UpsertItem);
         var moduleCount = await Upsert(modules, repository.UpsertModule);
 
-        var engineerNames = recipes.SelectMany(recipe => recipe.Engineers).Distinct().ToList();
+        var engineerCount = await Upsert(engineers, repository.UpsertEngineer);
+        // Un ingénieur cité par une recette mais absent d'engineers.json est créé par son seul nom (l'extracteur l'a signalé).
+        var engineerNames = engineers.Select(engineer => engineer.Name)
+            .Union(recipes.SelectMany(recipe => recipe.Engineers))
+            .ToList();
         var knownBefore = await repository.EnsureEngineers([]);
         var engineerIds = await repository.EnsureEngineers(engineerNames);
+        engineerCount = engineerCount with
+        {
+            Created = engineerCount.Created + engineerNames.Count(name => !knownBefore.ContainsKey(name))
+        };
 
         var recipeIds = new List<long>();
         var recipesCreated = 0;
+        var recipesUpdated = 0;
         var ingredients = new List<(long, RecipeIngredient)>();
         var recipeEngineers = new List<(long, long)>();
         var effects = new List<(long, int, RecipeEffect)>();
@@ -39,9 +49,10 @@ public sealed class EliteReferenceSynchronizer(
 
         foreach (var recipe in recipes)
         {
-            var (id, created) = await repository.EnsureRecipe(recipe);
+            var (id, created, updated) = await repository.UpsertRecipe(recipe);
             recipeIds.Add(id);
             recipesCreated += created ? 1 : 0;
+            recipesUpdated += updated ? 1 : 0;
 
             foreach (var ingredient in recipe.Ingredients)
             {
@@ -72,8 +83,8 @@ public sealed class EliteReferenceSynchronizer(
         var report = new EliteReferenceSyncReport(
             itemCount,
             moduleCount,
-            new EliteSyncCount(engineerNames.Count(name => !knownBefore.ContainsKey(name)), 0, engineersDeleted),
-            new EliteSyncCount(recipesCreated, 0, recipesDeleted),
+            engineerCount with { Deleted = engineersDeleted },
+            new EliteSyncCount(recipesCreated, recipesUpdated, recipesDeleted),
             ingredientRows,
             engineerRows,
             effectRows,

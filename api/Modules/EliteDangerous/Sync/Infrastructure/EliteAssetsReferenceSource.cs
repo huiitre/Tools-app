@@ -21,6 +21,8 @@ public sealed class EliteAssetsReferenceSource(HttpClient httpClient) : IEliteRe
 
     public Task<List<EliteRecipe>> FetchRecipes() => Read<EliteRecipe>("recipes.json");
 
+    public Task<List<EliteEngineer>> FetchEngineers() => Read<EliteEngineer>("engineers.json");
+
     private async Task<List<T>> Read<T>(string fileName)
     {
         try

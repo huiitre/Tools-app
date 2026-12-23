@@ -4,4 +4,5 @@ namespace Tools.Api.Modules.EliteDangerous.Extraction.Application.Data;
 public sealed record EliteCatalogue(
     IReadOnlyList<EliteItem> Items,
     IReadOnlyList<EliteModule> Modules,
-    IReadOnlyList<EliteRecipe> Recipes);
+    IReadOnlyList<EliteRecipe> Recipes,
+    IReadOnlyList<EliteEngineer> Engineers);

@@ -4,6 +4,9 @@ using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdDiscovery;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdEngineer;
 using Tools.Api.Modules.EliteDangerous.Extraction.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.FdevIds;
+using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Engineering.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Infrastructure;
@@ -82,6 +85,18 @@ public static class EliteDangerousModule
         // Alerte hebdomadaire de solde bas.
         builder.Services.AddScoped<CarrierBalanceNotifier>();
         builder.Services.AddHostedService<CarrierBalanceSchedulerService>();
+
+        // Ingénierie : état du commandant (stocks, ingénieurs, équipement des vaisseaux), plans, wishlist.
+        builder.Services.AddScoped<ICommanderEngineeringRepository, PostgresCommanderEngineeringRepository>();
+        builder.Services.AddScoped<IEngineeringCatalogue, PostgresEngineeringCatalogue>();
+        builder.Services.AddScoped<IEngineeringWishlistRepository, PostgresEngineeringWishlistRepository>();
+        builder.Services.AddScoped<ListEngineeringStatesUseCase>();
+        builder.Services.AddScoped<RecordEngineeringStateUseCase>();
+        builder.Services.AddScoped<ListEngineeringFleetUseCase>();
+        builder.Services.AddScoped<ListShipBlueprintsUseCase>();
+        builder.Services.AddScoped<ListWishlistUseCase>();
+        builder.Services.AddScoped<AddWishlistLineUseCase>();
+        builder.Services.AddScoped<RemoveWishlistLineUseCase>();
 
         // Extracteur des données de référence. Sources par ordre de priorité : les données fixes d'abord (elles
         // ne contiennent que ce qui manque ailleurs ou doit l'emporter), puis FDevIDs, puis EDEngineer.
