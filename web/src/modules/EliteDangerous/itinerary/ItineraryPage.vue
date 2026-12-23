@@ -9,6 +9,7 @@ import toast from '@/services/toast'
 
 const store = useItineraryStore()
 startItineraryOverlay()
+store.openDisplayedItinerary()
 
 const showImportModal = ref(false)
 
@@ -47,9 +48,10 @@ async function onDelete(id: string) {
   }
 }
 
-async function onImported(id: string) {
+// Plusieurs itinéraires créés : la liste reste affichée, à l'utilisateur de choisir.
+async function onImported(ids: string[]) {
   showImportModal.value = false
-  await onSelect(id)
+  if (ids.length === 1) await onSelect(ids[0])
 }
 </script>
 

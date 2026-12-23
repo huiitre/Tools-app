@@ -1,17 +1,18 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Itineraries.Domain;
+using static Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh.SpanshJson;
 
-namespace Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
+namespace Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh;
 
-// Ramène un itinéraire touristique Spansh au format Road to Riches de Spansh (export R2R), le seul que lit le suivi d'itinéraire.
+// Itinéraire touristique issu d'une recherche de corps : chaque système porte les planètes trouvées.
 public static class SpanshTouristRouteConverter
 {
-    public static bool IsTouristRoute(JsonElement result) =>
-        result.ValueKind == JsonValueKind.Object
-        && result.TryGetProperty("system_jumps", out var jumps)
-        && jumps.ValueKind == JsonValueKind.Array;
+    public static bool IsBodySearchRoute(JsonElement result) =>
+        ReadList(result, "system_jumps").Any(jump => ReadList(jump, "bodies").Count > 0);
 
-    public static string Convert(JsonElement root, JsonElement result)
+    public static ImportedRoute Convert(JsonElement root, JsonElement result)
     {
         var systems = new JsonArray();
         foreach (var jump in result.GetProperty("system_jumps").EnumerateArray())
@@ -21,6 +22,7 @@ public static class SpanshTouristRouteConverter
 
         var converted = new JsonObject
         {
+            ["type"] = ItineraryType.Exobiology,
             ["parameters"] = ConvertParameters(root, result),
             ["result"] = systems,
         };
@@ -30,7 +32,7 @@ public static class SpanshTouristRouteConverter
             converted["job"] = job.GetString();
         }
 
-        return converted.ToJsonString();
+        return new ImportedRoute(ItineraryType.Exobiology, converted.ToJsonString());
     }
 
     private static JsonObject ConvertSystem(JsonElement jump)
@@ -89,30 +91,4 @@ public static class SpanshTouristRouteConverter
 
         return parameters;
     }
-
-    // Spansh écrit l'id64 d'un système en texte et celui d'un corps en nombre.
-    private static long ReadLong(JsonElement element, string property)
-    {
-        if (!element.TryGetProperty(property, out var value))
-        {
-            return 0;
-        }
-
-        return value.ValueKind switch
-        {
-            JsonValueKind.Number => value.GetInt64(),
-            JsonValueKind.String when long.TryParse(value.GetString(), out var parsed) => parsed,
-            _ => 0,
-        };
-    }
-
-    private static double ReadDouble(JsonElement element, string property) =>
-        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.Number
-            ? value.GetDouble()
-            : 0;
-
-    private static string ReadString(JsonElement element, string property) =>
-        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString() ?? ""
-            : "";
 }

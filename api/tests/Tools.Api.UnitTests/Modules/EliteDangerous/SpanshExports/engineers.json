@@ -1,0 +1,106 @@
+{
+ "parameters": {
+  "source": {
+   "id64": 10477373803,
+   "name": "Sol",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "result": {
+  "blueprints": [
+   {
+    "blueprint": "fsd_longrange",
+    "effect": "special_fsd_cooled",
+    "grade": 5,
+    "item": "int_hyperdrive_size5_class5"
+   },
+   {
+    "blueprint": "shieldgenerator_kinetic",
+    "effect": "special_shield_efficient",
+    "grade": 5,
+    "item": "int_shieldgenerator_fighter_class1"
+   }
+  ],
+  "engineers": null,
+  "jumps": [
+   {
+    "blueprints": [],
+    "distance": 0,
+    "effects": [],
+    "id64": 10477373803,
+    "system": "Sol",
+    "transfer": false,
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "blueprints": [
+     {
+      "blueprint": "shieldgenerator_kinetic",
+      "grade": 5,
+      "module": "ShieldGenerator",
+      "module_name": "Shield Generator",
+      "name": "Kinetic Resistant Shields",
+      "request": 1
+     }
+    ],
+    "distance": 118.180765606654,
+    "effects": [
+     {
+      "effect": "special_shield_efficient",
+      "module": "ShieldGenerator",
+      "module_name": "Shield Generator",
+      "name": "Lo-draw",
+      "request": 1
+     }
+    ],
+    "engineer": "Lei Cheung",
+    "id64": 4305444669811,
+    "system": "Laksak",
+    "transfer": false,
+    "x": -21.53125,
+    "y": -6.3125,
+    "z": 116.03125
+   },
+   {
+    "blueprints": [
+     {
+      "blueprint": "fsd_longrange",
+      "grade": 5,
+      "module": "FrameShiftDrive",
+      "module_name": "Frame Shift Drive",
+      "name": "Increased FSD Range",
+      "request": 0
+     }
+    ],
+    "distance": 217.904215356914,
+    "effects": [
+     {
+      "effect": "special_fsd_cooled",
+      "module": "FrameShiftDrive",
+      "module_name": "Frame Shift Drive",
+      "name": "Thermal Spread",
+      "request": 0
+     }
+    ],
+    "engineer": "Felicity Farseer",
+    "id64": 6681123623626,
+    "system": "Deciat",
+    "transfer": false,
+    "x": 122.625,
+    "y": -0.8125,
+    "z": -47.28125
+   }
+  ],
+  "source": {
+   "id64": 10477373803,
+   "name": "Sol",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  }
+ }
+}

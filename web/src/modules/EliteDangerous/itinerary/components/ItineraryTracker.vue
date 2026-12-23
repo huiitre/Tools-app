@@ -2,9 +2,11 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useItineraryStore } from '../store/itinerary.store'
 import SystemCard from './SystemCard.vue'
-import type { ItineraryDetail, ItinerarySystem } from '../types/itinerary.types'
+import ItineraryTypeBadge from './ItineraryTypeBadge.vue'
+import type { ItineraryDetail } from '../types/itinerary.types'
 import toast from '@/services/toast'
-import { routeSystems } from '../utils/itineraryRoute'
+import { routeSystems, searchText } from '../utils/itineraryRoute'
+import { footerStats, hasSpecies, statGroups } from '../utils/itineraryStats'
 import { copyText } from '../utils/itineraryClipboard'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 
@@ -17,7 +19,7 @@ const overlaySupported = isOverlaySupported()
 const routeData    = computed(() => props.itinerary.parsedRouteData)
 const params       = computed(() => routeData.value?.parameters ?? {})
 
-const allSystems   = computed<ItinerarySystem[]>(() => routeSystems(props.itinerary))
+const allSystems   = computed(() => routeSystems(props.itinerary))
 
 const curIdx       = computed(() => props.itinerary.currentSystemIndex)
 const curBodies    = computed(() => props.itinerary.currentBodiesDone)
@@ -33,22 +35,22 @@ watch(hideDone, val => {
   localStorage.removeItem(LEGACY_HIDE_DONE_KEY)
 })
 
-const filteredSystems = computed(() => {
-  const q    = searchQuery.value.toLowerCase().trim()
-  const hide = hideDone.value
-  return allSystems.value.filter((sys, idx) => {
-    if (hide && idx < curIdx.value) return false
-    if (q) return sys.name.toLowerCase().includes(q)
-            || sys.bodies.some(b => b.name.toLowerCase().includes(q))
-    return true
+// Chaque étape garde son rang : une route commerciale repasse par le même système.
+const steps = computed(() => allSystems.value.map((system, index) => ({ system, index })))
+
+const filteredSteps = computed(() => {
+  const q = searchQuery.value.toLowerCase().trim()
+  return steps.value.filter(({ system, index }) => {
+    if (hideDone.value && index < curIdx.value) return false
+    return !q || searchText(system).includes(q)
   })
 })
 
 /* ── PAGINATION ─────────────────────────────────────────── */
 const PAGE       = 50
 const rendered   = ref(PAGE)
-const visible    = computed(() => filteredSystems.value.slice(0, rendered.value))
-const hasMore    = computed(() => rendered.value < filteredSystems.value.length)
+const visible    = computed(() => filteredSteps.value.slice(0, rendered.value))
+const hasMore    = computed(() => rendered.value < filteredSteps.value.length)
 const sentinelEl = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
@@ -68,65 +70,11 @@ function setupObserver() {
 onMounted(setupObserver)
 onBeforeUnmount(() => observer?.disconnect())
 
-/* ── MODE DÉTECTION ─────────────────────────────────────── */
-const isExobio = computed(() =>
-  allSystems.value.some(s => s.bodies.some(b => b.landmarks && b.landmarks.length > 0))
-)
-
 /* ── STATS ──────────────────────────────────────────────── */
-const allBodies = computed(() => allSystems.value.flatMap(s => s.bodies))
-
-function bodyBioValue(b: import('../types/itinerary.types').ItineraryBody): number {
-  return b.landmarks?.reduce((a, l) => a + l.value, 0) ?? 0
-}
-
-const totalMap = computed(() =>
-  isExobio.value
-    ? allBodies.value.reduce((a, b) => a + bodyBioValue(b), 0)
-    : allBodies.value.reduce((a, b) => a + (b.estimated_mapping_value || 0), 0)
-)
-const remainingMap = computed(() => {
-  let rem = 0
-  allSystems.value.forEach((sys, idx) => {
-    if (idx < curIdx.value) return
-    sys.bodies.forEach(b => {
-      if (idx === curIdx.value && curBodies.value.includes(b.id64)) return
-      rem += isExobio.value ? bodyBioValue(b) : (b.estimated_mapping_value || 0)
-    })
-  })
-  return rem
-})
-
-const totalJumps     = computed(() => allSystems.value.reduce((a, s) => a + (s.jumps || 0), 0))
-const remainingJumps = computed(() => allSystems.value.slice(curIdx.value).reduce((a, s) => a + (s.jumps || 0), 0))
-const wwCount     = computed(() => allBodies.value.filter(b => b.subtype?.toLowerCase().includes('water')).length)
-const hmcCount    = computed(() => allBodies.value.filter(b => b.subtype?.toLowerCase().includes('high metal')).length)
-const terraCount  = computed(() => allBodies.value.filter(b => b.is_terraformable).length)
-const progress    = computed(() => allSystems.value.length ? Math.round(curIdx.value / allSystems.value.length * 100) : 0)
-
-const totalBioSites = computed(() =>
-  allBodies.value.reduce((a, b) =>
-    a + (b.landmarks?.reduce((s, l) => s + l.count, 0) || 0), 0)
-)
-const bioTypeCounts = computed(() => {
-  const counts: Record<string, number> = {}
-  allBodies.value.forEach(b =>
-    b.landmarks?.forEach(l => { counts[l.type] = (counts[l.type] || 0) + l.count })
-  )
-  return counts
-})
-
-/* ── FORMAT ─────────────────────────────────────────────── */
-function formatCr(v: number) {
-  if (!v) return '—'
-  if (v >= 1_000_000) {
-    const [int, dec] = (v / 1_000_000).toFixed(2).split('.')
-    const intFmt = int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
-    return `${intFmt}.${dec} MCr`
-  }
-  if (v >= 1_000) return Math.round(v / 1_000) + ' kCr'
-  return v + ' Cr'
-}
+const isExobio = computed(() => hasSpecies(allSystems.value))
+const progress = computed(() => allSystems.value.length ? Math.round(curIdx.value / allSystems.value.length * 100) : 0)
+const stats    = computed(() => statGroups(props.itinerary.type, allSystems.value, curIdx.value, curBodies.value, params.value))
+const footer   = computed(() => footerStats(props.itinerary.type, allSystems.value, curIdx.value, curBodies.value))
 
 /* ── INTERACTIONS ───────────────────────────────────────── */
 function onBodyToggle(sysIndex: number, bodyId: number, checked: boolean) {
@@ -180,6 +128,7 @@ async function doRename() {
     <!-- ── HEADER ─────────────────────────────────────── -->
     <div class="tracker-header">
       <div class="tracker-title">◈ {{ itinerary.name }}</div>
+      <ItineraryTypeBadge :type="itinerary.type" />
 
       <div class="tracker-route">
         <span
@@ -222,97 +171,10 @@ async function doRename() {
 
     <!-- ── STATS ──────────────────────────────────────── -->
     <div class="stats-panel">
-      <div class="stats-group">
-        <div class="stat-card">
-          <span class="stat-lbl">Systèmes</span>
-          <span class="stat-val c-primary">{{ allSystems.length }}</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-lbl">Corps</span>
-          <span class="stat-val c-blue">{{ allBodies.length }}</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-lbl">Sauts totaux</span>
-          <span class="stat-val">{{ totalJumps }}</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-lbl">Sauts restants</span>
-          <span class="stat-val c-primary">{{ remainingJumps }}</span>
-        </div>
-      </div>
-
-      <template v-if="!isExobio">
-        <div class="stats-group">
-          <div class="stat-card">
-            <span class="stat-lbl">Water Worlds</span>
-            <span class="stat-val c-blue">{{ wwCount }}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-lbl">HMC</span>
-            <span class="stat-val c-orange">{{ hmcCount }}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-lbl">Terraformables</span>
-            <span class="stat-val c-green">{{ terraCount }}</span>
-          </div>
-        </div>
-
-        <div class="stats-group">
-          <div class="stat-card">
-            <span class="stat-lbl">Val. scan totale</span>
-            <span class="stat-val">{{ formatCr(allBodies.reduce((a, b) => a + (b.estimated_scan_value || 0), 0)) }}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-lbl">Val. map totale</span>
-            <span class="stat-val c-green">{{ formatCr(totalMap) }}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-lbl">Val. restante</span>
-            <span class="stat-val c-primary">{{ formatCr(remainingMap) }}</span>
-          </div>
-        </div>
-      </template>
-
-      <template v-else>
-        <div class="stats-group">
-          <div class="stat-card">
-            <span class="stat-lbl">Sites bio</span>
-            <span class="stat-val c-green">{{ totalBioSites }}</span>
-          </div>
-          <div
-            v-for="(count, type) in bioTypeCounts"
-            :key="type"
-            class="stat-card"
-          >
-            <span class="stat-lbl">{{ type }}</span>
-            <span class="stat-val c-green">{{ count }}</span>
-          </div>
-        </div>
-
-        <div class="stats-group">
-          <div class="stat-card">
-            <span class="stat-lbl">Val. bio totale</span>
-            <span class="stat-val c-green">{{ formatCr(totalMap) }}</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-lbl">Val. restante</span>
-            <span class="stat-val c-primary">{{ formatCr(remainingMap) }}</span>
-          </div>
-        </div>
-      </template>
-
-      <div v-if="params.range || params.min_value || params.radius" class="stats-group">
-        <div v-if="params.range" class="stat-card">
-          <span class="stat-lbl">Portée</span>
-          <span class="stat-val">{{ params.range }} al</span>
-        </div>
-        <div v-if="params.min_value" class="stat-card">
-          <span class="stat-lbl">Val. min</span>
-          <span class="stat-val">{{ formatCr(Number(params.min_value)) }}</span>
-        </div>
-        <div v-if="params.radius" class="stat-card">
-          <span class="stat-lbl">Rayon</span>
-          <span class="stat-val">{{ params.radius }} al</span>
+      <div v-for="(group, index) in stats" :key="index" class="stats-group">
+        <div v-for="stat in group" :key="stat.label" class="stat-card">
+          <span class="stat-lbl">{{ stat.label }}</span>
+          <span class="stat-val" :class="stat.tone && `c-${stat.tone}`">{{ stat.value }}</span>
         </div>
       </div>
     </div>
@@ -323,7 +185,7 @@ async function doRename() {
         v-model="searchQuery"
         class="search-input"
         type="text"
-        placeholder="Rechercher un système ou une planète…"
+        placeholder="Rechercher dans les étapes…"
       />
       <label class="filter-label">
         <input type="checkbox" v-model="hideDone" />
@@ -334,16 +196,16 @@ async function doRename() {
     <!-- ── SYSTEMS ─────────────────────────────────────── -->
     <div class="systems-list">
       <SystemCard
-        v-for="sys in visible"
-        :key="sys.id64"
-        :system="sys"
-        :system-index="allSystems.indexOf(sys)"
+        v-for="step in visible"
+        :key="step.index"
+        :system="step.system"
+        :system-index="step.index"
         :current-system-index="curIdx"
         :current-bodies-done="curBodies"
         :is-exobio="isExobio"
-        @body-toggle="(bodyId, checked) => onBodyToggle(allSystems.indexOf(sys), bodyId, checked)"
-        @system-done="onSystemDone(allSystems.indexOf(sys))"
-        @revert-to="onRevertTo(allSystems.indexOf(sys))"
+        @body-toggle="(bodyId, checked) => onBodyToggle(step.index, bodyId, checked)"
+        @system-done="onSystemDone(step.index)"
+        @revert-to="onRevertTo(step.index)"
       />
       <div v-if="hasMore" ref="sentinelEl" style="height:1px" />
     </div>
@@ -351,10 +213,9 @@ async function doRename() {
     <!-- ── FOOTER ──────────────────────────────────────── -->
     <div class="tracker-footer">
       <span>{{ curIdx }} / {{ allSystems.length }} systèmes</span>
-      <span>{{ allBodies.length }} corps</span>
-      <span v-if="!isExobio">Val. map : <strong>{{ formatCr(totalMap) }}</strong></span>
-      <span v-else>Val. bio : <strong>{{ formatCr(totalMap) }}</strong></span>
-      <span>Restante : <strong class="c-primary">{{ formatCr(remainingMap) }}</strong></span>
+      <span v-for="stat in footer" :key="stat.label">
+        {{ stat.label }} : <strong :class="stat.tone && `c-${stat.tone}`">{{ stat.value }}</strong>
+      </span>
     </div>
 
   </div>

@@ -11,8 +11,8 @@ const position = computed(() => {
 </script>
 
 <template>
-  <!-- Un bloc par sujet ; la carte des régions est le premier. -->
   <div class="galaxy-page">
+    <!-- Un bloc par sujet ; la carte des régions est le premier. -->
     <GalaxyRegionMapBlock :position="position" />
   </div>
 </template>

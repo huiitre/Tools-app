@@ -1,0 +1,25 @@
+{
+ "parameters": {
+  "min_value": "1",
+  "radius": "25",
+  "range": "60",
+  "source": {
+   "id64": 10477373803,
+   "name": "Sol",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "result": [
+  {
+   "bodies": [],
+   "id64": "10477373803",
+   "jumps": 1,
+   "name": "Sol",
+   "x": 0,
+   "y": 0,
+   "z": 0
+  }
+ ]
+}

@@ -1,10 +1,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import type { ItineraryDetail, ItinerarySummary, ItineraryRouteData, ItineraryTracking } from '../types/itinerary.types'
+import type { ItineraryDetail, ItinerarySummary, ItineraryRouteData, ItineraryTracking, ItineraryType } from '../types/itinerary.types'
 import * as itineraryFetch from '../fetch/itinerary.fetch'
 import { routeSystems } from '../utils/itineraryRoute'
 import { copyText } from '../utils/itineraryClipboard'
 import { isRoutePaused, setRoutePaused } from '../utils/itineraryPausedRoutes'
+import { readItinerarySort, saveItinerarySort } from '../utils/itineraryListView'
+import type { ItinerarySort } from '../utils/itineraryListView'
 import { stepAfterArrival, trackingFrom } from '../utils/itineraryProgress'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import toast from '@/services/toast'
@@ -15,6 +17,9 @@ export const useItineraryStore = defineStore('itinerary', () => {
   const itineraries = ref<ItinerarySummary[]>([])
   const currentItinerary = ref<ItineraryDetail | null>(null)
   const loading = ref(false)
+  // Filtre de la liste, gardé le temps de la session ; le tri est retenu sur le poste.
+  const selectedTypes = ref<ItineraryType[]>([])
+  const sort = ref<ItinerarySort>(readItinerarySort())
   // Itinéraire suivi en jeu : survit au changement de page et au retour à la liste.
   const trackedItinerary = ref<ItineraryDetail | null>(null)
   // Itinéraire affiché hors de la page (ex. overlay), suivi ou non.
@@ -32,6 +37,21 @@ export const useItineraryStore = defineStore('itinerary', () => {
     )
   })
   let saveTimer: ReturnType<typeof setTimeout> | null = null
+
+  function toggleType(type: ItineraryType) {
+    selectedTypes.value = selectedTypes.value.includes(type)
+      ? selectedTypes.value.filter(selected => selected !== type)
+      : [...selectedTypes.value, type]
+  }
+
+  function clearTypes() {
+    selectedTypes.value = []
+  }
+
+  function setSort(next: ItinerarySort) {
+    sort.value = next
+    saveItinerarySort(next)
+  }
 
   async function fetchItineraries() {
     loading.value = true
@@ -60,6 +80,11 @@ export const useItineraryStore = defineStore('itinerary', () => {
     }
   }
 
+  // À l'arrivée sur la page : la route de l'overlay s'il est ouvert, sinon la liste.
+  function openDisplayedItinerary() {
+    currentItinerary.value = displayedItinerary.value
+  }
+
   function closeItinerary() {
     currentItinerary.value = null
   }
@@ -69,7 +94,9 @@ export const useItineraryStore = defineStore('itinerary', () => {
     itinerary.currentBodiesDone = bodiesDone
     itinerary.updatedAt = new Date().toISOString()
     const summary = itineraries.value.find(e => e.id === itinerary.id)
-    if (summary) summary.currentSystemIndex = systemIndex
+    if (!summary) return
+    summary.currentSystemIndex = systemIndex
+    summary.updatedAt = itinerary.updatedAt
   }
 
   async function saveProgress(itinerary: ItineraryDetail, systemIndex: number, bodiesDone: number[]) {
@@ -111,8 +138,9 @@ export const useItineraryStore = defineStore('itinerary', () => {
     else copyNextSystem(itinerary, systemIndex)
   }
 
+  // Coché à la main : les étapes d'avant sont terminées avec lui, contrairement à une arrivée en jeu (stepAfterArrival).
   function completeSystem(itinerary: ItineraryDetail, systemIndex: number) {
-    if (systemIndex !== itinerary.currentSystemIndex) return
+    if (systemIndex < itinerary.currentSystemIndex) return
     copyNextSystem(itinerary, systemIndex)
     scheduleSave(itinerary, systemIndex + 1, [])
   }
@@ -185,10 +213,10 @@ export const useItineraryStore = defineStore('itinerary', () => {
     trackedItinerary.value = null
   }
 
-  async function importItinerary(formData: FormData): Promise<string> {
+  async function importItinerary(formData: FormData): Promise<string[]> {
     const { data } = await itineraryFetch.importItinerary(formData)
     await fetchItineraries()
-    return data.id
+    return data.ids
   }
 
   async function renameItinerary(id: string, name: string) {
@@ -226,8 +254,14 @@ export const useItineraryStore = defineStore('itinerary', () => {
     displayedItinerary,
     displayedTracking,
     loading,
+    selectedTypes,
+    sort,
+    toggleType,
+    clearTypes,
+    setSort,
     fetchItineraries,
     loadItinerary,
+    openDisplayedItinerary,
     closeItinerary,
     saveProgress,
     checkBody,

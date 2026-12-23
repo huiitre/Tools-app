@@ -15,10 +15,9 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Renvoie la route brute telle qu'elle a été importée, en `application/json`, servie comme
+  Renvoie la route enregistrée, au format commun de Tools, en `application/json`, servie comme
   fichier : `itinerary-<guid>.json`.
 
-  Ce n'est pas la vue de détail — c'est le contenu d'origine, réutilisable tel quel dans le
-  planificateur.
+  Ce n'est pas la vue de détail : c'est la route seule, réutilisable dans « Import itinerary ».
 
   Rôle minimum : USER.

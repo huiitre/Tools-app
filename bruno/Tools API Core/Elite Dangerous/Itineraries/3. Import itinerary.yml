@@ -28,7 +28,8 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Import d'une route au format JSON. **Requête multipart** : le fichier est le seul contenu
+  Import d'un itinéraire Spansh, de n'importe quelle page du site sauf le fleet carrier ; son type est
+  reconnu d'après le contenu du fichier. **Requête multipart** : le fichier est le seul contenu
   qui transite, l'analyse qui suit ne travaille que sur des octets déjà en mémoire.
 
   Champs du formulaire :
@@ -39,7 +40,10 @@ docs: |-
     n'est pas reconnue ».
   - `Name` — facultatif. Sans nom, l'itinéraire en reçoit un par défaut.
 
-  201 avec `{ "id": "<guid>" }` et un en-tête `Location` vers « Get itinerary ».
+  201 avec `{ "id": "<guid>", "ids": ["<guid>"] }` (`ids` : tous les itinéraires créés, un par boucle
+  commerciale ; `id` : le premier) et un en-tête `Location` vers « Get itinerary ».
+
+  400 : `ITINERARY_INVALID_JSON_FORMAT`, `ITINERARY_EMPTY_ROUTE`, `ITINERARY_FLEET_CARRIER_NOT_SUPPORTED`.
 
   Rôle minimum : USER.
 

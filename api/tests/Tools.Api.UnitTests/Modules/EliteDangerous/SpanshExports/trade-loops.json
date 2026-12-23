@@ -1,0 +1,406 @@
+{
+ "parameters": {},
+ "result": {
+  "loops": [
+   {
+    "average_profit": 14385,
+    "hops": [
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 25176,
+        "demand": 1,
+        "sell_price": 24861,
+        "supply": 158731
+       },
+       "name": "Imperial Slaves",
+       "profit": 23394,
+       "source_commodity": {
+        "buy_price": 1467,
+        "demand": 1,
+        "sell_price": 1437,
+        "supply": 75749
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 813,
+       "market_id": 4210974211,
+       "market_updated_at": 1797976288,
+       "station": "Truly Prospect",
+       "system": "Core Sys Sector EB-O a6-0",
+       "system_id64": 5368172137312,
+       "x": 11.53125,
+       "y": -26.6875,
+       "z": 20.5
+      },
+      "distance": 32.1882888252855,
+      "profit": 23394,
+      "source": {
+       "distance_to_arrival": 473,
+       "market_id": 3223923968,
+       "market_updated_at": 1797961766,
+       "station": "Ivanishin Market",
+       "system": "Ehecatl",
+       "system_id64": 3932210303706,
+       "x": 29.59375,
+       "y": -42.25,
+       "z": 42.125
+      }
+     },
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 0,
+        "demand": 5459,
+        "sell_price": 67512,
+        "supply": 0
+       },
+       "name": "Gold",
+       "profit": 18226,
+       "source_commodity": {
+        "buy_price": 49286,
+        "demand": 1,
+        "sell_price": 48635,
+        "supply": 19032
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 369,
+       "market_id": 3223900160,
+       "market_updated_at": 1797961955,
+       "station": "Savinykh Platform",
+       "system": "Chup Kamui",
+       "system_id64": 83919606490,
+       "x": 26.28125,
+       "y": -39.15625,
+       "z": 21.5
+      },
+      "distance": 19.3399127858039,
+      "profit": 18226,
+      "source": {
+       "distance_to_arrival": 813,
+       "market_id": 4210974211,
+       "market_updated_at": 1797976288,
+       "station": "Truly Prospect",
+       "system": "Core Sys Sector EB-O a6-0",
+       "system_id64": 5368172137312,
+       "x": 11.53125,
+       "y": -26.6875,
+       "z": 20.5
+      }
+     },
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 0,
+        "demand": 553115,
+        "sell_price": 1774,
+        "supply": 0
+       },
+       "name": "Water Purifiers",
+       "profit": 1534,
+       "source_commodity": {
+        "buy_price": 240,
+        "demand": 1,
+        "sell_price": 217,
+        "supply": 130524
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 473,
+       "market_id": 3223923968,
+       "market_updated_at": 1797961766,
+       "station": "Ivanishin Market",
+       "system": "Ehecatl",
+       "system_id64": 3932210303706,
+       "x": 29.59375,
+       "y": -42.25,
+       "z": 42.125
+      },
+      "distance": 21.1171629323756,
+      "profit": 1534,
+      "source": {
+       "distance_to_arrival": 369,
+       "market_id": 3223900160,
+       "market_updated_at": 1797961955,
+       "station": "Savinykh Platform",
+       "system": "Chup Kamui",
+       "system_id64": 83919606490,
+       "x": 26.28125,
+       "y": -39.15625,
+       "z": 21.5
+      }
+     }
+    ],
+    "profit": 43154,
+    "total_distance": 72.645364543465
+   },
+   {
+    "average_profit": 14204,
+    "hops": [
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 0,
+        "demand": 147165,
+        "sell_price": 18094,
+        "supply": 0
+       },
+       "name": "Imperial Slaves",
+       "profit": 16627,
+       "source_commodity": {
+        "buy_price": 1467,
+        "demand": 1,
+        "sell_price": 1437,
+        "supply": 75749
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 2988,
+       "market_id": 3223911168,
+       "market_updated_at": 1796388214,
+       "station": "Riess Hub",
+       "system": "Gebel",
+       "system_id64": 3107576582874,
+       "x": 23.40625,
+       "y": -50.90625,
+       "z": 29.375
+      },
+      "distance": 16.6065746110539,
+      "profit": 16627,
+      "source": {
+       "distance_to_arrival": 473,
+       "market_id": 3223923968,
+       "market_updated_at": 1797961766,
+       "station": "Ivanishin Market",
+       "system": "Ehecatl",
+       "system_id64": 3932210303706,
+       "x": 29.59375,
+       "y": -42.25,
+       "z": 42.125
+      }
+     },
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 0,
+        "demand": 5459,
+        "sell_price": 67512,
+        "supply": 0
+       },
+       "name": "Gold",
+       "profit": 24450,
+       "source_commodity": {
+        "buy_price": 43062,
+        "demand": 1,
+        "sell_price": 42151,
+        "supply": 26248
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 369,
+       "market_id": 3223900160,
+       "market_updated_at": 1797961955,
+       "station": "Savinykh Platform",
+       "system": "Chup Kamui",
+       "system_id64": 83919606490,
+       "x": 26.28125,
+       "y": -39.15625,
+       "z": 21.5
+      },
+      "distance": 14.4341175691485,
+      "profit": 24450,
+      "source": {
+       "distance_to_arrival": 2988,
+       "market_id": 3223911168,
+       "market_updated_at": 1796388214,
+       "station": "Riess Hub",
+       "system": "Gebel",
+       "system_id64": 3107576582874,
+       "x": 23.40625,
+       "y": -50.90625,
+       "z": 29.375
+      }
+     },
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 0,
+        "demand": 553115,
+        "sell_price": 1774,
+        "supply": 0
+       },
+       "name": "Water Purifiers",
+       "profit": 1534,
+       "source_commodity": {
+        "buy_price": 240,
+        "demand": 1,
+        "sell_price": 217,
+        "supply": 130524
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 473,
+       "market_id": 3223923968,
+       "market_updated_at": 1797961766,
+       "station": "Ivanishin Market",
+       "system": "Ehecatl",
+       "system_id64": 3932210303706,
+       "x": 29.59375,
+       "y": -42.25,
+       "z": 42.125
+      },
+      "distance": 21.1171629323756,
+      "profit": 1534,
+      "source": {
+       "distance_to_arrival": 369,
+       "market_id": 3223900160,
+       "market_updated_at": 1797961955,
+       "station": "Savinykh Platform",
+       "system": "Chup Kamui",
+       "system_id64": 83919606490,
+       "x": 26.28125,
+       "y": -39.15625,
+       "z": 21.5
+      }
+     }
+    ],
+    "profit": 42611,
+    "total_distance": 52.157855112578
+   },
+   {
+    "average_profit": 14125,
+    "hops": [
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 25176,
+        "demand": 1,
+        "sell_price": 24861,
+        "supply": 158731
+       },
+       "name": "Imperial Slaves",
+       "profit": 23380,
+       "source_commodity": {
+        "buy_price": 1481,
+        "demand": 1,
+        "sell_price": 1450,
+        "supply": 27032
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 813,
+       "market_id": 4210974211,
+       "market_updated_at": 1797976288,
+       "station": "Truly Prospect",
+       "system": "Core Sys Sector EB-O a6-0",
+       "system_id64": 5368172137312,
+       "x": 11.53125,
+       "y": -26.6875,
+       "z": 20.5
+      },
+      "distance": 32.1882888252855,
+      "profit": 23380,
+      "source": {
+       "distance_to_arrival": 126,
+       "market_id": 3223924736,
+       "market_updated_at": 1797949320,
+       "station": "Hackworth Orbital",
+       "system": "Ehecatl",
+       "system_id64": 3932210303706,
+       "x": 29.59375,
+       "y": -42.25,
+       "z": 42.125
+      }
+     },
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 0,
+        "demand": 5459,
+        "sell_price": 67512,
+        "supply": 0
+       },
+       "name": "Gold",
+       "profit": 18226,
+       "source_commodity": {
+        "buy_price": 49286,
+        "demand": 1,
+        "sell_price": 48635,
+        "supply": 19032
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 369,
+       "market_id": 3223900160,
+       "market_updated_at": 1797961955,
+       "station": "Savinykh Platform",
+       "system": "Chup Kamui",
+       "system_id64": 83919606490,
+       "x": 26.28125,
+       "y": -39.15625,
+       "z": 21.5
+      },
+      "distance": 19.3399127858039,
+      "profit": 18226,
+      "source": {
+       "distance_to_arrival": 813,
+       "market_id": 4210974211,
+       "market_updated_at": 1797976288,
+       "station": "Truly Prospect",
+       "system": "Core Sys Sector EB-O a6-0",
+       "system_id64": 5368172137312,
+       "x": 11.53125,
+       "y": -26.6875,
+       "z": 20.5
+      }
+     },
+     {
+      "commodity": {
+       "destination_commodity": {
+        "buy_price": 1125,
+        "demand": 1,
+        "sell_price": 1009,
+        "supply": 623725
+       },
+       "name": "Water Purifiers",
+       "profit": 769,
+       "source_commodity": {
+        "buy_price": 240,
+        "demand": 1,
+        "sell_price": 217,
+        "supply": 130524
+       }
+      },
+      "destination": {
+       "distance_to_arrival": 126,
+       "market_id": 3223924736,
+       "market_updated_at": 1797949320,
+       "station": "Hackworth Orbital",
+       "system": "Ehecatl",
+       "system_id64": 3932210303706,
+       "x": 29.59375,
+       "y": -42.25,
+       "z": 42.125
+      },
+      "distance": 21.1171629323756,
+      "profit": 769,
+      "source": {
+       "distance_to_arrival": 369,
+       "market_id": 3223900160,
+       "market_updated_at": 1797961955,
+       "station": "Savinykh Platform",
+       "system": "Chup Kamui",
+       "system_id64": 83919606490,
+       "x": 26.28125,
+       "y": -39.15625,
+       "z": 21.5
+      }
+     }
+    ],
+    "profit": 42375,
+    "total_distance": 72.645364543465
+   }
+  ]
+ }
+}

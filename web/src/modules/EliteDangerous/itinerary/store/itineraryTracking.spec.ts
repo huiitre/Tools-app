@@ -21,7 +21,7 @@ const system = (id64: number, name: string) => ({
 // Départ sans planète (ignoré), puis quatre étapes.
 function itinerary(stepIndex = 0): ItineraryDetail {
   return {
-    id: 'x', name: 'Test', source: 'spansh', routeData: '', createdAt: '', updatedAt: '',
+    id: 'x', name: 'Test', source: 'spansh', type: 'exploration', routeData: '', createdAt: '', updatedAt: '',
     currentSystemIndex: stepIndex, currentBodiesDone: [],
     parsedRouteData: { parameters: {}, result: [{ ...system(99, 'Départ'), bodies: [] }, system(1, 'A'), system(2, 'B'), system(3, 'C'), system(4, 'D')] },
   }
@@ -159,6 +159,37 @@ describe("suivi de l'itinéraire avec la position en jeu", () => {
     arrive(3, false)
     expect(step()).toBe(0)
     expect(copied).toEqual([])
+  })
+
+  it('cocher à la main un système plus loin termine aussi ceux d’avant', async () => {
+    const route = itinerary()
+    store.checkBody(route, 0, 11, true)
+    store.completeSystem(route, 2)
+    expect(route.currentSystemIndex).toBe(3)
+    expect(route.currentBodiesDone).toEqual([])
+    expect(copied).toEqual(['D'])
+    // Un système déjà terminé ne fait pas reculer la route.
+    store.completeSystem(route, 0)
+    expect(route.currentSystemIndex).toBe(3)
+    await vi.runAllTimersAsync()
+    expect(saved).toEqual([[3, []]])
+  })
+
+  it("cocher une étape date la route dans la liste : elle remonte en tête du tri par utilisation", () => {
+    vi.setSystemTime('2026-12-23T12:00:00Z')
+    const { id, name, source, type, createdAt } = itinerary()
+    store.itineraries = [{ id, name, source, type, createdAt, currentSystemIndex: 0, totalSystems: 4, updatedAt: '2026-12-01T00:00:00Z' }]
+    store.checkBody(itinerary(), 0, 11, true)
+    expect(store.itineraries[0].updatedAt).toBe('2026-12-23T12:00:00.000Z')
+  })
+
+  it("la page s'ouvre sur la route de l'overlay, sinon sur la liste", () => {
+    store.currentItinerary = itinerary()
+    store.openDisplayedItinerary()
+    expect(store.currentItinerary).toBeNull()
+    store.displayItinerary(itinerary())
+    store.openDisplayedItinerary()
+    expect(store.currentItinerary?.id).toBe('x')
   })
 
   it("cocher toutes les planètes dans l'overlay reste sur le système, depuis la page le termine", () => {
@@ -320,5 +351,24 @@ describe('arrêt et reprise du suivi', () => {
     expect(copied).toEqual(['C'])
     at(3, '2026-12-13T12:20:00Z', true)
     expect(step()).toBe(2)
+  })
+
+  it('un trajet garde son départ et repasse par un même système sans sauter d\'étape', () => {
+    arrive(900, false)
+    const hop = (id64: number, name: string) => ({ id64, name, jumps: 1, distance: 10, bodies: [], travel: { neutron: false, refuel: false } })
+    store.trackItinerary({
+      ...itinerary(), type: 'travel',
+      parsedRouteData: { parameters: {}, result: [hop(1, 'A'), hop(2, 'B'), hop(1, 'A'), hop(3, 'C')] },
+    })
+    store.displayItinerary(store.trackedItinerary!)
+    expect(names()).toEqual([null, 'A', 'B'])
+    // Étape plus lointaine : ne valide rien.
+    arrive(3)
+    expect(step()).toBe(0)
+    arrive(2)
+    expect(names()).toEqual(['A', 'B', 'A'])
+    arrive(1)
+    expect(names()).toEqual(['B', 'A', 'C'])
+    expect(copied).toEqual(['A', 'C'])
   })
 })

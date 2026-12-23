@@ -192,7 +192,12 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     (adaptateur : événements et fichiers d'état → types du sous-module). `navigation/` et `ship/` n'ont pas de page.
   - `system/` porte aussi la page « Système courant », ses composants et son overlay. L'overlay affichera plus tard
     d'autres choses que le système (objectif : dépasser Elite Nexus et Elite Intel) : il quittera alors `system/`.
-  - `itinerary/` : itinéraires planifiés ; `components/` : navigation du module.
+  - `itinerary/` : itinéraires planifiés, tous types d'export Spansh (US-8 de `api/Modules/EliteDangerous/README.md`) ; `components/` : navigation du module.
+- **Page d'onglet : une seule racine (23/12/2026)**, sans commentaire HTML avant elle : en développement Vue le compte comme
+  une seconde racine, la transition entre onglets (`EliteDangerous.vue`) ne se termine pas et tous les onglets restent vides.
+- **Tester sans le jeu (23/12/2026)** : `npm run elite:replay -- <fichier> [--from <date>] [--delay <secondes>]` écrit un
+  faux journal dans `.local/elite/journal/` (non versionné), ligne par ligne ; choisir ce dossier dans les paramètres du
+  module. Le fichier est un journal du jeu, ou un itinéraire exporté depuis Tools (un saut inventé par étape).
 - Prélèvements non vendus (20/12/2026, règle d'Elite Nexus) : `exobiology/store/unsold.store.ts`, règles
   `utils/unsoldSamples.ts` (testées). + chaque `ScanOrganic` Analyse (valeur, ×5 attendu comme la prédiction), − chaque
   `SellOrganicData` (par symbole d'espèce puis nom, ×5 apparié), vidée au `Died`. Vérifié identique à Nexus sur tout

@@ -8,6 +8,7 @@ using Tools.Api.Modules.EliteDangerous.Galaxy.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh;
 
 namespace Tools.Api.Modules.EliteDangerous;
 

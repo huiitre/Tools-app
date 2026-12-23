@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
 import type { ItineraryStepLocation, ItineraryTrackedNext, ItineraryTrackedSystem } from '../types/itinerary.types'
 import { bodyShortName } from '../utils/itineraryRoute'
+import { formatPrice } from '../utils/itineraryFormat'
 
 const props = defineProps<{
   active: boolean
@@ -77,9 +78,33 @@ function formatDistance(ls: number): string {
       </label>
     </template>
 
+    <div v-if="current?.travel?.neutron" class="hint neutron">Étoile à neutrons : surcharge</div>
+    <div v-if="current?.travel?.refuel" class="hint refuel">Plein à faire</div>
+
+    <template v-if="current?.trade">
+      <div class="hint station">{{ current.trade.station }}</div>
+      <div v-for="goods in current.trade.sell" :key="`sell-${goods.name}`" class="hint task">
+        <span class="sell">Vendre</span> {{ goods.name }}
+        <span class="detail">{{ formatPrice(goods.price) }}</span>
+      </div>
+      <div v-for="goods in current.trade.buy" :key="`buy-${goods.name}`" class="hint task">
+        <span class="buy">Acheter</span> {{ goods.name }}
+        <span class="detail"><template v-if="goods.amount">{{ goods.amount }} t · </template>{{ formatPrice(goods.price) }}</span>
+      </div>
+    </template>
+
+    <template v-if="current?.engineer">
+      <div class="hint station">{{ current.engineer.name }}</div>
+      <div v-for="(work, index) in current.engineer.works" :key="index" class="hint task">
+        {{ work.module }}
+        <span class="detail">{{ work.name }}<template v-if="work.grade"> G{{ work.grade }}</template></span>
+      </div>
+    </template>
+
     <div class="system next">
       <button v-if="next" class="system-name" title="Copier le nom du système" @click="copyName(next.name)">{{ next.name }}</button>
       <span v-else class="finished">Fin de la route</span>
+      <span v-if="next?.travel?.neutron" class="neutron-mark" title="Étoile à neutrons">neutron</span>
       <span v-if="next" class="tag">{{ copiedName === next.name ? 'Copié' : 'Suivant' }}</span>
     </div>
 
@@ -193,6 +218,25 @@ function formatDistance(ls: number): string {
 .body-label { font-weight: 600; }
 .body-subtype { color: #aaa; font-size: 12px; }
 .body-distance { color: #999; font-size: 12px; }
+
+.hint {
+  display: flex;
+  gap: 0.5rem;
+  // En retrait du système, comme ce qui s'y fait.
+  padding-left: 12px;
+  font-size: 12px;
+
+  .detail { margin-left: auto; color: #999; }
+  .sell   { color: #3ecf8e; }
+  .buy    { color: #6cc0ee; }
+
+  &.neutron { color: #6cc0ee; }
+  &.refuel  { color: #e8a04c; }
+  &.station { font-weight: 600; }
+  &.task    { padding-left: 24px; }
+}
+
+.neutron-mark { color: #6cc0ee; font-size: 11px; }
 
 .progress { color: #777; font-size: 11px; }
 </style>

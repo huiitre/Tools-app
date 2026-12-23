@@ -35,7 +35,7 @@ flowchart LR
   Instruments["Instruments<br/>20 types"]
   ItemTypes["ItemTypes<br/>5 types"]
   Items["Items<br/>23 types"]
-  Itineraries["Itineraries<br/>22 types"]
+  Itineraries["Itineraries<br/>29 types"]
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>12 types"]
