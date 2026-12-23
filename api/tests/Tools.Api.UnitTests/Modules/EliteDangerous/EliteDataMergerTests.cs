@@ -57,4 +57,22 @@ public sealed class EliteDataMergerTests
         Assert.Equal(new RecipeIngredient("iron", 1), Assert.Single(Assert.Single(catalogue.Recipes).Ingredients));
         Assert.Empty(warnings);
     }
+
+    [Fact]
+    public void Un_symbole_inconnu_au_nom_deja_connu_est_rattache_et_ses_ingredients_repointes()
+    {
+        var fdev = new EliteItem("disruptedwakeechoes", ItemFamily.EncodedMaterial, "Atypical Disrupted Wake Echoes", null, 1, 128681613, []);
+        var edengineer = new EliteItem("atypicaldisruptedwakeechoes", ItemFamily.EncodedMaterial, "Atypical Disrupted Wake Echoes", null, 1, null, ["Wake scans"]);
+
+        var (catalogue, _) = EliteDataMerger.Merge(
+        [
+            ("fdevids", Data([fdev])),
+            ("edengineer", Data([edengineer], [Recipe("Increased Range", new RecipeIngredient("atypicaldisruptedwakeechoes", 1))]))
+        ]);
+
+        var item = Assert.Single(catalogue.Items);
+        Assert.Equal("disruptedwakeechoes", item.Symbol);
+        Assert.Equal(["Wake scans"], item.Origins);
+        Assert.Equal("disruptedwakeechoes", Assert.Single(Assert.Single(catalogue.Recipes).Ingredients).Symbol);
+    }
 }

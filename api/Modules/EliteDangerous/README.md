@@ -14,6 +14,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Astres connus avant le scan FSS (US-7 : Spansh, EDSM en secours, foulé par EDGalaxyData) | codé le 20/12/2026 : API (sous-module `Galaxy`), Bruno, front (arrivée en direct) ; tests API et web ; adaptateurs vérifiés contre les vrais sites ; rendu vu en capture sur données Spansh réelles ; pas encore vu en jeu |
 | Fleet carrier (US-9 : état, itinéraire, saut, prévision, alerte, carte) | codé le 23/12/2026 : API (sous-module `FleetCarriers`), `V2.91.0` appliquée en local, Bruno, front ; tests API et web ; rejoué de bout en bout (navigateur, API, base locale) avec le journal des 21 et 22/12/2026 ; pas encore vu en jeu |
 | Renommage Road to Riches → itinéraires planifiés | codé le 19/12/2026 (API, front, base `V2.88.0`, Bruno) ; testé en local (build, tests, migration sans perte) ; pas encore essayé dans l'app |
+| Données de référence (extracteur + synchro en base) | extracteur livré en prod le 23/12/2026 (`Extraction/`, passe quotidienne à 4 h, prod seulement) ; synchro codée le 23/12/2026 (`Sync/`, `V2.92.0` appliquée en local, Bruno), testée en dev : 825 objets, 1 260 modules, 34 ingénieurs, 1 172 recettes, seconde passe sans changement |
 | Tous les types d'itinéraires Spansh (US-8) | codé le 23/12/2026 : API, `V2.90.0` appliquée en local, Bruno, front, overlay ; tests API et web, SQL vérifié sur la base locale, rendu vu en capture (Chrome sans écran, vrais exports) ; suivi vérifié en rejouant le journal réel sur la route exact plotter ; validé par l'utilisateur dans l'app le 23/12/2026 |
 
 ## User stories
@@ -274,6 +275,11 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - *23/12/2026* — L'itinéraire du carrier est une colonne de `fleet_carrier`, pas une table (décision de l'utilisateur) : annulable, jamais réutilisé, un seul à la fois. Séparé des itinéraires planifiés, qui suivent le vaisseau.
 - *23/12/2026* — L'API calcule tout (entretien, prévision, avancement, tritium) ; le front envoie des relevés et affiche. L'alerte hebdomadaire doit pouvoir partir Tools fermé.
 - *23/12/2026* — Un relevé par colonne JSONB : toujours lu et écrit en entier, jamais filtré en SQL.
+
+- *23/12/2026* — Données de référence : l'extracteur (`Extraction/`) fusionne les données fixes tirées d'EDDiscovery, FDevIDs puis EDEngineer et publie `tools_elite_dangerous/{items,modules,recipes}.json` ; la synchro (`Sync/`) les lit sur le CDN des assets et les écrit en base, lancée par l'extracteur après chaque mise à jour (port commun `IExtractorSync`) ou par `POST /internal/elite-dangerous/sync` (TECH ou clé `elite_dangerous:sync`).
+- *23/12/2026* — Tables `item` (clé : symbole du journal), `ship_module` (clé : `fdev_id`, le symbole n'est pas unique), `engineer`, `recipe` (unique `NULLS NOT DISTINCT (kind, target, name, grade)`), liaisons `recipe_ingredient`, `recipe_engineer`, `recipe_effect` réécrites en bloc. `name_fr` n'est jamais écrit par la synchro : il viendra du journal (`Name_Localised`).
+- *23/12/2026* — `item.fdev_id` n'est pas unique : FDevIDs réutilise un identifiant entre familles (`128672130` : Encrypted Correspondence et Internal Correspondence).
+- *23/12/2026* — EDEngineer ne donne pas les symboles du journal (`atypicaldisruptedwakeechoes` pour `disruptedwakeechoes`) : la fusion rattache un objet à symbole inconnu à l'objet déjà connu du même nom anglais, et repointe les ingrédients.
 
 ## Hors périmètre
 

@@ -13,7 +13,8 @@ public enum ApiKeyScope
     HuihuistorePublish,
     CoreLlmChat,
     DofusSync,
-    CoreExtractorRun
+    CoreExtractorRun,
+    EliteDangerousSync
 }
 
 public static class ApiKeyScopes
@@ -30,7 +31,8 @@ public static class ApiKeyScopes
         ["huihuistore:publish"] = ApiKeyScope.HuihuistorePublish,
         ["core.llm:chat"] = ApiKeyScope.CoreLlmChat,
         ["dofus:sync"] = ApiKeyScope.DofusSync,
-        ["core.extractors:run"] = ApiKeyScope.CoreExtractorRun
+        ["core.extractors:run"] = ApiKeyScope.CoreExtractorRun,
+        ["elite_dangerous:sync"] = ApiKeyScope.EliteDangerousSync
     };
 
     // Un code inconnu ne vaut jamais un droit.
