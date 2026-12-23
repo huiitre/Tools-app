@@ -1,0 +1,24 @@
+info:
+  name: Lancer un extracteur
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{apiUrl}}/internal/extractors/elite_dangerous/run?force=false"
+  headers:
+    - name: X-Api-Key
+      value: "{{apiKeyValue}}"
+  params:
+    - name: force
+      value: "false"
+      type: query
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: "Lance à la main un extracteur, comme la passe planifiée quotidienne (Extractors:RunHour, 4 h heure de Paris). Code dans l'URL : elite_dangerous. TECH au minimum, ou clé d'API core.extractors:run dans X-Api-Key (variable apiKeyValue). L'extracteur compare la version de chaque source à manifest.json : si rien n'a changé, il répond Unchanged sans rien télécharger. Sinon il écrit les sources brutes dans sources/<code>/, les fichiers produits puis manifest.json sous Extractors:StorageRoot/tools_<jeu>/, et répond Updated (notification aux membres du module) ou OutputUnchanged (fichiers identiques). Un mail de rapport part vers ReportMailTo dans ces deux cas et en cas d'échec. force=true relance l'extraction même sans source changée. 503 EXTRACTORS_DISABLED si Extractors:Enabled vaut false (QA), 404 EXTRACTOR_NOT_FOUND pour un code inconnu."

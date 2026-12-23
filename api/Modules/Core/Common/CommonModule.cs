@@ -19,6 +19,7 @@ public static class CommonModule
     public static IHostApplicationBuilder AddCommonModule(this IHostApplicationBuilder builder)
     {
         builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptions.SectionName));
+        builder.Services.Configure<AppOptions>(options => options.ReportMailTo = builder.Configuration["ReportMailTo"] ?? "");
 
         AddErrorContract(builder.Services);
         AddPostgres(builder.Services, builder.Configuration);

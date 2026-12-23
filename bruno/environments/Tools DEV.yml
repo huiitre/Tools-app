@@ -7,3 +7,5 @@ variables:
     value: http://localhost:8083/api/v3
   - secret: true
     name: internalApiToken
+  - secret: true
+    name: apiKeyValue

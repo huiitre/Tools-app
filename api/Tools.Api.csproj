@@ -31,4 +31,8 @@
           ContinueOnError="true" StandardOutputImportance="low" />
   </Target>
 
+  <ItemGroup>
+    <!-- Données fixes de l'extracteur Elite, embarquées dans la DLL : rien à copier dans l'image. -->
+    <EmbeddedResource Include="Modules/EliteDangerous/Extraction/Infrastructure/EdDiscovery/eddiscovery-2026-10.json" LogicalName="eddiscovery-2026-10.json" />
+  </ItemGroup>
 </Project>

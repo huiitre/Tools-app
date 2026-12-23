@@ -12,7 +12,8 @@ public enum ApiKeyScope
     TranslationTranslate,
     HuihuistorePublish,
     CoreLlmChat,
-    DofusSync
+    DofusSync,
+    CoreExtractorRun
 }
 
 public static class ApiKeyScopes
@@ -28,7 +29,8 @@ public static class ApiKeyScopes
         ["translation:translate"] = ApiKeyScope.TranslationTranslate,
         ["huihuistore:publish"] = ApiKeyScope.HuihuistorePublish,
         ["core.llm:chat"] = ApiKeyScope.CoreLlmChat,
-        ["dofus:sync"] = ApiKeyScope.DofusSync
+        ["dofus:sync"] = ApiKeyScope.DofusSync,
+        ["core.extractors:run"] = ApiKeyScope.CoreExtractorRun
     };
 
     // Un code inconnu ne vaut jamais un droit.

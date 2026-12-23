@@ -24,6 +24,8 @@ flowchart LR
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Exobiology["Exobiology<br/>23 types"]
+  Extraction["Extraction<br/>21 types"]
+  Extractors["Extractors<br/>19 types"]
   Feedback["Feedback<br/>12 types"]
   FleetCarriers["FleetCarriers<br/>42 types"]
   Galaxy["Galaxy<br/>17 types"]
@@ -39,7 +41,7 @@ flowchart LR
   Itineraries["Itineraries<br/>29 types"]
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
-  Mail["Mail<br/>12 types"]
+  Mail["Mail<br/>18 types"]
   Notifications["Notifications<br/>17 types"]
   Realtime["Realtime<br/>11 types"]
   Savings["Savings<br/>11 types"]
@@ -108,6 +110,12 @@ flowchart LR
   Creatures --> Traits
   Creatures --> Types
   Exobiology --> Security
+  Extraction --> Extractors
+  Extractors --> Access
+  Extractors --> Common
+  Extractors --> Mail
+  Extractors --> Notifications
+  Extractors --> Security
   Feedback --> Security
   FleetCarriers --> Notifications
   FleetCarriers --> Security
