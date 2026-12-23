@@ -1,0 +1,684 @@
+{
+  "version": "eddiscovery-2026-10",
+  "source": "EDDiscovery EliteDangerousCore, commit 13bb0c0921851f149cce6ab970fa17460f88013e (2026-10-10), MCMRType.cs",
+  "license": "Apache License 2.0, Copyright EDDiscovery development team",
+  "note": "Objets absents de FDevIDs et d EDEngineer au 2026-12-23. Ligne signalée redondante par le rapport : la retirer.",
+  "items": [
+    {
+      "symbol": "aislingmediamaterials",
+      "family": "Commodity",
+      "name": "Aisling Media Materials",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "aislingmediaresources",
+      "family": "Commodity",
+      "name": "Aisling Sealed Contracts",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "aislingpromotionalmaterials",
+      "family": "Commodity",
+      "name": "Aisling Programme Materials",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "alliancelegaslativecontracts",
+      "family": "Commodity",
+      "name": "Alliance Legislative Contracts",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "alliancelegaslativerecords",
+      "family": "Commodity",
+      "name": "Alliance Legislative Records",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "alliancetradeagreements",
+      "family": "Commodity",
+      "name": "Alliance Trade Agreements",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "counterculturesupport",
+      "family": "Commodity",
+      "name": "Revolutionary supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "federalaid",
+      "family": "Commodity",
+      "name": "Liberal Federal Aid",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "federaltradecontracts",
+      "family": "Commodity",
+      "name": "Liberal Federal Packages",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "gromcounterintelligence",
+      "family": "Commodity",
+      "name": "Grom Counter Intelligence",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "gromwartrophies",
+      "family": "Commodity",
+      "name": "Yuri Grom's Military Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "illicitconsignment",
+      "family": "Commodity",
+      "name": "Kumo Contraband Package",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "imperialprisoner",
+      "family": "Commodity",
+      "name": "Torval Political Prisoners",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "lavignycorruptiondossiers",
+      "family": "Commodity",
+      "name": "Lavigny Corruption Reports",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "lavignyfieldsupplies",
+      "family": "Commodity",
+      "name": "Lavigny Field Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "lavignygarisonsupplies",
+      "family": "Commodity",
+      "name": "Lavigny Garrison Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "liberalcampaignmaterials",
+      "family": "Commodity",
+      "name": "Liberal Propaganda",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "loanedarms",
+      "family": "Commodity",
+      "name": "Marked Military Arms",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "markedslaves",
+      "family": "Commodity",
+      "name": "Marked Slaves",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "onionheadderivatives",
+      "family": "Commodity",
+      "name": "Onionhead Derivatives",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "onionheadsamples",
+      "family": "Commodity",
+      "name": "Onionhead Samples",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "outofdategoods",
+      "family": "Commodity",
+      "name": "Out Of Date Goods",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "patreusfieldsupplies",
+      "family": "Commodity",
+      "name": "Patreus Field Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "patreusgarisonsupplies",
+      "family": "Commodity",
+      "name": "Patreus Garrison Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "republicanfieldsupplies",
+      "family": "Commodity",
+      "name": "Hudson's Field Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "republicangarisonsupplies",
+      "family": "Commodity",
+      "name": "Hudson Garrison Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "restrictedintel",
+      "family": "Commodity",
+      "name": "Hudson's Restricted Intel",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "restrictedpackage",
+      "family": "Commodity",
+      "name": "Core Restricted Package",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "siriuscommercialcontracts",
+      "family": "Commodity",
+      "name": "Sirius Corporate Contracts",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "siriusfranchisepackage",
+      "family": "Commodity",
+      "name": "Sirius Franchise Package",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "siriusindustrialequipment",
+      "family": "Commodity",
+      "name": "Sirius Industrial Equipment",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "torvalcommercialcontracts",
+      "family": "Commodity",
+      "name": "Torval Trade Agreements",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "torvaldeeds",
+      "family": "Commodity",
+      "name": "Torval Deeds",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "undergroundsupport",
+      "family": "Commodity",
+      "name": "Grom Underground Support",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "unmarkedweapons",
+      "family": "Commodity",
+      "name": "Unmarked Military supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "utopiandissident",
+      "family": "Commodity",
+      "name": "Utopian Dissident",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "utopianfieldsupplies",
+      "family": "Commodity",
+      "name": "Utopian Supplies",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "utopianpublicity",
+      "family": "Commodity",
+      "name": "Utopian Publicity",
+      "category": "PowerPlay",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "tg_structuraldata02",
+      "family": "EncodedMaterial",
+      "name": "Thargoid Capital Ship Data",
+      "category": "EncodedThargoid2",
+      "grade": 3,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "searchrescuevoucher",
+      "family": "EncodedMaterial",
+      "name": "Search and Rescue Voucher",
+      "category": null,
+      "grade": 3,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "tg_abrasion03",
+      "family": "ManufacturedMaterial",
+      "name": "Hardened Surface Fragments",
+      "category": "ManufacturedThargoid1",
+      "grade": 1,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "unknowncorechip",
+      "family": "ManufacturedMaterial",
+      "name": "Tactical Core Chip",
+      "category": "ManufacturedThargoid1",
+      "grade": 2,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "tg_abrasion02",
+      "family": "ManufacturedMaterial",
+      "name": "Phasing Membrane Residue",
+      "category": "ManufacturedThargoid1",
+      "grade": 3,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "tg_causticgeneratorparts",
+      "family": "ManufacturedMaterial",
+      "name": "Corrosive Mechanisms",
+      "category": "ManufacturedThargoid2",
+      "grade": 3,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "tg_causticshard",
+      "family": "ManufacturedMaterial",
+      "name": "Caustic Shard",
+      "category": "ManufacturedThargoid2",
+      "grade": 3,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "tg_causticcrystal",
+      "family": "ManufacturedMaterial",
+      "name": "Caustic Crystal",
+      "category": "ManufacturedThargoid2",
+      "grade": 4,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "tg_abrasion01",
+      "family": "ManufacturedMaterial",
+      "name": "Heat Exposure Specimen",
+      "category": "ManufacturedThargoid3",
+      "grade": 5,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerindustrial",
+      "family": "MicroResource",
+      "name": "Industrial Component",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powermiscindust",
+      "family": "MicroResource",
+      "name": "Industrial Machinery",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerinventory",
+      "family": "MicroResource",
+      "name": "Inventory Record",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerplaymilitary",
+      "family": "MicroResource",
+      "name": "Military Schematic",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerelectronics",
+      "family": "MicroResource",
+      "name": "Electronics Package",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powercomputer",
+      "family": "MicroResource",
+      "name": "Computer Parts",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerexperiment",
+      "family": "MicroResource",
+      "name": "Experimental Prototype",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "poweragriculture",
+      "family": "MicroResource",
+      "name": "Agricultural Sample",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerextraction",
+      "family": "MicroResource",
+      "name": "Extraction Sample",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerequipment",
+      "family": "MicroResource",
+      "name": "Personal Protective Equipment",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powermedical",
+      "family": "MicroResource",
+      "name": "Medical sample",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powermisccomputer",
+      "family": "MicroResource",
+      "name": "Data Storage Device",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powersecurity",
+      "family": "MicroResource",
+      "name": "Security Logs",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerpower",
+      "family": "MicroResource",
+      "name": "Energy Regulator",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerresearch",
+      "family": "MicroResource",
+      "name": "Research Notes",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "biomechanicalcomponent",
+      "family": "MicroResource",
+      "name": "Spire Refinery Compound",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "sabotagedcomponent",
+      "family": "MicroResource",
+      "name": "Contaminated Spire Compound",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "operationsstrikedata",
+      "family": "MicroResource",
+      "name": "Operations Strike Data",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "operationscounterattackdata",
+      "family": "MicroResource",
+      "name": "Operations Counter Attack Data",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "nm_seed",
+      "family": "MicroResource",
+      "name": "Unica Seed",
+      "category": "Item",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerpreparationspyware",
+      "family": "MicroResource",
+      "name": "Power Injection Malware",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerspyware",
+      "family": "MicroResource",
+      "name": "Power Tracker Malware",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerresearchdata",
+      "family": "MicroResource",
+      "name": "Power Research Data",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "poweremployeedata",
+      "family": "MicroResource",
+      "name": "Power Association Data",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerfinancialrecords",
+      "family": "MicroResource",
+      "name": "Power Industrial Data",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerpropagandadata",
+      "family": "MicroResource",
+      "name": "Power Political Data",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powerclassifieddata",
+      "family": "MicroResource",
+      "name": "Power Classified Data",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    },
+    {
+      "symbol": "powermegashipdata",
+      "family": "MicroResource",
+      "name": "Power Megaship Data",
+      "category": "Data",
+      "grade": null,
+      "fdevId": null,
+      "origins": []
+    }
+  ],
+  "recipes": []
+}

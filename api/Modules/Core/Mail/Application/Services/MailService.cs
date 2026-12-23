@@ -4,8 +4,12 @@ using Tools.Api.Modules.Core.Common.Application.Exceptions;
 
 namespace Tools.Api.Modules.Core.Mail.Application.Services;
 
-public sealed class MailService(IMailSender mailSender)
+public sealed class MailService(IMailSender mailSender, IReportMailRenderer reportRenderer)
 {
+    // Mail de rapport technique, toujours dans le gabarit commun.
+    public Task SendReport(IReadOnlyCollection<string> to, ReportMail report) =>
+        Send(new SendMailCommand(to, report.Subject, Html: reportRenderer.RenderHtml(report)));
+
     public async Task Send(
         SendMailCommand command)
     {

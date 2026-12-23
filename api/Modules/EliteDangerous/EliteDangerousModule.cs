@@ -1,3 +1,9 @@
+using Tools.Api.Modules.Core.Extractors.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdDiscovery;
+using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdEngineer;
+using Tools.Api.Modules.EliteDangerous.Extraction.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.FdevIds;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Infrastructure;
@@ -71,7 +77,27 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<CarrierBalanceNotifier>();
         builder.Services.AddHostedService<CarrierBalanceSchedulerService>();
 
+        // Extracteur des données de référence. Sources par ordre de priorité : les données fixes d'abord (elles
+        // ne contiennent que ce qui manque ailleurs ou doit l'emporter), puis FDevIDs, puis EDEngineer.
+        builder.Services.AddTransient<IEliteDataSource, EddiscoveryFixedSource>();
+        AddExtractionSource<FdevIdsSource>(builder, FdevIdsSource.BaseUrl);
+        AddExtractionSource<EdEngineerSource>(builder, EdEngineerSource.BaseUrl);
+        builder.Services.AddTransient<IGameExtractor, EliteDangerousExtractor>();
+
         return builder;
+    }
+
+    // Fichiers de référence téléchargés en entier : plus de temps que pour la galaxie.
+    private static void AddExtractionSource<TSource>(IHostApplicationBuilder builder, string baseUrl)
+        where TSource : class, IEliteDataSource
+    {
+        builder.Services.AddHttpClient<TSource>(client =>
+        {
+            client.BaseAddress = new Uri(baseUrl);
+            client.Timeout = TimeSpan.FromSeconds(30);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Tools");
+        });
+        builder.Services.AddTransient<IEliteDataSource>(services => services.GetRequiredService<TSource>());
     }
 
     // Services publics : 10 s au plus, client identifié sans rien de personnel (EDSM refuse les appels anonymes).

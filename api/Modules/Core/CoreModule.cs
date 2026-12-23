@@ -5,6 +5,7 @@ using Tools.Api.Modules.Core.ApiKeys;
 using Tools.Api.Modules.Core.AppLogs;
 using Tools.Api.Modules.Core.Auth;
 using Tools.Api.Modules.Core.Common;
+using Tools.Api.Modules.Core.Extractors;
 using Tools.Api.Modules.Core.Feedback;
 using Tools.Api.Modules.Core.GameServers;
 using Tools.Api.Modules.Core.Health;
@@ -54,6 +55,7 @@ public static class CoreModule
             .AddApiKeysModule()
             .AddAndroidAppsModule()
             .AddHuihuistoreModule()
-            .AddLlmModule();
+            .AddLlmModule()
+            .AddExtractorsModule();
     }
 }

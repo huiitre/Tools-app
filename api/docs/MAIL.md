@@ -114,3 +114,17 @@ En local, `api/appsettings.Local.json` — non versionné, chargé en option par
 Si l'un des quatre champs `Host`, `Username`, `Password` ou `FromAddress` manque, tout envoi
 échoue avec `503 MAIL_NOT_CONFIGURED`. Les deux flux concernés sont l'inscription et la
 demande de réinitialisation de mot de passe.
+
+## Mails de rapport
+
+Les rapports techniques (extracteurs, tâches planifiées) passent par `MailService.SendReport` avec un
+`ReportMail` : statut, titre, champs clé : valeur, sections (liste ou bloc préformaté). La mise en page
+vient d'un gabarit unique, `HtmlReportMailRenderer` (port `IReportMailRenderer`), repris de
+`/usr/local/bin/send-mail-html.sh` du NAS : bandeau huiitre.fr, environnement de l'API, pied de page
+daté (heure de Paris). Toutes les valeurs sont échappées.
+
+Destinataire des rapports : `ReportMailTo`, réglage racine de la configuration (`AppOptions`).
+
+Le script du NAS reste utilisé par les scripts qui tournent hors de l'API ; les rapports Tools migrent
+vers ce gabarit au fur et à mesure que leurs extracteurs passent dans l'API. Les rapports système du NAS
+(disques, ZFS) restent sur le script : ils ne doivent pas dépendre de l'API.
