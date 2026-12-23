@@ -1,6 +1,12 @@
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Services;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure.Scheduling;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure.Spansh;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Usecases;
@@ -47,6 +53,23 @@ public static class EliteDangerousModule
 
         builder.Services.AddScoped<GetKnownBodiesUseCase>();
         builder.Services.AddScoped<GetBodiesFootfallUseCase>();
+
+        builder.Services.AddSingleton<ICarrierRouteReader, SpanshCarrierRouteReader>();
+        AddGalaxyClient<SpanshSystemPositionSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<ISystemPositionSource>(services => services.GetRequiredService<SpanshSystemPositionSource>());
+        builder.Services.AddScoped<IFleetCarrierRepository, PostgresFleetCarrierRepository>();
+        builder.Services.AddScoped<FleetCarrierSettingsReader>();
+
+        builder.Services.AddScoped<ListFleetCarriersUseCase>();
+        builder.Services.AddScoped<RecordFleetCarrierUseCase>();
+        builder.Services.AddScoped<ImportCarrierRouteUseCase>();
+        builder.Services.AddScoped<AbandonCarrierRouteUseCase>();
+        builder.Services.AddScoped<GetFleetCarrierSettingsUseCase>();
+        builder.Services.AddScoped<UpdateFleetCarrierSettingsUseCase>();
+
+        // Alerte hebdomadaire de solde bas.
+        builder.Services.AddScoped<CarrierBalanceNotifier>();
+        builder.Services.AddHostedService<CarrierBalanceSchedulerService>();
 
         return builder;
     }

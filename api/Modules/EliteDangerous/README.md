@@ -12,10 +12,50 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Overlay de suivi (Electron) | codé et validé par l'utilisateur le 12/12/2026 (app dev) |
 | Historique d'exobiologie (US-5 : enregistrement + onglet Statistiques) | codé le 20/12/2026 : API, `V2.89.0` appliquée en local, Bruno, envoi depuis Electron (vérifié en dev : 1 commandant, 583 prélèvements, 124 lignes de vente en base), lecture vérifiée sur la base de dev (décembre : 71 analyses, 4 ventes, 4 135 202 800 cr) ; onglet v0.2 (ECharts, zoom) vu en capture (Chrome headless, données réelles, clair et sombre) ; pas encore ouvert par l'utilisateur dans l'app |
 | Astres connus avant le scan FSS (US-7 : Spansh, EDSM en secours, foulé par EDGalaxyData) | codé le 20/12/2026 : API (sous-module `Galaxy`), Bruno, front (arrivée en direct) ; tests API et web ; adaptateurs vérifiés contre les vrais sites ; rendu vu en capture sur données Spansh réelles ; pas encore vu en jeu |
+| Fleet carrier (US-9 : état, itinéraire, saut, prévision, alerte, carte) | codé le 23/12/2026 : API (sous-module `FleetCarriers`), `V2.91.0` appliquée en local, Bruno, front ; tests API et web ; rejoué de bout en bout (navigateur, API, base locale) avec le journal des 21 et 22/12/2026 ; pas encore vu en jeu |
 | Renommage Road to Riches → itinéraires planifiés | codé le 19/12/2026 (API, front, base `V2.88.0`, Bruno) ; testé en local (build, tests, migration sans perte) ; pas encore essayé dans l'app |
 | Tous les types d'itinéraires Spansh (US-8) | codé le 23/12/2026 : API, `V2.90.0` appliquée en local, Bruno, front, overlay ; tests API et web, SQL vérifié sur la base locale, rendu vu en capture (Chrome sans écran, vrais exports) ; suivi vérifié en rejouant le journal réel sur la route exact plotter ; validé par l'utilisateur dans l'app le 23/12/2026 |
 
 ## User stories
+
+### US-9 — Suivre mon fleet carrier
+
+**En tant que** propriétaire d'un fleet carrier, **je veux** voir son état, suivre son itinéraire et être prévenu quand sa banque baisse **afin de** ne jamais le perdre ni rater un saut.
+
+Critères d'acceptation :
+- [x] La page « Fleet carrier » montre la banque, l'entretien par service, le tritium, la soute, les vaisseaux à bord, la position et la distance.
+- [x] Un seul itinéraire à la fois, importé depuis cette page (export du « Fleet Carrier Router » de Spansh) ; le remplacer demande confirmation.
+- [x] L'itinéraire avance à chaque arrivée du carrier, même loin du commandant, rattrape les sauts faits Tools fermé et s'efface à la dernière étape. Il ne touche pas aux itinéraires planifiés du vaisseau.
+- [x] Saut : programmé, verrouillage, en cours, attente, prêt, avec décompte ; une annulation en jeu est prise en compte.
+- [x] Overlay « Système courant » : avec un itinéraire, en tête de l'overlay, système actuel du carrier, tritium, puis saut et prochain système à copier ; sans, le décompte seul, le temps du saut.
+- [x] Tritium insuffisant pour le prochain saut : avertissement sur la page et dans l'overlay.
+- [x] Prévision du solde semaine par semaine, date de passage sous le seuil, date d'épuisement.
+- [x] Seuil (6 mois par défaut) et notification (activée par défaut) réglables séparément ; notification chaque jeudi à midi, heure de Paris, tant que le solde est sous le seuil. Notification coupée : la page le signale quand même.
+- [x] Carte galactique : carrier, route et prochain système.
+
+Droits : lecture `ReadOnly`, écriture `User`, module `EliteDangerous`.
+
+Table `fleet_carrier` (une ligne par commandant) :
+
+| Colonne | Contenu |
+|---|---|
+| `carrier_id`, `callsign`, `name` | identité ; un autre `carrier_id`, plus récent, remet la ligne à zéro |
+| `finance`, `fuel`, `status`, `position`, `ships`, `jump` | un relevé du journal par colonne (JSONB), chacun avec sa date `at` |
+| `route` | itinéraire et étape atteinte, NULL sans itinéraire |
+
+Règles :
+- Le relevé le plus récent gagne, d'où qu'il vienne : tout l'historique est renvoyé à chaque démarrage, depuis chaque poste.
+- Entretien : 5 M de base plus chaque service, moins cher s'il est suspendu (`CarrierUpkeep`). Absent du journal ; barème vérifié sur un carrier réel (12,85 M affichés en jeu) et sur le total d'Inara (34,95 M).
+- Tritium d'un saut : `5 + distance / 8 × (1 + (chargement + réservoir) / 25 000)` (`TritiumConsumption`), à 1 t près sur 7 sauts réels.
+- Le jeu ne redonne le réservoir qu'à l'ouverture de la gestion du carrier : après un saut il est estimé, et marqué comme tel, jusqu'au relevé suivant.
+- Coordonnées du carrier, absentes du journal : systèmes visités, sinon la route, sinon Spansh.
+
+Limites connues :
+- Prévision hors recettes des visiteurs et hors coût des sauts (absent du journal, ajouté par le jeu au prélèvement).
+- Pas de mention « à bord / pas à bord » à l'écran (choix de l'utilisateur, 23/12/2026).
+- Fin du saut : à bord, l'arrivée écrite par le jeu (`CarrierJump`) l'arrête aussitôt ; ailleurs, le jeu n'écrit que la nouvelle position, au départ, et la minute mesurée dans le journal fait foi.
+- Durées du verrouillage (3 min 20) et de l'attente (5 min après le départ) reprises d'Elite Nexus et des écarts mesurés dans le journal : à confirmer en jeu. L'annulation n'apparaît dans aucun journal d'essai.
+- Vaisseaux à bord : connus après une ouverture de chantier naval. Carrier d'escadron ignoré.
 
 ### US-8 — Importer tous les types d'itinéraires Spansh
 
@@ -35,7 +75,7 @@ Critères d'acceptation :
 - [x] Un fichier de boucles commerciales crée un itinéraire par boucle, « nom (1/3) » ; la dernière étape ramène à la première station.
 - [x] La règle d'avancement est la même pour tous les types (US-4) : une étape plus lointaine ne valide jamais rien.
 - [x] Un itinéraire exporté par Tools peut être importé de nouveau.
-- [x] Cas d'erreur : route de fleet carrier (`ITINERARY_FLEET_CARRIER_NOT_SUPPORTED`, développement à venir), fichier sans étape (`ITINERARY_EMPTY_ROUTE`), autre fichier (`ITINERARY_INVALID_JSON_FORMAT`).
+- [x] Cas d'erreur : route de fleet carrier (`ITINERARY_IS_FLEET_CARRIER`, le message renvoie à la page Fleet carrier, US-9), fichier sans étape (`ITINERARY_EMPTY_ROUTE`), autre fichier (`ITINERARY_INVALID_JSON_FORMAT`).
 
 Limites connues :
 - Deux étapes de suite dans le même système (deux stations) : aucun saut entre les deux, la première se coche à la main.
@@ -230,6 +270,10 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - *23/12/2026* — Un convertisseur par famille d'exports (`Infrastructure/Spansh/`), tous vers le format commun ; `SpanshJsonRouteImporter` ne fait que reconnaître la page d'origine. Une nouvelle page de Spansh = un convertisseur de plus.
 - *23/12/2026* — L'affichage dépend du contenu de l'étape, pas du type : `SystemCard.vue` montre `StepBodies`, `StepTrade` ou `StepEngineer` si le bloc est là. Le type choisit l'étiquette et les statistiques (`utils/itineraryStats.ts`).
 - *23/12/2026* — Les `id64` écrits en texte par Spansh sont convertis en nombres à l'import : comparés tels quels à ceux du jeu, ils empêchaient l'avancement automatique des routes Road to Riches et exobiologie.
+
+- *23/12/2026* — L'itinéraire du carrier est une colonne de `fleet_carrier`, pas une table (décision de l'utilisateur) : annulable, jamais réutilisé, un seul à la fois. Séparé des itinéraires planifiés, qui suivent le vaisseau.
+- *23/12/2026* — L'API calcule tout (entretien, prévision, avancement, tritium) ; le front envoie des relevés et affiche. L'alerte hebdomadaire doit pouvoir partir Tools fermé.
+- *23/12/2026* — Un relevé par colonne JSONB : toujours lu et écrit en entier, jamais filtré en SQL.
 
 ## Hors périmètre
 

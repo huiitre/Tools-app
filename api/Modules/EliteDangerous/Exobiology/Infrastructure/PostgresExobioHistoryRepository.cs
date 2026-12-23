@@ -1,6 +1,6 @@
-using System.Data;
 using Dapper;
 using Npgsql;
+using Tools.Api.Modules.EliteDangerous.Common.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Views;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Domain;
@@ -11,20 +11,6 @@ namespace Tools.Api.Modules.EliteDangerous.Exobiology.Infrastructure;
 // déjà présente (même clé unique) est ignorée, pour que Tools puisse renvoyer tout l'historique sans doublon.
 public sealed class PostgresExobioHistoryRepository(NpgsqlDataSource dataSource) : IExobioHistoryRepository
 {
-    // Le commandant est rattaché à l'utilisateur : un FID déjà vu garde sa ligne, seul son nom est remplacé.
-    private const string UpsertCommanderSql = """
-        INSERT INTO tools_elite_dangerous.commander (user_id, fid, name)
-        VALUES (@UserId, @Fid, @Name)
-        ON CONFLICT ON CONSTRAINT uq_elite_commander_user_fid
-            DO UPDATE SET name = EXCLUDED.name, updated_at = now()
-            WHERE tools_elite_dangerous.commander.name <> EXCLUDED.name
-        RETURNING id
-        """;
-
-    private const string FindCommanderSql = """
-        SELECT id FROM tools_elite_dangerous.commander WHERE user_id = @UserId AND fid = @Fid
-        """;
-
     private const string InsertSampleSql = """
         INSERT INTO tools_elite_dangerous.exobio_sample
             (commander_id, sampled_at, scan_type, genus_symbol, species_symbol, species_name, variant_symbol,
@@ -140,18 +126,10 @@ public sealed class PostgresExobioHistoryRepository(NpgsqlDataSource dataSource)
     {
         await using var connection = await dataSource.OpenConnectionAsync();
         await using var transaction = await connection.BeginTransactionAsync();
-        var commanderId = await SaveCommander(connection, transaction, userId, commander);
+        var commanderId = await CommanderTable.Save(connection, transaction, userId, commander.Fid, commander.Name);
         var inserted = await connection.ExecuteAsync(new CommandDefinition(sql, rows(commanderId).ToList(), transaction));
         await transaction.CommitAsync();
 
         return inserted;
-    }
-
-    // Nom inchangé : l'upsert ne renvoie rien (aucune écriture inutile), la ligne existante est relue.
-    private static async Task<long> SaveCommander(IDbConnection connection, IDbTransaction transaction, long userId, Commander commander)
-    {
-        var parameters = new { UserId = userId, commander.Fid, commander.Name };
-        return await connection.ExecuteScalarAsync<long?>(new CommandDefinition(UpsertCommanderSql, parameters, transaction))
-            ?? await connection.ExecuteScalarAsync<long>(new CommandDefinition(FindCommanderSql, parameters, transaction));
     }
 }

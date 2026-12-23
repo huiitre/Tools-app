@@ -25,6 +25,13 @@ public sealed class InMemorySettingValueRepository : ISettingValueRepository
         values.Add(new SettingValue(definition.Code, SettingScope.Global, null, null, value, false));
     }
 
+    public Task SaveForUserAsync(string code, long userId, JsonNode value)
+    {
+        values.RemoveAll(existing => existing.Code == code && existing.UserId == userId);
+        values.Add(new SettingValue(code, SettingScope.User, null, userId, value, false));
+        return Task.CompletedTask;
+    }
+
     public void Clear() => values.Clear();
 
     public Task<IReadOnlyList<SettingValue>> FindAsync(

@@ -19,12 +19,13 @@ flowchart LR
   Breeds["Breeds<br/>7 types"]
   Catalog["Catalog<br/>26 types"]
   Catalogue["Catalogue<br/>11 types"]
-  Common["Common<br/>31 types"]
+  Common["Common<br/>32 types"]
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Exobiology["Exobiology<br/>23 types"]
   Feedback["Feedback<br/>12 types"]
+  FleetCarriers["FleetCarriers<br/>42 types"]
   Galaxy["Galaxy<br/>17 types"]
   Game["Game<br/>7 types"]
   GameServers["GameServers<br/>81 types"]
@@ -108,6 +109,9 @@ flowchart LR
   Creatures --> Types
   Exobiology --> Security
   Feedback --> Security
+  FleetCarriers --> Notifications
+  FleetCarriers --> Security
+  FleetCarriers --> Settings
   Galaxy --> Security
   Game --> Security
   GameServers --> Common

@@ -161,7 +161,7 @@ public sealed class SpanshJsonRouteImporterTests
     }
 
     [Theory]
-    [InlineData("fleet-carrier", "ITINERARY_FLEET_CARRIER_NOT_SUPPORTED")]
+    [InlineData("fleet-carrier", "ITINERARY_IS_FLEET_CARRIER")]
     [InlineData("rocky-metal-empty", "ITINERARY_EMPTY_ROUTE")]
     public void An_export_without_a_usable_route_is_refused(string export, string code)
     {

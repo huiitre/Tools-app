@@ -69,6 +69,21 @@ describe('navigation depuis le journal', () => {
     expect(navigation.dockedStation).toBeNull()
   })
 
+  it('quitte la station en navette, même si le vaisseau y reste', () => {
+    const boarding = (event: string, extra: object): JournalEvent => ({ timestamp: 't', event, Taxi: false, Multicrew: false, StationName: 'Boyer City', StationType: 'Dodec', MarketID: 4389964547, ...extra })
+    play([location('A', 1), docked, boarding('Disembark', {}), boarding('Embark', {})])
+    expect(navigation.dockedStation?.marketId).toBe(4389964547)
+    play([boarding('Disembark', {}), boarding('Embark', { Taxi: true })])
+    expect(navigation.dockedStation).toBeNull()
+    play([boarding('Disembark', { Taxi: true, StationName: 'Autre', MarketID: 9 })])
+    expect(navigation.dockedStation).toEqual({ marketId: 9, name: 'Autre', type: 'Dodec', services: [] })
+  })
+
+  it('retrouve la station d’un commandant à pied à la connexion', () => {
+    play([location('A', 1, { OnFoot: true, StationName: 'Base', StationType: 'FleetCarrier', MarketID: 5 })])
+    expect(navigation.dockedStation?.marketId).toBe(5)
+  })
+
   it('retrouve planète et station à la connexion', () => {
     play([location('A', 1, { Body: 'A B 1', BodyID: 17, BodyType: 'Planet', Docked: true, StationName: 'Base', StationType: 'CraterPort', MarketID: 5 })])
     expect(navigation.nearbyBody).toEqual({ bodyId: 17, name: 'A B 1' })

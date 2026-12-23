@@ -48,6 +48,19 @@ public sealed class PostgresSettingValueRepository(NpgsqlDataSource dataSource) 
         return [.. rows.Select(Map).OfType<SettingValue>()];
     }
 
+    public async Task SaveForUserAsync(string code, long userId, JsonNode value)
+    {
+        const string sql = """
+            INSERT INTO tools_core.setting_value (code, scope, user_id, value, updated_by)
+            VALUES (@Code, 'USER', @UserId, @Value::jsonb, @UserId)
+            ON CONFLICT (code, user_id) WHERE scope = 'USER'
+                DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by
+            """;
+
+        await using var connection = await dataSource.OpenConnectionAsync();
+        await connection.ExecuteAsync(new CommandDefinition(sql, new { Code = code, UserId = userId, Value = value.ToJsonString() }));
+    }
+
     // Une ligne illisible est écartée, jamais propagée. `value` est du JSONB valide par
     // construction, mais `scope` et `role_code` sont des chaînes : un code que l'énumération ne
     // connaît pas ne doit pas faire échouer la lecture de tous les autres paramètres.

@@ -1,0 +1,33 @@
+info:
+  name: Import route
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/fleet-carriers/1/route"
+  body:
+    type: multipartForm
+    data:
+      - name: file
+        type: file
+        value:
+          - /chemin/vers/fleet-carrier.json
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Importe l'export JSON du « Fleet Carrier Router » de Spansh. Un seul itinéraire par carrier : il **remplace** le
+  précédent. Il part de l'étape où se trouve le carrier et s'efface à l'arrivée.
+
+  200 avec le carrier complet. 400 : `FLEET_CARRIER_ROUTE_INVALID`, `FLEET_CARRIER_ROUTE_EMPTY`,
+  `FLEET_CARRIER_ROUTE_ALREADY_DONE`. 404 : `FLEET_CARRIER_NOT_FOUND`.
+
+  Rôle minimum : USER.
+
+  ⚠️ Avant de jouer la requête, remplacer le chemin de `file` par un fichier existant de la machine.

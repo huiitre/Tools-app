@@ -78,6 +78,31 @@ public static class SettingCatalog
         };
     }
 
+    // Fleet carrier : chacun règle le sien. La vérification du solde se fait toujours ; le premier ne coupe que l'envoi.
+    public static class EliteDangerous
+    {
+        public static readonly BooleanSetting CarrierBalanceAlert = new()
+        {
+            Code = "elite.carrierBalanceAlert",
+            Module = ModuleCode.EliteDangerous,
+            AllowedScopes = SettingScopes.All,
+            MinRole = RoleCode.User,
+            Default = true
+        };
+
+        // En mois d'entretien restant en banque.
+        public static readonly IntegerSetting CarrierBalanceThresholdMonths = new()
+        {
+            Code = "elite.carrierBalanceThresholdMonths",
+            Module = ModuleCode.EliteDangerous,
+            AllowedScopes = SettingScopes.All,
+            MinRole = RoleCode.User,
+            Min = 1,
+            Max = 60,
+            Default = 6
+        };
+    }
+
     // Le recensement. Toute définition déclarée au-dessus doit figurer ici, sinon elle n'est ni
     // servie au frontend ni lisible en base — un test le vérifie par réflexion.
     public static readonly IReadOnlyList<SettingDefinition> All =
@@ -86,7 +111,9 @@ public static class SettingCatalog
         Ui.CompactMode,
         Ui.PageSize,
         Auth.RegistrationEnabled,
-        Auth.AdminApprovalRequired
+        Auth.AdminApprovalRequired,
+        EliteDangerous.CarrierBalanceAlert,
+        EliteDangerous.CarrierBalanceThresholdMonths
     ];
 
     // Index par code, codes historiques compris : une valeur écrite sous un ancien code reste

@@ -1,0 +1,34 @@
+info:
+  name: Update settings
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/fleet-carriers/settings"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "balanceAlertEnabled": true,
+        "balanceThresholdMonths": 6
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  `balanceAlertEnabled` : notification chaque jeudi à midi (Paris) tant que le solde est sous le seuil.
+  `balanceThresholdMonths` : seuil en mois d'entretien, de 1 à 60. Les deux sont indépendants : la page signale un solde bas
+  même sans notification.
+
+  204 sans corps. 400 : `FLEET_CARRIER_THRESHOLD_INVALID`.
+
+  Rôle minimum : USER.

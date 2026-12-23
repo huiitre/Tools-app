@@ -48,8 +48,8 @@ public sealed class SpanshJsonRouteImporter : IRouteImporter
             if (IsFleetCarrierRoute(result))
             {
                 throw AppException.Validation(
-                    "ITINERARY_FLEET_CARRIER_NOT_SUPPORTED",
-                    "Les routes de fleet carrier ne sont pas encore prises en charge.");
+                    "ITINERARY_IS_FLEET_CARRIER",
+                    "Un itinéraire de fleet carrier s'importe depuis la page Fleet carrier.");
             }
 
             return SpanshEngineerRouteConverter.IsEngineerRoute(result)
@@ -73,7 +73,7 @@ public sealed class SpanshJsonRouteImporter : IRouteImporter
     }
 
     // Seul un carrier transporte son carburant de réserve.
-    private static bool IsFleetCarrierRoute(JsonElement result) => SpanshJson.TryGet(result, "tritium_stored", out _);
+    public static bool IsFleetCarrierRoute(JsonElement result) => SpanshJson.TryGet(result, "tritium_stored", out _);
 
     private static AppException InvalidFormat(string fileName) => AppException.Validation(
         "ITINERARY_INVALID_JSON_FORMAT",

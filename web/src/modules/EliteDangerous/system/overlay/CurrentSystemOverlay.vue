@@ -7,6 +7,8 @@ import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredi
 import type { BodyExobiology, SamplingSeries, SurfacePosition, UnsoldReminder as UnsoldReminderData } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import UnsoldReminder from '@/modules/EliteDangerous/exobiology/components/UnsoldReminder.vue'
 import SamplingCompass from '@/modules/EliteDangerous/exobiology/components/SamplingCompass.vue'
+import type { CarrierOverlayState } from '@/modules/EliteDangerous/fleetCarrier/types/fleetCarrier.types'
+import CarrierOverlayBlock from '@/modules/EliteDangerous/fleetCarrier/components/CarrierOverlayBlock.vue'
 import NextJumpView from '../components/NextJumpView.vue'
 import SystemBodiesView from '../components/SystemBodiesView.vue'
 
@@ -31,6 +33,8 @@ const props = defineProps<{
   unsold: UnsoldReminderData | null
   atStake: AtStake | null
   gameRunning: boolean
+  // null sans fleet carrier.
+  carrier: CarrierOverlayState | null
 }>()
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`
@@ -48,6 +52,7 @@ const stakes = computed(() => {
 
 <template>
   <div class="current-system-overlay" :style="{ maxHeight }">
+    <CarrierOverlayBlock v-if="carrier" :carrier="carrier" />
     <template v-if="unsold">
       <UnsoldReminder :reminder="unsold" />
       <hr>

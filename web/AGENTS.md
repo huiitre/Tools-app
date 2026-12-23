@@ -194,6 +194,12 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   - `system/` porte aussi la page « Système courant », ses composants et son overlay. L'overlay affichera plus tard
     d'autres choses que le système (objectif : dépasser Elite Nexus et Elite Intel) : il quittera alors `system/`.
   - `itinerary/` : itinéraires planifiés, tous types d'export Spansh (US-8 de `api/Modules/EliteDangerous/README.md`) ; `components/` : navigation du module.
+  - `fleetCarrier/` (23/12/2026, US-9 de `api/Modules/EliteDangerous/README.md`) : `journal/fleetCarrier.journal.ts` traduit les
+    événements du carrier en relevés, `store/` les envoie à l'API (dernier état seulement, 2 s après le dernier événement) et garde
+    le carrier complet qu'elle rend. Phases du saut : `utils/carrierJump.ts`, déduites de l'heure de départ et de l'arrivée vécue à bord ; `composables/useCarrierJump.ts`
+    fait avancer le décompte seul, sur la page comme dans l'overlay. Bloc de l'overlay « Système courant » :
+    `CarrierOverlayBlock.vue`, en tête de l'overlay. Prochain système à copier en haut de la page :
+    `CarrierNextSystem.vue`. Carte : `galaxy/utils/mapCarrier.ts`. Réglages : `settings/components/FleetCarrierSection.vue`.
 - **Page d'onglet : une seule racine (23/12/2026)**, sans commentaire HTML avant elle : en développement Vue le compte comme
   une seconde racine, la transition entre onglets (`EliteDangerous.vue`) ne se termine pas et tous les onglets restent vides.
 - **Tester sans le jeu (23/12/2026)** : `npm run elite:replay -- <fichier> [--from <date>] [--delay <secondes>]` écrit un
@@ -526,7 +532,7 @@ le monde**.
 - Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
   `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
   Un seul composant pour que son design change en un seul endroit. Utilisé par la Bourse (onglets locaux) et Elite
-  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Carte galactique, Itinéraires planifiés, Statistiques, Paramètres).
+  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Carte galactique, Itinéraires planifiés, Fleet carrier, Statistiques, Paramètres).
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
   la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
   à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.

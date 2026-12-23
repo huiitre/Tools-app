@@ -1,0 +1,7 @@
+info:
+  name: Fleet carriers
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit

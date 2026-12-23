@@ -1,6 +1,6 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
-import type { BodyEvent, FsdTargetEvent, NavRouteFile, StartJumpEvent, StationEvent, StatusFile, SystemArrivalEvent } from '@/modules/EliteDangerous/journal/journal.events'
+import type { BoardingEvent, BodyEvent, FsdTargetEvent, NavRouteFile, StartJumpEvent, StationEvent, StatusFile, SystemArrivalEvent } from '@/modules/EliteDangerous/journal/journal.events'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import type { DockedStation, JumpTarget, NearbyBody, SystemArrival } from '@/modules/EliteDangerous/navigation/types/navigation.types'
 import type { PlottedRoute } from '@/modules/EliteDangerous/navigation/types/plottedRoute.types'
@@ -62,7 +62,8 @@ export function connectNavigationToJournal(): void {
     navigation.clearJumpTarget()
     navigation.arriveInSystem(toArrival(event as SystemArrivalEvent, live))
     if (event.BodyType === 'Planet') navigation.approachBody(toBody(event as BodyEvent))
-    if (event.Docked === true) navigation.dock(toStation(event as StationEvent))
+    // À pied dans une station : amarré ou non, le commandant y est.
+    if (event.Docked === true || (event.OnFoot === true && event.MarketID !== undefined)) navigation.dock(toStation(event as StationEvent))
   }
 
   subscribeJournal({
@@ -75,6 +76,15 @@ export function connectNavigationToJournal(): void {
       LeaveBody: () => navigation.leaveBody(),
       Docked: (event) => navigation.dock(toStation(event as StationEvent)),
       Undocked: () => navigation.undock(),
+      // Navette ou vaisseau d'un autre : le commandant s'en va, même si son vaisseau reste amarré.
+      Embark: (event) => {
+        const boarding = event as BoardingEvent
+        if (boarding.Taxi || boarding.Multicrew) navigation.undock()
+      },
+      Disembark: (event) => {
+        const landing = event as BoardingEvent
+        if (landing.MarketID !== undefined && landing.MarketID !== navigation.dockedStation?.marketId) navigation.dock(toStation(event as StationEvent))
+      },
       // Hyperespace seulement : la charge vers le supercruise écrit aussi StartJump.
       StartJump: (event) => {
         const jump = event as StartJumpEvent
