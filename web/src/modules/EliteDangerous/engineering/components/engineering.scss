@@ -1,0 +1,39 @@
+// Couleurs des grades, communes aux composants de l'ingénierie (classes g1 à g5).
+.g1 { --grade-color: #9aa4b2; }
+.g2 { --grade-color: #3fb950; }
+.g3 { --grade-color: #4c9aff; }
+.g4 { --grade-color: #b37feb; }
+.g5 { --grade-color: #f5a623; }
+
+// Puce de grade : « G4 ».
+.grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7rem;
+  padding: 0.05rem 0.35rem;
+  color: var(--grade-color);
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--grade-color) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--grade-color) 12%, transparent);
+}
+
+// Étiquette discrète (expérimental, statut d'ingénieur…).
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--tag-color, var(--pico-muted-color));
+  background: color-mix(in srgb, var(--tag-color, var(--pico-muted-color)) 14%, transparent);
+
+  &.experimental { --tag-color: #e86bd8; }
+  &.ok { --tag-color: #3fb950; }
+  &.warn { --tag-color: #f5a623; }
+  &.bad { --tag-color: #e5484d; }
+}

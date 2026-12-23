@@ -13,6 +13,9 @@ public sealed class EliteReferenceSynchronizerTests
     private static readonly EliteItem Iron = new("iron", ItemFamily.RawMaterial, "Iron", null, 1, 1, []);
     private static readonly EliteModule Fsd = new(1, "int_hyperdrive_size5_class5", "internal", "FSD", null, null, null, 5, "A", null);
 
+    private static readonly EliteEngineer Farseer = new("Felicity Farseer", 300100, "Deciat", null, null, null, null,
+        null, null, null, null, null, null, null, false, false);
+
     private static EliteRecipe Recipe(params RecipeIngredient[] ingredients) =>
         new(RecipeKind.ShipBlueprint, "Frame Shift Drive", "Increased Range", 1, ["Felicity Farseer"], ingredients, [new("Range", "+10%", true)]);
 
@@ -20,7 +23,7 @@ public sealed class EliteReferenceSynchronizerTests
     public async Task Un_fichier_vide_arrete_la_synchro_avant_toute_ecriture()
     {
         var transactions = new FakeTransactionManager();
-        var synchronizer = Synchronizer(new FakeSource([Iron], [], [Recipe()]), new FakeRepository(), transactions);
+        var synchronizer = Synchronizer(new FakeSource([Iron], [], [Recipe()], [Farseer]), new FakeRepository(), transactions);
 
         var error = await Assert.ThrowsAsync<AppException>(synchronizer.Run);
 
@@ -34,7 +37,7 @@ public sealed class EliteReferenceSynchronizerTests
         var repository = new FakeRepository();
         var transactions = new FakeTransactionManager();
         var synchronizer = Synchronizer(
-            new FakeSource([Iron], [Fsd], [Recipe(new("iron", 1), new("unknown", 2))]), repository, transactions);
+            new FakeSource([Iron], [Fsd], [Recipe(new("iron", 1), new("unknown", 2))], [Farseer]), repository, transactions);
 
         var report = await synchronizer.Run();
 
@@ -49,11 +52,13 @@ public sealed class EliteReferenceSynchronizerTests
         IEliteReferenceSource source, IEliteReferenceRepository repository, ITransactionManager transactions) =>
         new(source, repository, transactions, NullLogger<EliteReferenceSynchronizer>.Instance);
 
-    private sealed class FakeSource(List<EliteItem> items, List<EliteModule> modules, List<EliteRecipe> recipes) : IEliteReferenceSource
+    private sealed class FakeSource(
+        List<EliteItem> items, List<EliteModule> modules, List<EliteRecipe> recipes, List<EliteEngineer> engineers) : IEliteReferenceSource
     {
         public Task<List<EliteItem>> FetchItems() => Task.FromResult(items);
         public Task<List<EliteModule>> FetchModules() => Task.FromResult(modules);
         public Task<List<EliteRecipe>> FetchRecipes() => Task.FromResult(recipes);
+        public Task<List<EliteEngineer>> FetchEngineers() => Task.FromResult(engineers);
     }
 
     private sealed class FakeRepository : IEliteReferenceRepository
@@ -66,6 +71,12 @@ public sealed class EliteReferenceSynchronizerTests
         public Task<EliteUpsertOutcome> UpsertModule(EliteModule module) => Task.FromResult(EliteUpsertOutcome.Created);
         public Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds) => Task.FromResult(0);
 
+        public Task<EliteUpsertOutcome> UpsertEngineer(EliteEngineer engineer)
+        {
+            engineers.TryAdd(engineer.Name, engineers.Count + 1);
+            return Task.FromResult(EliteUpsertOutcome.Created);
+        }
+
         public Task<Dictionary<string, long>> EnsureEngineers(IReadOnlyCollection<string> names)
         {
             foreach (var name in names)
@@ -76,7 +87,7 @@ public sealed class EliteReferenceSynchronizerTests
         }
 
         public Task<int> DeleteEngineersExcept(IReadOnlyCollection<string> names) => Task.FromResult(0);
-        public Task<(long Id, bool Created)> EnsureRecipe(EliteRecipe recipe) => Task.FromResult((1L, true));
+        public Task<(long Id, bool Created, bool Updated)> UpsertRecipe(EliteRecipe recipe) => Task.FromResult((1L, true, false));
         public Task<int> DeleteRecipesExcept(IReadOnlyCollection<long> ids) => Task.FromResult(0);
 
         public Task<int> ReplaceIngredients(IReadOnlyCollection<(long RecipeId, RecipeIngredient Ingredient)> ingredients)

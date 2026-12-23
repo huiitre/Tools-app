@@ -35,6 +35,23 @@ export interface LoadoutEvent extends JournalEvent {
   Rebuy: number
   MaxJumpRange: number
   FuelCapacity: { Main: number; Reserve: number }
+  Modules?: LoadoutModule[]
+}
+
+export interface LoadoutModule {
+  Slot: string
+  Item: string
+  Engineering?: {
+    Engineer?: string
+    EngineerID?: number
+    BlueprintID?: number
+    BlueprintName: string
+    Level: number
+    Quality: number
+    ExperimentalEffect?: string
+    // ValueStr à la place de Value pour un réglage non chiffré.
+    Modifiers?: Array<{ Label: string; Value?: number; OriginalValue?: number; LessIsGood?: number }>
+  }
 }
 
 // --- Déplacements ---
@@ -269,6 +286,77 @@ export interface ShipyardSwapEvent extends JournalEvent {
   StoreShipID?: number
   StoreOldShip?: string
   MarketID: number
+}
+
+// --- Ingénierie ---
+
+// Symbole en minuscules (« carbon ») et quantité.
+export interface NamedCount {
+  Name: string
+  Count: number
+}
+
+export interface MaterialsEvent extends JournalEvent {
+  Raw?: NamedCount[]
+  Manufactured?: NamedCount[]
+  Encoded?: NamedCount[]
+}
+
+// MaterialCollected, MaterialDiscarded, ScientificResearch.
+export interface MaterialChangeEvent extends JournalEvent {
+  Name: string
+  Count: number
+}
+
+export interface MaterialTradeEvent extends JournalEvent {
+  Paid: { Material: string; Quantity: number }
+  Received: { Material: string; Quantity: number }
+}
+
+// EngineerCraft (Ingredients), Synthesis et TechnologyBroker (Materials), MissionCompleted (MaterialsReward).
+export interface MaterialListEvent extends JournalEvent {
+  Ingredients?: NamedCount[]
+  Materials?: NamedCount[]
+  MaterialsReward?: NamedCount[]
+}
+
+export interface EngineerContributionEvent extends JournalEvent {
+  Type: string
+  Material?: string
+  Quantity: number
+}
+
+export interface EngineerProgressEntry {
+  Engineer: string
+  EngineerID: number
+  Progress: string
+  Rank?: number
+  RankProgress?: number
+}
+
+// Liste complète au chargement de la partie ; un seul ingénieur, à plat, quand il change.
+export interface EngineerProgressEvent extends JournalEvent, Partial<EngineerProgressEntry> {
+  Engineers?: EngineerProgressEntry[]
+}
+
+export interface CargoEvent extends JournalEvent {
+  Vessel: string
+  // Absent des anciens journaux : le contenu n'était que dans Cargo.json.
+  Inventory?: NamedCount[]
+}
+
+// Contenu absent des anciens journaux : il n'était que dans ShipLocker.json.
+export interface ShipLockerEvent extends JournalEvent {
+  Items?: NamedCount[]
+  Components?: NamedCount[]
+  Consumables?: NamedCount[]
+  Data?: NamedCount[]
+}
+
+// ShipyardSell et ShipyardBuy (SellShipID), SellShipOnRebuy (SellShipId).
+export interface ShipSoldEvent extends JournalEvent {
+  SellShipID?: number
+  SellShipId?: number
 }
 
 // --- Fichiers d'état ---

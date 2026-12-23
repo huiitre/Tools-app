@@ -7,9 +7,11 @@ flowchart LR
   subgraph Application
   EliteCatalogue["EliteCatalogue"]
   EliteDataMerger["EliteDataMerger"]
+  EliteEngineer["EliteEngineer"]
   EliteItem["EliteItem"]
   EliteModule["EliteModule"]
   EliteRecipe["EliteRecipe"]
+  EliteRecipeCodes["EliteRecipeCodes"]
   EliteSourceData["EliteSourceData"]
   IEliteDataSource(["IEliteDataSource"])
   ItemFamily["ItemFamily"]
@@ -31,6 +33,7 @@ flowchart LR
   end
   EdEngineerSource -.-> IEliteDataSource
   EddiscoveryFixedSource -.-> IEliteDataSource
+  EliteCatalogue --> EliteEngineer
   EliteCatalogue --> EliteItem
   EliteCatalogue --> EliteModule
   EliteCatalogue --> EliteRecipe
@@ -39,8 +42,10 @@ flowchart LR
   EliteRecipe --> RecipeEffect
   EliteRecipe --> RecipeIngredient
   EliteRecipe --> RecipeKind
+  EliteSourceData --> EliteEngineer
   EliteSourceData --> EliteItem
   EliteSourceData --> EliteModule
   EliteSourceData --> EliteRecipe
+  EliteSourceData --> EliteRecipeCodes
   FdevIdsSource -.-> IEliteDataSource
 ```

@@ -51,6 +51,12 @@ public static class FdevIdsCsvReader
             Optional(row[8]),
             Optional(row[9])))];
 
+    // id,system_address,market_id,name ; id = EngineerID du journal.
+    public static List<EliteEngineer> ReadEngineers(string csv) =>
+        [.. Rows(csv, 4, "engineers.csv").Select(row => new EliteEngineer(
+            row[3].Trim(), long.Parse(row[0]), null, long.Parse(row[1]), long.Parse(row[2]),
+            null, null, null, null, null, null, null, null, null, null, null))];
+
     // Le journal écrit les symboles en minuscules, FDevIDs avec des majuscules (« Iron », « SideWinder_Armour_Grade1 »).
     private static string Symbol(string value) => value.Trim().ToLowerInvariant();
 

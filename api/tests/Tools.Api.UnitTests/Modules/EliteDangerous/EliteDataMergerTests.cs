@@ -13,7 +13,23 @@ public sealed class EliteDataMergerTests
         new(RecipeKind.ShipBlueprint, "Frame Shift Drive", name, 5, ["Felicity Farseer"], ingredients, []);
 
     private static EliteSourceData Data(EliteItem[]? items = null, EliteRecipe[]? recipes = null) =>
-        new(items ?? [], [], recipes ?? [], [], []);
+        new(items ?? [], [], recipes ?? [], [], [], [], []);
+
+    [Fact]
+    public void Codes_du_journal_rattaches_aux_recettes_de_vaisseau_par_module_et_nom()
+    {
+        EliteRecipeCodes[] codes = [new("Frame Shift Drive", "Increased FSD Range", ["fsd_longrange"]), new("Frame Shift Drive", "Disparu", ["fsd_x"])];
+
+        var (catalogue, warnings) = EliteDataMerger.Merge(
+        [
+            ("eddiscovery-fixed", new EliteSourceData([], [], [], [], codes, [], [])),
+            ("edengineer", Data(recipes: [Recipe("Increased FSD Range"), Recipe("Faster FSD Boot Sequence")]))
+        ]);
+
+        Assert.Equal(["fsd_longrange"], catalogue.Recipes.Single(recipe => recipe.Name == "Increased FSD Range").JournalCodes);
+        Assert.Empty(catalogue.Recipes.Single(recipe => recipe.Name == "Faster FSD Boot Sequence").JournalCodes);
+        Assert.Contains("Codes du journal sans recette : Frame Shift Drive / Disparu.", warnings);
+    }
 
     [Fact]
     public void Premiere_source_gagne_et_les_suivantes_remplissent_les_champs_vides()
@@ -74,5 +90,27 @@ public sealed class EliteDataMergerTests
         Assert.Equal("disruptedwakeechoes", item.Symbol);
         Assert.Equal(["Wake scans"], item.Origins);
         Assert.Equal("disruptedwakeechoes", Assert.Single(Assert.Single(catalogue.Recipes).Ingredients).Symbol);
+    }
+
+    [Fact]
+    public void Ingenieurs_fusionnes_par_nom_et_noms_des_recettes_rattaches_sans_surnom()
+    {
+        var fixedEngineer = new EliteEngineer("Tod 'The Blaster' McQuinn", null, "Wolf 397", null, null, "Trophy Camp", "3",
+            34, 79, -8, null, null, null, null, false, false);
+        var fdevEngineer = new EliteEngineer("Tod 'The Blaster' McQuinn", 300260, null, 1, 2, null, null,
+            null, null, null, null, null, null, null, null, null);
+        var recipe = new EliteRecipe(RecipeKind.ShipBlueprint, "Multi-cannon", "Overcharged", 1, ["Tod McQuinn", "Inconnu"], [], []);
+
+        var (catalogue, warnings) = EliteDataMerger.Merge(
+        [
+            ("eddiscovery-fixed", new EliteSourceData([], [], [], [fixedEngineer], [], [], [])),
+            ("fdevids", new EliteSourceData([], [], [], [fdevEngineer], [], [], [])),
+            ("edengineer", Data(recipes: [recipe]))
+        ]);
+
+        var engineer = Assert.Single(catalogue.Engineers);
+        Assert.Equal((300260L, "Wolf 397"), (engineer.FdevId!.Value, engineer.System));
+        Assert.Equal(["Tod 'The Blaster' McQuinn", "Inconnu"], Assert.Single(catalogue.Recipes).Engineers);
+        Assert.Contains("Ingénieur inconnu des sources d'ingénieurs : Inconnu.", warnings);
     }
 }

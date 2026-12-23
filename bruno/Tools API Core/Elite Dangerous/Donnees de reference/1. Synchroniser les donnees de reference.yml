@@ -19,8 +19,8 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Recharge les données de référence Elite (objets, modules, ingénieurs, recettes) depuis les
-  fichiers de l'extracteur, lus en HTTP sur le CDN des assets (`tools_elite_dangerous/*.json`).
+  Recharge les données de référence Elite (objets, modules, ingénieurs avec leur position et leurs
+  conditions, recettes) depuis les fichiers de l'extracteur, lus en HTTP sur le CDN des assets (`tools_elite_dangerous/*.json`).
   Aucun corps de requête. L'extracteur lance déjà cette synchro après chaque mise à jour : la
   route sert à la relancer à la main.
 

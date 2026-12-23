@@ -15,7 +15,7 @@ public sealed record EliteReferenceSyncReport(
 {
     public string Summary() =>
         $"Objets +{Items.Created} ~{Items.Updated} -{Items.Deleted} ; modules +{Modules.Created} ~{Modules.Updated} -{Modules.Deleted} ; "
-        + $"ingénieurs +{Engineers.Created} -{Engineers.Deleted} ; recettes +{Recipes.Created} -{Recipes.Deleted} ; "
+        + $"ingénieurs +{Engineers.Created} ~{Engineers.Updated} -{Engineers.Deleted} ; recettes +{Recipes.Created} ~{Recipes.Updated} -{Recipes.Deleted} ; "
         + $"liaisons : {Ingredients} ingrédients, {RecipeEngineers} ingénieurs, {Effects} effets ; "
         + $"ingrédients ignorés : {SkippedIngredients.Count}";
 }

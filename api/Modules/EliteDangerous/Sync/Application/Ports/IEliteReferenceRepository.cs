@@ -20,12 +20,14 @@ public interface IEliteReferenceRepository
     Task<EliteUpsertOutcome> UpsertModule(EliteModule module);
     Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds);
 
+    Task<EliteUpsertOutcome> UpsertEngineer(EliteEngineer engineer);
+
     // Crée les ingénieurs manquants, puis rend l'identifiant de tous les ingénieurs connus.
     Task<Dictionary<string, long>> EnsureEngineers(IReadOnlyCollection<string> names);
     Task<int> DeleteEngineersExcept(IReadOnlyCollection<string> names);
 
     // Une recette n'a que sa clé naturelle : elle est créée ou retrouvée, jamais modifiée.
-    Task<(long Id, bool Created)> EnsureRecipe(EliteRecipe recipe);
+    Task<(long Id, bool Created, bool Updated)> UpsertRecipe(EliteRecipe recipe);
     Task<int> DeleteRecipesExcept(IReadOnlyCollection<long> ids);
 
     // Réécritures en bloc des liaisons : purge puis insertion.

@@ -1,0 +1,63 @@
+info:
+  name: Record state
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/engineering/state"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commanderFid": "F0000000",
+        "commanderName": "test",
+        "materials": { "items": [{ "symbol": "carbon", "count": 60 }, { "symbol": "disruptedwakeechoes", "count": 3 }], "at": "2026-12-21T21:58:25Z" },
+        "shipLocker": null,
+        "cargo": { "items": [{ "symbol": "soontillrelics", "count": 3 }], "at": "2026-12-21T21:58:25Z" },
+        "engineers": {
+          "engineers": [
+            { "engineerId": 300100, "name": "Felicity Farseer", "progress": "Unlocked", "rank": 5, "rankProgress": 0 },
+            { "engineerId": 300040, "name": "The Sarge", "progress": "Known", "rank": null, "rankProgress": null }
+          ],
+          "at": "2026-12-21T16:45:07Z"
+        },
+        "ships": [
+          {
+            "shipId": 13, "type": "explorer_nx", "name": null, "ident": "HU-20E", "at": "2026-12-22T00:21:57Z",
+            "modules": [
+              {
+                "slot": "MainEngines", "item": "int_engine_size7_class2",
+                "engineering": {
+                  "blueprintId": 128673659, "blueprintName": "Engine_Dirty", "level": 5, "quality": 1,
+                  "engineer": "Professor Palin", "engineerId": 300220, "experimentalEffect": null,
+                  "modifiers": [{ "label": "PowerDraw", "value": 7.66, "originalValue": 6.84, "lessIsGood": true }]
+                }
+              }
+            ]
+          },
+          { "shipId": 6, "type": "cobramkiii", "name": null, "ident": null, "modules": null, "at": "2026-12-21T16:51:55Z" }
+        ],
+        "soldShips": []
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Enregistre ce que Tools a lu dans le journal du jeu (envoyé par Electron, au plus une fois toutes les 2 s). Chaque
+  relevé est facultatif et porte sa date (`at`, UTC) : plus ancien que celui en base, il est ignoré ; la requête est
+  donc rejouable. Un vaisseau sans `modules` (vu au hangar) garde l'équipement déjà connu ; `soldShips` retire un
+  vaisseau vendu, sauf s'il a été vu depuis.
+
+  200 avec l'état complet du commandant, comme « List states ». 400 : `ENGINEERING_STOCK_INVALID` (symbole vide ou
+  quantité négative), `ENGINEERING_SHIP_INVALID`.
+
+  Rôle minimum : USER.

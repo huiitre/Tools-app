@@ -1,8 +1,8 @@
 {
-  "version": "eddiscovery-2026-10",
-  "source": "EDDiscovery EliteDangerousCore, commit 13bb0c0921851f149cce6ab970fa17460f88013e (2026-10-10), MCMRType.cs",
+  "version": "eddiscovery-2026-10-r3",
+  "source": "EDDiscovery EliteDangerousCore, commit 13bb0c0921851f149cce6ab970fa17460f88013e (2026-10-10), MCMRType.cs, Engineers.cs, RecipesEngineering.cs",
   "license": "Apache License 2.0, Copyright EDDiscovery development team",
-  "note": "Objets absents de FDevIDs et d EDEngineer au 2026-12-23. Ligne signalée redondante par le rapport : la retirer.",
+  "note": "Objets absents de FDevIDs et d EDEngineer au 2026-12-23. Ligne signalée redondante par le rapport : la retirer. Ingénieurs : les 38 de Engineers.cs (position, conditions), ajoutés le 2026-12-23. Codes du journal des plans et expérimentaux de vaisseau (BlueprintName, ExperimentalEffect en minuscules) : RecipesEngineering.cs, rattachés aux recettes EDEngineer par module et nom, ajoutés le 2026-12-24 ; les 3 expérimentaux de lance-mines y manquent.",
   "items": [
     {
       "symbol": "aislingmediamaterials",
@@ -680,5 +680,2873 @@
       "origins": []
     }
   ],
-  "recipes": []
+  "engineers": [
+    {
+      "name": "Baltanos",
+      "fdevId": null,
+      "system": "DERISO",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "The Divine Apparatus",
+      "body": "3 A",
+      "x": -9520.3125,
+      "y": -909.5,
+      "z": 19808.75,
+      "discovery": "Common knowledge",
+      "meeting": "Reach Friendly reputation with the Colonia Council.",
+      "unlock": "Provide 10 Faction Associates data.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Bill Turner",
+      "fdevId": null,
+      "system": "Alioth",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Turner Metallics Inc",
+      "body": "4 A",
+      "x": -33.65625,
+      "y": 72.46875,
+      "z": -20.65625,
+      "discovery": "Common knowledge",
+      "meeting": "Gain Friendly status with Alliance. You will also need Allied status with Alioth Independents to get a permit to access the Alioth starsystem.",
+      "unlock": "Provide 50 units of Bromellite.",
+      "reputation": "Craft modules for a major increase. Sell commodities to Turner Metallics Inc.",
+      "permitRequired": true,
+      "odyssey": false
+    },
+    {
+      "name": "Broo Tarquin",
+      "fdevId": null,
+      "system": "Muang",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Broo's Legacy",
+      "body": "5 A",
+      "x": 17.03125,
+      "y": -172.78125,
+      "z": -3.46875,
+      "discovery": "From Hera Tani (grade 3-4).",
+      "meeting": "Gain combat rank Competent or higher.",
+      "unlock": "Provide 50 units of Fujin Tea.",
+      "reputation": "Craft modules for a major increase. Hand in bounty vouchers to Broo's Legacy.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Chloe Sedesi",
+      "fdevId": null,
+      "system": "Shenve",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Cinder Dock",
+      "body": "A 6",
+      "x": 351.96875,
+      "y": -373.46875,
+      "z": -711.09375,
+      "discovery": "From Marco Qwent (grade 3-4).",
+      "meeting": "Attain a maximum distance from your career start location of at least 5,000 light years.",
+      "unlock": "Provide 25 units of Sensor Fragments.",
+      "reputation": "Craft modules for a major increase. Sell exploration data to Cinder Dock.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Colonel Bris Dekker",
+      "fdevId": null,
+      "system": "Sol",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Dekker's Yard",
+      "body": "Iapetus",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "discovery": "From Juri Ishmaak (grade 3-4).",
+      "meeting": "Friendly with the Federation.",
+      "unlock": "Provide 1,000,000 or 10,000,000 credits worth of federal combat bonds.",
+      "reputation": "Craft modules for a major increase. Hand in bounty vouchers to Dekker's Yard.",
+      "permitRequired": true,
+      "odyssey": false
+    },
+    {
+      "name": "Didi Vatermann",
+      "fdevId": null,
+      "system": "Leesti",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Vatermann LLC",
+      "body": "1 A",
+      "x": 72.75,
+      "y": 48.75,
+      "z": 68.25,
+      "discovery": "From Selene Jean (grade 3-4).",
+      "meeting": "Gain trade rank Merchant or higher.",
+      "unlock": "Provide 50 units of Lavian Brandy.",
+      "reputation": "Craft modules for a major increase.Sell commodities to Vatermann LLC.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Domino Green",
+      "fdevId": null,
+      "system": "Orishis",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "The Jackrabbit",
+      "body": "4",
+      "x": -31.0,
+      "y": 93.96875,
+      "z": -3.5625,
+      "discovery": "Common knowledge.",
+      "meeting": "Travel at least 100 light years in shuttles.",
+      "unlock": "Provide 5 doses of Push.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Eleanor Bresa",
+      "fdevId": null,
+      "system": "Desy",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Bresa Modifications",
+      "body": "7 A",
+      "x": -9534.21875,
+      "y": -912.21875,
+      "z": 19792.375,
+      "discovery": "Common knowledge.",
+      "meeting": "Visit 5 settlements in the Colonia system.",
+      "unlock": "Provide 10 Digital Designs.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Elvira Martuuk",
+      "fdevId": null,
+      "system": "Khun",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Long Sight Base",
+      "body": "5",
+      "x": -171.59375,
+      "y": 19.96875,
+      "z": -56.96875,
+      "discovery": "Public knowledge",
+      "meeting": "Attain a maximum distance from your career start location of at least 300 light years.",
+      "unlock": "Provide 3 units of Soontill Relics.",
+      "reputation": "Craft modules for a major increase. Sell exploration data at Long Sight Base.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Etienne Dorn",
+      "fdevId": null,
+      "system": "Los",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Kraken's Retreat",
+      "body": "A 2 B",
+      "x": -9509.34375,
+      "y": -886.3125,
+      "z": 19820.125,
+      "discovery": "From Liz Ryder (grade 3-4).",
+      "meeting": "Gain trade rank Dealer or higher.",
+      "unlock": "Provide 25 units of Occupied Escape Pods.",
+      "reputation": "Craft modules for a major increase.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Felicity Farseer",
+      "fdevId": null,
+      "system": "Deciat",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Farseer Inc",
+      "body": "6 A",
+      "x": 122.625,
+      "y": -0.8125,
+      "z": -47.28125,
+      "discovery": "Public data sources.",
+      "meeting": "Gain exploration rank Scout or higher.",
+      "unlock": "Provide 1 unit of Meta Alloys.",
+      "reputation": "Craft modules for a major increase. Sell exploration data at Farseer Inc.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Hera Tani",
+      "fdevId": null,
+      "system": "Kuwemaki",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "The Jet's Hole",
+      "body": "A 3 A",
+      "x": 134.65625,
+      "y": -226.90625,
+      "z": -7.8125,
+      "discovery": "From Liz Ryder (grade 3-4).",
+      "meeting": "Gain rank Outsider or higher with the Empire.",
+      "unlock": "Provide 50 units of Kamitra Cigars.",
+      "reputation": "Craft modules for a major increase. Sell commodities to The Jet's Hole.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Hero Ferrari",
+      "fdevId": null,
+      "system": "Siris",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Nevermore Terrace",
+      "body": "5 C",
+      "x": 131.0625,
+      "y": -73.59375,
+      "z": -11.25,
+      "discovery": "Common knowledge.",
+      "meeting": "Complete 10 surface conflict zones.",
+      "unlock": "Provide 15 Settlement Defence Plans.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Jude Navarro",
+      "fdevId": null,
+      "system": "Aurai",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Marshall's Drift",
+      "body": "1 A",
+      "x": 0.9375,
+      "y": -47.8125,
+      "z": 46.28125,
+      "discovery": "Common knowledge.",
+      "meeting": "Complete 10 Restore or Reactivation missions.",
+      "unlock": "Provide 5 units of Genetic Repair Meds.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Juri Ishmaak",
+      "fdevId": null,
+      "system": "Giryak",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Pater's Memorial",
+      "body": "2 A",
+      "x": 14.6875,
+      "y": 27.65625,
+      "z": 108.65625,
+      "discovery": "From Felicity Farseer (grade 3-4).",
+      "meeting": "Earn more than 50 combat bonds.",
+      "unlock": "Provide 100,000 or 1,000,000 credits worth of combat bonds.",
+      "reputation": "Craft modules for a major increase. Hand in bounty vouchers or combat bonds to Pater's Memorial.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Kit Fowler",
+      "fdevId": null,
+      "system": "Capoya",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "The Last Call",
+      "body": "2",
+      "x": -60.65625,
+      "y": 82.4375,
+      "z": -45.0625,
+      "discovery": "From Domino Green",
+      "meeting": "Sell 10 Opinion polls to bartenders.",
+      "unlock": "Provide 5 units of Surveillance equipment.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Lei Cheung",
+      "fdevId": null,
+      "system": "Laksak",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Trader's Rest",
+      "body": "A 1",
+      "x": -21.53125,
+      "y": -6.3125,
+      "z": 116.03125,
+      "discovery": "From The Dweller (grade 3-4).",
+      "meeting": "You have traded in over 50 markets.",
+      "unlock": "Provide 200 units of Gold.",
+      "reputation": "Craft modules for a major increase. Sell commodities to Trader's Rest.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Liz Ryder",
+      "fdevId": null,
+      "system": "Eurybia",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Demolition Unlimited",
+      "body": "Makalu",
+      "x": 51.40625,
+      "y": -54.40625,
+      "z": -30.5,
+      "discovery": "Public sources.",
+      "meeting": "Gain Cordial or Friendly status with Eurybia Blue Mafia.",
+      "unlock": "Provide 200 units of Landmines.",
+      "reputation": "Craft modules for a major increase. Sell commodities to Demolition Unlimited.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Lori Jameson",
+      "fdevId": null,
+      "system": "Shinrarta Dezhra",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Jameson Base",
+      "body": "A 1",
+      "x": 55.71875,
+      "y": 17.59375,
+      "z": 27.15625,
+      "discovery": "From Marco Qwent (grade 3-4).",
+      "meeting": "Gain combat rank Dangerous or higher.",
+      "unlock": "Provide 25 units of Kongga Ale.",
+      "reputation": "Craft modules for a major increase. Sell exploration data to Jameson Base.",
+      "permitRequired": true,
+      "odyssey": false
+    },
+    {
+      "name": "Marco Qwent",
+      "fdevId": null,
+      "system": "Sirius",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Qwent Research Base",
+      "body": "Lucifer",
+      "x": 6.25,
+      "y": -1.28125,
+      "z": -5.75,
+      "discovery": "From Elvira Martuuk (grade 3-4).",
+      "meeting": "Gain invitation from Sirius Corporation.",
+      "unlock": "Provide 25 units of Modular Terminals.",
+      "reputation": "Craft modules for a major increase. Sell commodities to Qwent Research Base.",
+      "permitRequired": true,
+      "odyssey": false
+    },
+    {
+      "name": "Marsha Hicks",
+      "fdevId": null,
+      "system": "Tir",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "The Watchtower",
+      "body": "A 2",
+      "x": -9532.9375,
+      "y": -923.4375,
+      "z": 19799.125,
+      "discovery": "From The Dweller (grade 3-4).",
+      "meeting": "Gain exploration rank Surveyor or higher.",
+      "unlock": "Mine 10 units of Osmium.",
+      "reputation": "Craft modules for a major increase.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Mel Brandon",
+      "fdevId": null,
+      "system": "Luchtaine",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "The Brig",
+      "body": "A 1 C",
+      "x": -9523.3125,
+      "y": -914.46875,
+      "z": 19825.90625,
+      "discovery": "From Elvira Martuuk (grade 3-4).",
+      "meeting": "Gain invitation from Colonia Council.",
+      "unlock": "Provide 100,000 credits worth of bounty vouchers.",
+      "reputation": "Craft modules for a major increase.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Oden Geiger",
+      "fdevId": null,
+      "system": "Candiaei",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Ankh's Promise",
+      "body": "9 C",
+      "x": -113.5,
+      "y": -4.9375,
+      "z": 66.84375,
+      "discovery": "From Terra Velasquez",
+      "meeting": "Sell a total of 20 Biological sample, Employee genetic data and Genetic research to bartenders.",
+      "unlock": null,
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Petra Olmanova",
+      "fdevId": null,
+      "system": "Asura",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Sanctuary",
+      "body": "1 A",
+      "x": -9550.28125,
+      "y": -916.65625,
+      "z": 19816.1875,
+      "discovery": "From Tod McQuinn (grade 3-4).",
+      "meeting": "Gain combat rank Expert or higher.",
+      "unlock": "Provide 200 units of Progenitor Cells.",
+      "reputation": "Craft modules for a major increase.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Professor Palin",
+      "fdevId": null,
+      "system": "Arque",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Abel Laboratory",
+      "body": "4 E",
+      "x": 66.5,
+      "y": 38.0625,
+      "z": 61.125,
+      "discovery": "From Marco Qwent (grade 3-4).",
+      "meeting": "Attain a maximum distance from your career start location of at least 5,000 light years.",
+      "unlock": "Provide 25 units of Sensor Fragments.",
+      "reputation": "Craft modules for a major increase. Sell exploration data to Abel Laboratory.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Ram Tah",
+      "fdevId": null,
+      "system": "Meene",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Phoenix Base",
+      "body": "AB 5 D",
+      "x": 118.78125,
+      "y": -56.4375,
+      "z": -97.1875,
+      "discovery": "From Lei Cheung (grade 3-4).",
+      "meeting": "Gain exploration rank Surveyor or higher.",
+      "unlock": "Provide 50 units of Classified Scan Databanks.",
+      "reputation": "Craft modules for a major increase. Sell exploration data to Phoenix Base.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Rosa Dayette",
+      "fdevId": null,
+      "system": "Kojeara",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Rosa's Shop",
+      "body": "4 B",
+      "x": -9513.09375,
+      "y": -908.84375,
+      "z": 19814.28125,
+      "discovery": "Common knowledge.",
+      "meeting": "Sell a total of 10 Culinary Recipes or Cocktail Recipes to stations in Colonia.",
+      "unlock": "Provide 10 units of Manufacturing Instructions data.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Selene Jean",
+      "fdevId": null,
+      "system": "Kuk",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Prospector's Rest",
+      "body": "B 3",
+      "x": -21.28125,
+      "y": 69.09375,
+      "z": -16.3125,
+      "discovery": "From Tod McQuinn (grade 3-4).",
+      "meeting": "Mine at least 500 tons of ore.",
+      "unlock": "Provide 10 units of Painite.",
+      "reputation": "Craft modules for a major increase. Sell commodities and exploration data to Prospector's Rest.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Terra Velasquez",
+      "fdevId": null,
+      "system": "Shou Xing",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Rascal's Choice",
+      "body": "1",
+      "x": -16.28125,
+      "y": -44.53125,
+      "z": 94.375,
+      "discovery": "From Jude Navarro",
+      "meeting": "Complete 6 Covert theft and Covert heist missions.",
+      "unlock": "Provide 15 Financial projections.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "The Dweller",
+      "fdevId": null,
+      "system": "Wyrd",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Black Hide",
+      "body": "A 2",
+      "x": -11.625,
+      "y": 31.53125,
+      "z": -3.9375,
+      "discovery": "Common knowledge",
+      "meeting": "Deal with at least 5 black markets.",
+      "unlock": "Pay 500,000 credits.",
+      "reputation": "Craft modules for a major increase. Sell commodities to Black Hide.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "The Sarge",
+      "fdevId": null,
+      "system": "Beta-3 Tucani",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "The Beach",
+      "body": "2 B A",
+      "x": 32.25,
+      "y": -55.1875,
+      "z": 23.875,
+      "discovery": "From Juri Ishmaak (grade 3-4).",
+      "meeting": "Gain rank Midshipman or higher with the Federal Navy.",
+      "unlock": "Provide 50 units of Aberrant Shield Pattern Analysis.",
+      "reputation": "Craft modules for a major increase. Sell exploration data and hand in bounty vouchers to The Beach.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Tiana Fortune",
+      "fdevId": null,
+      "system": "Achenar",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Fortune's Loss",
+      "body": "4 A",
+      "x": 67.5,
+      "y": -119.46875,
+      "z": 24.84375,
+      "discovery": "From Hera Tani (grade 3-4).",
+      "meeting": "Friendly with the Empire.",
+      "unlock": "Provide 50 units of Decoded Emission Data.",
+      "reputation": "Craft modules for a major increase. Sell commodities to Fortune's Loss.",
+      "permitRequired": true,
+      "odyssey": false
+    },
+    {
+      "name": "Tod 'The Blaster' McQuinn",
+      "fdevId": null,
+      "system": "Wolf 397",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Trophy Camp",
+      "body": "Trus Madi",
+      "x": 40.0,
+      "y": 79.21875,
+      "z": -10.40625,
+      "discovery": "Common knowledge.",
+      "meeting": "Earn more than 15 bounty vouchers.",
+      "unlock": "Provide 100,000 credits worth of bounty vouchers.",
+      "reputation": "Craft modules for a major increase. Hand in Alliance bounty vouchers to Trophy Camp.",
+      "permitRequired": false,
+      "odyssey": false
+    },
+    {
+      "name": "Uma Laszlo",
+      "fdevId": null,
+      "system": "Xuane",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Laszlo's Resolve",
+      "body": "A 3",
+      "x": 93.875,
+      "y": -9.25,
+      "z": -32.53125,
+      "discovery": "From Wellington Beck",
+      "meeting": "Reach Unfriendly reputation or lower with Sirius Corporation.",
+      "unlock": null,
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Wellington Beck",
+      "fdevId": null,
+      "system": "Jolapa",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Beck Facility",
+      "body": "6 A",
+      "x": 100.1875,
+      "y": -41.34375,
+      "z": -78.0,
+      "discovery": "From Hero Ferrari",
+      "meeting": "Sell a total of 25 Multimedia Entertainment, Classic Entertainment and Cat media to bartenders.",
+      "unlock": "Provide 5 units of Insight Entertainment suites.",
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Yarden Bond",
+      "fdevId": null,
+      "system": "Bayan",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Salamander Bank",
+      "body": "7 B",
+      "x": -19.96875,
+      "y": 117.625,
+      "z": -90.46875,
+      "discovery": "From Kit Fowler",
+      "meeting": "Sell 8 Smear campaign plans to bartenders.",
+      "unlock": null,
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Yi Shen",
+      "fdevId": null,
+      "system": "Einheriar",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Eidolon Hold",
+      "body": "1 A",
+      "x": -9557.8125,
+      "y": -880.1875,
+      "z": 19801.5625,
+      "discovery": "From Baltanos, Eleanor Bresa and Rosa Dayette",
+      "meeting": "Complete referral tasks for Baltanos, Eleanor Bresa and Rosa Dayette.",
+      "unlock": null,
+      "reputation": null,
+      "permitRequired": false,
+      "odyssey": true
+    },
+    {
+      "name": "Zacariah Nemo",
+      "fdevId": null,
+      "system": "Yoru",
+      "systemAddress": null,
+      "marketId": null,
+      "base": "Nemo Cyber Party Base",
+      "body": "4",
+      "x": 97.875,
+      "y": -86.90625,
+      "z": 64.125,
+      "discovery": "From Elvira Martuuk (grade 3-4).",
+      "meeting": "Gain invitation from Party of Yoru.",
+      "unlock": "Provide 25 units of Xihe Companions.",
+      "reputation": "Craft modules for a major increase. Sell commodities to Nemo Cyber Party Base.",
+      "permitRequired": false,
+      "odyssey": false
+    }
+  ],
+  "recipes": [],
+  "recipeCodes": [
+    {
+      "target": "Armour",
+      "name": "Angled Plating",
+      "codes": [
+        "special_armour_kinetic"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Blast Resistant",
+      "codes": [
+        "armour_explosive"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Deep Plating",
+      "codes": [
+        "special_armour_chunky"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Heavy Duty",
+      "codes": [
+        "armour_heavyduty"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Kinetic Resistant",
+      "codes": [
+        "armour_kinetic"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Layered Plating",
+      "codes": [
+        "special_armour_explosive"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Lightweight",
+      "codes": [
+        "armour_advanced"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Reflective Plating",
+      "codes": [
+        "special_armour_thermic"
+      ]
+    },
+    {
+      "target": "Armour",
+      "name": "Thermal Resistant",
+      "codes": [
+        "armour_thermic"
+      ]
+    },
+    {
+      "target": "Auto Field-Maintenance Unit",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Concordant Sequence",
+      "codes": [
+        "special_concordant_sequence"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Efficient Weapon",
+      "codes": [
+        "weapon_efficient"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Long Range Weapon",
+      "codes": [
+        "weapon_longrange"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Overcharged Weapon",
+      "codes": [
+        "weapon_overcharged"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Regeneration Sequence",
+      "codes": [
+        "special_regeneration_sequence"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Short Range Blaster",
+      "codes": [
+        "weapon_shortrange"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Thermal Conduit",
+      "codes": [
+        "special_thermal_conduit"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Thermal Shock",
+      "codes": [
+        "special_thermalshock"
+      ]
+    },
+    {
+      "target": "Beam Laser",
+      "name": "Thermal Vent",
+      "codes": [
+        "special_thermal_vent"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Concordant Sequence",
+      "codes": [
+        "special_concordant_sequence"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Efficient Weapon",
+      "codes": [
+        "weapon_efficient"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Focused Weapon",
+      "codes": [
+        "weapon_focused"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Inertial Impact",
+      "codes": [
+        "special_distortion_field"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Long Range Weapon",
+      "codes": [
+        "weapon_longrange"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Overcharged Weapon",
+      "codes": [
+        "weapon_overcharged"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Phasing Sequence",
+      "codes": [
+        "special_phasing_sequence"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Scramble Spectrum",
+      "codes": [
+        "special_scramble_spectrum"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Short Range Blaster",
+      "codes": [
+        "weapon_shortrange"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Burst Laser",
+      "name": "Thermal Shock",
+      "codes": [
+        "special_thermalshock"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Auto Loader",
+      "codes": [
+        "special_auto_loader"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Dispersal Field",
+      "codes": [
+        "special_dispersal_field"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Efficient Weapon",
+      "codes": [
+        "weapon_efficient"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Force Shell",
+      "codes": [
+        "special_force_shell"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "High Capacity Magazine",
+      "codes": [
+        "weapon_highcapacity"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "High Yield Shell",
+      "codes": [
+        "special_high_yield_shell"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Long Range Weapon",
+      "codes": [
+        "weapon_longrange"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Overcharged Weapon",
+      "codes": [
+        "weapon_overcharged"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Short Range Blaster",
+      "codes": [
+        "weapon_shortrange"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Smart Rounds",
+      "codes": [
+        "special_smart_rounds"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Cannon",
+      "name": "Thermal Cascade",
+      "codes": [
+        "special_thermal_cascade"
+      ]
+    },
+    {
+      "target": "Chaff Launcher",
+      "name": "Ammo Capacity",
+      "codes": [
+        "misc_chaffcapacity"
+      ]
+    },
+    {
+      "target": "Chaff Launcher",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Chaff Launcher",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Chaff Launcher",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Collector Limpet Controller",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Collector Limpet Controller",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Collector Limpet Controller",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Electronic Countermeasure",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Electronic Countermeasure",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Electronic Countermeasure",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Corrosive Shell",
+      "codes": [
+        "special_corrosive_shell"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Dazzle Shell",
+      "codes": [
+        "special_blinding_shell"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Double Shot",
+      "codes": [
+        "weapon_doubleshot"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Drag Munition",
+      "codes": [
+        "special_drag_munitions"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Efficient Weapon",
+      "codes": [
+        "weapon_efficient"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "High Capacity Magazine",
+      "codes": [
+        "weapon_highcapacity"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Incendiary Rounds",
+      "codes": [
+        "special_incendiary_rounds"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Overcharged Weapon",
+      "codes": [
+        "weapon_overcharged"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Screening Shell",
+      "codes": [
+        "special_screening_shell"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Fragment Cannon",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Deep Charge",
+      "codes": [
+        "special_fsd_fuelcapacity"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Double Braced",
+      "codes": [
+        "special_fsd_toughened"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Faster FSD Boot Sequence",
+      "codes": [
+        "fsd_fastboot"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Increased FSD Range",
+      "codes": [
+        "fsd_longrange"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Mass Manager",
+      "codes": [
+        "special_fsd_heavy"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Shielded FSD",
+      "codes": [
+        "fsd_shielded"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Stripped Down",
+      "codes": [
+        "special_fsd_lightweight"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive",
+      "name": "Thermal Spread",
+      "codes": [
+        "special_fsd_cooled"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive Interdictor",
+      "name": "Expanded FSD Interdictor Capture Arc",
+      "codes": [
+        "fsdinterdictor_expanded"
+      ]
+    },
+    {
+      "target": "Frame Shift Drive Interdictor",
+      "name": "Long Range FSD Interdictor",
+      "codes": [
+        "fsdinterdictor_longrange"
+      ]
+    },
+    {
+      "target": "Fuel Scoop",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Fuel Transfer Limpet Controller",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Fuel Transfer Limpet Controller",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Fuel Transfer Limpet Controller",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Hatch Breaker Limpet Controller",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Hatch Breaker Limpet Controller",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Hatch Breaker Limpet Controller",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Heat Sink Launcher",
+      "name": "Ammo Capacity",
+      "codes": [
+        "misc_heatsinkcapacity"
+      ]
+    },
+    {
+      "target": "Heat Sink Launcher",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Heat Sink Launcher",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Heat Sink Launcher",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Angled Plating",
+      "codes": [
+        "special_hullreinforcement_kinetic"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Blast Resistant Hull Reinforcement",
+      "codes": [
+        "hullreinforcement_explosive"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Deep Plating",
+      "codes": [
+        "special_hullreinforcement_chunky"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Heavy Duty Hull Reinforcement",
+      "codes": [
+        "hullreinforcement_heavyduty"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Kinetic Resistant Hull Reinforcement",
+      "codes": [
+        "hullreinforcement_kinetic"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Layered Plating",
+      "codes": [
+        "special_hullreinforcement_explosive"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Lightweight Hull Reinforcement",
+      "codes": [
+        "hullreinforcement_advanced"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Reflective Plating",
+      "codes": [
+        "special_hullreinforcement_thermic"
+      ]
+    },
+    {
+      "target": "Hull Reinforcement Package",
+      "name": "Thermal Resistant Hull Reinforcement",
+      "codes": [
+        "hullreinforcement_thermic"
+      ]
+    },
+    {
+      "target": "Kill Warrant Scanner",
+      "name": "Fast Scanner",
+      "codes": [
+        "sensor_fastscan"
+      ]
+    },
+    {
+      "target": "Kill Warrant Scanner",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Kill Warrant Scanner",
+      "name": "Long Range Scanner",
+      "codes": [
+        "sensor_longrange"
+      ]
+    },
+    {
+      "target": "Kill Warrant Scanner",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Kill Warrant Scanner",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Kill Warrant Scanner",
+      "name": "Wide Angle Scanner",
+      "codes": [
+        "sensor_wideangle"
+      ]
+    },
+    {
+      "target": "Life Support",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Life Support",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Life Support",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Manifest Scanner",
+      "name": "Fast Scanner",
+      "codes": [
+        "sensor_fastscan"
+      ]
+    },
+    {
+      "target": "Manifest Scanner",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Manifest Scanner",
+      "name": "Long Range Scanner",
+      "codes": [
+        "sensor_longrange"
+      ]
+    },
+    {
+      "target": "Manifest Scanner",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Manifest Scanner",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Manifest Scanner",
+      "name": "Wide Angle Scanner",
+      "codes": [
+        "sensor_wideangle"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Emissive Munitions",
+      "codes": [
+        "special_emissive_munitions"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "High Capacity Magazine",
+      "codes": [
+        "weapon_highcapacity"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Overload Munitions",
+      "codes": [
+        "special_overload_munitions"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Reverberating Cascade",
+      "codes": [
+        "special_reverberating_cascade"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Mine Launcher",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Drag Munition (Seeker only)",
+      "codes": [
+        "special_drag_munitions"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Emissive Munitions",
+      "codes": [
+        "special_emissive_munitions"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "FSD Interrupt (Dumbfire only)",
+      "codes": [
+        "special_fsd_interrupt"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "High Capacity Magazine",
+      "codes": [
+        "weapon_highcapacity"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Overload Munitions",
+      "codes": [
+        "special_overload_munitions"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Penetrator Munitions (Dumbfire only)",
+      "codes": [
+        "special_penetrator_munitions"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Missile Rack",
+      "name": "Thermal Cascade",
+      "codes": [
+        "special_thermal_cascade"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Auto Loader",
+      "codes": [
+        "special_auto_loader"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Corrosive Shell",
+      "codes": [
+        "special_corrosive_shell"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Efficient Weapon",
+      "codes": [
+        "weapon_efficient"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Emissive Munitions",
+      "codes": [
+        "special_emissive_munitions"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "High Capacity Magazine",
+      "codes": [
+        "weapon_highcapacity"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Incendiary Rounds",
+      "codes": [
+        "special_incendiary_rounds"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Long Range Weapon",
+      "codes": [
+        "weapon_longrange"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Overcharged Weapon",
+      "codes": [
+        "weapon_overcharged"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Short Range Blaster",
+      "codes": [
+        "weapon_shortrange"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Smart Rounds",
+      "codes": [
+        "special_smart_rounds"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Multi-cannon",
+      "name": "Thermal Shock",
+      "codes": [
+        "special_thermalshock"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Dazzle Shell",
+      "codes": [
+        "special_blinding_shell"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Dispersal Field",
+      "codes": [
+        "special_dispersal_field"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Efficient Weapon",
+      "codes": [
+        "weapon_efficient"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Focused Weapon",
+      "codes": [
+        "weapon_focused"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Long Range Weapon",
+      "codes": [
+        "weapon_longrange"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Overcharged Weapon",
+      "codes": [
+        "weapon_overcharged"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Phasing Sequence",
+      "codes": [
+        "special_phasing_sequence"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Plasma Slug",
+      "codes": [
+        "special_plasma_slug"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Short Range Blaster",
+      "codes": [
+        "weapon_shortrange"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Target Lock Breaker",
+      "codes": [
+        "special_lock_breaker"
+      ]
+    },
+    {
+      "target": "Plasma Accelerator",
+      "name": "Thermal Conduit",
+      "codes": [
+        "special_thermal_conduit"
+      ]
+    },
+    {
+      "target": "Point Defence",
+      "name": "Ammo Capacity",
+      "codes": [
+        "misc_pointdefensecapacity"
+      ]
+    },
+    {
+      "target": "Point Defence",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Point Defence",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Point Defence",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Charge Enhanced",
+      "codes": [
+        "powerdistributor_highfrequency"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Cluster Capacitor",
+      "codes": [
+        "special_powerdistributor_capacity"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Double Braced",
+      "codes": [
+        "special_powerdistributor_toughened"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Engine Focused",
+      "codes": [
+        "powerdistributor_priorityengines"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Flow Control",
+      "codes": [
+        "special_powerdistributor_efficient"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "High Charge Capacity",
+      "codes": [
+        "powerdistributor_highcapacity"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Shielded",
+      "codes": [
+        "powerdistributor_shielded"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Stripped Down",
+      "codes": [
+        "special_powerdistributor_lightweight"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Super Conduits",
+      "codes": [
+        "special_powerdistributor_fast"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "System Focused",
+      "codes": [
+        "powerdistributor_prioritysystems"
+      ]
+    },
+    {
+      "target": "Power Distributor",
+      "name": "Weapon Focused",
+      "codes": [
+        "powerdistributor_priorityweapons"
+      ]
+    },
+    {
+      "target": "Power Plant",
+      "name": "Armoured",
+      "codes": [
+        "powerplant_armoured"
+      ]
+    },
+    {
+      "target": "Power Plant",
+      "name": "Double Braced",
+      "codes": [
+        "special_powerplant_toughened"
+      ]
+    },
+    {
+      "target": "Power Plant",
+      "name": "Low Emissions",
+      "codes": [
+        "powerplant_stealth"
+      ]
+    },
+    {
+      "target": "Power Plant",
+      "name": "Monstered",
+      "codes": [
+        "special_powerplant_highcharge"
+      ]
+    },
+    {
+      "target": "Power Plant",
+      "name": "Overcharged",
+      "codes": [
+        "powerplant_boosted"
+      ]
+    },
+    {
+      "target": "Power Plant",
+      "name": "Stripped Down",
+      "codes": [
+        "special_powerplant_lightweight"
+      ]
+    },
+    {
+      "target": "Power Plant",
+      "name": "Thermal Spread",
+      "codes": [
+        "special_powerplant_cooled"
+      ]
+    },
+    {
+      "target": "Prospector Limpet Controller",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Prospector Limpet Controller",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Prospector Limpet Controller",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Concordant Sequence",
+      "codes": [
+        "special_concordant_sequence"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Efficient Weapon",
+      "codes": [
+        "weapon_efficient"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Emissive Munitions",
+      "codes": [
+        "special_emissive_munitions"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Focused Weapon",
+      "codes": [
+        "weapon_focused"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Long Range Weapon",
+      "codes": [
+        "weapon_longrange"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Overcharged Weapon",
+      "codes": [
+        "weapon_overcharged"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Phasing Sequence",
+      "codes": [
+        "special_phasing_sequence"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Rapid Fire Modification",
+      "codes": [
+        "weapon_rapidfire"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Scramble Spectrum",
+      "codes": [
+        "special_scramble_spectrum"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Pulse Laser",
+      "name": "Thermal Shock",
+      "codes": [
+        "special_thermalshock"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Feedback Cascade",
+      "codes": [
+        "special_feedback_cascade",
+        "special_feedback_cascade_cooled"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "High Capacity Magazine",
+      "codes": [
+        "weapon_highcapacity"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Long Range Weapon",
+      "codes": [
+        "weapon_longrange"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Multi-Servos",
+      "codes": [
+        "special_weapon_rateoffire"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Plasma Slug",
+      "codes": [
+        "special_plasma_slug_cooled"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Short Range Blaster",
+      "codes": [
+        "weapon_shortrange"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Rail Gun",
+      "name": "Super Penetrator",
+      "codes": [
+        "special_super_penetrator",
+        "special_super_penetrator_cooled"
+      ]
+    },
+    {
+      "target": "Refinery",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Sensors",
+      "name": "Light Weight Scanner",
+      "codes": [
+        "sensor_lightweight"
+      ]
+    },
+    {
+      "target": "Sensors",
+      "name": "Long Range Scanner",
+      "codes": [
+        "sensor_longrange"
+      ]
+    },
+    {
+      "target": "Sensors",
+      "name": "Wide Angle Scanner",
+      "codes": [
+        "sensor_wideangle"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Blast Block",
+      "codes": [
+        "special_shieldbooster_explosive"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Blast Resistant",
+      "codes": [
+        "shieldbooster_explosive"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Double Braced",
+      "codes": [
+        "special_shieldbooster_toughened"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Flow Control",
+      "codes": [
+        "special_shieldbooster_efficient"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Force Block",
+      "codes": [
+        "special_shieldbooster_kinetic"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Heavy Duty",
+      "codes": [
+        "shieldbooster_heavyduty"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Kinetic Resistant",
+      "codes": [
+        "shieldbooster_kinetic"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Resistance Augmented",
+      "codes": [
+        "shieldbooster_resistive"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Super Capacitor",
+      "codes": [
+        "special_shieldbooster_chunky"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Thermal Resistant",
+      "codes": [
+        "shieldbooster_thermic"
+      ]
+    },
+    {
+      "target": "Shield Booster",
+      "name": "Thermo Block",
+      "codes": [
+        "special_shieldbooster_thermic"
+      ]
+    },
+    {
+      "target": "Shield Cell Bank",
+      "name": "Boss Cells",
+      "codes": [
+        "special_shieldcell_oversized"
+      ]
+    },
+    {
+      "target": "Shield Cell Bank",
+      "name": "Double Braced",
+      "codes": [
+        "special_shieldcell_toughened"
+      ]
+    },
+    {
+      "target": "Shield Cell Bank",
+      "name": "Flow Control",
+      "codes": [
+        "special_shieldcell_efficient"
+      ]
+    },
+    {
+      "target": "Shield Cell Bank",
+      "name": "Rapid Charge",
+      "codes": [
+        "shieldcellbank_rapid"
+      ]
+    },
+    {
+      "target": "Shield Cell Bank",
+      "name": "Recycling Cells",
+      "codes": [
+        "special_shieldcell_gradual"
+      ]
+    },
+    {
+      "target": "Shield Cell Bank",
+      "name": "Specialised",
+      "codes": [
+        "shieldcellbank_specialised"
+      ]
+    },
+    {
+      "target": "Shield Cell Bank",
+      "name": "Stripped Down",
+      "codes": [
+        "special_shieldcell_lightweight"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Double Braced",
+      "codes": [
+        "special_shield_toughened"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Enhanced, Low Power Shields",
+      "codes": [
+        "shieldgenerator_optimised"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Fast Charge",
+      "codes": [
+        "special_shield_regenerative"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Force Block",
+      "codes": [
+        "special_shield_kinetic"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Hi-cap",
+      "codes": [
+        "special_shield_health"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Kinetic Resistant Shields",
+      "codes": [
+        "shieldgenerator_kinetic"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Lo-draw",
+      "codes": [
+        "special_shield_efficient"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Multi-weave",
+      "codes": [
+        "special_shield_resistive"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Reinforced Shields",
+      "codes": [
+        "shieldgenerator_reinforced"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Stripped Down",
+      "codes": [
+        "special_shield_lightweight"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Thermal Resistant Shields",
+      "codes": [
+        "shieldgenerator_thermic"
+      ]
+    },
+    {
+      "target": "Shield Generator",
+      "name": "Thermo Block",
+      "codes": [
+        "special_shield_thermic"
+      ]
+    },
+    {
+      "target": "Surface Scanner",
+      "name": "Expanded Probe Scanning Radius",
+      "codes": [
+        "sensor_expanded",
+        "sensor_fastscan"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Clean Drive Tuning",
+      "codes": [
+        "engine_tuned"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Dirty Drive Tuning",
+      "codes": [
+        "engine_dirty"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Double Braced",
+      "codes": [
+        "special_engine_toughened"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Drag Drives",
+      "codes": [
+        "special_engine_overloaded"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Drive Distributors",
+      "codes": [
+        "special_engine_haulage"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Drive Strengthening",
+      "codes": [
+        "engine_reinforced"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Stripped Down",
+      "codes": [
+        "special_engine_lightweight"
+      ]
+    },
+    {
+      "target": "Thrusters",
+      "name": "Thermal Spread",
+      "codes": [
+        "special_engine_cooled"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Double Braced",
+      "codes": [
+        "special_weapon_toughened"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Flow Control",
+      "codes": [
+        "special_weapon_efficient"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Lightweight Mount",
+      "codes": [
+        "weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Mass Lock Munition",
+      "codes": [
+        "special_mass_lock"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Oversized",
+      "codes": [
+        "special_weapon_damage"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Penetrator Payload",
+      "codes": [
+        "special_deep_cut_payload"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Reverberating Cascade",
+      "codes": [
+        "special_reverberating_cascade"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Stripped Down",
+      "codes": [
+        "special_weapon_lightweight"
+      ]
+    },
+    {
+      "target": "Torpedo Pylon",
+      "name": "Sturdy Mount",
+      "codes": [
+        "weapon_sturdy"
+      ]
+    },
+    {
+      "target": "Wake Scanner",
+      "name": "Fast Scanner",
+      "codes": [
+        "sensor_fastscan"
+      ]
+    },
+    {
+      "target": "Wake Scanner",
+      "name": "Lightweight",
+      "codes": [
+        "misc_lightweight"
+      ]
+    },
+    {
+      "target": "Wake Scanner",
+      "name": "Long Range Scanner",
+      "codes": [
+        "sensor_longrange"
+      ]
+    },
+    {
+      "target": "Wake Scanner",
+      "name": "Reinforced",
+      "codes": [
+        "misc_reinforced"
+      ]
+    },
+    {
+      "target": "Wake Scanner",
+      "name": "Shielded",
+      "codes": [
+        "misc_shielded"
+      ]
+    },
+    {
+      "target": "Wake Scanner",
+      "name": "Wide Angle Scanner",
+      "codes": [
+        "sensor_wideangle"
+      ]
+    }
+  ]
 }

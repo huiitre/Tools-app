@@ -1,0 +1,22 @@
+info:
+  name: List states
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/engineering/states"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  État d'ingénierie de chaque commandant de l'utilisateur, le plus récemment mis à jour d'abord : matériaux, casier
+  Odyssey, soute, ingénieurs (état et rang), vaisseaux avec leur équipement (`modules` null pour un vaisseau seulement
+  vu au hangar).
+
+  Rôle minimum : READ_ONLY.

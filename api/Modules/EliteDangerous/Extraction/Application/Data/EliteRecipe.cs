@@ -21,7 +21,11 @@ public sealed record EliteRecipe(
     int? Grade,
     IReadOnlyList<string> Engineers,
     IReadOnlyList<RecipeIngredient> Ingredients,
-    IReadOnlyList<RecipeEffect> Effects);
+    IReadOnlyList<RecipeEffect> Effects)
+{
+    // Codes du journal ; vide hors plans et expérimentaux de vaisseau, et dans un fichier publié avant leur ajout.
+    public IReadOnlyList<string> JournalCodes { get; init; } = [];
+}
 
 public sealed record RecipeIngredient(string Symbol, int Count);
 

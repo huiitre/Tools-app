@@ -28,6 +28,8 @@ public sealed class EddiscoveryFixedSource : IEliteDataSource
             document.Items,
             [],
             document.Recipes,
+            document.Engineers,
+            document.RecipeCodes,
             [new ExtractedFile(ResourceName, content)],
             []));
     }
@@ -44,5 +46,7 @@ public sealed class EddiscoveryFixedSource : IEliteDataSource
         return (content, document);
     }
 
-    private sealed record FixedDataJson(string Version, List<EliteItem> Items, List<EliteRecipe> Recipes);
+    private sealed record FixedDataJson(
+        string Version, List<EliteItem> Items, List<EliteRecipe> Recipes, List<EliteEngineer> Engineers,
+        List<EliteRecipeCodes> RecipeCodes);
 }
