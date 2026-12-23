@@ -1,0 +1,204 @@
+using Dapper;
+using Npgsql;
+using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Extraction.Application.Data;
+using Tools.Api.Modules.EliteDangerous.Sync.Application.Ports;
+
+namespace Tools.Api.Modules.EliteDangerous.Sync.Infrastructure;
+
+// Comme pour Temtem : `WHERE ... IS DISTINCT FROM excluded` évite de réécrire une ligne identique, RETURNING ne rend
+// alors rien, et `xmax = 0` distingue l'insertion de la mise à jour. Toujours dans la transaction de la synchro.
+public sealed class PostgresEliteReferenceRepository(PostgresSession session) : IEliteReferenceRepository
+{
+    public Task<EliteUpsertOutcome> UpsertItem(EliteItem item) =>
+        Upsert(
+            """
+            INSERT INTO tools_elite_dangerous.item AS t (symbol, family, name_en, category, grade, fdev_id, origins)
+            VALUES (@Symbol, @Family, @Name, @Category, @Grade, @FdevId, @Origins)
+            ON CONFLICT (symbol) DO UPDATE SET
+                family = excluded.family, name_en = excluded.name_en, category = excluded.category,
+                grade = excluded.grade, fdev_id = excluded.fdev_id, origins = excluded.origins
+            WHERE (t.family, t.name_en, t.category, t.grade, t.fdev_id, t.origins)
+                IS DISTINCT FROM (excluded.family, excluded.name_en, excluded.category, excluded.grade, excluded.fdev_id, excluded.origins)
+            RETURNING (xmax = 0)
+            """,
+            new
+            {
+                item.Symbol,
+                Family = FamilyCode(item.Family),
+                item.Name,
+                item.Category,
+                Grade = (short?)item.Grade,
+                item.FdevId,
+                Origins = item.Origins.ToArray()
+            });
+
+    public Task<int> DeleteItemsExcept(IReadOnlyCollection<string> symbols) =>
+        Execute("DELETE FROM tools_elite_dangerous.item WHERE symbol <> ALL(@Keys)", new { Keys = symbols.ToArray() });
+
+    public Task<EliteUpsertOutcome> UpsertModule(EliteModule module) =>
+        Upsert(
+            """
+            INSERT INTO tools_elite_dangerous.ship_module AS t
+                (fdev_id, symbol, category, name_en, mount, guidance, ship, class, rating, entitlement)
+            VALUES (@FdevId, @Symbol, @Category, @Name, @Mount, @Guidance, @Ship, @Class, @Rating, @Entitlement)
+            ON CONFLICT (fdev_id) DO UPDATE SET
+                symbol = excluded.symbol, category = excluded.category, name_en = excluded.name_en,
+                mount = excluded.mount, guidance = excluded.guidance, ship = excluded.ship,
+                class = excluded.class, rating = excluded.rating, entitlement = excluded.entitlement
+            WHERE (t.symbol, t.category, t.name_en, t.mount, t.guidance, t.ship, t.class, t.rating, t.entitlement)
+                IS DISTINCT FROM (excluded.symbol, excluded.category, excluded.name_en, excluded.mount, excluded.guidance,
+                                  excluded.ship, excluded.class, excluded.rating, excluded.entitlement)
+            RETURNING (xmax = 0)
+            """,
+            new
+            {
+                module.FdevId,
+                module.Symbol,
+                module.Category,
+                module.Name,
+                module.Mount,
+                module.Guidance,
+                module.Ship,
+                Class = (short?)module.Class,
+                module.Rating,
+                module.Entitlement
+            });
+
+    public Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds) =>
+        Execute("DELETE FROM tools_elite_dangerous.ship_module WHERE fdev_id <> ALL(@Keys)", new { Keys = fdevIds.ToArray() });
+
+    public async Task<Dictionary<string, long>> EnsureEngineers(IReadOnlyCollection<string> names)
+    {
+        await Execute(
+            "INSERT INTO tools_elite_dangerous.engineer (name) SELECT unnest(@Names) ON CONFLICT (name) DO NOTHING",
+            new { Names = names.ToArray() });
+        var rows = await Connection().QueryAsync<(string Name, long Id)>(
+            new CommandDefinition("SELECT name, id FROM tools_elite_dangerous.engineer", transaction: session.Transaction));
+        return rows.ToDictionary(row => row.Name, row => row.Id);
+    }
+
+    public Task<int> DeleteEngineersExcept(IReadOnlyCollection<string> names) =>
+        Execute("DELETE FROM tools_elite_dangerous.engineer WHERE name <> ALL(@Keys)", new { Keys = names.ToArray() });
+
+    public async Task<(long Id, bool Created)> EnsureRecipe(EliteRecipe recipe)
+    {
+        var parameters = new { Kind = KindCode(recipe.Kind), recipe.Target, recipe.Name, Grade = (short?)recipe.Grade };
+        var created = await Connection().QuerySingleOrDefaultAsync<long?>(new CommandDefinition(
+            """
+            INSERT INTO tools_elite_dangerous.recipe (kind, target, name, grade)
+            VALUES (@Kind, @Target, @Name, @Grade)
+            ON CONFLICT ON CONSTRAINT uq_elite_recipe DO NOTHING
+            RETURNING id
+            """,
+            parameters,
+            session.Transaction));
+        if (created is { } id)
+        {
+            return (id, true);
+        }
+
+        var existing = await Connection().QuerySingleAsync<long>(new CommandDefinition(
+            """
+            SELECT id FROM tools_elite_dangerous.recipe
+            WHERE kind = @Kind AND target = @Target AND name = @Name AND grade IS NOT DISTINCT FROM @Grade
+            """,
+            parameters,
+            session.Transaction));
+        return (existing, false);
+    }
+
+    public Task<int> DeleteRecipesExcept(IReadOnlyCollection<long> ids) =>
+        Execute("DELETE FROM tools_elite_dangerous.recipe WHERE id <> ALL(@Keys)", new { Keys = ids.ToArray() });
+
+    public async Task<int> ReplaceIngredients(IReadOnlyCollection<(long RecipeId, RecipeIngredient Ingredient)> ingredients)
+    {
+        await Execute("DELETE FROM tools_elite_dangerous.recipe_ingredient", null);
+        return await Execute(
+            """
+            INSERT INTO tools_elite_dangerous.recipe_ingredient (recipe_id, item_symbol, count)
+            SELECT * FROM unnest(@RecipeIds, @Symbols, @Counts)
+            """,
+            new
+            {
+                RecipeIds = ingredients.Select(row => row.RecipeId).ToArray(),
+                Symbols = ingredients.Select(row => row.Ingredient.Symbol).ToArray(),
+                Counts = ingredients.Select(row => row.Ingredient.Count).ToArray()
+            });
+    }
+
+    public async Task<int> ReplaceRecipeEngineers(IReadOnlyCollection<(long RecipeId, long EngineerId)> links)
+    {
+        await Execute("DELETE FROM tools_elite_dangerous.recipe_engineer", null);
+        return await Execute(
+            """
+            INSERT INTO tools_elite_dangerous.recipe_engineer (recipe_id, engineer_id)
+            SELECT * FROM unnest(@RecipeIds, @EngineerIds)
+            """,
+            new
+            {
+                RecipeIds = links.Select(row => row.RecipeId).ToArray(),
+                EngineerIds = links.Select(row => row.EngineerId).ToArray()
+            });
+    }
+
+    public async Task<int> ReplaceEffects(IReadOnlyCollection<(long RecipeId, int Position, RecipeEffect Effect)> effects)
+    {
+        await Execute("DELETE FROM tools_elite_dangerous.recipe_effect", null);
+        return await Execute(
+            """
+            INSERT INTO tools_elite_dangerous.recipe_effect (recipe_id, position, property, value, is_good)
+            SELECT * FROM unnest(@RecipeIds, @Positions, @Properties, @Values, @IsGood)
+            """,
+            new
+            {
+                RecipeIds = effects.Select(row => row.RecipeId).ToArray(),
+                Positions = effects.Select(row => (short)row.Position).ToArray(),
+                Properties = effects.Select(row => row.Effect.Property).ToArray(),
+                Values = effects.Select(row => row.Effect.Value).ToArray(),
+                IsGood = effects.Select(row => row.Effect.IsGood).ToArray()
+            });
+    }
+
+    // Codes stockés en base, contrôlés par les CHECK de V2.92.0.
+    private static string FamilyCode(ItemFamily family) => family switch
+    {
+        ItemFamily.RawMaterial => "RAW_MATERIAL",
+        ItemFamily.ManufacturedMaterial => "MANUFACTURED_MATERIAL",
+        ItemFamily.EncodedMaterial => "ENCODED_MATERIAL",
+        ItemFamily.Commodity => "COMMODITY",
+        ItemFamily.RareCommodity => "RARE_COMMODITY",
+        ItemFamily.MicroResource => "MICRO_RESOURCE",
+        _ => throw new ArgumentOutOfRangeException(nameof(family), family, null)
+    };
+
+    private static string KindCode(RecipeKind kind) => kind switch
+    {
+        RecipeKind.ShipBlueprint => "SHIP_BLUEPRINT",
+        RecipeKind.ShipExperimental => "SHIP_EXPERIMENTAL",
+        RecipeKind.Synthesis => "SYNTHESIS",
+        RecipeKind.TechnologyBroker => "TECHNOLOGY_BROKER",
+        RecipeKind.EngineerUnlock => "ENGINEER_UNLOCK",
+        RecipeKind.SuitWeaponUpgrade => "SUIT_WEAPON_UPGRADE",
+        RecipeKind.OnFootModification => "ON_FOOT_MODIFICATION",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+    };
+
+    private async Task<EliteUpsertOutcome> Upsert(string sql, object parameters)
+    {
+        var inserted = await Connection().QuerySingleOrDefaultAsync<bool?>(
+            new CommandDefinition(sql, parameters, session.Transaction));
+        return inserted switch
+        {
+            true => EliteUpsertOutcome.Created,
+            false => EliteUpsertOutcome.Updated,
+            null => EliteUpsertOutcome.Unchanged
+        };
+    }
+
+    private Task<int> Execute(string sql, object? parameters) =>
+        Connection().ExecuteAsync(new CommandDefinition(sql, parameters, session.Transaction));
+
+    private NpgsqlConnection Connection() => session.Connection
+        ?? throw new InvalidOperationException("Aucune transaction PostgreSQL n'est ouverte.");
+}

@@ -15,9 +15,11 @@ flowchart LR
   ExtractionRunner["ExtractionRunner"]
   ExtractorsOptions["ExtractorsOptions"]
   IExtractorOutputStore(["IExtractorOutputStore"])
+  IExtractorSync(["IExtractorSync"])
   IGameExtractor(["IGameExtractor"])
   RunExtractorUseCase["RunExtractorUseCase"]
   SourceFiles["SourceFiles"]
+  SyncResult["SyncResult"]
   end
   subgraph Domain
   ExtractorCode["ExtractorCode"]
@@ -39,6 +41,7 @@ flowchart LR
   ExtractionReport --> OutputFile
   ExtractionRunner --> ExtractorsOptions
   ExtractionRunner --> IExtractorOutputStore
+  ExtractionRunner --> IExtractorSync
   ExtractionRunner --> IGameExtractor
   ExtractionRunner --> ExtractorManifest
   ExtractionRunner --> OutputFile

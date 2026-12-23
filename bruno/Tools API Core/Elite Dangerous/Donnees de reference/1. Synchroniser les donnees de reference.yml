@@ -1,0 +1,55 @@
+info:
+  name: Synchroniser les donnees de reference
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{apiUrl}}/internal/elite-dangerous/sync"
+  headers:
+    - name: X-Api-Key
+      value: "{{apiKeyValue}}"
+  auth:
+    type: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Recharge les données de référence Elite (objets, modules, ingénieurs, recettes) depuis les
+  fichiers de l'extracteur, lus en HTTP sur le CDN des assets (`tools_elite_dangerous/*.json`).
+  Aucun corps de requête. L'extracteur lance déjà cette synchro après chaque mise à jour : la
+  route sert à la relancer à la main.
+
+  Authentification : un utilisateur **TECH** (Bearer), ou une **clé d'API** portant
+  `elite_dangerous:sync` dans `X-Api-Key`. Sans identifiant : `401`. Clé sans ce scope :
+  `403 INSUFFICIENT_SCOPE`.
+
+  ## Réponse
+
+  `200` avec un rapport par table :
+
+  ```json
+  {
+    "items":     { "created": 0, "updated": 0, "deleted": 0 },
+    "modules":   { "created": 0, "updated": 0, "deleted": 0 },
+    "engineers": { "created": 0, "updated": 0, "deleted": 0 },
+    "recipes":   { "created": 0, "updated": 0, "deleted": 0 },
+    "ingredients": 4100, "recipeEngineers": 2900, "effects": 3600,
+    "skippedIngredients": []
+  }
+  ```
+
+  Une recette n'est jamais « modifiée » : elle n'a que sa clé (genre, cible, nom, grade). Les
+  liaisons sont réécrites en bloc, leur nombre est un total. `skippedIngredients` liste les
+  ingrédients absents du catalogue, ignorés. `name_fr` n'est jamais touché.
+
+  ## Ce qui peut échouer
+
+  - `503 ELITE_REFERENCE_FILE_UNAVAILABLE` / `ELITE_REFERENCE_FILE_INVALID` : fichier injoignable ou illisible.
+  - `503 ELITE_REFERENCE_FILE_EMPTY` : un fichier est vide ; arrêt avant toute écriture.
+
+  Tout se joue dans une seule transaction.

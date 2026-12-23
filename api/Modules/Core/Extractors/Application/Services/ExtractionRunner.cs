@@ -18,6 +18,7 @@ namespace Tools.Api.Modules.Core.Extractors.Application.Services;
 // Pas un use case sécurisé : la tâche planifiée l'appelle sans utilisateur, la route passe par RunExtractorUseCase.
 public sealed class ExtractionRunner(
     IEnumerable<IGameExtractor> extractors,
+    IEnumerable<IExtractorSync> syncs,
     IExtractorOutputStore outputStore,
     IModuleRepository moduleRepository,
     MailService mailService,
@@ -46,6 +47,10 @@ public sealed class ExtractionRunner(
         try
         {
             var report = await Extract(extractor, force);
+            if (report.Outcome == ExtractionOutcome.Updated)
+            {
+                report = report with { Sync = await RunSync(extractor.Code) };
+            }
             logger.LogInformation(
                 "Extracteur {Extractor} : {Outcome}, sources changées : {Sources}",
                 report.Extractor, report.Outcome, string.Join(", ", report.ChangedSources));
@@ -53,7 +58,7 @@ public sealed class ExtractionRunner(
             {
                 await SendMail(report);
             }
-            if (report.Outcome == ExtractionOutcome.Updated)
+            if (report.ShouldNotify)
             {
                 await Notify(extractor, report);
             }
@@ -108,20 +113,53 @@ public sealed class ExtractionRunner(
         return new ExtractionReport(name, outcome, changed, outputs, extraction.Warnings);
     }
 
+    // Fichiers déjà écrits : un échec de synchro est signalé dans le rapport, sans annuler l'extraction.
+    private async Task<SyncResult?> RunSync(ExtractorCode code)
+    {
+        var sync = syncs.FirstOrDefault(candidate => candidate.Code == code);
+        if (sync is null)
+        {
+            return null;
+        }
+        try
+        {
+            return new SyncResult(true, await sync.Sync());
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Échec de la synchro après l'extracteur {Extractor}.", code.ToCode());
+            return new SyncResult(false, exception.Message);
+        }
+    }
+
     private Task SendMail(ExtractionReport report)
     {
         var (status, title) = report.Outcome == ExtractionOutcome.Updated
             ? (ReportStatus.Success, $"Données {report.Extractor} mises à jour")
             : (ReportStatus.Info, $"Sources {report.Extractor} modifiées, données identiques");
+        if (report.Warnings.Count > 0)
+        {
+            status = ReportStatus.Warning;
+        }
+        if (report.Sync is { Succeeded: false })
+        {
+            status = ReportStatus.Error;
+        }
+        List<ReportField> fields =
+        [
+            new ReportField("Extracteur", report.Extractor),
+            new ReportField("Résultat", report.Outcome.ToString()),
+            new ReportField("Sources changées", string.Join(", ", report.ChangedSources))
+        ];
+        if (report.Sync is not null)
+        {
+            fields.Add(new ReportField("Synchro", (report.Sync.Succeeded ? "OK : " : "ÉCHEC : ") + report.Sync.Summary));
+        }
         return TrySendReport(new ReportMail(
             $"[Tools][EXTRACT] {report.Extractor} : {report.Outcome}",
-            report.Warnings.Count > 0 ? ReportStatus.Warning : status,
+            status,
             title,
-            [
-                new ReportField("Extracteur", report.Extractor),
-                new ReportField("Résultat", report.Outcome.ToString()),
-                new ReportField("Sources changées", string.Join(", ", report.ChangedSources))
-            ],
+            fields,
             [
                 new ReportSection("Fichiers produits", [.. report.Files.Select(file => $"{file.File} ({file.Sha256[..12]})")]),
                 new ReportSection($"Points à relire ({report.Warnings.Count})", report.Warnings)

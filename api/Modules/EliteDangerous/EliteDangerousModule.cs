@@ -21,6 +21,12 @@ using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh;
+using Microsoft.Extensions.Options;
+using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Sync.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Sync.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Sync.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Sync.Infrastructure;
 
 namespace Tools.Api.Modules.EliteDangerous;
 
@@ -83,6 +89,18 @@ public static class EliteDangerousModule
         AddExtractionSource<FdevIdsSource>(builder, FdevIdsSource.BaseUrl);
         AddExtractionSource<EdEngineerSource>(builder, EdEngineerSource.BaseUrl);
         builder.Services.AddTransient<IGameExtractor, EliteDangerousExtractor>();
+
+        // Synchro en base des fichiers de l'extracteur, lus sur le CDN des assets ; lancée après chaque mise à jour.
+        builder.Services.AddHttpClient<IEliteReferenceSource, EliteAssetsReferenceSource>((services, client) =>
+        {
+            var appOptions = services.GetRequiredService<IOptions<AppOptions>>().Value;
+            client.BaseAddress = new Uri($"{appOptions.AssetsBaseUrl.TrimEnd('/')}/tools_elite_dangerous/");
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        builder.Services.AddScoped<IEliteReferenceRepository, PostgresEliteReferenceRepository>();
+        builder.Services.AddScoped<EliteReferenceSynchronizer>();
+        builder.Services.AddScoped<SyncEliteReferenceDataUseCase>();
+        builder.Services.AddScoped<IExtractorSync, EliteExtractorSync>();
 
         return builder;
     }
