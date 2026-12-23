@@ -60,14 +60,13 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer) })
   gap: 3px;
   flex: none;
   margin-bottom: 4px;
+  padding-top: 4px;
   padding-bottom: 8px;
   // Plus marqué que les autres traits : le carrier est à part du système courant.
   border-bottom: 2px solid rgba(255, 255, 255, 0.35);
 }
 
-// À la hauteur de l'icône et du cadenas de la fenêtre.
 .title {
-  margin-bottom: 4px;
   color: #999;
   font-size: 0.8em;
   font-weight: 600;

@@ -28,11 +28,11 @@ const appIcon = `${useEnv().isElectron ? '.' : ''}/pwa-192x192.png`
     :class="{ bordered: !!borderColor, filled, bare: !title }"
     :style="{ '--overlay-accent': borderColor || undefined, '--overlay-title-color': titleColor || undefined }"
   >
-    <!-- Sans titre : pas de bandeau, les boutons flottent en haut à droite du contenu. -->
+    <!-- Sans titre : bandeau transparent, icône à gauche et boutons à droite. -->
     <button class="overlay-app" title="Afficher Tools" @click="emit('show-tools')">
       <img :src="appIcon" alt="Tools">
     </button>
-    <div v-if="title || closable || lockable" class="overlay-header">
+    <div class="overlay-header">
       <span v-if="title" class="overlay-title">{{ title }}</span>
       <span class="overlay-buttons">
         <button
@@ -98,8 +98,8 @@ const appIcon = `${useEnv().isElectron ? '.' : ''}/pwa-192x192.png`
   img { width: 16px; height: 16px; border-radius: 3px; }
 }
 
-// Avec un bandeau : l'icône précède le titre, dans le bandeau.
-.overlay-frame:not(.bare) {
+// L'icône précède le titre, dans le bandeau.
+.overlay-frame {
   position: relative;
 
   .overlay-app {
@@ -154,26 +154,17 @@ const appIcon = `${useEnv().isElectron ? '.' : ''}/pwa-192x192.png`
   position: relative;
 
   .overlay-header {
-    position: absolute;
-    top: 2px;
-    right: 4px;
-    z-index: 1;
-    padding: 0;
+    min-height: 18px;
     background: none;
     color: inherit;
+  }
+
+  .overlay-button {
     opacity: 0.6;
 
     &:hover { opacity: 1; }
   }
 
-  // Icône en haut à gauche, boutons en haut à droite, sur la première ligne du contenu.
-  .overlay-app {
-    position: absolute;
-    top: 8px;
-    left: 6px;
-    z-index: 1;
-  }
-
-  .overlay-content { padding-left: 28px; padding-right: 3rem; }
+  .overlay-content { padding: 6px 12px 8px; }
 }
 </style>
