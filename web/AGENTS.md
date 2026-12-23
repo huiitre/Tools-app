@@ -136,7 +136,8 @@ fenêtre). Fichiers : `electron/overlay/` (`OverlayHost.cjs` côté hôte, `Over
 `ipc/overlay.ipc.cjs`, `preloads/overlay.cjs` (`window.overlay`). Linux : `type: 'notification'` (KWin la
 garde au-dessus) ; Windows : `alwaysOnTop` niveau `screen-saver` + `focusable: false` (non testé).
 Déplacement : KWin ignore le glisser d'une fenêtre notification, l'hôte suit donc le curseur
-(`getCursorScreenPoint` toutes les 16 ms) du mousedown au mouseup ; toute la carte se déplace sauf boutons,
+(`getCursorScreenPoint` toutes les 16 ms) du mousedown au mouseup, avec `setBounds` et la taille demandée, **jamais `setPosition`** :
+sur un écran mis à l'échelle (1,5), il agrandit la fenêtre d'un pixel par appel et sature la mémoire (PC figé le 23/12/2026) ; toute la carte se déplace sauf boutons,
 liens et champs. `moveTop()` toutes les 2 s. Une position hors des écrans branchés retombe sur l'écran
 principal. Front : `src/modules/Core/Overlay/` — route `/overlay/:id` (`meta.overlay`, le garde du routeur la
 laisse passer sans session), `OverlayFrame.vue` (titre, croix, contour coloré, **chacun facultatif**, contenu

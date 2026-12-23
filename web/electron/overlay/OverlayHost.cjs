@@ -12,7 +12,7 @@ const RAISE_EVERY_MS = 2000
 const MIN_WIDTH = 160
 const MIN_HEIGHT = 80
 
-// id de l'overlay → { win, state, drag, size, locked } ; size null = ajustée au contenu
+// id de l'overlay → { win, state, drag, size, fitted, locked } ; size = choisie à la main (null = ajustée au contenu), fitted = dernière taille du contenu
 const overlays = new Map()
 
 function send(message) {
@@ -58,7 +58,7 @@ function open({ id, state, position, size, locked }) {
   // Taille retenue ignorée si l'overlay n'est pas (ou plus) redimensionnable.
   const kept = state?.resizable === true ? size ?? null : null
   if (kept) win.setContentSize(kept.width, kept.height)
-  overlays.set(id, { win, state, drag: null, size: kept, locked: locked === true })
+  overlays.set(id, { win, state, drag: null, size: kept, fitted: null, locked: locked === true })
 
   const target = contentUrl(id)
   if (target.url) win.loadURL(target.url)
@@ -90,6 +90,14 @@ function close({ id }) {
   if (overlay && !overlay.win.isDestroyed()) overlay.win.close()
 }
 
+// Taille demandée, jamais celle relue sur la fenêtre : relue, elle gagne un pixel par appel sur un écran à l'échelle 1,5.
+function requestedSize(overlay) {
+  if (overlay.size) return overlay.size
+  if (overlay.fitted) return overlay.fitted
+  const [width, height] = overlay.win.getContentSize()
+  return { width, height }
+}
+
 // Une fenêtre notification ne se déplace pas à la souris (KWin l'ignore) : on suit le curseur.
 function startDrag(id, overlay) {
   if (overlay.locked) return
@@ -97,10 +105,15 @@ function startDrag(id, overlay) {
   const cursor = screen.getCursorScreenPoint()
   const [x, y] = overlay.win.getPosition()
   const grab = { dx: cursor.x - x, dy: cursor.y - y }
+  let last = cursor
   overlay.drag = setInterval(() => {
     if (overlay.win.isDestroyed()) return
     const point = screen.getCursorScreenPoint()
-    overlay.win.setPosition(point.x - grab.dx, point.y - grab.dy)
+    if (point.x === last.x && point.y === last.y) return
+    last = point
+    // Pas de setPosition : il agrandit la fenêtre à chaque appel sur un écran mis à l'échelle, jusqu'à saturer la mémoire.
+    const { width, height } = requestedSize(overlay)
+    overlay.win.setBounds({ x: point.x - grab.dx, y: point.y - grab.dy, width, height })
   }, DRAG_TICK_MS)
 }
 
@@ -157,7 +170,9 @@ function registerWindowIpc() {
   // Ajustement au contenu, ignoré quand l'utilisateur a choisi la taille.
   ipcMain.on('overlay:resize', (event, size) => {
     const found = overlayOf(event.sender)
-    if (found && !found.overlay.size) found.overlay.win.setContentSize(Math.ceil(size.width), Math.ceil(size.height))
+    if (!found || found.overlay.size) return
+    found.overlay.fitted = { width: Math.ceil(size.width), height: Math.ceil(size.height) }
+    found.overlay.win.setContentSize(found.overlay.fitted.width, found.overlay.fitted.height)
   })
   ipcMain.handle('overlay:is-sized', (event) => !!overlayOf(event.sender)?.overlay.size)
   ipcMain.on('overlay:resize-start', (event) => {
