@@ -179,3 +179,47 @@ export interface WishlistLine extends NewWishlistLine {
   id: number
   createdAt: string
 }
+
+// Ce qui peut changer sur une ligne ; le module visé reste le même.
+export interface WishlistChange {
+  blueprint: string | null
+  rolls: number[]
+  experimental: string | null
+}
+
+// --- Liste de courses ---
+
+export interface ShoppingMaterial {
+  symbol: string
+  name: string
+  nameFr: string | null
+  family: string
+  grade: number | null
+  needed: number
+  owned: number
+  missing: number
+}
+
+// progress null : ingénieur jamais croisé ; ready : débloqué, au rang du grade voulu.
+export interface LineEngineer {
+  name: string
+  progress: string | null
+  rank: number | null
+  ready: boolean
+}
+
+// topGrade null : expérimental seul ; complete faux : une recette manque aux données, ses matériaux ne sont pas comptés.
+export interface ShoppingLine {
+  lineId: number
+  topGrade: number | null
+  complete: boolean
+  engineers: LineEngineer[]
+}
+
+// stockAt null : stock jamais lu dans le journal.
+export interface ShoppingList {
+  commanderFid: string
+  stockAt: string | null
+  materials: ShoppingMaterial[]
+  lines: ShoppingLine[]
+}

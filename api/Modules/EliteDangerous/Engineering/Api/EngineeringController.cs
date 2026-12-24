@@ -51,6 +51,24 @@ public class EngineeringController : ControllerBase
         return addWishlistLineUseCase.Execute(request.ToLine());
     }
 
+    [HttpPut("wishlist/{lineId:long}")]
+    public Task<WishlistLine> UpdateWishlistLine(
+        [FromServices] UpdateWishlistLineUseCase updateWishlistLineUseCase,
+        long lineId,
+        [Required] WishlistChangeRequest request)
+    {
+        return updateWishlistLineUseCase.Execute(lineId, request.Blueprint, request.Rolls, request.Experimental);
+    }
+
+    // shipId absent : toute la wishlist.
+    [HttpGet("shopping-list")]
+    public Task<List<ShoppingList>> ShoppingLists(
+        [FromServices] ListShoppingListsUseCase listShoppingListsUseCase,
+        [FromQuery] int? shipId)
+    {
+        return listShoppingListsUseCase.Execute(shipId);
+    }
+
     [HttpDelete("wishlist/{lineId:long}")]
     public async Task<IActionResult> RemoveFromWishlist(
         [FromServices] RemoveWishlistLineUseCase removeWishlistLineUseCase,
@@ -89,3 +107,8 @@ public sealed record WishlistLineRequest(
 {
     public NewWishlistLine ToLine() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental);
 }
+
+public sealed record WishlistChangeRequest(
+    [MaxLength(255)] string? Blueprint,
+    [Required] List<int> Rolls,
+    [MaxLength(255)] string? Experimental);

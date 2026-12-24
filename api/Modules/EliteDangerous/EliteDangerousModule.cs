@@ -96,7 +96,9 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<ListShipBlueprintsUseCase>();
         builder.Services.AddScoped<ListWishlistUseCase>();
         builder.Services.AddScoped<AddWishlistLineUseCase>();
+        builder.Services.AddScoped<UpdateWishlistLineUseCase>();
         builder.Services.AddScoped<RemoveWishlistLineUseCase>();
+        builder.Services.AddScoped<ListShoppingListsUseCase>();
 
         // Extracteur des données de référence. Sources par ordre de priorité : les données fixes d'abord (elles
         // ne contiennent que ce qui manque ailleurs ou doit l'emporter), puis FDevIDs, puis EDEngineer.

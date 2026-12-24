@@ -1,0 +1,24 @@
+info:
+  name: Shopping list
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/engineering/shopping-list"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Liste de courses de chaque commandant : matériaux de sa wishlist (`needed`, `owned`, `missing`), manquants d'abord, et
+  ingénieurs de chaque ligne (`ready` : débloqué, au rang du grade le plus haut voulu). `complete` faux : une recette de la
+  ligne manque aux données de référence, ses matériaux ne sont pas comptés.
+
+  Paramètre facultatif `?shipId=13` : lignes de ce vaisseau seulement.
+
+  Rôle minimum : READ_ONLY.

@@ -1,0 +1,33 @@
+info:
+  name: Update wishlist line
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/engineering/wishlist/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "blueprint": "Increased FSD Range",
+        "rolls": [0, 0, 1, 2, 4],
+        "experimental": "Mass Manager"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Change le plan, les essais par grade ou l'expérimental d'une ligne ; le module visé ne change pas.
+
+  200 avec la ligne modifiée. 400 : `ENGINEERING_WISHLIST_INVALID`. 404 : `ENGINEERING_WISHLIST_LINE_NOT_FOUND`.
+
+  Rôle minimum : USER.
