@@ -14,7 +14,7 @@ const massManager: Blueprint = {
   grades: [{ grade: null, ingredients: [ingredient('carbon', 1, 5)], engineers: [], effects: [] }],
 }
 const fsd = (level: number, quality: number, blueprint = 'Increased FSD Range'): FleetModule => ({
-  slot: 'FrameShiftDrive', item: 'int_hyperdrive_size5_class5', name: 'Frame Shift Drive', category: 'standard', class: 5, rating: 'A',
+  slot: 'FrameShiftDrive', item: 'int_hyperdrive_size5_class5', name: 'Frame Shift Drive', nameFr: null, category: 'standard', class: 5, rating: 'A',
   mount: null, target: 'Frame Shift Drive', blueprint, experimental: null,
   engineering: { blueprintId: 1, blueprintName: 'FSD_LongRange', level, quality, engineer: null, engineerId: null, experimentalEffect: null, modifiers: [] },
 })

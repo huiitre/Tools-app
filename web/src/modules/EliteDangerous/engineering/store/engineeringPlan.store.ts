@@ -1,13 +1,16 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as engineeringFetch from '../fetch/engineering.fetch'
-import type { Blueprint, EngineeringFleet, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine } from '../types/engineering.types'
+import type { Blueprint, CraftKey, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine } from '../types/engineering.types'
 
 // Page Ingénierie : vaisseaux du commandant, plans connus et wishlist, tels que l'API les rend.
 export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () => {
   const fleets = ref<EngineeringFleet[]>([])
   const blueprints = ref<Blueprint[]>([])
   const wishlist = ref<WishlistLine[]>([])
+  const crafts = ref<CraftRecipe[]>([])
+  const craftWishes = ref<CraftWish[]>([])
+  const engineerPlans = ref<EngineerPlan[]>([])
   const shoppingLists = ref<ShoppingList[]>([])
   let shoppingRequest = 0
 
@@ -15,14 +18,18 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
   const fleet = computed(() => fleets.value[0] ?? null)
 
   async function load() {
-    const [fleetResponse, blueprintResponse, wishlistResponse] = await Promise.all([
+    const [fleetResponse, blueprintResponse, wishlistResponse, craftResponse, craftWishResponse] = await Promise.all([
       engineeringFetch.fetchEngineeringFleet(),
       engineeringFetch.fetchShipBlueprints(),
       engineeringFetch.fetchWishlist(),
+      engineeringFetch.fetchCrafts(),
+      engineeringFetch.fetchCraftWishes(),
     ])
     fleets.value = fleetResponse.data
     blueprints.value = blueprintResponse.data
     wishlist.value = wishlistResponse.data
+    crafts.value = craftResponse.data
+    craftWishes.value = craftWishResponse.data
   }
 
   function blueprintsFor(target: string, experimental: boolean): Blueprint[] {
@@ -39,6 +46,34 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
     wishlist.value = wishlist.value.map(line => line.id === lineId ? data : line)
   }
 
+  const sameCraft = (a: CraftKey, b: CraftKey) =>
+    a.kind === b.kind && a.target === b.target && a.name === b.name && a.grade === b.grade
+
+  function craftQuantity(commanderFid: string, craft: CraftKey): number {
+    return craftWishes.value.find(wish => wish.commanderFid === commanderFid && sameCraft(wish, craft))?.quantity ?? 0
+  }
+
+  // Quantité 0 : la recette sort de la wishlist.
+  async function saveCraftWish(commanderFid: string, craft: CraftKey, quantity: number) {
+    const wish = { commanderFid, kind: craft.kind, target: craft.target, name: craft.name, grade: craft.grade, quantity }
+    await engineeringFetch.saveCraftWish(wish)
+    const known = craftWishes.value.some(entry => entry.commanderFid === commanderFid && sameCraft(entry, craft))
+    craftWishes.value = known
+      ? craftWishes.value
+        .map(entry => entry.commanderFid === commanderFid && sameCraft(entry, craft) ? wish : entry)
+        .filter(entry => entry.quantity > 0)
+      : [...craftWishes.value, wish]
+  }
+
+  // Une réponse dépassée par un saut ou un ramassage plus récent est ignorée.
+  let latestPlan = 0
+
+  async function loadEngineerPlans(from: { x: number; y: number; z: number } | null) {
+    const request = ++latestPlan
+    const { data } = await engineeringFetch.fetchEngineerPlans(from)
+    if (request === latestPlan) engineerPlans.value = data
+  }
+
   // Relue à chaque ramassage en jeu : seule la réponse de la dernière demande compte.
   async function loadShoppingLists(shipId: number | null) {
     const request = ++shoppingRequest
@@ -51,5 +86,8 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
     wishlist.value = wishlist.value.filter(line => line.id !== lineId)
   }
 
-  return { fleets, blueprints, wishlist, shoppingLists, fleet, load, blueprintsFor, addLine, updateLine, removeLine, loadShoppingLists }
+  return {
+    fleets, blueprints, wishlist, crafts, craftWishes, shoppingLists, engineerPlans, fleet, load, blueprintsFor, addLine, updateLine, removeLine,
+    craftQuantity, saveCraftWish, loadShoppingLists, loadEngineerPlans,
+  }
 })

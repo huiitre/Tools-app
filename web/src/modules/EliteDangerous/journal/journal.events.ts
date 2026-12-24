@@ -6,6 +6,8 @@ import type { JournalEvent } from './journal.types'
 // --- Partie et commandant ---
 
 export interface FileheaderEvent extends JournalEvent {
+  // « French/FR », « English/UK »…
+  language?: string
   Odyssey?: boolean
 }
 

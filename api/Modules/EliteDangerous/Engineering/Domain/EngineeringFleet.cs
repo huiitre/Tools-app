@@ -21,7 +21,7 @@ public sealed record EngineeringFleet(string CommanderFid, string CommanderName,
         {
             var info = modules.GetValueOrDefault(module.Item);
             var target = EngineeringTargets.Of(module.Item);
-            return new FleetModule(module.Slot, module.Item, info?.Name, info?.Category, info?.Class, info?.Rating, info?.Mount, target,
+            return new FleetModule(module.Slot, module.Item, info?.Name, info?.NameFr, info?.Category, info?.Class, info?.Rating, info?.Mount, target,
                 module.Engineering,
                 NameOf(target, false, module.Engineering?.BlueprintName),
                 NameOf(target, true, module.Engineering?.ExperimentalEffect));
@@ -41,6 +41,7 @@ public sealed record FleetModule(
     string Slot,
     string Item,
     string? Name,
+    string? NameFr,
     string? Category,
     int? Class,
     string? Rating,
@@ -50,4 +51,4 @@ public sealed record FleetModule(
     string? Blueprint,
     string? Experimental);
 
-public sealed record ModuleInfo(string Symbol, string Name, string Category, int? Class, string? Rating, string? Mount);
+public sealed record ModuleInfo(string Symbol, string Name, string? NameFr, string Category, int? Class, string? Rating, string? Mount);

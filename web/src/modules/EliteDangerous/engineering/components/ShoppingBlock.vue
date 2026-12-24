@@ -2,19 +2,21 @@
 import { computed, ref, watch } from 'vue'
 import toast from '@/services/toast'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
+import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
 import { useEngineeringStore } from '../store/engineering.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
-import type { EngineeringFleet, WishlistLine } from '../types/engineering.types'
-import { MATERIAL_FAMILIES } from '../utils/engineeringLabels'
+import type { CraftWish, EngineeringFleet, WishlistLine } from '../types/engineering.types'
+import { SHOPPING_FAMILIES } from '../utils/engineeringLabels'
 import TradesBlock from './TradesBlock.vue'
 import WishlistBlock from './WishlistBlock.vue'
 
 // Liste de courses : matériaux de la wishlist comparés au stock, et ingénieurs de chaque ligne.
-const props = defineProps<{ lines: WishlistLine[]; fleet: EngineeringFleet; canEdit: boolean }>()
+const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; fleet: EngineeringFleet; canEdit: boolean }>()
 const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 
 const store = useEngineeringPlanStore()
 const engineering = useEngineeringStore()
+const frenchNames = useFrenchNamesStore()
 const shipId = ref<number | null>(null)
 const onlyMissing = ref(false)
 
@@ -24,7 +26,7 @@ const list = computed(() => store.shoppingLists.find(candidate => candidate.comm
 const materials = computed(() => list.value?.materials ?? [])
 const ready = computed(() => materials.value.filter(material => material.missing === 0).length)
 const missingUnits = computed(() => materials.value.reduce((sum, material) => sum + material.missing, 0))
-const families = computed(() => MATERIAL_FAMILIES
+const families = computed(() => SHOPPING_FAMILIES
   .map(entry => {
     const all = materials.value.filter(material => material.family === entry.family)
     return {
@@ -40,8 +42,8 @@ watch(ships, (now) => {
   if (shipId.value !== null && !now.some(ship => ship.shipId === shipId.value)) shipId.value = null
 })
 
-// Wishlist changée, autre vaisseau choisi, ou stock et rangs relus en jeu.
-watch([() => props.lines, shipId, () => engineering.states], async () => {
+// Wishlist changée, autre vaisseau choisi, stock et rangs relus en jeu, ou noms français appris.
+watch([() => props.lines, () => props.crafts, shipId, () => engineering.states, () => frenchNames.learned], async () => {
   try {
     await store.loadShoppingLists(shipId.value)
   } catch {
@@ -51,9 +53,9 @@ watch([() => props.lines, shipId, () => engineering.states], async () => {
 </script>
 
 <template>
-  <section v-if="lines.length === 0" class="card empty">
+  <section v-if="lines.length === 0 && crafts.length === 0" class="card empty">
     <strong>Wishlist vide</strong>
-    <small>Dans « Vaisseaux », clique sur un module pour planifier son amélioration.</small>
+    <small>Clique sur un module dans « Vaisseaux », ou choisis une recette dans « Autres recettes ».</small>
   </section>
 
   <template v-else>
@@ -91,7 +93,7 @@ watch([() => props.lines, shipId, () => engineering.states], async () => {
               <tbody>
                 <tr v-if="family.materials.length === 0"><td colspan="5">Rien ne manque.</td></tr>
                 <tr v-for="material in family.materials" :key="material.symbol" :class="{ met: material.missing === 0 }">
-                  <td class="grade" :class="`g${material.grade}`">G{{ material.grade }}</td>
+                  <td class="grade" :class="`g${material.grade}`"><template v-if="material.grade">G{{ material.grade }}</template></td>
                   <td class="name" :title="material.name">{{ material.nameFr ?? material.name }}</td>
                   <td>{{ material.owned }}</td>
                   <td>{{ material.needed }}</td>
@@ -106,7 +108,14 @@ watch([() => props.lines, shipId, () => engineering.states], async () => {
         <TradesBlock v-if="list.stockAt !== null" :list="list" />
       </div>
 
-      <WishlistBlock :lines="shownLines" :fleet="fleet" :can-edit="canEdit" :shopping="list?.lines ?? []" @edit="emit('edit', $event)" />
+      <WishlistBlock
+        :lines="shownLines"
+        :crafts="shipId === null ? crafts : []"
+        :fleet="fleet"
+        :can-edit="canEdit"
+        :shopping="list"
+        @edit="emit('edit', $event)"
+      />
     </div>
   </template>
 </template>

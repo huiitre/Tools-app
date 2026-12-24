@@ -23,12 +23,13 @@ flowchart LR
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
-  Engineering["Engineering<br/>51 types"]
+  Engineering["Engineering<br/>69 types"]
   Exobiology["Exobiology<br/>23 types"]
   Extraction["Extraction<br/>23 types"]
   Extractors["Extractors<br/>21 types"]
   Feedback["Feedback<br/>12 types"]
   FleetCarriers["FleetCarriers<br/>43 types"]
+  FrenchNames["FrenchNames<br/>8 types"]
   Galaxy["Galaxy<br/>17 types"]
   Game["Game<br/>7 types"]
   GameServers["GameServers<br/>81 types"]
@@ -122,6 +123,7 @@ flowchart LR
   FleetCarriers --> Notifications
   FleetCarriers --> Security
   FleetCarriers --> Settings
+  FrenchNames --> Security
   Galaxy --> Security
   Game --> Security
   GameServers --> Common

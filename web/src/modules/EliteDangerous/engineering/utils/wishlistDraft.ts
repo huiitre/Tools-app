@@ -34,7 +34,7 @@ export function moduleOfLine(line: WishlistLine, ships: FleetShip[]): FleetModul
   const ship = ships.find(candidate => candidate.shipId === line.shipId)
   const fitted = ship?.modules?.find(module => module.slot === line.slot && module.target === line.target)
   return fitted ?? {
-    slot: line.slot ?? '', item: line.module ?? line.target, name: line.target, category: null, class: null, rating: null,
+    slot: line.slot ?? '', item: line.module ?? line.target, name: line.target, nameFr: null, category: null, class: null, rating: null,
     mount: null, target: line.target, engineering: null, blueprint: null, experimental: null,
   }
 }

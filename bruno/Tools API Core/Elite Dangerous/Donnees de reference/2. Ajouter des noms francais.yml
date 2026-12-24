@@ -1,0 +1,33 @@
+info:
+  name: Ajouter des noms francais
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/french-names"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "names": [
+          { "symbol": "carbon", "name": "Carbone" }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Noms français relevés dans le journal du jeu, pour les objets et les modules de vaisseau. `symbol` : symbole du journal en
+  minuscules. Complète seulement les noms absents : un nom connu n'est jamais remplacé, un symbole inconnu est ignoré.
+  `learned` : nombre de noms ajoutés. 2 000 noms au plus par appel.
+
+  Rôle minimum : USER.

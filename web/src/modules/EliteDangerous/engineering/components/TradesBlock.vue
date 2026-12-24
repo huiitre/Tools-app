@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ShoppingList, TradeSide } from '../types/engineering.types'
-import { MATERIAL_FAMILIES } from '../utils/engineeringLabels'
+import { TRADER_FAMILIES } from '../utils/engineeringLabels'
 
 // Échanges conseillés par type de courtier, dans l'ordre de son interface : reçu, puis donné.
 const props = defineProps<{ list: ShoppingList }>()
 
-const families = computed(() => MATERIAL_FAMILIES
+const families = computed(() => TRADER_FAMILIES
   .map(entry => ({
     ...entry,
     trades: props.list.trades.filter(trade => trade.family === entry.family),

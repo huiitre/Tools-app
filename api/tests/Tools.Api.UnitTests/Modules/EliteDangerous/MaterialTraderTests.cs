@@ -98,7 +98,7 @@ public sealed class MaterialTraderTests
         WishlistLine Line(long id, int shipId, string blueprint) =>
             new(id, "F1", shipId, "FrameShiftDrive", null, "FSD", blueprint, [1, 0, 0, 0, 0], null, DateTime.UnixEpoch);
 
-        var list = ShoppingList.Of(state, [Line(1, 1, "Keys"), Line(2, 2, "Archives")], 1, blueprints, All);
+        var list = ShoppingList.Of(state, [Line(1, 1, "Keys"), Line(2, 2, "Archives")], [], 1, new ShoppingReferences(blueprints, [], All));
 
         Assert.Equal([(4, 1)], list.Materials.Select(material => (material.Missing, material.Uncovered)));
         Assert.Equal(1, Assert.Single(list.Trades).Give.Count);

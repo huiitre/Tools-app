@@ -34,7 +34,7 @@ public sealed class EngineeringPlanningTests
         var state = new CommanderEngineering("F1", "Test", null, null, null, null, [ship, ship with { ShipId = 6, Modules = null }]);
         var modules = new Dictionary<string, ModuleInfo>
         {
-            ["int_hyperdrive_overcharge_size7_class5"] = new("int_hyperdrive_overcharge_size7_class5", "Frame Shift Drive (SCO)", "standard", 7, "A", null)
+            ["int_hyperdrive_overcharge_size7_class5"] = new("int_hyperdrive_overcharge_size7_class5", "Frame Shift Drive (SCO)", "Nom français", "standard", 7, "A", null)
         };
 
         var fleet = EngineeringFleet.Of(state, modules, Blueprints);

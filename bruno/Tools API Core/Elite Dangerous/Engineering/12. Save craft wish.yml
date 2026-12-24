@@ -1,0 +1,37 @@
+info:
+  name: Save craft wish
+  type: http
+  seq: 12
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/engineering/craft-wishes"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commanderFid": "F0000000",
+        "kind": "SYNTHESIS",
+        "target": "FSD Injection",
+        "name": "+100% Jump Range",
+        "grade": 3,
+        "quantity": 3
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Fixe la quantité voulue d'une recette ; 0 la retire. Rejouable. `grade` : null pour une modification à pied ou un courtier.
+
+  204. 400 : `ENGINEERING_CRAFT_WISH_INVALID` (recette inconnue, quantité hors de 0 à 999). 404 : `ENGINEERING_COMMANDER_UNKNOWN`
+  (commandant jamais lu dans le journal).
+
+  Rôle minimum : USER.

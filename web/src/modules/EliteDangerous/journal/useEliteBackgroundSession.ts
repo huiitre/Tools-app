@@ -9,6 +9,7 @@ import { connectSamplingToJournal } from '@/modules/EliteDangerous/exobiology/jo
 import { connectExplorationToJournal } from '@/modules/EliteDangerous/exploration/journal/exploration.journal'
 import { connectCommanderToJournal } from '@/modules/EliteDangerous/commander/journal/commander.journal'
 import { connectFleetCarrierToJournal } from '@/modules/EliteDangerous/fleetCarrier/journal/fleetCarrier.journal'
+import { connectFrenchNamesToJournal } from '@/modules/EliteDangerous/frenchNames/journal/frenchNames.journal'
 import { connectEngineeringToJournal } from '@/modules/EliteDangerous/engineering/journal/engineering.journal'
 
 // Le journal est lu quelle que soit la page ouverte, tant que le compte connecté a le module Elite.
@@ -28,6 +29,7 @@ export function useEliteBackgroundSession() {
   connectExplorationToJournal()
   connectFleetCarrierToJournal()
   connectEngineeringToJournal()
+  connectFrenchNamesToJournal()
 
   watch(allowed, (now, before) => {
     if (now) journal.start()

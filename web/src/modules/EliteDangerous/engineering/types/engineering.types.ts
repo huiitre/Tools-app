@@ -137,6 +137,7 @@ export interface FleetModule {
   slot: string
   item: string
   name: string | null
+  nameFr: string | null
   category: string | null
   class: number | null
   rating: string | null
@@ -185,6 +186,34 @@ export interface WishlistChange {
   blueprint: string | null
   rolls: number[]
   experimental: string | null
+}
+
+// --- Recettes hors modules de vaisseau ---
+
+// kind : SUIT_WEAPON_UPGRADE, ON_FOOT_MODIFICATION, SYNTHESIS ou TECHNOLOGY_BROKER.
+// grade : 2 à 5 pour une combinaison ou une arme, 1 à 3 pour une synthèse, null sinon.
+export interface CraftKey {
+  kind: string
+  target: string
+  name: string
+  grade: number | null
+}
+
+export interface CraftRecipe extends CraftKey {
+  ingredients: BlueprintIngredient[]
+  engineers: string[]
+  effects: BlueprintEffect[]
+}
+
+export interface CraftWish extends CraftKey {
+  commanderFid: string
+  quantity: number
+}
+
+// complete faux : la recette manque aux données, ses matériaux ne sont pas comptés ; engineers vide : aucun n'est requis.
+export interface ShoppingCraft extends CraftKey {
+  complete: boolean
+  engineers: LineEngineer[]
 }
 
 // --- Liste de courses ---
@@ -238,5 +267,57 @@ export interface ShoppingList {
   stockAt: string | null
   materials: ShoppingMaterial[]
   lines: ShoppingLine[]
+  crafts: ShoppingCraft[]
   trades: MaterialTrade[]
+}
+
+// --- Ordre de passage chez les ingénieurs ---
+
+// distance : depuis l'arrêt précédent (al). missing : unités absentes du stock une fois servis les arrêts précédents.
+export interface EngineerVisit {
+  engineer: string
+  distance: number
+  lineIds: number[]
+  crafts: ShoppingCraft[]
+  missing: number
+}
+
+// lineIds et crafts vides : simple prérequis d'un autre ingénieur.
+export interface EngineerUnlock {
+  engineer: string
+  lineIds: number[]
+  crafts: ShoppingCraft[]
+}
+
+export interface UnlockItem {
+  symbol: string
+  name: string
+  nameFr: string | null
+  needed: number
+  owned: number
+}
+
+// step : prochaine étape, DISCOVER, MEET, UNLOCK, DONE ou BARRED. distance : depuis le commandant (al).
+export interface EngineerCard {
+  name: string
+  system: string | null
+  base: string | null
+  permitRequired: boolean
+  odyssey: boolean
+  distance: number
+  progress: string | null
+  rank: number | null
+  step: string
+  referrers: string[]
+  meeting: string | null
+  unlock: string | null
+  reputation: string | null
+  unlockItems: UnlockItem[]
+}
+
+export interface EngineerPlan {
+  commanderFid: string
+  visits: EngineerVisit[]
+  unlocks: EngineerUnlock[]
+  engineers: EngineerCard[]
 }

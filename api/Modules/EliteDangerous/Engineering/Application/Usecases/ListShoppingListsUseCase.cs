@@ -11,6 +11,7 @@ public sealed class ListShoppingListsUseCase(
     UseCaseAuthorizer authorizer,
     ICommanderEngineeringRepository repository,
     IEngineeringWishlistRepository wishlistRepository,
+    ICraftWishRepository craftWishRepository,
     IEngineeringCatalogue catalogue
 ) : SecuredUseCase(authorizer)
 {
@@ -22,8 +23,9 @@ public sealed class ListShoppingListsUseCase(
         var states = await repository.FindAllByUserId(CurrentUser.UserId);
         var wishlist = (await wishlistRepository.FindAllByUserId(CurrentUser.UserId))
             .ToLookup(line => line.CommanderFid);
-        var blueprints = await catalogue.FindShipBlueprints();
-        var traderMaterials = await catalogue.FindTraderMaterials();
-        return [.. states.Select(state => ShoppingList.Of(state, [.. wishlist[state.CommanderFid]], shipId, blueprints, traderMaterials))];
+        var wishes = (await craftWishRepository.FindAllByUserId(CurrentUser.UserId)).ToLookup(wish => wish.CommanderFid);
+        var references = new ShoppingReferences(
+            await catalogue.FindShipBlueprints(), await catalogue.FindCraftRecipes(), await catalogue.FindTraderMaterials());
+        return [.. states.Select(state => ShoppingList.Of(state, [.. wishlist[state.CommanderFid]], [.. wishes[state.CommanderFid]], shipId, references))];
     }
 }
