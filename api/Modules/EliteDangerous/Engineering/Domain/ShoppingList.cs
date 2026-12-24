@@ -6,28 +6,27 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<ShoppingMaterial> Materials, List<ShoppingLine> Lines,
     List<ShoppingCraft> Crafts, List<MaterialTrade> Trades)
 {
-    // shipId : seulement les lignes de ce vaisseau ; le reste de la wishlist garde quand même ses matériaux hors des échanges.
+    // shipId, buildId : seulement les lignes de ce vaisseau ou de ce projet ; le reste de la wishlist garde quand même ses matériaux hors des échanges.
     public static ShoppingList Of(
         CommanderEngineering state, IReadOnlyList<WishlistLine> wishlist, IReadOnlyList<CraftWish> wishes, int? shipId,
-        ShoppingReferences references)
+        ShoppingReferences references, long? buildId = null)
     {
-        var recipes = references.Blueprints.ToDictionary(blueprint => (blueprint.Target, blueprint.Name, blueprint.Experimental));
-        var stock = StockOf(state).GroupBy(line => line.Symbol).ToDictionary(group => group.Key, group => group.Sum(line => line.Count));
+        var stock = state.Stock();
         var standings = (state.Engineers?.Engineers ?? []).ToLookup(standing => standing.Name);
-        var needs = new List<(BlueprintIngredient Ingredient, int Count, bool Shown)>();
+        var needs = new List<Need>();
         var lines = new List<ShoppingLine>();
 
         foreach (var line in wishlist)
         {
-            var shown = shipId is null || line.ShipId == shipId;
-            var blueprint = line.Blueprint is null ? null : recipes.GetValueOrDefault((line.Target, line.Blueprint, false));
-            var experimental = line.Experimental is null ? null : recipes.GetValueOrDefault((line.Target, line.Experimental, true));
+            var shown = (shipId is null || line.ShipId == shipId) && (buildId is null || line.BuildId == buildId);
+            var blueprint = references.Blueprints.Find(line.Target, line.Blueprint, false);
+            var experimental = references.Blueprints.Find(line.Target, line.Experimental, true);
             var grades = (blueprint?.Grades ?? []).Where(entry => entry.Grade is { } grade && line.Rolls[grade - 1] > 0).ToList();
 
-            List<(BlueprintIngredient Ingredient, int Count, bool Shown)> lineNeeds =
+            List<Need> lineNeeds =
             [
-                .. grades.SelectMany(entry => entry.Ingredients.Select(item => (item, item.Count * line.Rolls[entry.Grade!.Value - 1], shown))),
-                .. (experimental?.Grades ?? []).SelectMany(entry => entry.Ingredients.Select(item => (item, item.Count, shown)))
+                .. grades.SelectMany(entry => entry.Ingredients.Select(item => new Need(item, item.Count * line.Rolls[entry.Grade!.Value - 1], shown))),
+                .. (experimental?.Grades ?? []).SelectMany(entry => entry.Ingredients.Select(item => new Need(item, item.Count, shown)))
             ];
             needs.AddRange(lineNeeds);
             if (!shown)
@@ -44,12 +43,13 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
         }
 
         // Une recette hors vaisseau ne dépend d'aucun vaisseau : montrée seulement sans filtre.
+        var unfiltered = shipId is null && buildId is null;
         var crafts = new List<ShoppingCraft>();
         foreach (var wish in wishes)
         {
             var recipe = references.Crafts.FirstOrDefault(candidate => candidate.Matches(wish));
-            needs.AddRange((recipe?.Ingredients ?? []).Select(item => (item, item.Count * wish.Quantity, shipId is null)));
-            if (shipId is null)
+            needs.AddRange((recipe?.Ingredients ?? []).Select(item => new Need(item, item.Count * wish.Quantity, unfiltered)));
+            if (unfiltered)
             {
                 crafts.Add(new ShoppingCraft(wish.Kind, wish.Target, wish.Name, wish.Grade, recipe is not null,
                     ToLineEngineers(recipe?.Engineers ?? [], standings, null),
@@ -58,8 +58,19 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
         }
 
         var totals = needs.GroupBy(need => need.Ingredient.Symbol).ToDictionary(group => group.Key, group => group.Sum(need => need.Count));
-        var materials = needs
-            .Where(need => need.Shown)
+        var materials = ToMaterials(needs.Where(need => need.Shown), stock);
+        var trades = new MaterialTrader(references.TraderMaterials, stock, totals)
+            .Plan(materials.ToDictionary(material => material.Symbol, material => material.Missing));
+        var received = trades.ToLookup(trade => trade.Receive.Symbol, trade => trade.Receive.Count);
+        return new ShoppingList(state.CommanderFid, state.Materials?.At,
+            [.. materials.Select(material => material with { Uncovered = Math.Max(0, material.Missing - received[material.Symbol].Sum()) })],
+            lines, crafts, trades);
+    }
+
+    // Besoin de chaque matériau comparé au stock : ce qui manque d'abord, puis les plus hauts grades.
+    private static List<ShoppingMaterial> ToMaterials(IEnumerable<Need> needs, Dictionary<string, int> stock) =>
+    [
+        .. needs
             .GroupBy(need => need.Ingredient.Symbol)
             .Select(group =>
             {
@@ -71,25 +82,6 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
             .OrderByDescending(material => material.Missing > 0)
             .ThenByDescending(material => material.Grade ?? 0)
             .ThenBy(material => material.Name, StringComparer.Ordinal)
-            .ToList();
-
-        var trades = new MaterialTrader(references.TraderMaterials, stock, totals)
-            .Plan(materials.ToDictionary(material => material.Symbol, material => material.Missing));
-        var received = trades.ToLookup(trade => trade.Receive.Symbol, trade => trade.Receive.Count);
-        return new ShoppingList(state.CommanderFid, state.Materials?.At,
-            [.. materials.Select(material => material with { Uncovered = Math.Max(0, material.Missing - received[material.Symbol].Sum()) })],
-            lines, crafts, trades);
-    }
-
-    // Tout ce que le commandant possède : matériaux, casier Odyssey et soute du vaisseau piloté.
-    internal static IEnumerable<StockLine> StockOf(CommanderEngineering state) =>
-    [
-        .. state.Materials?.Items ?? [],
-        .. state.ShipLocker?.Items ?? [],
-        .. state.ShipLocker?.Components ?? [],
-        .. state.ShipLocker?.Consumables ?? [],
-        .. state.ShipLocker?.Data ?? [],
-        .. state.Cargo?.Items ?? []
     ];
 
     private static List<LineEngineer> ToLineEngineers(IEnumerable<string> names, ILookup<string, EngineerStanding> standings, int? grade) =>
@@ -112,11 +104,14 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
         var both = top.Engineers.Intersect(forExperimental).ToList();
         return both.Count > 0 ? both : top.Engineers;
     }
+
+    // Shown : faux pour une ligne hors du filtre, dont le besoin réserve quand même ses matériaux.
+    private sealed record Need(BlueprintIngredient Ingredient, int Count, bool Shown);
 }
 
 // Données de référence du calcul.
 public sealed record ShoppingReferences(
-    IReadOnlyList<Blueprint> Blueprints, IReadOnlyList<CraftRecipe> Crafts, IReadOnlyList<TraderMaterial> TraderMaterials);
+    BlueprintIndex Blueprints, IReadOnlyList<CraftRecipe> Crafts, IReadOnlyList<TraderMaterial> TraderMaterials);
 
 // Uncovered : ce qui manque encore une fois les échanges faits.
 public sealed record ShoppingMaterial(
@@ -135,5 +130,5 @@ public sealed record ShoppingCraft(
 public sealed record LineEngineer(string Name, string? Progress, int? Rank, bool Ready)
 {
     public static LineEngineer Of(string name, EngineerStanding? standing, int? grade) =>
-        new(name, standing?.Progress, standing?.Rank, standing?.Progress == "Unlocked" && (standing.Rank ?? 0) >= (grade ?? 0));
+        new(name, standing?.Progress, standing?.Rank, standing?.Progress == EngineerProgress.Unlocked && (standing.Rank ?? 0) >= (grade ?? 0));
 }

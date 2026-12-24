@@ -1,0 +1,20 @@
+info:
+  name: Stock ship
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/outfitting/ships/type9"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Fiche d'un vaisseau avec son équipement d'origine : emplacements, statistiques, problèmes.
+
+  404 : vaisseau inconnu ou sans caractéristiques. Rôle minimum : READ_ONLY.

@@ -20,11 +20,14 @@ public sealed class EliteReferenceSynchronizer(
         var modules = Guard(await source.FetchModules(), "modules.json");
         var recipes = Guard(await source.FetchRecipes(), "recipes.json");
         var engineers = Guard(await source.FetchEngineers(), "engineers.json");
+        var outfitting = await source.FetchOutfitting();
 
         await using var transaction = await transactionManager.BeginAsync();
 
         var itemCount = await Upsert(items, repository.UpsertItem);
         var moduleCount = await Upsert(modules, repository.UpsertModule);
+
+        var outfittingCount = await Upsert(outfitting, repository.UpsertOutfitting);
 
         var engineerCount = await Upsert(engineers, repository.UpsertEngineer);
         // Un ingénieur cité par une recette mais absent d'engineers.json est créé par son seul nom (l'extracteur l'a signalé).
@@ -78,6 +81,12 @@ public sealed class EliteReferenceSynchronizer(
         itemCount = itemCount with { Deleted = await repository.DeleteItemsExcept([.. symbols]) };
         moduleCount = moduleCount with { Deleted = await repository.DeleteModulesExcept([.. modules.Select(module => module.FdevId)]) };
 
+        // Fichier pas encore publié : l'équipement déjà en base reste en place.
+        if (outfitting.Count > 0)
+        {
+            outfittingCount = outfittingCount with { Deleted = await repository.DeleteOutfittingExcept(outfitting) };
+        }
+
         await transaction.CommitAsync();
 
         var report = new EliteReferenceSyncReport(
@@ -85,6 +94,7 @@ public sealed class EliteReferenceSynchronizer(
             moduleCount,
             engineerCount with { Deleted = engineersDeleted },
             new EliteSyncCount(recipesCreated, recipesUpdated, recipesDeleted),
+            outfittingCount,
             ingredientRows,
             engineerRows,
             effectRows,

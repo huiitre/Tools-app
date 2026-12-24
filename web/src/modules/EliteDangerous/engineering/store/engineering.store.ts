@@ -85,9 +85,5 @@ export const useEngineeringStore = defineStore('eliteEngineering', () => {
     states.value = [updated, ...states.value.filter(item => item.commanderFid !== updated.commanderFid)]
   }
 
-  async function load() {
-    states.value = (await engineeringFetch.fetchEngineeringStates()).data
-  }
-
-  return { states, observe, resetObservations, load }
+  return { states, observe, resetObservations }
 })

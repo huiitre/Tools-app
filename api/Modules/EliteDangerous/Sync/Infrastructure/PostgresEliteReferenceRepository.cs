@@ -68,6 +68,25 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
     public Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds) =>
         Execute("DELETE FROM tools_elite_dangerous.ship_module WHERE fdev_id <> ALL(@Keys)", new { Keys = fdevIds.ToArray() });
 
+    public Task<EliteUpsertOutcome> UpsertOutfitting(EliteOutfittingEntry entry) =>
+        Upsert(
+            """
+            INSERT INTO tools_elite_dangerous.outfitting_reference AS t (kind, key, data)
+            VALUES (@Kind, @Key, @Data::jsonb)
+            ON CONFLICT (kind, key) DO UPDATE SET data = excluded.data
+            WHERE t.data IS DISTINCT FROM excluded.data
+            RETURNING (xmax = 0)
+            """,
+            new { Kind = OutfittingCode(entry.Kind), entry.Key, Data = entry.Data.GetRawText() });
+
+    public Task<int> DeleteOutfittingExcept(IReadOnlyCollection<EliteOutfittingEntry> entries) =>
+        Execute(
+            """
+            DELETE FROM tools_elite_dangerous.outfitting_reference
+            WHERE (kind, key) NOT IN (SELECT * FROM unnest(@Kinds, @Keys))
+            """,
+            new { Kinds = entries.Select(entry => OutfittingCode(entry.Kind)).ToArray(), Keys = entries.Select(entry => entry.Key).ToArray() });
+
     public Task<EliteUpsertOutcome> UpsertEngineer(EliteEngineer engineer) =>
         Upsert(
             """
@@ -200,6 +219,20 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
         ItemFamily.RareCommodity => "RARE_COMMODITY",
         ItemFamily.MicroResource => "MICRO_RESOURCE",
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, null)
+    };
+
+    private static string OutfittingCode(OutfittingKind kind) => kind switch
+    {
+        OutfittingKind.Shipyard => "SHIPYARD",
+        OutfittingKind.Ship => "SHIP",
+        OutfittingKind.ShipSlots => "SHIP_SLOTS",
+        OutfittingKind.Module => "MODULE",
+        OutfittingKind.Blueprint => "BLUEPRINT",
+        OutfittingKind.Special => "SPECIAL",
+        OutfittingKind.ModifierAction => "MODIFIER_ACTION",
+        OutfittingKind.Modification => "MODIFICATION",
+        OutfittingKind.ModuleModifications => "MODULE_MODIFICATIONS",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 
     private static string KindCode(RecipeKind kind) => kind switch

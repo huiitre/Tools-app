@@ -6,9 +6,6 @@ import type {
 
 const BASE = '/elite-dangerous/engineering'
 
-export const fetchEngineeringStates = () =>
-  clientCore.get<CommanderEngineering[]>(`${BASE}/states`)
-
 export const recordEngineeringState = (commanderFid: string, commanderName: string, observation: EngineeringObservation) =>
   clientCore.put<CommanderEngineering>(`${BASE}/state`, { commanderFid, commanderName, ...observation })
 
@@ -41,9 +38,9 @@ export const saveCraftWish = (wish: CraftWish) =>
 export const fetchEngineerPlans = (from: { x: number; y: number; z: number } | null) =>
   clientCore.get<EngineerPlan[]>(`${BASE}/engineer-plans`, { params: from ? { x: from.x, y: from.y, z: from.z } : {} })
 
-// shipId null : toute la wishlist.
-export const fetchShoppingLists = (shipId: number | null) =>
-  clientCore.get<ShoppingList[]>(`${BASE}/shopping-list`, { params: shipId === null ? {} : { shipId } })
+// Sans vaisseau ni projet : toute la wishlist.
+export const fetchShoppingLists = (shipId: number | null, buildId: number | null) =>
+  clientCore.get<ShoppingList[]>(`${BASE}/shopping-list`, { params: { shipId, buildId } })
 
 export const removeWishlistLine = (lineId: number) =>
   clientCore.delete<void>(`${BASE}/wishlist/${lineId}`)

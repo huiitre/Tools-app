@@ -10,16 +10,20 @@ flowchart LR
   EliteEngineer["EliteEngineer"]
   EliteItem["EliteItem"]
   EliteModule["EliteModule"]
+  EliteOutfittingEntry["EliteOutfittingEntry"]
   EliteRecipe["EliteRecipe"]
   EliteRecipeCodes["EliteRecipeCodes"]
   EliteSourceData["EliteSourceData"]
   IEliteDataSource(["IEliteDataSource"])
   ItemFamily["ItemFamily"]
+  OutfittingKind["OutfittingKind"]
   RecipeEffect["RecipeEffect"]
   RecipeIngredient["RecipeIngredient"]
   RecipeKind["RecipeKind"]
   end
   subgraph Infrastructure
+  CoriolisReader["CoriolisReader"]
+  CoriolisSource["CoriolisSource"]
   EdEngineerBlueprintJson["EdEngineerBlueprintJson"]
   EdEngineerEffectJson["EdEngineerEffectJson"]
   EdEngineerEntryJson["EdEngineerEntryJson"]
@@ -31,14 +35,17 @@ flowchart LR
   FdevIdsCsvReader["FdevIdsCsvReader"]
   FdevIdsSource["FdevIdsSource"]
   end
+  CoriolisSource -.-> IEliteDataSource
   EdEngineerSource -.-> IEliteDataSource
   EddiscoveryFixedSource -.-> IEliteDataSource
   EliteCatalogue --> EliteEngineer
   EliteCatalogue --> EliteItem
   EliteCatalogue --> EliteModule
+  EliteCatalogue --> EliteOutfittingEntry
   EliteCatalogue --> EliteRecipe
   EliteDangerousExtractor --> IEliteDataSource
   EliteItem --> ItemFamily
+  EliteOutfittingEntry --> OutfittingKind
   EliteRecipe --> RecipeEffect
   EliteRecipe --> RecipeIngredient
   EliteRecipe --> RecipeKind

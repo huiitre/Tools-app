@@ -1,5 +1,6 @@
 using Tools.Api.Modules.Core.Extractors.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.Coriolis;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdDiscovery;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdEngineer;
 using Tools.Api.Modules.EliteDangerous.Extraction.Application.Ports;
@@ -29,6 +30,10 @@ using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh;
 using Microsoft.Extensions.Options;
 using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Usecases;
@@ -108,15 +113,31 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<SaveCraftWishUseCase>();
         builder.Services.AddScoped<ListEngineerPlansUseCase>();
 
+        // Équipement : vaisseaux du jeu, modules, fiche chiffrée, projets du commandant.
+        builder.Services.AddScoped<IOutfittingCatalogue, PostgresOutfittingCatalogue>();
+        builder.Services.AddScoped<IShipBuildRepository, PostgresShipBuildRepository>();
+        builder.Services.AddScoped<ListShipOffersUseCase>();
+        builder.Services.AddScoped<GetStockShipUseCase>();
+        builder.Services.AddScoped<GetFleetShipUseCase>();
+        builder.Services.AddScoped<ListSlotModulesUseCase>();
+        builder.Services.AddScoped<EvaluateBuildUseCase>();
+        builder.Services.AddScoped<ListShipBuildsUseCase>();
+        builder.Services.AddScoped<AddShipBuildUseCase>();
+        builder.Services.AddScoped<UpdateShipBuildUseCase>();
+        builder.Services.AddScoped<DeleteShipBuildUseCase>();
+        builder.Services.AddScoped<BuildWishlist>();
+
         // Noms français des objets et modules, appris du journal.
         builder.Services.AddScoped<IFrenchNameRepository, PostgresFrenchNameRepository>();
         builder.Services.AddScoped<LearnFrenchNamesUseCase>();
 
         // Extracteur des données de référence. Sources par ordre de priorité : les données fixes d'abord (elles
-        // ne contiennent que ce qui manque ailleurs ou doit l'emporter), puis FDevIDs, puis EDEngineer.
+        // ne contiennent que ce qui manque ailleurs ou doit l'emporter), puis FDevIDs, puis EDEngineer ;
+        // Coriolis est seul à donner les caractéristiques d'équipement.
         builder.Services.AddTransient<IEliteDataSource, EddiscoveryFixedSource>();
         AddExtractionSource<FdevIdsSource>(builder, FdevIdsSource.BaseUrl);
         AddExtractionSource<EdEngineerSource>(builder, EdEngineerSource.BaseUrl);
+        AddExtractionSource<CoriolisSource>(builder, CoriolisSource.BaseUrl);
         builder.Services.AddTransient<IGameExtractor, EliteDangerousExtractor>();
 
         // Synchro en base des fichiers de l'extracteur, lus sur le CDN des assets ; lancée après chaque mise à jour.

@@ -14,7 +14,7 @@ public sealed class FdevIdsSource(HttpClient httpClient) : IEliteDataSource
     private const string LastCommitUrl = "https://api.github.com/repos/EDCD/FDevIDs/commits/master";
 
     private static readonly string[] Files =
-        ["material.csv", "commodity.csv", "rare_commodity.csv", "microresources.csv", "outfitting.csv", "engineers.csv"];
+        ["material.csv", "commodity.csv", "rare_commodity.csv", "microresources.csv", "outfitting.csv", "engineers.csv", "shipyard.csv"];
 
     public string Code => "fdevids";
 
@@ -49,6 +49,9 @@ public sealed class FdevIdsSource(HttpClient httpClient) : IEliteDataSource
             engineers,
             [],
             [.. raw.Select(entry => new ExtractedFile(entry.Key, Encoding.UTF8.GetBytes(entry.Value)))],
-            []);
+            [])
+        {
+            Outfitting = FdevIdsCsvReader.ReadShipyard(raw["shipyard.csv"])
+        };
     }
 }

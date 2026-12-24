@@ -14,7 +14,10 @@ public sealed record WishlistLine(
     string? Experimental,
     DateTime CreatedAt)
 {
-    public NewWishlistLine ToNew() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental);
+    // Projet d'où vient la ligne, null pour un vaisseau possédé ou une ligne hors vaisseau.
+    public long? BuildId { get; init; }
+
+    public NewWishlistLine ToNew() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental) { BuildId = BuildId };
 }
 
 public sealed record NewWishlistLine(
@@ -29,8 +32,10 @@ public sealed record NewWishlistLine(
 {
     public const int MaxRolls = 50;
 
+    public long? BuildId { get; init; }
+
     // Ce qui empêche d'ajouter la ligne, null si elle est valable au regard des plans connus.
-    public string? Problem(IReadOnlyList<Blueprint> blueprints)
+    public string? Problem(BlueprintIndex blueprints)
     {
         if (Rolls.Count != 5 || Rolls.Any(rolls => rolls is < 0 or > MaxRolls))
         {
@@ -50,7 +55,7 @@ public sealed record NewWishlistLine(
         }
         if (Blueprint is not null)
         {
-            var known = blueprints.FirstOrDefault(blueprint => !blueprint.Experimental && blueprint.Target == Target && blueprint.Name == Blueprint);
+            var known = blueprints.Find(Target, Blueprint, false);
             if (known is null)
             {
                 return $"Plan inconnu : {Target} / {Blueprint}.";
@@ -65,7 +70,7 @@ public sealed record NewWishlistLine(
                 return $"Le plan {Blueprint} n'a pas de grade {string.Join(", ", missing)}.";
             }
         }
-        if (Experimental is not null && !blueprints.Any(blueprint => blueprint.Experimental && blueprint.Target == Target && blueprint.Name == Experimental))
+        if (Experimental is not null && blueprints.Find(Target, Experimental, true) is null)
         {
             return $"Expérimental inconnu : {Target} / {Experimental}.";
         }

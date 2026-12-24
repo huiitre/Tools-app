@@ -1,0 +1,41 @@
+info:
+  name: Add build
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/outfitting/builds"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commanderFid": "F1234567",
+        "name": "Type-9 minage",
+        "ship": "type9",
+        "modules": [
+          {
+            "slot": "FrameShiftDrive",
+            "module": "int_hyperdrive_overcharge_size6_class5",
+            "engineering": { "blueprint": "Increased FSD Range", "grade": 5, "experimental": "Mass Manager", "modifiers": null }
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Enregistre un projet, aussi pour copier un vaisseau possédé. Ses améliorations à faire vont dans la wishlist,
+  pas celles déjà posées sur le vaisseau copié.
+
+  400 `ENGINEERING_WISHLIST_INVALID` : plan ou grade inconnu, rien n'est enregistré.
+
+  Rôle minimum : USER.

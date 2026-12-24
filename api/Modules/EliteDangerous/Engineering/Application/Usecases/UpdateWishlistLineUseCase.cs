@@ -21,7 +21,7 @@ public sealed class UpdateWishlistLineUseCase(
     {
         var known = (await repository.FindAllByUserId(CurrentUser.UserId)).FirstOrDefault(line => line.Id == lineId) ?? throw NotFound();
         var changed = known with { Blueprint = blueprint, Rolls = rolls, Experimental = experimental };
-        if (changed.ToNew().Problem(await catalogue.FindShipBlueprints()) is { } problem)
+        if (changed.ToNew().Problem(new BlueprintIndex(await catalogue.FindShipBlueprints())) is { } problem)
         {
             throw AppException.Validation("ENGINEERING_WISHLIST_INVALID", problem);
         }

@@ -11,4 +11,8 @@ public sealed record EliteSourceData(
     IReadOnlyList<EliteEngineer> Engineers,
     IReadOnlyList<EliteRecipeCodes> RecipeCodes,
     IReadOnlyList<ExtractedFile> RawFiles,
-    IReadOnlyList<string> Warnings);
+    IReadOnlyList<string> Warnings)
+{
+    // Caractéristiques chiffrées des vaisseaux et des modules ; vide pour les sources qui n'en ont pas.
+    public IReadOnlyList<EliteOutfittingEntry> Outfitting { get; init; } = [];
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
@@ -8,11 +9,19 @@ import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/
 import EngineersBlock from './components/EngineersBlock.vue'
 import CraftsBlock from './components/CraftsBlock.vue'
 import BlueprintDialog from './components/BlueprintDialog.vue'
+import BuildEditor from './components/BuildEditor.vue'
+import ShipButton from './components/ShipButton.vue'
 import ShoppingBlock from './components/ShoppingBlock.vue'
 import ShipModulesBlock from './components/ShipModulesBlock.vue'
+import StatisticsBlock from './components/StatisticsBlock.vue'
 import WishlistBlock from './components/WishlistBlock.vue'
+import { fetchFleetShip } from './fetch/outfitting.fetch'
 import { useEngineeringPlanStore } from './store/engineeringPlan.store'
+import { useShipBuildsStore } from './store/shipBuilds.store'
 import type { FleetModule, FleetShip, WishlistLine } from './types/engineering.types'
+import type { BuildSheet, ShipBuild } from './types/outfitting.types'
+import { modulesOf } from './utils/shipBuild'
+import { formatNumber } from './utils/shipStatistics'
 import { moduleOfLine } from './utils/wishlistDraft'
 
 const store = useEngineeringPlanStore()
@@ -21,7 +30,21 @@ const loading = ref(true)
 const selectedShipId = ref<number | null>(null)
 const selectedModule = ref<FleetModule | null>(null)
 const editedLine = ref<WishlistLine | null>(null)
-const view = ref<'ships' | 'crafts' | 'shopping' | 'engineers'>('ships')
+const { view, shipSource: source } = storeToRefs(store)
+
+// Liste de vaisseaux montrée à gauche, et ce qui y est choisi.
+const shipBuilds = useShipBuildsStore()
+const selectedBuildId = ref<number | null>(null)
+const selectedOffer = ref<string | null>(null)
+const offerSearch = ref('')
+const ownedSheet = ref<BuildSheet | null>(null)
+const copying = ref(false)
+
+const selectedBuild = computed(() => shipBuilds.builds.find(build => build.id === selectedBuildId.value) ?? null)
+const offers = computed(() => shipBuilds.offers
+  .map(offer => ({ ...offer, label: shipTypeLabel(offer.symbol) }))
+  .filter(offer => offer.label.toLowerCase().includes(offerSearch.value.trim().toLowerCase()))
+  .sort((a, b) => a.label.localeCompare(b.label, 'fr')))
 
 const fleet = computed(() => store.fleet)
 // Vaisseaux à l'équipement connu d'abord, puis par type.
@@ -42,7 +65,46 @@ function closeDialog() {
   editedLine.value = null
 }
 
-const engineeredCount = (candidate: FleetShip) => (candidate.modules ?? []).filter(module => module.engineering).length
+// Fiche du vaisseau possédé ; absente si ses données ne sont pas encore publiées, le reste de la page marche sans elle.
+watch(ship, async (current) => {
+  ownedSheet.value = null
+  if (!current?.modules || !fleet.value) return
+  try {
+    const { data } = await fetchFleetShip(fleet.value.commanderFid, current.shipId)
+    if (ship.value?.shipId === current.shipId) ownedSheet.value = data
+  } catch (e) {
+    console.warn('[EliteEngineering] Fiche du vaisseau indisponible', e)
+  }
+})
+
+function openBuild(build: ShipBuild) {
+  source.value = 'builds'
+  selectedBuildId.value = build.id
+}
+
+async function copyShip() {
+  if (!ownedSheet.value || !fleet.value) return
+  copying.value = true
+  try {
+    openBuild(await shipBuilds.add({
+      commanderFid: fleet.value.commanderFid,
+      name: `${shipTypeLabel(ownedSheet.value.ship)}, copie`,
+      ship: ownedSheet.value.ship,
+      modules: modulesOf(ownedSheet.value),
+    }))
+    toast.success('Copié en projet')
+  } catch {
+    toast.error('Erreur lors de la copie du vaisseau')
+  } finally {
+    copying.value = false
+  }
+}
+
+function equipmentDetail(candidate: FleetShip): string {
+  if (!candidate.modules) return 'équipement inconnu'
+  const count = candidate.modules.filter(module => module.engineering).length
+  return `${count} amélioré${count > 1 ? 's' : ''}`
+}
 
 // Noms français appris en jeu : relus une fois la fenêtre fermée, pour ne pas toucher à un choix en cours.
 const frenchNames = useFrenchNamesStore()
@@ -59,6 +121,8 @@ watch([() => frenchNames.learned, selectedModule], async () => {
 
 onMounted(async () => {
   try {
+    // Sans les projets ni les vaisseaux du jeu, le reste de la page marche.
+    void shipBuilds.load().catch(() => toast.error('Erreur lors du chargement des projets'))
     await store.load()
     // Par défaut, le dernier vaisseau dont l'équipement a été lu.
     const latest = [...ships.value].filter(candidate => candidate.modules).sort((a, b) => b.at.localeCompare(a.at))[0]
@@ -91,24 +155,85 @@ onMounted(async () => {
 
       <ShoppingBlock v-if="view === 'shopping'" :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
 
-      <div v-if="view === 'ships'" class="ships-view">
-        <nav class="card ship-list" aria-label="Vaisseaux">
-          <button
+      <!-- Gardée en mémoire : un équipement en cours survit au changement de vue. -->
+      <div v-show="view === 'ships'" class="ships-view">
+        <div class="options sources">
+          <button type="button" class="option" :class="{ active: source === 'fleet' }" @click="source = 'fleet'">Mes vaisseaux</button>
+          <button type="button" class="option" :class="{ active: source === 'builds' }" @click="source = 'builds'">Mes projets</button>
+          <button type="button" class="option" :class="{ active: source === 'game' }" @click="source = 'game'">Tous les vaisseaux</button>
+          <button v-if="source === 'fleet' && canEdit && ownedSheet" type="button" class="option copy" :disabled="copying" @click="copyShip">
+            <i class="mdi mdi-content-copy" aria-hidden="true" /> Copier en projet
+          </button>
+        </div>
+
+        <nav v-if="source === 'builds'" class="card ship-list" aria-label="Mes projets">
+          <ShipButton
+            v-for="build in shipBuilds.builds"
+            :key="build.id"
+            :label="build.name"
+            :detail="shipTypeLabel(build.ship)"
+            :active="build.id === selectedBuildId"
+            @click="selectedBuildId = build.id"
+          />
+          <small v-if="shipBuilds.builds.length === 0" class="hint">Aucun projet.</small>
+        </nav>
+
+        <nav v-if="source === 'game'" class="card ship-list" aria-label="Tous les vaisseaux">
+          <input v-model="offerSearch" type="search" placeholder="Chercher" aria-label="Chercher un vaisseau">
+          <ShipButton
+            v-for="offer in offers"
+            :key="offer.symbol"
+            :label="offer.label"
+            :detail="offer.price === null ? 'caractéristiques pas encore publiées' : `${formatNumber(offer.price)} CR`"
+            :active="offer.symbol === selectedOffer"
+            :disabled="!offer.known"
+            @click="selectedOffer = offer.symbol"
+          />
+          <small v-if="shipBuilds.offers.length === 0" class="hint">Données des vaisseaux pas encore publiées.</small>
+        </nav>
+
+        <!-- Un équipement modifié mais pas enregistré reste tel quel en passant d'un vaisseau à l'autre. -->
+        <KeepAlive>
+          <BuildEditor
+            v-if="source === 'builds' && selectedBuild"
+            :key="`build-${selectedBuild.id}`"
+            :ship="selectedBuild.ship"
+            :build="selectedBuild"
+            :commander-fid="fleet.commanderFid"
+            :can-edit="canEdit"
+            @removed="selectedBuildId = null"
+          />
+          <BuildEditor
+            v-else-if="source === 'game' && selectedOffer"
+            :key="`game-${selectedOffer}`"
+            :ship="selectedOffer"
+            :build="null"
+            :commander-fid="fleet.commanderFid"
+            :can-edit="canEdit"
+            @created="openBuild"
+          />
+        </KeepAlive>
+        <section v-if="(source === 'builds' && !selectedBuild) || (source === 'game' && !selectedOffer)" class="card empty wide">
+          <strong>{{ source === 'builds' ? 'Choisis un projet' : 'Choisis un vaisseau' }}</strong>
+          <small v-if="source === 'builds'">Pour en créer un, pars d'un vaisseau du jeu ou copie un des tiens.</small>
+          <small v-else>Il s'ouvre avec son équipement d'origine ; clique sur un emplacement pour le changer.</small>
+        </section>
+
+        <nav v-if="source === 'fleet'" class="card ship-list" aria-label="Vaisseaux">
+          <ShipButton
             v-for="candidate in ships"
             :key="candidate.shipId"
-            type="button"
-            class="ship"
-            :class="{ active: candidate.shipId === selectedShipId }"
-            :aria-current="candidate.shipId === selectedShipId"
+            :label="shipTypeLabel(candidate.type)"
+            :detail="equipmentDetail(candidate)"
+            :active="candidate.shipId === selectedShipId"
             @click="selectedShipId = candidate.shipId"
-          >
-            {{ shipTypeLabel(candidate.type) }}
-            <small v-if="candidate.modules">{{ engineeredCount(candidate) }} amélioré{{ engineeredCount(candidate) > 1 ? 's' : '' }}</small>
-            <small v-else>équipement inconnu</small>
-          </button>
+          />
         </nav>
-        <ShipModulesBlock v-if="ship" :ship="ship" :wishlist="shipWishlist" :can-edit="canEdit" @select="selectedModule = $event" />
-        <WishlistBlock :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+        <ShipModulesBlock v-if="source === 'fleet' && ship" :ship="ship" :wishlist="shipWishlist" :can-edit="canEdit" @select="selectedModule = $event" />
+        <div v-if="source === 'fleet'" class="side">
+          <WishlistBlock :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+          <StatisticsBlock v-if="ownedSheet" :statistics="ownedSheet.statistics" />
+        </div>
       </div>
 
       <EngineersBlock v-if="view === 'engineers'" :lines="wishlist" :crafts="craftWishes" :fleet="fleet" />
@@ -139,6 +264,8 @@ onMounted(async () => {
 </template>
 
 <style lang="scss" scoped>
+@use './components/engineering.scss';
+
 .engineering-page {
   display: flex;
   flex-direction: column;
@@ -223,29 +350,24 @@ onMounted(async () => {
   gap: 0.75rem;
 
   @media (max-width: 1100px) { grid-template-columns: 11rem minmax(0, 1fr); }
-  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    .wide { grid-column: auto; }
+  }
 }
 
-.engineering-page .ship-list { padding: 0.35rem; }
+.sources { grid-column: 1 / -1; }
+.copy { margin-left: auto; }
+.side { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.wide { grid-column: span 2; }
+.hint { display: block; padding: 0.35rem 0.6rem; color: var(--pico-muted-color); font-size: 0.75rem; }
 
-.ship {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  margin: 0;
-  padding: 0.35rem 0.6rem;
-  color: var(--pico-color);
-  font-size: 0.83rem;
-  font-weight: 400;
-  line-height: 1.3;
-  text-align: left;
-  background: none;
-  border: none;
-  border-radius: var(--pico-border-radius);
-  box-shadow: none;
+.engineering-page .ship-list {
+  max-height: 75vh;
+  padding: 0.35rem;
+  overflow-y: auto;
 
-  small { color: var(--pico-muted-color); font-size: 0.72rem; }
-  &:hover { background: color-mix(in srgb, var(--pico-muted-color) 14%, transparent); }
-  &.active { font-weight: 600; background: color-mix(in srgb, var(--pico-primary) 16%, transparent); }
+  input { height: 1.9rem; margin: 0 0 0.35rem; padding-block: 0.2rem; font-size: 0.8rem; }
 }
 </style>

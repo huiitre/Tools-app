@@ -5,4 +5,5 @@ public sealed record EliteCatalogue(
     IReadOnlyList<EliteItem> Items,
     IReadOnlyList<EliteModule> Modules,
     IReadOnlyList<EliteRecipe> Recipes,
-    IReadOnlyList<EliteEngineer> Engineers);
+    IReadOnlyList<EliteEngineer> Engineers,
+    IReadOnlyList<EliteOutfittingEntry> Outfitting);

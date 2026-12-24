@@ -1,0 +1,38 @@
+info:
+  name: Evaluate
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/outfitting/evaluate"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "ship": "type9",
+        "modules": [
+          {
+            "slot": "FrameShiftDrive",
+            "module": "int_hyperdrive_overcharge_size6_class5",
+            "engineering": { "blueprint": "Increased FSD Range", "grade": 5, "experimental": "Mass Manager", "modifiers": null }
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Chiffre un équipement sans rien enregistrer ; ce qui cloche est dans `problems`, sans erreur.
+
+  `modifiers` : valeurs relevées dans le journal sur un module déjà amélioré, null pour une amélioration à faire.
+
+  Rôle minimum : READ_ONLY.

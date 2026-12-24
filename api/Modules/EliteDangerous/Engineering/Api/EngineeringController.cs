@@ -93,13 +93,14 @@ public class EngineeringController : ControllerBase
         return listEngineerPlansUseCase.Execute(new GalacticPosition(x, y, z));
     }
 
-    // shipId absent : toute la wishlist.
+    // shipId et buildId absents : toute la wishlist.
     [HttpGet("shopping-list")]
     public Task<List<ShoppingList>> ShoppingLists(
         [FromServices] ListShoppingListsUseCase listShoppingListsUseCase,
-        [FromQuery] int? shipId)
+        [FromQuery] int? shipId,
+        [FromQuery] long? buildId)
     {
-        return listShoppingListsUseCase.Execute(shipId);
+        return listShoppingListsUseCase.Execute(shipId, buildId);
     }
 
     [HttpDelete("wishlist/{lineId:long}")]

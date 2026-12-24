@@ -200,6 +200,19 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     fait avancer le décompte seul, sur la page comme dans l'overlay. Bloc de l'overlay « Système courant » :
     `CarrierOverlayBlock.vue`, en tête de l'overlay. Prochain système à copier en haut de la page :
     `CarrierNextSystem.vue`. Carte : `galaxy/utils/mapCarrier.ts`. Réglages : `settings/components/FleetCarrierSection.vue`.
+  - `engineering/` (24/12/2026, règles métier dans `api/Modules/EliteDangerous/README.md`) : page Ingénierie, quatre vues (vaisseaux,
+    autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `journal/engineering.journal.ts` traduit le journal en relevés,
+    `store/engineering.store.ts` les envoie (2 s après le dernier) ; `store/engineeringPlan.store.ts` porte la page (plans, wishlist, liste de
+    courses, vue ouverte), `store/shipBuilds.store.ts` les projets : l'API met la wishlist à jour avec le projet, le store la relit ensuite.
+    Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
+    `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
+    `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).
+    Vaisseau ou projet d'une ligne : `lineShipLabel` (`utils/shipBuild.ts`). « Manquants seulement » est en local storage, vue et liste ouvertes
+    en mémoire (Pinia).
+  - `frenchNames/` (24/12/2026) : `journal/` relève au passage les noms français des objets, `store/` les envoie ; `learned` change quand la
+    base en a gagné, les pages affichées se relisent.
+- **Message d'erreur de l'API** : `axiosInstance` rejette une `ApiException` ; afficher `error instanceof ApiException ? error.message : 'texte de
+  repli'`, jamais `error.response.data.message` (toujours vide).
 - **Page d'onglet : une seule racine (23/12/2026)**, sans commentaire HTML avant elle : en développement Vue le compte comme
   une seconde racine, la transition entre onglets (`EliteDangerous.vue`) ne se termine pas et tous les onglets restent vides.
 - **Tester sans le jeu (23/12/2026)** : `npm run elite:replay -- <fichier> [--from <date>] [--delay <secondes>]` écrit un

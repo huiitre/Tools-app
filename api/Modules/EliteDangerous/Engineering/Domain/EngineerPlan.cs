@@ -6,7 +6,7 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
     public static EngineerPlan Of(
         CommanderEngineering state, ShoppingList shopping, IReadOnlyList<Engineer> engineers, GalacticPosition from)
     {
-        var stock = ShoppingList.StockOf(state).GroupBy(line => line.Symbol).ToDictionary(group => group.Key, group => group.Sum(line => line.Count));
+        var stock = state.Stock();
         var standings = (state.Engineers?.Engineers ?? []).ToLookup(standing => standing.Name);
         var cards = engineers
             .Select(engineer => EngineerCard.Of(engineer, engineer.ReferrersAmong(engineers), standings[engineer.Name].FirstOrDefault(), stock, from))
@@ -17,7 +17,7 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
             .Select(job => job with { Engineers = [.. job.Engineers.Where(engineer => cards.ContainsKey(engineer.Name))] })
             .Where(job => job.Engineers.Count > 0)
             .ToList();
-        var open = jobs.Where(job => job.Engineers.Any(engineer => engineer.Progress == EngineerCard.Unlocked)).ToList();
+        var open = jobs.Where(job => job.Engineers.Any(engineer => engineer.Progress == EngineerProgress.Unlocked)).ToList();
 
         return new EngineerPlan(state.CommanderFid,
             ToVisits(open, engineers.ToDictionary(engineer => engineer.Name), stock, from),
@@ -25,9 +25,30 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
             [.. cards.Values.OrderBy(card => card.Name, StringComparer.Ordinal)]);
     }
 
-    // Le moins d'arrêts possible (à chaque tour, l'ingénieur qui sert le plus de lignes restantes), puis de proche en proche.
+    // Arrêts dans l'ordre de passage : de proche en proche depuis la position de départ.
     private static List<EngineerVisit> ToVisits(
         List<Job> jobs, Dictionary<string, Engineer> engineers, Dictionary<string, int> stock, GalacticPosition from)
+    {
+        var stops = ChooseStops(jobs, engineers, from);
+        var left = new Dictionary<string, int>(stock);
+        var visits = new List<EngineerVisit>();
+        var position = from;
+        while (stops.Count > 0)
+        {
+            var next = stops.MinBy(stop => position.DistanceTo(stop.Engineer.Position));
+            stops.Remove(next);
+            visits.Add(new EngineerVisit(next.Engineer.Name, position.DistanceTo(next.Engineer.Position),
+                [.. next.Jobs.Where(job => job.LineId is not null).Select(job => job.LineId!.Value)],
+                [.. next.Jobs.Where(job => job.Craft is not null).Select(job => job.Craft!)],
+                Spend(next.Jobs.SelectMany(job => job.Needs), left)));
+            position = next.Engineer.Position;
+        }
+        return visits;
+    }
+
+    // Le moins d'arrêts possible : à chaque tour, l'ingénieur qui sert le plus de lignes restantes.
+    private static List<(Engineer Engineer, List<Job> Jobs)> ChooseStops(
+        List<Job> jobs, Dictionary<string, Engineer> engineers, GalacticPosition from)
     {
         var stops = new List<(Engineer Engineer, List<Job> Jobs)>();
         var remaining = jobs.ToList();
@@ -43,21 +64,7 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
             stops.Add((engineers[best.Key], [.. best]));
             remaining = [.. remaining.Except(best)];
         }
-
-        var left = new Dictionary<string, int>(stock);
-        var visits = new List<EngineerVisit>();
-        var position = from;
-        while (stops.Count > 0)
-        {
-            var next = stops.MinBy(stop => position.DistanceTo(stop.Engineer.Position));
-            stops.Remove(next);
-            visits.Add(new EngineerVisit(next.Engineer.Name, position.DistanceTo(next.Engineer.Position),
-                [.. next.Jobs.Where(job => job.LineId is not null).Select(job => job.LineId!.Value)],
-                [.. next.Jobs.Where(job => job.Craft is not null).Select(job => job.Craft!)],
-                Spend(next.Jobs.SelectMany(job => job.Needs), left)));
-            position = next.Engineer.Position;
-        }
-        return visits;
+        return stops;
     }
 
     // Retire du stock ce qu'une visite consomme ; rend le nombre d'unités qui manquent.
@@ -104,7 +111,7 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
         {
             return [];
         }
-        var before = card.Step == EngineerCard.Discover
+        var before = card.Step == EngineerStep.Discover
             ? card.Referrers.Where(referrer => !cards[referrer].Refers).SelectMany(referrer => PathTo(referrer, cards, seen))
             : [];
         return [.. before, name];
@@ -117,7 +124,7 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
         public IEnumerable<string> Usable()
         {
             var ready = Engineers.Where(engineer => engineer.Ready).ToList();
-            var unlocked = Engineers.Where(engineer => engineer.Progress == EngineerCard.Unlocked).ToList();
+            var unlocked = Engineers.Where(engineer => engineer.Progress == EngineerProgress.Unlocked).ToList();
             return (ready.Count > 0 ? ready : unlocked.Where(engineer => engineer.Rank == unlocked.Max(other => other.Rank)))
                 .Select(engineer => engineer.Name);
         }
@@ -132,21 +139,28 @@ public sealed record EngineerUnlock(string Engineer, List<long> LineIds, List<Sh
 
 public sealed record UnlockItem(string Symbol, string Name, string? NameFr, int Needed, int Owned);
 
-// Un ingénieur et où en est le commandant avec lui. Step : prochaine étape. Distance : depuis le commandant.
+// Prochaine étape avec un ingénieur : le découvrir, le rencontrer, le débloquer ; Done une fois débloqué.
+public static class EngineerStep
+{
+    public const string Discover = "DISCOVER";
+    public const string Meet = "MEET";
+    public const string Unlock = "UNLOCK";
+    public const string Done = "DONE";
+    public const string Barred = "BARRED";
+}
+
+// Un ingénieur et où en est le commandant avec lui. Step : une valeur d'EngineerStep. Distance : depuis le commandant.
 public sealed record EngineerCard(
     string Name, string? System, string? Base, bool PermitRequired, bool Odyssey, double Distance, string? Progress, int? Rank, string Step,
     List<string> Referrers, string? Meeting, string? Unlock, string? Reputation, List<UnlockItem> UnlockItems)
 {
-    public const string Unlocked = "Unlocked";
-    public const string Discover = "DISCOVER";
-
     private const int ReferralRank = 3;
 
     // Fait connaître les suivants : débloqué, et au rang 3 pour un ingénieur de vaisseau (ceux à pied n'ont pas de rang).
-    public bool Refers => Progress == Unlocked && (Odyssey || Rank >= ReferralRank);
+    public bool Refers => Progress == EngineerProgress.Unlocked && (Odyssey || Rank >= ReferralRank);
 
     // Étapes avant de s'en servir ; un ingénieur débloqué n'est dans un chemin que pour monter en rang.
-    public int StepsLeft => Step switch { Discover => 3, "MEET" => 2, "BARRED" => 4, _ => 1 };
+    public int StepsLeft => Step switch { EngineerStep.Discover => 3, EngineerStep.Meet => 2, EngineerStep.Barred => 4, _ => 1 };
 
     public static EngineerCard Of(
         Engineer engineer, List<string> referrers, EngineerStanding? standing, Dictionary<string, int> stock, GalacticPosition from) =>
@@ -157,10 +171,10 @@ public sealed record EngineerCard(
 
     private static string StepOf(string? progress, List<string> referrers) => progress switch
     {
-        Unlocked => "DONE",
-        "Invited" or "Acquainted" => "UNLOCK",
-        "Barred" => "BARRED",
-        null when referrers.Count > 0 => Discover,
-        _ => "MEET"
+        EngineerProgress.Unlocked => EngineerStep.Done,
+        EngineerProgress.Invited or EngineerProgress.Acquainted => EngineerStep.Unlock,
+        EngineerProgress.Barred => EngineerStep.Barred,
+        null when referrers.Count > 0 => EngineerStep.Discover,
+        _ => EngineerStep.Meet
     };
 }

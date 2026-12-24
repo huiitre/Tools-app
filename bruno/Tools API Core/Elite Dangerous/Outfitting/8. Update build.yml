@@ -1,0 +1,39 @@
+info:
+  name: Update build
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/outfitting/builds/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Type-9 minage",
+        "modules": [
+          {
+            "slot": "FrameShiftDrive",
+            "module": "int_hyperdrive_overcharge_size6_class5",
+            "engineering": { "blueprint": "Increased FSD Range", "grade": 5, "experimental": "Mass Manager", "modifiers": null }
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Remplace le nom et tout l'équipement d'un projet. La wishlist suit, pour les seuls emplacements dont
+  l'amélioration à faire a changé : les autres lignes gardent leurs essais, et une ligne retirée ne revient pas.
+
+  400 `ENGINEERING_WISHLIST_INVALID` : plan ou grade inconnu, rien n'est enregistré.
+
+  404 : projet absent. Rôle minimum : USER.

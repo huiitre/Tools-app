@@ -176,8 +176,10 @@ export interface NewWishlistLine {
   experimental: string | null
 }
 
+// buildId : projet d'où vient la ligne, null pour un vaisseau possédé.
 export interface WishlistLine extends NewWishlistLine {
   id: number
+  buildId: number | null
   createdAt: string
 }
 
