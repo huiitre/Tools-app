@@ -189,6 +189,7 @@ export interface WishlistChange {
 
 // --- Liste de courses ---
 
+// uncovered : ce qui manque encore une fois les échanges faits.
 export interface ShoppingMaterial {
   symbol: string
   name: string
@@ -198,6 +199,21 @@ export interface ShoppingMaterial {
   needed: number
   owned: number
   missing: number
+  uncovered: number
+}
+
+export interface TradeSide {
+  symbol: string
+  name: string
+  nameFr: string | null
+  grade: number
+  count: number
+}
+
+export interface MaterialTrade {
+  family: string
+  give: TradeSide
+  receive: TradeSide
 }
 
 // progress null : ingénieur jamais croisé ; ready : débloqué, au rang du grade voulu.
@@ -222,4 +238,5 @@ export interface ShoppingList {
   stockAt: string | null
   materials: ShoppingMaterial[]
   lines: ShoppingLine[]
+  trades: MaterialTrade[]
 }

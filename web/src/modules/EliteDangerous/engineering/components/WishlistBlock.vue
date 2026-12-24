@@ -104,5 +104,5 @@ li {
 small { font-size: 0.75rem; }
 small:not(.ready, .warning) { color: var(--pico-muted-color); }
 li .experimental { display: inline-block; }
-.wanted { margin-right: 0.5rem; color: var(--grade-color); font-weight: 600; }
+.wanted { display: inline-block; margin-right: 0.5rem; color: var(--grade-color); font-weight: 600; }
 </style>
