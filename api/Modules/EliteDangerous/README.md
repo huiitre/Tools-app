@@ -32,7 +32,7 @@ Critères d'acceptation :
 - [x] Saut : programmé, verrouillage, en cours, attente, prêt, avec décompte ; une annulation en jeu est prise en compte.
 - [x] Overlay « Système courant » : avec un itinéraire, en tête de l'overlay, système actuel du carrier, tritium, puis saut et prochain système à copier ; sans, le décompte seul, le temps du saut.
 - [x] Tritium insuffisant pour le prochain saut : avertissement sur la page et dans l'overlay.
-- [x] Prévision du solde semaine par semaine, date de passage sous le seuil, date d'épuisement.
+- [x] Prévision du solde semaine par semaine, date de passage sous le seuil, date d'épuisement. Les semaines sont suivies de leur durée en mois et années, arrondie vers le bas (« 76 (1 an et 5 mois) »), sur la page et dans la notification ; texte calculé par l'API (`UpkeepDuration`).
 - [x] Seuil (6 mois par défaut) et notification (activée par défaut) réglables séparément ; notification chaque jeudi à midi, heure de Paris, tant que le solde est sous le seuil. Notification coupée : la page le signale quand même.
 - [x] Carte galactique : carrier, route et prochain système.
 

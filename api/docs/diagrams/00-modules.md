@@ -28,7 +28,7 @@ flowchart LR
   Extraction["Extraction<br/>23 types"]
   Extractors["Extractors<br/>21 types"]
   Feedback["Feedback<br/>12 types"]
-  FleetCarriers["FleetCarriers<br/>42 types"]
+  FleetCarriers["FleetCarriers<br/>43 types"]
   Galaxy["Galaxy<br/>17 types"]
   Game["Game<br/>7 types"]
   GameServers["GameServers<br/>81 types"]

@@ -47,6 +47,7 @@ flowchart LR
   TritiumAtStep["TritiumAtStep"]
   TritiumConsumption["TritiumConsumption"]
   TritiumProjection["TritiumProjection"]
+  UpkeepDuration["UpkeepDuration"]
   end
   subgraph Infrastructure
   CarrierBalanceSchedulerService["CarrierBalanceSchedulerService"]
@@ -56,8 +57,10 @@ flowchart LR
   end
   AbandonCarrierRouteUseCase --> IFleetCarrierRepository
   BalanceProjection --> CarrierFinance
+  BalanceProjection --> UpkeepDuration
   CarrierBalanceNotifier --> FleetCarrierSettingsReader
   CarrierBalanceNotifier --> IFleetCarrierRepository
+  CarrierBalanceNotifier --> BalanceProjection
   CarrierObservation --> CarrierFinance
   CarrierObservation --> CarrierFuel
   CarrierObservation --> CarrierJump

@@ -25,12 +25,16 @@ const fullWindow = computed<ChartWindow | null>(() => {
 const window = ref<ChartWindow | null>(null)
 watch(fullWindow, value => { window.value = value }, { immediate: true })
 
+function withDuration(text: string, duration: string | null): string {
+  return duration ? `${text} (${duration})` : text
+}
+
 const figures = computed(() => {
   const projection = props.projection
   if (!projection) return []
   return [
     { label: 'Entretien par semaine', value: `${projection.weeklyUpkeep.toLocaleString('fr-FR')} cr` },
-    { label: 'Semaines couvertes', value: String(projection.weeksCovered) },
+    { label: 'Semaines couvertes', value: withDuration(String(projection.weeksCovered), projection.coveredDuration) },
     { label: 'Sous le seuil', value: projection.thresholdReachedAt ? `le ${formatDay(projection.thresholdReachedAt)}` : 'déjà atteint' },
     { label: 'Solde épuisé', value: projection.emptyAt ? `le ${formatDay(projection.emptyAt)}` : '—' },
   ]
@@ -44,7 +48,7 @@ const figures = computed(() => {
     <template v-else>
       <p v-if="projection?.belowThreshold" class="warning" role="alert">
         <i class="mdi mdi-alert" aria-hidden="true" />
-        Solde sous ton seuil : {{ projection.weeksCovered }} semaine{{ projection.weeksCovered > 1 ? 's' : '' }} d'entretien en banque, {{ projection.thresholdWeeks }} attendues.
+        Solde sous ton seuil : {{ withDuration(`${projection.weeksCovered} semaine${projection.weeksCovered > 1 ? 's' : ''}`, projection.coveredDuration) }} d'entretien en banque, {{ withDuration(String(projection.thresholdWeeks), projection.thresholdDuration) }} attendues.
       </p>
       <ul class="figures">
         <li>

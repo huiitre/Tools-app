@@ -162,7 +162,10 @@ public sealed class FleetCarriersTests : IClassFixture<ApiWebApplicationFactory>
         await muted.PutAsJsonAsync($"{Url}/settings", new { balanceAlertEnabled = false, balanceThresholdMonths = 6 });
 
         // Notification coupée : le solde bas reste visible sur la page.
-        Assert.True((await Json(await muted.GetAsync(Url)))[0].GetProperty("balance").GetProperty("belowThreshold").GetBoolean());
+        var balance = (await Json(await muted.GetAsync(Url)))[0].GetProperty("balance");
+        Assert.True(balance.GetProperty("belowThreshold").GetBoolean());
+        Assert.Equal("6 mois", balance.GetProperty("thresholdDuration").GetString());
+        Assert.True(balance.TryGetProperty("coveredDuration", out _));
 
         using var scope = isolated.Services.CreateScope();
         var sent = await scope.ServiceProvider.GetRequiredService<CarrierBalanceNotifier>().NotifyLowBalances(new DateTime(2026, 12, 24, 11, 0, 0, DateTimeKind.Utc));
