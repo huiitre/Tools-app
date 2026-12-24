@@ -96,7 +96,10 @@ export interface BalanceProjection {
   // Dernier relevé moins les prélèvements passés depuis.
   estimatedBalance: number
   weeksCovered: number
+  // Les mêmes semaines en mois et années, « 1 an et 5 mois » ; null sous un mois.
+  coveredDuration: string | null
   thresholdWeeks: number
+  thresholdDuration: string | null
   belowThreshold: boolean
   nextChargeAt: string
   // null si le solde est déjà sous le seuil.

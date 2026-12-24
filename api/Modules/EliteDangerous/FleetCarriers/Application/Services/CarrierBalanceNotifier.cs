@@ -3,6 +3,7 @@ using Tools.Api.Modules.Core.Notifications.Application;
 using Tools.Api.Modules.Core.Notifications.Application.Services;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Views;
+using Tools.Api.Modules.EliteDangerous.FleetCarriers.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Services;
 
@@ -34,7 +35,7 @@ public sealed class CarrierBalanceNotifier(
                 await notificationService.Send(SendNotificationCommand.ForUser(
                     owned.UserId,
                     $"Fleet carrier {carrier.Name ?? carrier.Callsign} : solde bas",
-                    $"Environ {balance.WeeksCovered} semaine(s) d'entretien en banque, sous ton seuil de {settings.BalanceThresholdMonths} mois. " +
+                    $"Environ {Covered(balance)} d'entretien en banque, sous ton seuil de {settings.BalanceThresholdMonths} mois. " +
                     $"Solde estimé : {balance.EstimatedBalance.ToString("N0", French)} cr, entretien : {balance.WeeklyUpkeep.ToString("N0", French)} cr par semaine.",
                     NotificationType.Warning,
                     NotificationMetadata));
@@ -48,5 +49,11 @@ public sealed class CarrierBalanceNotifier(
 
         logger.LogInformation("Soldes de fleet carrier vérifiés : {Count} alerte(s) envoyée(s).", sent);
         return sent;
+    }
+
+    private static string Covered(BalanceProjection balance)
+    {
+        var weeks = $"{balance.WeeksCovered} semaine{(balance.WeeksCovered > 1 ? "s" : "")}";
+        return balance.CoveredDuration is { } duration ? $"{weeks} ({duration})" : weeks;
     }
 }

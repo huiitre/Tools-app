@@ -19,6 +19,10 @@ public sealed record BalanceProjection(
     private const int ChargeHourUtc = 7;
     private static readonly TimeSpan Week = TimeSpan.FromDays(7);
 
+    // Les mêmes semaines en mois et années ; null sous un mois.
+    public string? CoveredDuration => UpkeepDuration.Describe(WeeksCovered);
+    public string? ThresholdDuration => UpkeepDuration.Describe(ThresholdWeeks);
+
     public static BalanceProjection Create(CarrierFinance finance, long weeklyUpkeep, int thresholdMonths, DateTime now)
     {
         var nextCharge = NextCharge(now);

@@ -138,6 +138,20 @@ public sealed class FleetCarrierTests
         Assert.Equal((before.ThresholdReachedAt, before.EmptyAt), (after.ThresholdReachedAt, after.EmptyAt));
     }
 
+    [Theory]
+    [InlineData(0, null)]
+    [InlineData(4, null)]
+    [InlineData(5, "1 mois")]
+    [InlineData(11, "2 mois et demi")]
+    [InlineData(25, "5 mois et demi")]
+    [InlineData(26, "6 mois")]
+    [InlineData(51, "11 mois et demi")]
+    [InlineData(52, "1 an")]
+    [InlineData(76, "1 an et 5 mois")]
+    [InlineData(104, "2 ans")]
+    public void Les_semaines_se_lisent_en_mois_et_annees(int weeks, string? expected) =>
+        Assert.Equal(expected, UpkeepDuration.Describe(weeks));
+
     [Fact]
     public void La_date_du_seuil_est_le_premier_prelevement_qui_passe_dessous()
     {
