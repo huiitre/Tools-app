@@ -23,5 +23,6 @@ docs: |-
   matériau une fois les échanges faits.
 
   Paramètre facultatif `?shipId=13` : lignes de ce vaisseau seulement ; les besoins des autres restent hors des échanges.
+  `?buildId=1` : lignes de ce projet seulement.
 
   Rôle minimum : READ_ONLY.

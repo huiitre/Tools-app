@@ -5,6 +5,7 @@ import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
 import { useEngineeringStore } from '../store/engineering.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
+import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineeringFleet, WishlistLine } from '../types/engineering.types'
 import { SHOPPING_FAMILIES } from '../utils/engineeringLabels'
 import TradesBlock from './TradesBlock.vue'
@@ -17,11 +18,20 @@ const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 const store = useEngineeringPlanStore()
 const engineering = useEngineeringStore()
 const frenchNames = useFrenchNamesStore()
+const shipBuilds = useShipBuildsStore()
+// Filtre : un vaisseau ou un projet, jamais les deux.
 const shipId = ref<number | null>(null)
-const onlyMissing = ref(false)
+const buildId = ref<number | null>(null)
+const unfiltered = computed(() => shipId.value === null && buildId.value === null)
+const ONLY_MISSING_KEY = 'elite.engineering.onlyMissing'
+const onlyMissing = ref(localStorage.getItem(ONLY_MISSING_KEY) === 'true')
+watch(onlyMissing, value => localStorage.setItem(ONLY_MISSING_KEY, String(value)))
 
 const ships = computed(() => props.fleet.ships.filter(ship => props.lines.some(line => line.shipId === ship.shipId)))
-const shownLines = computed(() => props.lines.filter(line => shipId.value === null || line.shipId === shipId.value))
+const builds = computed(() => shipBuilds.builds.filter(build => props.lines.some(line => line.buildId === build.id)))
+const shownLines = computed(() => props.lines.filter(line => buildId.value !== null
+  ? line.buildId === buildId.value
+  : shipId.value === null || line.shipId === shipId.value))
 const list = computed(() => store.shoppingLists.find(candidate => candidate.commanderFid === props.fleet.commanderFid) ?? null)
 const materials = computed(() => list.value?.materials ?? [])
 const ready = computed(() => materials.value.filter(material => material.missing === 0).length)
@@ -37,15 +47,23 @@ const families = computed(() => SHOPPING_FAMILIES
   })
   .filter(entry => entry.total > 0))
 
-// Dernière ligne d'un vaisseau retirée : son filtre n'existe plus.
+function filter(ship: number | null, build: number | null) {
+  shipId.value = ship
+  buildId.value = build
+}
+
+// Dernière ligne d'un vaisseau ou d'un projet retirée : son filtre n'existe plus.
 watch(ships, (now) => {
   if (shipId.value !== null && !now.some(ship => ship.shipId === shipId.value)) shipId.value = null
 })
+watch(builds, (now) => {
+  if (buildId.value !== null && !now.some(build => build.id === buildId.value)) buildId.value = null
+})
 
 // Wishlist changée, autre vaisseau choisi, stock et rangs relus en jeu, ou noms français appris.
-watch([() => props.lines, () => props.crafts, shipId, () => engineering.states, () => frenchNames.learned], async () => {
+watch([() => props.lines, () => props.crafts, shipId, buildId, () => engineering.states, () => frenchNames.learned], async () => {
   try {
-    await store.loadShoppingLists(shipId.value)
+    await store.loadShoppingLists(shipId.value, buildId.value)
   } catch {
     toast.error('Erreur lors du calcul de la liste de courses')
   }
@@ -61,16 +79,26 @@ watch([() => props.lines, () => props.crafts, shipId, () => engineering.states, 
   <template v-else>
     <div class="toolbar">
       <div class="options">
-        <button type="button" class="option" :class="{ active: shipId === null }" @click="shipId = null">Tous les vaisseaux</button>
+        <button type="button" class="option" :class="{ active: unfiltered }" @click="filter(null, null)">Tout</button>
         <button
           v-for="ship in ships"
           :key="ship.shipId"
           type="button"
           class="option"
           :class="{ active: shipId === ship.shipId }"
-          @click="shipId = ship.shipId"
+          @click="filter(ship.shipId, null)"
         >
           {{ shipTypeLabel(ship.type) }}
+        </button>
+        <button
+          v-for="build in builds"
+          :key="`build-${build.id}`"
+          type="button"
+          class="option"
+          :class="{ active: buildId === build.id }"
+          @click="filter(null, build.id)"
+        >
+          Projet {{ build.name }}
         </button>
       </div>
       <label class="only-missing"><input v-model="onlyMissing" type="checkbox"> Manquants seulement</label>
@@ -110,7 +138,7 @@ watch([() => props.lines, () => props.crafts, shipId, () => engineering.states, 
 
       <WishlistBlock
         :lines="shownLines"
-        :crafts="shipId === null ? crafts : []"
+        :crafts="unfiltered ? crafts : []"
         :fleet="fleet"
         :can-edit="canEdit"
         :shopping="list"

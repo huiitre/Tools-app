@@ -37,7 +37,7 @@ public sealed class EngineeringPlanningTests
             ["int_hyperdrive_overcharge_size7_class5"] = new("int_hyperdrive_overcharge_size7_class5", "Frame Shift Drive (SCO)", "Nom français", "standard", 7, "A", null)
         };
 
-        var fleet = EngineeringFleet.Of(state, modules, Blueprints);
+        var fleet = EngineeringFleet.Of(state, modules, new BlueprintIndex(Blueprints));
 
         var fsd = fleet.Ships[0].Modules![0];
         Assert.Equal(("Frame Shift Drive (SCO)", "Frame Shift Drive", "Increased FSD Range", "Mass Manager"),
@@ -58,7 +58,7 @@ public sealed class EngineeringPlanningTests
         var line = new NewWishlistLine("F1", 13, "FrameShiftDrive", "int_hyperdrive_overcharge_size7_class5", "Frame Shift Drive",
             blueprint, [.. rolls], experimental);
 
-        Assert.Equal(problem, line.Problem(Blueprints));
+        Assert.Equal(problem, line.Problem(new BlueprintIndex(Blueprints)));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class EngineeringPlanningTests
         var wrongModule = new NewWishlistLine("F1", 13, "Slot01", "int_shieldcellbank_size4_class5", "Frame Shift Drive",
             "Increased FSD Range", [1, 0, 0, 0, 0], null);
 
-        Assert.Equal("Le plan Rapid Charge n'a pas de grade 5.", rapidCharge.Problem(Blueprints));
-        Assert.Equal("Le module int_shieldcellbank_size4_class5 ne prend pas les plans « Frame Shift Drive ».", wrongModule.Problem(Blueprints));
+        Assert.Equal("Le plan Rapid Charge n'a pas de grade 5.", rapidCharge.Problem(new BlueprintIndex(Blueprints)));
+        Assert.Equal("Le module int_shieldcellbank_size4_class5 ne prend pas les plans « Frame Shift Drive ».", wrongModule.Problem(new BlueprintIndex(Blueprints)));
     }
 }

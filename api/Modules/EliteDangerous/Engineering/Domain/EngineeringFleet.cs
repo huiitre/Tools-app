@@ -3,28 +3,16 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 // Vaisseaux du commandant prêts à planifier : chaque module avec son nom, son type de plans et son amélioration actuelle.
 public sealed record EngineeringFleet(string CommanderFid, string CommanderName, EngineerStandings? Engineers, List<FleetShip> Ships)
 {
-    public static EngineeringFleet Of(CommanderEngineering state, IReadOnlyDictionary<string, ModuleInfo> modules, IReadOnlyList<Blueprint> blueprints)
+    public static EngineeringFleet Of(CommanderEngineering state, IReadOnlyDictionary<string, ModuleInfo> modules, BlueprintIndex blueprints)
     {
-        var names = new Dictionary<(string Target, bool Experimental, string Code), string>();
-        foreach (var blueprint in blueprints)
-        {
-            foreach (var code in blueprint.JournalCodes)
-            {
-                names.TryAdd((blueprint.Target, blueprint.Experimental, code), blueprint.Name);
-            }
-        }
-
-        string? NameOf(string? target, bool experimental, string? code) =>
-            target is null || code is null ? null : names.GetValueOrDefault((target, experimental, code.ToLowerInvariant()));
-
         FleetModule ToModule(ShipModule module)
         {
             var info = modules.GetValueOrDefault(module.Item);
             var target = EngineeringTargets.Of(module.Item);
             return new FleetModule(module.Slot, module.Item, info?.Name, info?.NameFr, info?.Category, info?.Class, info?.Rating, info?.Mount, target,
                 module.Engineering,
-                NameOf(target, false, module.Engineering?.BlueprintName),
-                NameOf(target, true, module.Engineering?.ExperimentalEffect));
+                blueprints.FindByJournalCode(target, module.Engineering?.BlueprintName, false)?.Name,
+                blueprints.FindByJournalCode(target, module.Engineering?.ExperimentalEffect, true)?.Name);
         }
 
         return new EngineeringFleet(state.CommanderFid, state.CommanderName, state.Engineers,

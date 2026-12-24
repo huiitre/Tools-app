@@ -21,7 +21,7 @@ public sealed class ListEngineeringFleetUseCase(
         var states = await repository.FindAllByUserId(CurrentUser.UserId);
         var symbols = states.SelectMany(state => state.Ships).SelectMany(ship => ship.Modules ?? []).Select(module => module.Item).Distinct().ToList();
         var modules = (await catalogue.FindModules(symbols)).ToDictionary(module => module.Symbol);
-        var blueprints = await catalogue.FindShipBlueprints();
+        var blueprints = new BlueprintIndex(await catalogue.FindShipBlueprints());
         return [.. states.Select(state => EngineeringFleet.Of(state, modules, blueprints))];
     }
 }

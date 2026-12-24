@@ -19,7 +19,7 @@ public sealed class ShoppingListTests
             [new BlueprintGrade(null, [Arsenic with { Count = 5 }], ["Farseer", "Martuuk"], [])])
     ];
 
-    private static readonly ShoppingReferences References = new(Blueprints, [], []);
+    private static readonly ShoppingReferences References = new(new BlueprintIndex(Blueprints), [], []);
 
     private static readonly CommanderEngineering State = new("F1", "Test",
         new MaterialStock([new StockLine("iron", 100), new StockLine("arsenic", 4)], DateTime.UnixEpoch), null, null,

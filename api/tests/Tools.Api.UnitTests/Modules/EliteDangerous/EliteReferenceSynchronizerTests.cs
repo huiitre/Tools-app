@@ -57,6 +57,7 @@ public sealed class EliteReferenceSynchronizerTests
     {
         public Task<List<EliteItem>> FetchItems() => Task.FromResult(items);
         public Task<List<EliteModule>> FetchModules() => Task.FromResult(modules);
+        public Task<List<EliteOutfittingEntry>> FetchOutfitting() => Task.FromResult(new List<EliteOutfittingEntry>());
         public Task<List<EliteRecipe>> FetchRecipes() => Task.FromResult(recipes);
         public Task<List<EliteEngineer>> FetchEngineers() => Task.FromResult(engineers);
     }
@@ -70,6 +71,9 @@ public sealed class EliteReferenceSynchronizerTests
         public Task<int> DeleteItemsExcept(IReadOnlyCollection<string> symbols) => Task.FromResult(0);
         public Task<EliteUpsertOutcome> UpsertModule(EliteModule module) => Task.FromResult(EliteUpsertOutcome.Created);
         public Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds) => Task.FromResult(0);
+
+        public Task<EliteUpsertOutcome> UpsertOutfitting(EliteOutfittingEntry entry) => Task.FromResult(EliteUpsertOutcome.Created);
+        public Task<int> DeleteOutfittingExcept(IReadOnlyCollection<EliteOutfittingEntry> entries) => Task.FromResult(0);
 
         public Task<EliteUpsertOutcome> UpsertEngineer(EliteEngineer engineer)
         {

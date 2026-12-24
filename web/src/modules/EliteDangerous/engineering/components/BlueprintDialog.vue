@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import toast from '@/services/toast'
+import { ApiException } from '@/services/ApiException'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import type { Blueprint, EngineerStanding, FleetModule, WishlistLine } from '../types/engineering.types'
-import { moduleLabel, slotLabel, standingLabel } from '../utils/engineeringLabels'
+import { isUnlocked, moduleLabel, slotLabel, standingLabel } from '../utils/engineeringLabels'
 import { defaultRolls, draftIngredients } from '../utils/wishlistDraft'
+import BlueprintOptions from './BlueprintOptions.vue'
+import DialogFrame from './DialogFrame.vue'
 import GradeLevel from './GradeLevel.vue'
 
 // Choix d'un plan, des essais par grade et d'un expérimental pour un module : ajout à la wishlist, ou modification de `line`.
@@ -34,7 +37,8 @@ function initialRolls(): number[] {
   return props.line ? [...props.line.rolls] : defaultRolls(blueprint.value, props.module)
 }
 
-function choose(candidate: Blueprint) {
+function choose(candidate: Blueprint | null) {
+  if (!candidate) return
   blueprint.value = candidate
   rolls.value = defaultRolls(candidate, props.module)
 }
@@ -63,7 +67,7 @@ const ingredients = computed(() => draftIngredients(blueprint.value, rolls.value
 const totalRolls = computed(() => rolls.value.reduce((sum, count) => sum + count, 0))
 const standings = computed(() => new Map(props.engineers.map(standing => [standing.name, standing])))
 const engineers = computed(() => [...(topGrade.value?.engineers ?? [])].sort((a, b) =>
-  Number(standings.value.get(b)?.progress === 'Unlocked') - Number(standings.value.get(a)?.progress === 'Unlocked')))
+  Number(isUnlocked(standings.value.get(b))) - Number(isUnlocked(standings.value.get(a)))))
 const withBlueprint = computed(() => blueprint.value !== null && totalRolls.value > 0)
 const canSave = computed(() => withBlueprint.value || experimental.value !== null)
 
@@ -89,198 +93,134 @@ async function save() {
     }
     toast.success(props.line ? 'Ligne modifiée' : 'Ajouté à la wishlist')
     emit('close')
-  } catch (error: any) {
-    toast.error(error?.response?.data?.message ?? 'Erreur lors de l\'enregistrement dans la wishlist')
+  } catch (error) {
+    toast.error(error instanceof ApiException ? error.message : 'Erreur lors de l\'enregistrement dans la wishlist')
   } finally {
     saving.value = false
   }
 }
-
-const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') emit('close') }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <Teleport to="body">
-    <div class="overlay" @click.self="emit('close')">
-      <section class="dialog" role="dialog" aria-modal="true" :aria-label="`Planifier ${moduleLabel(module)}`">
-        <header>
-          <div class="heading">
-            <span class="eyebrow">{{ slotLabel(module.slot) }} · {{ target }}</span>
-            <h3>{{ moduleLabel(module) }}</h3>
-            <span v-if="module.engineering" class="current">
-              {{ module.blueprint ?? module.engineering.blueprintName }}
-              <GradeLevel :level="module.engineering.level" :quality="module.engineering.quality" />
-              <span v-if="module.experimental ?? module.engineering.experimentalEffect" class="experimental">+ {{ module.experimental ?? module.engineering.experimentalEffect }}</span>
-            </span>
-            <span v-else class="current">Non amélioré</span>
-          </div>
-          <button type="button" class="icon-button" title="Fermer" @click="emit('close')"><i class="mdi mdi-close" aria-hidden="true" /></button>
-        </header>
+  <DialogFrame
+    :label="`Planifier ${moduleLabel(module)}`"
+    :eyebrow="`${slotLabel(module.slot)} · ${target}`"
+    :title="moduleLabel(module)"
+    @close="emit('close')"
+  >
+    <template #heading>
+      <span v-if="module.engineering" class="current">
+        {{ module.blueprint ?? module.engineering.blueprintName }}
+        <GradeLevel :level="module.engineering.level" :quality="module.engineering.quality" />
+        <span v-if="module.experimental ?? module.engineering.experimentalEffect" class="experimental">+ {{ module.experimental ?? module.engineering.experimentalEffect }}</span>
+      </span>
+      <span v-else class="current">Non amélioré</span>
+    </template>
 
-        <div class="layout">
-          <div class="choices">
-            <section>
-              <h5>Plan</h5>
-              <div class="options">
-                <button
-                  v-for="candidate in blueprints"
-                  :key="candidate.name"
-                  type="button"
-                  class="option"
-                  :class="{ active: blueprint?.name === candidate.name }"
-                  @click="choose(candidate)"
-                >
-                  {{ candidate.name }}
-                </button>
-              </div>
-            </section>
+    <div class="layout">
+      <div class="choices">
+        <BlueprintOptions title="Plan" :blueprints="blueprints" :selected="blueprint?.name ?? null" @select="choose" />
 
-            <section v-if="blueprint">
-              <h5>Essais par grade · clique sur un grade pour t'y arrêter</h5>
-              <div class="grades">
-                <div
-                  v-for="grade in 5"
-                  :key="grade"
-                  class="grade-step"
-                  :class="[`g${grade}`, { off: !available.has(grade), on: rolls[grade - 1] > 0 }]"
-                >
-                  <button
-                    type="button"
-                    class="grade-name"
-                    :disabled="!available.has(grade) || grade <= doneUpTo"
-                    :aria-pressed="topGrade?.grade === grade"
-                    :title="grade <= doneUpTo ? 'Grade déjà fait sur ce module' : `S'arrêter au grade ${grade}`"
-                    @click="stopAt(grade)"
-                  >
-                    G{{ grade }}
-                  </button>
-                  <template v-if="available.has(grade)">
-                    <span v-if="grade <= doneUpTo && rolls[grade - 1] === 0" class="done"><i class="mdi mdi-check" aria-hidden="true" /> fait</span>
-                    <div class="stepper">
-                      <button type="button" :disabled="rolls[grade - 1] === 0" :aria-label="`Un essai de moins au grade ${grade}`" @click="step(grade, -1)">−</button>
-                      <span class="value">{{ rolls[grade - 1] }}</span>
-                      <button type="button" :disabled="rolls[grade - 1] === MAX_ROLLS" :aria-label="`Un essai de plus au grade ${grade}`" @click="step(grade, 1)">+</button>
-                    </div>
-                  </template>
-                  <span v-else class="done">—</span>
+        <section v-if="blueprint">
+          <h5>Essais par grade · clique sur un grade pour t'y arrêter</h5>
+          <div class="grades">
+            <div
+              v-for="grade in 5"
+              :key="grade"
+              class="grade-step"
+              :class="[`g${grade}`, { off: !available.has(grade), on: rolls[grade - 1] > 0 }]"
+            >
+              <button
+                type="button"
+                class="grade-name"
+                :disabled="!available.has(grade) || grade <= doneUpTo"
+                :aria-pressed="topGrade?.grade === grade"
+                :title="grade <= doneUpTo ? 'Grade déjà fait sur ce module' : `S'arrêter au grade ${grade}`"
+                @click="stopAt(grade)"
+              >
+                G{{ grade }}
+              </button>
+              <template v-if="available.has(grade)">
+                <span v-if="grade <= doneUpTo && rolls[grade - 1] === 0" class="done"><i class="mdi mdi-check" aria-hidden="true" /> fait</span>
+                <div class="stepper">
+                  <button type="button" :disabled="rolls[grade - 1] === 0" :aria-label="`Un essai de moins au grade ${grade}`" @click="step(grade, -1)">−</button>
+                  <span class="value">{{ rolls[grade - 1] }}</span>
+                  <button type="button" :disabled="rolls[grade - 1] === MAX_ROLLS" :aria-label="`Un essai de plus au grade ${grade}`" @click="step(grade, 1)">+</button>
                 </div>
-              </div>
-            </section>
-
-            <section v-if="experimentals.length">
-              <h5>Expérimental</h5>
-              <div class="options">
-                <button type="button" class="option" :class="{ active: experimental === null }" @click="experimental = null">Aucun</button>
-                <button
-                  v-for="candidate in experimentals"
-                  :key="candidate.name"
-                  type="button"
-                  class="option"
-                  :class="{ active: experimental?.name === candidate.name }"
-                  @click="experimental = candidate"
-                >
-                  {{ candidate.name }}
-                </button>
-              </div>
-            </section>
+              </template>
+              <span v-else class="done">—</span>
+            </div>
           </div>
+        </section>
 
-          <aside class="summary">
-            <section>
-              <h5>Matériaux <small v-if="ingredients.length">{{ ingredients.length }}</small></h5>
-              <p v-if="ingredients.length === 0" class="muted">Choisis un plan et des grades.</p>
-              <ul v-else>
-                <li v-for="ingredient in ingredients" :key="ingredient.symbol">
-                  <span v-if="ingredient.grade" class="grade" :class="`g${ingredient.grade}`">G{{ ingredient.grade }}</span>
-                  <span class="material-name">
-                    {{ ingredient.nameFr ?? ingredient.name }}
-                    <small v-if="ingredient.nameFr">{{ ingredient.name }}</small>
-                  </span>
-                  <span>{{ ingredient.count }}</span>
-                </li>
-              </ul>
-            </section>
+        <BlueprintOptions
+          v-if="experimentals.length"
+          title="Expérimental"
+          :blueprints="experimentals"
+          :selected="experimental?.name ?? null"
+          clearable
+          @select="experimental = $event"
+        />
+      </div>
 
-            <section v-if="topGrade">
-              <h5>Ingénieurs · grade {{ topGrade.grade }}</h5>
-              <ul>
-                <li v-for="name in engineers" :key="name">
-                  <span>{{ name }}</span>
-                  <span :class="standings.get(name)?.progress === 'Unlocked' ? 'ready' : 'muted'">{{ standingLabel(standings.get(name)) }}</span>
-                </li>
-              </ul>
-            </section>
+      <aside class="summary">
+        <section>
+          <h5>Matériaux <small v-if="ingredients.length">{{ ingredients.length }}</small></h5>
+          <p v-if="ingredients.length === 0" class="muted">Choisis un plan et des grades.</p>
+          <ul v-else>
+            <li v-for="ingredient in ingredients" :key="ingredient.symbol">
+              <span v-if="ingredient.grade" class="grade" :class="`g${ingredient.grade}`">G{{ ingredient.grade }}</span>
+              <span class="material-name">
+                {{ ingredient.nameFr ?? ingredient.name }}
+                <small v-if="ingredient.nameFr">{{ ingredient.name }}</small>
+              </span>
+              <span>{{ ingredient.count }}</span>
+            </li>
+          </ul>
+        </section>
 
-            <section v-if="topGrade?.effects.length || experimental">
-              <h5>Effets</h5>
-              <ul>
-                <li v-for="effect in topGrade?.effects ?? []" :key="`b-${effect.property}`">
-                  <span>{{ effect.property }}</span><span :class="effect.isGood ? 'good' : 'bad'">{{ effect.value }}</span>
-                </li>
-                <li v-for="effect in experimental?.grades[0]?.effects ?? []" :key="`e-${effect.property}`">
-                  <span>{{ effect.property }}</span><span :class="effect.isGood ? 'good' : 'bad'">{{ effect.value }}</span>
-                </li>
-              </ul>
-            </section>
-          </aside>
-        </div>
+        <section v-if="topGrade">
+          <h5>Ingénieurs · grade {{ topGrade.grade }}</h5>
+          <ul>
+            <li v-for="name in engineers" :key="name">
+              <span>{{ name }}</span>
+              <span :class="isUnlocked(standings.get(name)) ? 'ready' : 'muted'">{{ standingLabel(standings.get(name)) }}</span>
+            </li>
+          </ul>
+        </section>
 
-        <footer>
-          <small class="muted">
-            <template v-if="withBlueprint">{{ totalRolls }} essai{{ totalRolls > 1 ? 's' : '' }}</template>
-            <template v-if="withBlueprint && experimental"> + </template>
-            <template v-if="experimental">1 expérimental</template>
-          </small>
-          <button type="button" class="secondary outline" @click="emit('close')">Annuler</button>
-          <button type="button" :disabled="!canSave || saving" :aria-busy="saving" @click="save">
-            {{ line ? 'Enregistrer' : 'Ajouter à la wishlist' }}
-          </button>
-        </footer>
-      </section>
+        <section v-if="topGrade?.effects.length || experimental">
+          <h5>Effets</h5>
+          <ul>
+            <li v-for="effect in topGrade?.effects ?? []" :key="`b-${effect.property}`">
+              <span>{{ effect.property }}</span><span :class="effect.isGood ? 'good' : 'bad'">{{ effect.value }}</span>
+            </li>
+            <li v-for="effect in experimental?.grades[0]?.effects ?? []" :key="`e-${effect.property}`">
+              <span>{{ effect.property }}</span><span :class="effect.isGood ? 'good' : 'bad'">{{ effect.value }}</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
     </div>
-  </Teleport>
+
+    <template #footer>
+      <small class="muted total">
+        <template v-if="withBlueprint">{{ totalRolls }} essai{{ totalRolls > 1 ? 's' : '' }}</template>
+        <template v-if="withBlueprint && experimental"> + </template>
+        <template v-if="experimental">1 expérimental</template>
+      </small>
+      <button type="button" class="secondary outline action" @click="emit('close')">Annuler</button>
+      <button type="button" class="action" :disabled="!canSave || saving" :aria-busy="saving" @click="save">
+        {{ line ? 'Enregistrer' : 'Ajouter à la wishlist' }}
+      </button>
+    </template>
+  </DialogFrame>
 </template>
 
 <style lang="scss" scoped>
 @use './engineering.scss';
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgb(0 0 0 / 60%);
-}
-
-.dialog {
-  display: flex;
-  flex-direction: column;
-  width: min(820px, 100%);
-  max-height: 90vh;
-  overflow: hidden;
-  font-size: 0.82rem;
-  background: var(--pico-card-background-color);
-  border: 1px solid var(--pico-muted-border-color);
-  border-radius: var(--pico-border-radius);
-}
-
-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.8rem 1rem;
-  border-bottom: 1px solid var(--pico-muted-border-color);
-}
-
-.heading { display: flex; flex-direction: column; min-width: 0; line-height: 1.45; }
-.eyebrow, .current { color: var(--pico-muted-color); font-size: 0.75rem; }
-.current { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+.current { display: flex; flex-wrap: wrap; gap: 0.4rem; color: var(--pico-muted-color); font-size: 0.75rem; }
 .muted { color: var(--pico-muted-color); }
 
 .layout {
@@ -294,13 +234,6 @@ h3 { margin: 0; font-size: 1rem; font-weight: 600; }
 
 .choices, .summary { display: flex; flex-direction: column; gap: 1rem; padding: 0.9rem 1rem; overflow-y: auto; }
 .summary { border-left: 1px solid var(--pico-muted-border-color); }
-
-h5 {
-  margin: 0 0 0.35rem;
-  color: var(--pico-muted-color);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
 
 .grades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
 
@@ -375,14 +308,6 @@ h5 {
 .good { color: #3fb950; }
 .bad { color: #e5484d; }
 
-footer {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1rem;
-  border-top: 1px solid var(--pico-muted-border-color);
-
-  small { flex: 1; }
-  button { width: auto; margin: 0; padding: 0.3rem 0.8rem; font-size: 0.82rem; }
-}
+.total { flex: 1; }
+.action { width: auto; margin: 0; padding: 0.3rem 0.8rem; font-size: 0.82rem; }
 </style>

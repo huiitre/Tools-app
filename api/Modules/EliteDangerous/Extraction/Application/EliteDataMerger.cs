@@ -85,7 +85,10 @@ public static class EliteDataMerger
             [.. items.Values.Select(entry => entry.Item).OrderBy(item => item.Symbol, StringComparer.Ordinal)],
             [.. modules.Values.OrderBy(module => module.FdevId)],
             finalRecipes,
-            [.. engineers.Values.OrderBy(engineer => engineer.Name, StringComparer.Ordinal)]), warnings);
+            [.. engineers.Values.OrderBy(engineer => engineer.Name, StringComparer.Ordinal)],
+            [.. sources.SelectMany(source => source.Data.Outfitting)
+                .DistinctBy(entry => (entry.Kind, entry.Key))
+                .OrderBy(entry => entry.Kind).ThenBy(entry => entry.Key, StringComparer.Ordinal)]), warnings);
     }
 
     // Symbole d'une source → symbole déjà connu portant le même nom anglais ; un nom ambigu n'est pas rattaché.

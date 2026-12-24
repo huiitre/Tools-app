@@ -19,8 +19,18 @@ public sealed record ShipLockerStock(
 // Soute du vaisseau piloté.
 public sealed record CargoStock(List<StockLine> Items, DateTime At);
 
-// Progress : Known, Invited, Acquainted, Unlocked ou Barred (journal) ; Rank seulement une fois débloqué.
+// Progress : une valeur d'EngineerProgress ; Rank seulement une fois débloqué.
 public sealed record EngineerStanding(long EngineerId, string Name, string Progress, int? Rank, int? RankProgress);
+
+// Relation avec un ingénieur, telle que le journal l'écrit.
+public static class EngineerProgress
+{
+    public const string Known = "Known";
+    public const string Invited = "Invited";
+    public const string Acquainted = "Acquainted";
+    public const string Unlocked = "Unlocked";
+    public const string Barred = "Barred";
+}
 
 public sealed record EngineerStandings(List<EngineerStanding> Engineers, DateTime At);
 
@@ -62,6 +72,21 @@ public sealed record CommanderEngineering(
     EngineerStandings? Engineers,
     List<CommanderShip> Ships)
 {
+    // Tout ce que le commandant possède, par symbole : matériaux, casier Odyssey et soute du vaisseau piloté.
+    public Dictionary<string, int> Stock()
+    {
+        IEnumerable<StockLine> lines =
+        [
+            .. Materials?.Items ?? [],
+            .. ShipLocker?.Items ?? [],
+            .. ShipLocker?.Components ?? [],
+            .. ShipLocker?.Consumables ?? [],
+            .. ShipLocker?.Data ?? [],
+            .. Cargo?.Items ?? []
+        ];
+        return lines.GroupBy(line => line.Symbol).ToDictionary(group => group.Key, group => group.Sum(line => line.Count));
+    }
+
     // Rejouable : l'historique est relu à chaque démarrage de Tools, sur un ou plusieurs postes.
     public CommanderEngineering Observe(EngineeringObservation seen)
     {

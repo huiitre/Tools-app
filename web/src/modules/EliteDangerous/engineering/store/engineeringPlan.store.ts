@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as engineeringFetch from '../fetch/engineering.fetch'
 import type { Blueprint, CraftKey, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine } from '../types/engineering.types'
+import { CRAFT_KINDS } from '../utils/engineeringLabels'
 
 // Page Ingénierie : vaisseaux du commandant, plans connus et wishlist, tels que l'API les rend.
 export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () => {
@@ -13,6 +14,11 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
   const engineerPlans = ref<EngineerPlan[]>([])
   const shoppingLists = ref<ShoppingList[]>([])
   let shoppingRequest = 0
+
+  // Choix d'affichage gardés en passant d'une page à l'autre.
+  const view = ref<'ships' | 'crafts' | 'shopping' | 'engineers'>('ships')
+  const shipSource = ref<'fleet' | 'builds' | 'game'>('fleet')
+  const craftKind = ref(CRAFT_KINDS[0].kind)
 
   // Le commandant le plus récemment mis à jour (l'API les rend dans cet ordre).
   const fleet = computed(() => fleets.value[0] ?? null)
@@ -30,6 +36,11 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
     wishlist.value = wishlistResponse.data
     crafts.value = craftResponse.data
     craftWishes.value = craftWishResponse.data
+  }
+
+  async function loadWishlist() {
+    const { data } = await engineeringFetch.fetchWishlist()
+    wishlist.value = data
   }
 
   function blueprintsFor(target: string, experimental: boolean): Blueprint[] {
@@ -75,9 +86,9 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
   }
 
   // Relue à chaque ramassage en jeu : seule la réponse de la dernière demande compte.
-  async function loadShoppingLists(shipId: number | null) {
+  async function loadShoppingLists(shipId: number | null, buildId: number | null) {
     const request = ++shoppingRequest
-    const { data } = await engineeringFetch.fetchShoppingLists(shipId)
+    const { data } = await engineeringFetch.fetchShoppingLists(shipId, buildId)
     if (request === shoppingRequest) shoppingLists.value = data
   }
 
@@ -87,7 +98,7 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
   }
 
   return {
-    fleets, blueprints, wishlist, crafts, craftWishes, shoppingLists, engineerPlans, fleet, load, blueprintsFor, addLine, updateLine, removeLine,
+    fleets, blueprints, wishlist, crafts, craftWishes, shoppingLists, engineerPlans, fleet, view, shipSource, craftKind, load, loadWishlist, blueprintsFor, addLine, updateLine, removeLine,
     craftQuantity, saveCraftWish, loadShoppingLists, loadEngineerPlans,
   }
 })

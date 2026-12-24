@@ -20,6 +20,9 @@ public interface IEliteReferenceRepository
     Task<EliteUpsertOutcome> UpsertModule(EliteModule module);
     Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds);
 
+    Task<EliteUpsertOutcome> UpsertOutfitting(EliteOutfittingEntry entry);
+    Task<int> DeleteOutfittingExcept(IReadOnlyCollection<EliteOutfittingEntry> entries);
+
     Task<EliteUpsertOutcome> UpsertEngineer(EliteEngineer engineer);
 
     // Crée les ingénieurs manquants, puis rend l'identifiant de tous les ingénieurs connus.

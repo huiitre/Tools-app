@@ -39,6 +39,9 @@
   &.active { color: var(--pico-color); border-color: var(--pico-primary); }
 }
 
+// Titre d'une partie de bloc ou de fenêtre.
+h5 { margin: 0 0 0.35rem; color: var(--pico-muted-color); font-size: 0.75rem; font-weight: 400; }
+
 // Bouton réduit à son icône.
 .icon-button {
   flex: 0 0 auto;

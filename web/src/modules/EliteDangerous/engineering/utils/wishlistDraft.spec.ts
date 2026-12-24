@@ -39,7 +39,7 @@ describe('brouillon de ligne de wishlist', () => {
 
   it('retrouve le module d’une ligne, ou un module nu s’il a changé', () => {
     const line: WishlistLine = {
-      id: 1, createdAt: '', commanderFid: 'F1', shipId: 13, slot: 'FrameShiftDrive', module: 'int_hyperdrive_size5_class5',
+      id: 1, buildId: null, createdAt: '', commanderFid: 'F1', shipId: 13, slot: 'FrameShiftDrive', module: 'int_hyperdrive_size5_class5',
       target: 'Frame Shift Drive', blueprint: 'Increased FSD Range', rolls: [0, 0, 0, 0, 1], experimental: null,
     }
     const ship = { shipId: 13, type: 'mandalay', name: null, ident: null, at: '', modules: [fsd(3, 1)] }

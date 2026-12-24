@@ -19,7 +19,7 @@ public sealed class AddWishlistLineUseCase(
 
     public async Task<WishlistLine> Execute(NewWishlistLine line)
     {
-        if (line.Problem(await catalogue.FindShipBlueprints()) is { } problem)
+        if (line.Problem(new BlueprintIndex(await catalogue.FindShipBlueprints())) is { } problem)
         {
             throw AppException.Validation("ENGINEERING_WISHLIST_INVALID", problem);
         }

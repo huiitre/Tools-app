@@ -27,6 +27,7 @@
   <!-- Exports réels de Spansh, lus par les tests de l'import d'itinéraires. -->
   <ItemGroup>
     <None Include="Modules/EliteDangerous/SpanshExports/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Modules/EliteDangerous/Outfitting/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

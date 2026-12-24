@@ -11,6 +11,15 @@ const SLOTS: Record<string, string> = {
   FuelTank: 'Réservoir',
 }
 
+// Emplacements réservés à un usage, propres à quelques vaisseaux.
+const RESERVED_SLOTS: Record<string, string> = {
+  Military: 'Militaire',
+  Cargo: 'Soute',
+  Passenger: 'Cabine',
+  LimpetController: 'Contrôleur de drones',
+  FighterBay: 'Hangar',
+}
+
 const HARDPOINT_SIZES: Record<string, string> = { Huge: 'énorme', Large: 'grande', Medium: 'moyenne', Small: 'petite' }
 
 // Emplacement du journal (Loadout.Modules[].Slot) en français : « Slot03_Size5 » → « Optionnel 3 (taille 5) ».
@@ -22,8 +31,10 @@ export function slotLabel(slot: string): string {
   if (utility) return `Utilitaire ${utility[1]}`
   const optional = /^Slot(\d+)_Size(\d+)$/.exec(slot)
   if (optional) return `Optionnel ${Number(optional[1])} (taille ${optional[2]})`
-  const military = /^Military(\d+)$/.exec(slot)
-  if (military) return `Militaire ${Number(military[1])}`
+  const mining = /^(Large|Medium|Small)MiningHardpoint(\d+)$/.exec(slot)
+  if (mining) return `Minage ${HARDPOINT_SIZES[mining[1]]} ${mining[2]}`
+  const reserved = /^([A-Za-z]+?)(\d+)$/.exec(slot)
+  if (reserved && RESERVED_SLOTS[reserved[1]]) return `${RESERVED_SLOTS[reserved[1]]} ${Number(reserved[2])}`
   return slot
 }
 
@@ -40,16 +51,21 @@ export function moduleLabel(module: FleetModule): string {
   return `${module.nameFr ?? module.name ?? module.item}${size}`
 }
 
+// Valeur du journal pour un ingénieur débloqué.
+const UNLOCKED = 'Unlocked'
+
+export const isUnlocked = (standing: EngineerStanding | undefined): boolean => standing?.progress === UNLOCKED
+
 // Où en est le commandant avec un ingénieur : « Débloqué, rang 5 », « Invité »… ; « Inconnu » s'il ne l'a jamais croisé.
 export function standingLabel(standing: EngineerStanding | undefined): string {
   if (!standing) return 'Inconnu'
-  if (standing.progress === 'Unlocked' && standing.rank !== null) return `Débloqué, rang ${standing.rank}`
+  if (standing.progress === UNLOCKED && standing.rank !== null) return `Débloqué, rang ${standing.rank}`
   return progressLabel(standing.progress)
 }
 
 function progressLabel(progress: string): string {
   switch (progress) {
-    case 'Unlocked': return 'Débloqué'
+    case UNLOCKED: return 'Débloqué'
     case 'Invited': return 'Invité'
     case 'Acquainted': return 'Rencontré'
     case 'Known': return 'Connu'
@@ -61,7 +77,7 @@ function progressLabel(progress: string): string {
 // Ingénieur d'une ligne de wishlist : son nom seul s'il est prêt, sinon ce qui manque (« Elvira Martuuk · rang 4 sur 5 »).
 export function lineEngineerLabel(engineer: LineEngineer, topGrade: number | null): string {
   if (engineer.ready) return engineer.name
-  if (engineer.progress === 'Unlocked') return `${engineer.name} · rang ${engineer.rank ?? 0} sur ${topGrade}`
+  if (engineer.progress === UNLOCKED) return `${engineer.name} · rang ${engineer.rank ?? 0} sur ${topGrade}`
   return `${engineer.name} · ${engineer.progress === null ? 'inconnu' : progressLabel(engineer.progress).toLowerCase()}`
 }
 

@@ -1,5 +1,8 @@
 import type { EngineerCard } from '../types/engineering.types'
 
+// Prochaine étape avec un ingénieur, telle que l'API la donne.
+export const ENGINEER_STEPS = { discover: 'DISCOVER', meet: 'MEET', unlock: 'UNLOCK', done: 'DONE', barred: 'BARRED' }
+
 interface EngineerText {
   meeting: string
   unlock?: string
@@ -76,10 +79,10 @@ function discoveryText(card: EngineerCard, cards: EngineerCard[]): string {
 export function remainingSteps(card: EngineerCard, cards: EngineerCard[]): string[] {
   const last = card.odyssey ? 'Aller le voir' : unlockText(card)
   switch (card.step) {
-    case 'DONE': return []
-    case 'BARRED': return ['Accès refusé']
-    case 'UNLOCK': return [last]
-    case 'MEET': return [meetingText(card), last]
+    case ENGINEER_STEPS.done: return []
+    case ENGINEER_STEPS.barred: return ['Accès refusé']
+    case ENGINEER_STEPS.unlock: return [last]
+    case ENGINEER_STEPS.meet: return [meetingText(card), last]
     default: return [discoveryText(card, cards), meetingText(card), last]
   }
 }

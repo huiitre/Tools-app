@@ -62,7 +62,7 @@ const sideName = (side: TradeSide) => side.nameFr ?? side.name
   @media (max-width: 600px) { grid-template-columns: minmax(0, 1fr); }
 }
 
-h5 { margin: 0 0 0.2rem; color: var(--pico-muted-color); font-size: 0.75rem; font-weight: 400; }
+h5 { margin-bottom: 0.2rem; }
 ul { margin: 0; padding: 0; }
 
 li {

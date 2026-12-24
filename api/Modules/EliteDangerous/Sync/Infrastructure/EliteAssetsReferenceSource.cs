@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -23,11 +24,17 @@ public sealed class EliteAssetsReferenceSource(HttpClient httpClient) : IEliteRe
 
     public Task<List<EliteEngineer>> FetchEngineers() => Read<EliteEngineer>("engineers.json");
 
-    private async Task<List<T>> Read<T>(string fileName)
+    public Task<List<EliteOutfittingEntry>> FetchOutfitting() => Read<EliteOutfittingEntry>("outfitting.json", optional: true);
+
+    private async Task<List<T>> Read<T>(string fileName, bool optional = false)
     {
         try
         {
             return await httpClient.GetFromJsonAsync<List<T>>(fileName, Json) ?? [];
+        }
+        catch (HttpRequestException exception) when (optional && exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            return [];
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {

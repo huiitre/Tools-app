@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import toast from '@/services/toast'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import type { CraftRecipe, EngineerStanding } from '../types/engineering.types'
-import { CRAFT_KINDS, craftGradeLabel, craftGroup, craftName, standingLabel } from '../utils/engineeringLabels'
+import { CRAFT_KINDS, craftGradeLabel, craftGroup, craftName, isUnlocked, standingLabel } from '../utils/engineeringLabels'
 
 // Recettes hors modules de vaisseau, par catégorie : la quantité voulue de chacune va dans la wishlist.
 const props = defineProps<{ commanderFid: string; engineers: EngineerStanding[]; canEdit: boolean }>()
 
 const MAX_QUANTITY = 999
 const store = useEngineeringPlanStore()
-const kind = ref(CRAFT_KINDS[0].kind)
+const { craftKind: kind } = storeToRefs(store)
 const search = ref('')
 const saving = ref(false)
 
@@ -91,10 +92,10 @@ async function setQuantity(recipe: CraftRecipe, quantity: number) {
                   v-for="name in recipe.engineers"
                   :key="name"
                   class="ingredient"
-                  :class="{ ready: standingOf(name)?.progress === 'Unlocked' }"
+                  :class="{ ready: isUnlocked(standingOf(name)) }"
                 >
-                  <i class="mdi" :class="standingOf(name)?.progress === 'Unlocked' ? 'mdi-check' : 'mdi-lock-outline'" aria-hidden="true" />
-                  {{ name }}<template v-if="standingOf(name)?.progress !== 'Unlocked'"> · {{ standingLabel(standingOf(name)).toLowerCase() }}</template>
+                  <i class="mdi" :class="isUnlocked(standingOf(name)) ? 'mdi-check' : 'mdi-lock-outline'" aria-hidden="true" />
+                  {{ name }}<template v-if="!isUnlocked(standingOf(name))"> · {{ standingLabel(standingOf(name)).toLowerCase() }}</template>
                 </span>
               </small>
             </div>

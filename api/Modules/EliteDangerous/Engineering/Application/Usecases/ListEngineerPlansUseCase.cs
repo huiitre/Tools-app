@@ -21,7 +21,7 @@ public sealed class ListEngineerPlansUseCase(
     {
         var states = (await repository.FindAllByUserId(CurrentUser.UserId)).ToDictionary(state => state.CommanderFid);
         var engineers = await catalogue.FindEngineers();
-        return [.. (await listShoppingListsUseCase.Execute(null))
+        return [.. (await listShoppingListsUseCase.Execute(null, null))
             .Where(shopping => states.ContainsKey(shopping.CommanderFid))
             .Select(shopping => EngineerPlan.Of(states[shopping.CommanderFid], shopping, engineers, from))];
     }

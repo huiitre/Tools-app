@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import toast from '@/services/toast'
-import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useEngineeringStore } from '../store/engineering.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
+import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineerCard, EngineeringFleet, ShoppingCraft, WishlistLine } from '../types/engineering.types'
 import { craftName, standingLabel } from '../utils/engineeringLabels'
-import { distanceLabel, remainingSteps } from '../utils/engineerSteps'
+import { distanceLabel, ENGINEER_STEPS, remainingSteps } from '../utils/engineerSteps'
+import { lineShipLabel } from '../utils/shipBuild'
 
 // Ordre de passage pour la wishlist, déblocages qu'elle demande, et où en est le commandant avec chaque ingénieur.
 const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; fleet: EngineeringFleet }>()
 
 const store = useEngineeringPlanStore()
+const shipBuilds = useShipBuildsStore()
 const engineering = useEngineeringStore()
 const navigation = useNavigationStore()
 
@@ -42,9 +44,7 @@ const place = (card: EngineerCard) => [card.system, card.base].filter(Boolean).j
 function jobLabels(lineIds: number[], crafts: ShoppingCraft[]): string[] {
   const lines = lineIds.flatMap((id) => {
     const line = props.lines.find(candidate => candidate.id === id)
-    if (!line) return []
-    const ship = props.fleet.ships.find(candidate => candidate.shipId === line.shipId)
-    return [`${ship ? `${shipTypeLabel(ship.type)} : ` : ''}${line.blueprint ?? line.experimental}`]
+    return line ? [`${lineShipLabel(line, props.fleet, shipBuilds.builds)} : ${line.blueprint ?? line.experimental}`] : []
   })
   return [...lines, ...crafts.map(craftName)]
 }
@@ -93,7 +93,7 @@ watch([() => props.lines, () => props.crafts, () => engineering.states, () => na
               <small>{{ place(unlock.card) }} · {{ distanceLabel(unlock.card.distance) }}<template v-if="unlock.card.permitRequired"> · permis</template></small>
             </div>
             <div class="what">
-              <span v-if="unlock.card.step === 'DONE'">Atteindre le rang 3 ou 4 <small>(rang {{ unlock.card.rank ?? 0 }})</small></span>
+              <span v-if="unlock.card.step === ENGINEER_STEPS.done">Atteindre le rang 3 ou 4 <small>(rang {{ unlock.card.rank ?? 0 }})</small></span>
               <span v-for="step in remainingSteps(unlock.card, cards)" :key="step">{{ step }}</span>
               <small v-if="unlock.lineIds.length + unlock.crafts.length > 0">
                 Pour {{ jobLabels(unlock.lineIds, unlock.crafts).join(', ') }}
@@ -114,7 +114,7 @@ watch([() => props.lines, () => props.crafts, () => engineering.states, () => na
               <small>{{ place(card) }} · {{ distanceLabel(card.distance) }}<template v-if="card.permitRequired"> · permis</template></small>
             </div>
             <div class="what"><small>{{ remainingSteps(card, cards)[0] }}</small></div>
-            <small :class="{ ready: card.step === 'DONE', lacking: card.step === 'BARRED' }">{{ standing(card) }}</small>
+            <small :class="{ ready: card.step === ENGINEER_STEPS.done, lacking: card.step === ENGINEER_STEPS.barred }">{{ standing(card) }}</small>
           </li>
         </ul>
       </section>

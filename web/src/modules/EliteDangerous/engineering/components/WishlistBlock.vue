@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import toast from '@/services/toast'
-import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
+import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineeringFleet, LineEngineer, ShoppingCraft, ShoppingLine, ShoppingList, WishlistLine } from '../types/engineering.types'
 import { craftGradeLabel, craftGroup, craftName, lineEngineerLabel, slotLabel } from '../utils/engineeringLabels'
+import { lineShipLabel } from '../utils/shipBuild'
 
 // shopping : ingénieurs de chaque ligne, affichés seulement dans la liste de courses.
 const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; fleet: EngineeringFleet; canEdit: boolean; shopping?: ShoppingList | null }>()
@@ -13,12 +14,8 @@ const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 const store = useEngineeringPlanStore()
 const removing = ref<number | string | null>(null)
 
-function shipLabel(line: WishlistLine): string {
-  if (line.shipId === null) return 'Hors vaisseau'
-  const ship = props.fleet.ships.find(candidate => candidate.shipId === line.shipId)
-  if (!ship) return 'Vaisseau vendu'
-  return `${shipTypeLabel(ship.type)}${ship.ident ? ` ${ship.ident}` : ''}`
-}
+const shipBuilds = useShipBuildsStore()
+const shipLabel = (line: WishlistLine) => lineShipLabel(line, props.fleet, shipBuilds.builds)
 
 const wantedGrades = (line: WishlistLine) =>
   line.rolls.map((rolls, index) => ({ grade: index + 1, rolls })).filter(entry => entry.rolls > 0)

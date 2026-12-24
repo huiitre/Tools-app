@@ -9,4 +9,7 @@ public interface IEliteReferenceSource
     Task<List<EliteModule>> FetchModules();
     Task<List<EliteRecipe>> FetchRecipes();
     Task<List<EliteEngineer>> FetchEngineers();
+
+    // Vide tant que l'extracteur n'a pas publié ce fichier.
+    Task<List<EliteOutfittingEntry>> FetchOutfitting();
 }

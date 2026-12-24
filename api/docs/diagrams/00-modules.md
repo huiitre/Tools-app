@@ -23,9 +23,9 @@ flowchart LR
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
-  Engineering["Engineering<br/>69 types"]
+  Engineering["Engineering<br/>72 types"]
   Exobiology["Exobiology<br/>23 types"]
-  Extraction["Extraction<br/>23 types"]
+  Extraction["Extraction<br/>27 types"]
   Extractors["Extractors<br/>21 types"]
   Feedback["Feedback<br/>12 types"]
   FleetCarriers["FleetCarriers<br/>43 types"]
@@ -45,6 +45,7 @@ flowchart LR
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>18 types"]
   Notifications["Notifications<br/>17 types"]
+  Outfitting["Outfitting<br/>53 types"]
   Realtime["Realtime<br/>11 types"]
   Savings["Savings<br/>11 types"]
   Security["Security<br/>27 types"]
@@ -111,6 +112,7 @@ flowchart LR
   Creatures --> Techniques
   Creatures --> Traits
   Creatures --> Types
+  Engineering --> Common
   Engineering --> Security
   Exobiology --> Security
   Extraction --> Extractors
@@ -153,6 +155,9 @@ flowchart LR
   Mail --> Security
   Notifications --> Realtime
   Notifications --> Security
+  Outfitting --> Common
+  Outfitting --> Engineering
+  Outfitting --> Security
   Savings --> Common
   Savings --> Security
   ServerData --> Common

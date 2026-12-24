@@ -34,6 +34,7 @@ flowchart LR
   Blueprint["Blueprint"]
   BlueprintEffect["BlueprintEffect"]
   BlueprintGrade["BlueprintGrade"]
+  BlueprintIndex["BlueprintIndex"]
   BlueprintIngredient["BlueprintIngredient"]
   CargoStock["CargoStock"]
   CommanderEngineering["CommanderEngineering"]
@@ -43,8 +44,10 @@ flowchart LR
   Engineer["Engineer"]
   EngineerCard["EngineerCard"]
   EngineerPlan["EngineerPlan"]
+  EngineerProgress["EngineerProgress"]
   EngineerStanding["EngineerStanding"]
   EngineerStandings["EngineerStandings"]
+  EngineerStep["EngineerStep"]
   EngineerUnlock["EngineerUnlock"]
   EngineerVisit["EngineerVisit"]
   EngineeringFleet["EngineeringFleet"]
@@ -83,11 +86,14 @@ flowchart LR
   end
   AddWishlistLineUseCase --> IEngineeringCatalogue
   AddWishlistLineUseCase --> IEngineeringWishlistRepository
+  AddWishlistLineUseCase --> BlueprintIndex
   AddWishlistLineUseCase --> NewWishlistLine
   AddWishlistLineUseCase --> WishlistLine
   Blueprint --> BlueprintGrade
   BlueprintGrade --> BlueprintEffect
   BlueprintGrade --> BlueprintIngredient
+  BlueprintIndex --> Blueprint
+  CargoStock --> EngineerProgress
   CargoStock --> StockLine
   CommanderEngineering --> CargoStock
   CommanderEngineering --> CommanderShip
@@ -95,6 +101,7 @@ flowchart LR
   CommanderEngineering --> EngineeringObservation
   CommanderEngineering --> MaterialStock
   CommanderEngineering --> ShipLockerStock
+  CommanderEngineering --> StockLine
   CommanderShip --> ShipModule
   CraftRecipe --> BlueprintEffect
   CraftRecipe --> BlueprintIngredient
@@ -104,12 +111,16 @@ flowchart LR
   Engineer --> GalacticPosition
   Engineer --> BlueprintIngredient
   EngineerCard --> Engineer
+  EngineerCard --> EngineerProgress
   EngineerCard --> EngineerStanding
+  EngineerCard --> EngineerStep
   EngineerCard --> GalacticPosition
   EngineerCard --> UnlockItem
   EngineerPlan --> CommanderEngineering
   EngineerPlan --> Engineer
   EngineerPlan --> EngineerCard
+  EngineerPlan --> EngineerProgress
+  EngineerPlan --> EngineerStep
   EngineerPlan --> EngineerUnlock
   EngineerPlan --> EngineerVisit
   EngineerPlan --> GalacticPosition
@@ -144,7 +155,7 @@ flowchart LR
   EngineeringController --> GalacticPosition
   EngineeringController --> ShoppingList
   EngineeringController --> WishlistLine
-  EngineeringFleet --> Blueprint
+  EngineeringFleet --> BlueprintIndex
   EngineeringFleet --> CommanderEngineering
   EngineeringFleet --> EngineerStandings
   EngineeringFleet --> EngineeringTargets
@@ -178,6 +189,7 @@ flowchart LR
   IEngineeringCatalogue --> TraderMaterial
   IEngineeringWishlistRepository --> NewWishlistLine
   IEngineeringWishlistRepository --> WishlistLine
+  LineEngineer --> EngineerProgress
   LineEngineer --> EngineerStanding
   ListCraftRecipesUseCase --> IEngineeringCatalogue
   ListCraftRecipesUseCase --> CraftRecipe
@@ -190,6 +202,7 @@ flowchart LR
   ListEngineerPlansUseCase --> GalacticPosition
   ListEngineeringFleetUseCase --> ICommanderEngineeringRepository
   ListEngineeringFleetUseCase --> IEngineeringCatalogue
+  ListEngineeringFleetUseCase --> BlueprintIndex
   ListEngineeringFleetUseCase --> EngineeringFleet
   ListEngineeringStatesUseCase --> ICommanderEngineeringRepository
   ListEngineeringStatesUseCase --> CommanderEngineering
@@ -199,6 +212,7 @@ flowchart LR
   ListShoppingListsUseCase --> ICraftWishRepository
   ListShoppingListsUseCase --> IEngineeringCatalogue
   ListShoppingListsUseCase --> IEngineeringWishlistRepository
+  ListShoppingListsUseCase --> BlueprintIndex
   ListShoppingListsUseCase --> ShoppingList
   ListShoppingListsUseCase --> ShoppingReferences
   ListWishlistUseCase --> IEngineeringWishlistRepository
@@ -211,6 +225,7 @@ flowchart LR
   ModuleEngineering --> Engineer
   ModuleEngineering --> ModuleModifier
   NewWishlistLine --> Blueprint
+  NewWishlistLine --> BlueprintIndex
   NewWishlistLine --> EngineeringTargets
   PostgresCommanderEngineeringRepository -.-> ICommanderEngineeringRepository
   PostgresCommanderEngineeringRepository --> CargoStock
@@ -264,12 +279,13 @@ flowchart LR
   ShoppingList --> ShoppingReferences
   ShoppingList --> StockLine
   ShoppingList --> WishlistLine
-  ShoppingReferences --> Blueprint
+  ShoppingReferences --> BlueprintIndex
   ShoppingReferences --> CraftRecipe
   ShoppingReferences --> TraderMaterial
   UpdateWishlistLineUseCase --> IEngineeringCatalogue
   UpdateWishlistLineUseCase --> IEngineeringWishlistRepository
   UpdateWishlistLineUseCase --> Blueprint
+  UpdateWishlistLineUseCase --> BlueprintIndex
   UpdateWishlistLineUseCase --> WishlistLine
   WishlistChangeRequest --> Blueprint
   WishlistLine --> Blueprint

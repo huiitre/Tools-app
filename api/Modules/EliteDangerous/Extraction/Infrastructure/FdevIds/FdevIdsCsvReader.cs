@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Tools.Api.Modules.EliteDangerous.Extraction.Application.Data;
 
 namespace Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.FdevIds;
@@ -56,6 +57,13 @@ public static class FdevIdsCsvReader
         [.. Rows(csv, 4, "engineers.csv").Select(row => new EliteEngineer(
             row[3].Trim(), long.Parse(row[0]), null, long.Parse(row[1]), long.Parse(row[2]),
             null, null, null, null, null, null, null, null, null, null, null))];
+
+    // id,symbol,name,entitlement
+    public static List<EliteOutfittingEntry> ReadShipyard(string csv) =>
+        [.. Rows(csv, 4, "shipyard.csv").Select(row => new EliteOutfittingEntry(
+            OutfittingKind.Shipyard,
+            Symbol(row[1]),
+            JsonSerializer.SerializeToElement(new { fdevId = long.Parse(row[0]), name = row[2], entitlement = Optional(row[3]) })))];
 
     // Le journal écrit les symboles en minuscules, FDevIDs avec des majuscules (« Iron », « SideWinder_Armour_Grade1 »).
     private static string Symbol(string value) => value.Trim().ToLowerInvariant();
