@@ -1,39 +1,59 @@
-// Couleurs des grades, communes aux composants de l'ingénierie (classes g1 à g5).
-.g1 { --grade-color: #9aa4b2; }
-.g2 { --grade-color: #3fb950; }
-.g3 { --grade-color: #4c9aff; }
-.g4 { --grade-color: #b37feb; }
-.g5 { --grade-color: #f5a623; }
+// Style commun de la page Ingénierie. La couleur porte une information et ne touche que le texte et les icônes, jamais un
+// fond : grade, manque, prêt, expérimental. L'accent du thème marque ce qui est choisi.
 
-// Puce de grade : « G4 ».
-.grade-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.7rem;
-  padding: 0.05rem 0.35rem;
+// Mélangées à la couleur du texte : lisibles en thème clair comme en sombre.
+.g1 { --grade-color: color-mix(in srgb, #8b98a9 85%, var(--pico-color)); }
+.g2 { --grade-color: color-mix(in srgb, #3fb950 85%, var(--pico-color)); }
+.g3 { --grade-color: color-mix(in srgb, #4c9aff 85%, var(--pico-color)); }
+.g4 { --grade-color: color-mix(in srgb, #b37feb 85%, var(--pico-color)); }
+.g5 { --grade-color: color-mix(in srgb, #f5a623 85%, var(--pico-color)); }
+
+.ready { color: color-mix(in srgb, #3fb950 85%, var(--pico-color)); }
+.lacking { color: color-mix(in srgb, #f0883e 85%, var(--pico-color)); }
+.experimental { color: color-mix(in srgb, #e86bd8 80%, var(--pico-color)); }
+
+.grade {
+  flex: 0 0 auto;
   color: var(--grade-color);
-  font-size: 0.68rem;
-  font-weight: 700;
-  border: 1px solid color-mix(in srgb, var(--grade-color) 55%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--grade-color) 12%, transparent);
-}
-
-// Étiquette discrète (expérimental, statut d'ingénieur…).
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.1rem 0.5rem;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  border-radius: 999px;
-  color: var(--tag-color, var(--pico-muted-color));
-  background: color-mix(in srgb, var(--tag-color, var(--pico-muted-color)) 14%, transparent);
-
-  &.experimental { --tag-color: #e86bd8; }
-  &.ok { --tag-color: #3fb950; }
-  &.warn { --tag-color: #f5a623; }
-  &.bad { --tag-color: #e5484d; }
+  font-variant-numeric: tabular-nums;
 }
+
+// Choix parmi plusieurs (plan, expérimental, filtre) : contour d'accent sur l'élément choisi.
+.options { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+.option {
+  width: auto;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  color: var(--pico-muted-color);
+  font-size: 0.78rem;
+  font-weight: 400;
+  background: none;
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: var(--pico-border-radius);
+  box-shadow: none;
+
+  &:hover { color: var(--pico-color); }
+  &.active { color: var(--pico-color); border-color: var(--pico-primary); }
+}
+
+// Bouton réduit à son icône.
+.icon-button {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  color: var(--pico-muted-color);
+  font-size: 0.95rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  &:hover:not(:disabled) { color: var(--pico-color); }
+}
+
+.warning { color: #d9a514; }

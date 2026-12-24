@@ -47,9 +47,22 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
             new
             {
                 UserId = userId, line.CommanderFid, line.ShipId, line.Slot, line.Module, line.Target, line.Blueprint,
-                Rolls = line.Rolls.Select(rolls => (short)rolls).ToArray(), line.Experimental
+                Rolls = ToSmallInts(line.Rolls), line.Experimental
             }));
         return row is null ? null : ToLine(row);
+    }
+
+    public async Task<bool> Update(long userId, WishlistLine line)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync();
+        return await connection.ExecuteAsync(new CommandDefinition(
+            """
+            UPDATE tools_elite_dangerous.engineering_wishlist_line l
+            SET blueprint = @Blueprint, rolls = @Rolls, experimental = @Experimental
+            FROM tools_elite_dangerous.commander c
+            WHERE l.id = @Id AND c.id = l.commander_id AND c.user_id = @UserId
+            """,
+            new { line.Id, UserId = userId, line.Blueprint, Rolls = ToSmallInts(line.Rolls), line.Experimental })) == 1;
     }
 
     public async Task<bool> Delete(long userId, long lineId)
@@ -63,6 +76,8 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
             """,
             new { Id = lineId, UserId = userId })) == 1;
     }
+
+    private static short[] ToSmallInts(List<int> rolls) => [.. rolls.Select(count => (short)count)];
 
     private static WishlistLine ToLine(Row row) => new(row.Id, row.CommanderFid, row.ShipId, row.Slot, row.Module, row.Target,
         row.Blueprint, [.. row.Rolls.Select(rolls => (int)rolls)], row.Experimental, DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc));

@@ -1,14 +1,15 @@
-import type { Blueprint, BlueprintIngredient, FleetModule } from '../types/engineering.types'
+import type { Blueprint, BlueprintIngredient, FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
 
-// Essais proposés pour un plan : 1 par grade restant à faire. Même plan déjà posé au grade L : les grades inférieurs
+// Essais proposés pour un plan : autant que le grade (1 au grade 1, 5 au grade 5), pour chaque grade restant à faire
+// jusqu'à maxGrade. Même plan déjà posé au grade L : les grades inférieurs
 // sont faits, le grade L seulement s'il n'est pas au maximum.
-export function defaultRolls(blueprint: Blueprint, module: FleetModule | null): number[] {
+export function defaultRolls(blueprint: Blueprint, module: FleetModule | null, maxGrade = 5): number[] {
   const available = new Set(blueprint.grades.map(entry => entry.grade))
   const current = module?.engineering && module.blueprint === blueprint.name ? module.engineering : null
   return [1, 2, 3, 4, 5].map(grade => {
-    if (!available.has(grade)) return 0
-    if (!current || grade > current.level) return 1
-    return grade === current.level && current.quality < 1 ? 1 : 0
+    if (!available.has(grade) || grade > maxGrade) return 0
+    if (!current || grade > current.level) return grade
+    return grade === current.level && current.quality < 1 ? grade : 0
   })
 }
 
@@ -26,4 +27,14 @@ export function draftIngredients(blueprint: Blueprint | null, rolls: number[], e
   }
   for (const entry of experimental?.grades ?? []) add(entry.ingredients, 1)
   return [...totals.values()].sort((a, b) => (a.grade ?? 9) - (b.grade ?? 9) || a.name.localeCompare(b.name))
+}
+
+// Module visé par une ligne ; s'il a été changé ou vendu, un module sans amélioration tient sa place dans la fenêtre.
+export function moduleOfLine(line: WishlistLine, ships: FleetShip[]): FleetModule {
+  const ship = ships.find(candidate => candidate.shipId === line.shipId)
+  const fitted = ship?.modules?.find(module => module.slot === line.slot && module.target === line.target)
+  return fitted ?? {
+    slot: line.slot ?? '', item: line.module ?? line.target, name: line.target, category: null, class: null, rating: null,
+    mount: null, target: line.target, engineering: null, blueprint: null, experimental: null,
+  }
 }

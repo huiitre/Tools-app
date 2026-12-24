@@ -1,6 +1,7 @@
 import { clientCore } from '@/services/axiosInstance'
 import type {
-  Blueprint, CommanderEngineering, EngineeringFleet, EngineeringObservation, NewWishlistLine, WishlistLine,
+  Blueprint, CommanderEngineering, EngineeringFleet, EngineeringObservation, NewWishlistLine, ShoppingList,
+  WishlistChange, WishlistLine,
 } from '../types/engineering.types'
 
 const BASE = '/elite-dangerous/engineering'
@@ -22,6 +23,13 @@ export const fetchWishlist = () =>
 
 export const addWishlistLine = (line: NewWishlistLine) =>
   clientCore.post<WishlistLine>(`${BASE}/wishlist`, line)
+
+export const updateWishlistLine = (lineId: number, change: WishlistChange) =>
+  clientCore.put<WishlistLine>(`${BASE}/wishlist/${lineId}`, change)
+
+// shipId null : toute la wishlist.
+export const fetchShoppingLists = (shipId: number | null) =>
+  clientCore.get<ShoppingList[]>(`${BASE}/shopping-list`, { params: shipId === null ? {} : { shipId } })
 
 export const removeWishlistLine = (lineId: number) =>
   clientCore.delete<void>(`${BASE}/wishlist/${lineId}`)

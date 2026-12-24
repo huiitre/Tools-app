@@ -2,13 +2,19 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import toast from '@/services/toast'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
-import type { Blueprint, EngineerStanding, FleetModule } from '../types/engineering.types'
+import type { Blueprint, EngineerStanding, FleetModule, WishlistLine } from '../types/engineering.types'
 import { moduleLabel, slotLabel, standingLabel } from '../utils/engineeringLabels'
 import { defaultRolls, draftIngredients } from '../utils/wishlistDraft'
-import GradePips from './GradePips.vue'
+import GradeLevel from './GradeLevel.vue'
 
-// Choix d'un plan, des essais par grade et d'un expérimental pour un module, puis ajout à la wishlist.
-const props = defineProps<{ module: FleetModule; shipId: number; commanderFid: string; engineers: EngineerStanding[] }>()
+// Choix d'un plan, des essais par grade et d'un expérimental pour un module : ajout à la wishlist, ou modification de `line`.
+const props = defineProps<{
+  module: FleetModule
+  shipId: number | null
+  commanderFid: string
+  engineers: EngineerStanding[]
+  line: WishlistLine | null
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const MAX_ROLLS = 50
@@ -17,14 +23,25 @@ const target = computed(() => props.module.target ?? '')
 const blueprints = computed(() => store.blueprintsFor(target.value, false))
 const experimentals = computed(() => store.blueprintsFor(target.value, true))
 
-const blueprint = ref<Blueprint | null>(blueprints.value.find(candidate => candidate.name === props.module.blueprint) ?? null)
-const rolls = ref<number[]>(blueprint.value ? defaultRolls(blueprint.value, props.module) : [0, 0, 0, 0, 0])
-const experimental = ref<Blueprint | null>(null)
+const initialBlueprint = props.line ? props.line.blueprint : props.module.blueprint
+const blueprint = ref<Blueprint | null>(blueprints.value.find(candidate => candidate.name === initialBlueprint) ?? null)
+const rolls = ref<number[]>(initialRolls())
+const experimental = ref<Blueprint | null>(experimentals.value.find(candidate => candidate.name === props.line?.experimental) ?? null)
 const saving = ref(false)
+
+function initialRolls(): number[] {
+  if (!blueprint.value) return [0, 0, 0, 0, 0]
+  return props.line ? [...props.line.rolls] : defaultRolls(blueprint.value, props.module)
+}
 
 function choose(candidate: Blueprint) {
   blueprint.value = candidate
   rolls.value = defaultRolls(candidate, props.module)
+}
+
+// Grade maximum voulu : les essais repartent des valeurs proposées jusqu'à lui.
+function stopAt(grade: number) {
+  if (blueprint.value) rolls.value = defaultRolls(blueprint.value, props.module, grade)
 }
 
 function step(grade: number, delta: number) {
@@ -48,33 +65,32 @@ const standings = computed(() => new Map(props.engineers.map(standing => [standi
 const engineers = computed(() => [...(topGrade.value?.engineers ?? [])].sort((a, b) =>
   Number(standings.value.get(b)?.progress === 'Unlocked') - Number(standings.value.get(a)?.progress === 'Unlocked')))
 const withBlueprint = computed(() => blueprint.value !== null && totalRolls.value > 0)
-const canAdd = computed(() => withBlueprint.value || experimental.value !== null)
+const canSave = computed(() => withBlueprint.value || experimental.value !== null)
 
-function standingTone(name: string): string {
-  const progress = standings.value.get(name)?.progress
-  if (progress === 'Unlocked') return 'ok'
-  if (progress === 'Invited' || progress === 'Acquainted') return 'warn'
-  if (progress === 'Barred') return 'bad'
-  return ''
-}
-
-async function add() {
+async function save() {
   saving.value = true
   try {
-    await store.addLine({
-      commanderFid: props.commanderFid,
-      shipId: props.shipId,
-      slot: props.module.slot,
-      module: props.module.item,
-      target: target.value,
+    const change = {
       blueprint: withBlueprint.value ? blueprint.value!.name : null,
       rolls: withBlueprint.value ? rolls.value : [0, 0, 0, 0, 0],
       experimental: experimental.value?.name ?? null,
-    })
-    toast.success('Ajouté à la wishlist')
+    }
+    if (props.line) {
+      await store.updateLine(props.line.id, change)
+    } else {
+      await store.addLine({
+        commanderFid: props.commanderFid,
+        shipId: props.shipId,
+        slot: props.module.slot,
+        module: props.module.item,
+        target: target.value,
+        ...change,
+      })
+    }
+    toast.success(props.line ? 'Ligne modifiée' : 'Ajouté à la wishlist')
     emit('close')
   } catch (error: any) {
-    toast.error(error?.response?.data?.message ?? 'Erreur lors de l\'ajout à la wishlist')
+    toast.error(error?.response?.data?.message ?? 'Erreur lors de l\'enregistrement dans la wishlist')
   } finally {
     saving.value = false
   }
@@ -95,26 +111,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <h3>{{ moduleLabel(module) }}</h3>
             <span v-if="module.engineering" class="current">
               {{ module.blueprint ?? module.engineering.blueprintName }}
-              <GradePips :level="module.engineering.level" :quality="module.engineering.quality" />
-              <span v-if="module.experimental ?? module.engineering.experimentalEffect" class="tag experimental">
-                <i class="mdi mdi-flask-outline" aria-hidden="true" />{{ module.experimental ?? module.engineering.experimentalEffect }}
-              </span>
+              <GradeLevel :level="module.engineering.level" :quality="module.engineering.quality" />
+              <span v-if="module.experimental ?? module.engineering.experimentalEffect" class="experimental">+ {{ module.experimental ?? module.engineering.experimentalEffect }}</span>
             </span>
-            <span v-else class="current muted">Non amélioré</span>
+            <span v-else class="current">Non amélioré</span>
           </div>
-          <button type="button" class="icon" title="Fermer" @click="emit('close')"><i class="mdi mdi-close" aria-hidden="true" /></button>
+          <button type="button" class="icon-button" title="Fermer" @click="emit('close')"><i class="mdi mdi-close" aria-hidden="true" /></button>
         </header>
 
         <div class="layout">
           <div class="choices">
             <section>
               <h5>Plan</h5>
-              <div class="chips">
+              <div class="options">
                 <button
                   v-for="candidate in blueprints"
                   :key="candidate.name"
                   type="button"
-                  class="chip"
+                  class="option"
                   :class="{ active: blueprint?.name === candidate.name }"
                   @click="choose(candidate)"
                 >
@@ -124,15 +138,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             </section>
 
             <section v-if="blueprint">
-              <h5>Essais par grade</h5>
+              <h5>Essais par grade · clique sur un grade pour t'y arrêter</h5>
               <div class="grades">
                 <div
                   v-for="grade in 5"
                   :key="grade"
-                  class="grade"
+                  class="grade-step"
                   :class="[`g${grade}`, { off: !available.has(grade), on: rolls[grade - 1] > 0 }]"
                 >
-                  <span class="grade-name">G{{ grade }}</span>
+                  <button
+                    type="button"
+                    class="grade-name"
+                    :disabled="!available.has(grade) || grade <= doneUpTo"
+                    :aria-pressed="topGrade?.grade === grade"
+                    :title="grade <= doneUpTo ? 'Grade déjà fait sur ce module' : `S'arrêter au grade ${grade}`"
+                    @click="stopAt(grade)"
+                  >
+                    G{{ grade }}
+                  </button>
                   <template v-if="available.has(grade)">
                     <span v-if="grade <= doneUpTo && rolls[grade - 1] === 0" class="done"><i class="mdi mdi-check" aria-hidden="true" /> fait</span>
                     <div class="stepper">
@@ -148,13 +171,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
             <section v-if="experimentals.length">
               <h5>Expérimental</h5>
-              <div class="chips">
-                <button type="button" class="chip" :class="{ active: experimental === null }" @click="experimental = null">Aucun</button>
+              <div class="options">
+                <button type="button" class="option" :class="{ active: experimental === null }" @click="experimental = null">Aucun</button>
                 <button
                   v-for="candidate in experimentals"
                   :key="candidate.name"
                   type="button"
-                  class="chip experimental"
+                  class="option"
                   :class="{ active: experimental?.name === candidate.name }"
                   @click="experimental = candidate"
                 >
@@ -168,38 +191,38 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <section>
               <h5>Matériaux <small v-if="ingredients.length">{{ ingredients.length }}</small></h5>
               <p v-if="ingredients.length === 0" class="muted">Choisis un plan et des grades.</p>
-              <ul v-else class="materials">
+              <ul v-else>
                 <li v-for="ingredient in ingredients" :key="ingredient.symbol">
-                  <span v-if="ingredient.grade" class="grade-badge" :class="`g${ingredient.grade}`">G{{ ingredient.grade }}</span>
+                  <span v-if="ingredient.grade" class="grade" :class="`g${ingredient.grade}`">G{{ ingredient.grade }}</span>
                   <span class="material-name">
                     {{ ingredient.nameFr ?? ingredient.name }}
                     <small v-if="ingredient.nameFr">{{ ingredient.name }}</small>
                   </span>
-                  <strong>×{{ ingredient.count }}</strong>
+                  <span>{{ ingredient.count }}</span>
                 </li>
               </ul>
             </section>
 
             <section v-if="topGrade">
               <h5>Ingénieurs · grade {{ topGrade.grade }}</h5>
-              <ul class="engineers">
+              <ul>
                 <li v-for="name in engineers" :key="name">
                   <span>{{ name }}</span>
-                  <span class="tag" :class="standingTone(name)">{{ standingLabel(standings.get(name)) }}</span>
+                  <span :class="standings.get(name)?.progress === 'Unlocked' ? 'ready' : 'muted'">{{ standingLabel(standings.get(name)) }}</span>
                 </li>
               </ul>
             </section>
 
             <section v-if="topGrade?.effects.length || experimental">
               <h5>Effets</h5>
-              <div class="effects">
-                <span v-for="effect in topGrade?.effects ?? []" :key="`b-${effect.property}`" class="effect" :class="effect.isGood ? 'good' : 'bad'">
-                  {{ effect.property }} <strong>{{ effect.value }}</strong>
-                </span>
-                <span v-for="effect in experimental?.grades[0]?.effects ?? []" :key="`e-${effect.property}`" class="effect" :class="effect.isGood ? 'good' : 'bad'">
-                  {{ effect.property }} <strong>{{ effect.value }}</strong>
-                </span>
-              </div>
+              <ul>
+                <li v-for="effect in topGrade?.effects ?? []" :key="`b-${effect.property}`">
+                  <span>{{ effect.property }}</span><span :class="effect.isGood ? 'good' : 'bad'">{{ effect.value }}</span>
+                </li>
+                <li v-for="effect in experimental?.grades[0]?.effects ?? []" :key="`e-${effect.property}`">
+                  <span>{{ effect.property }}</span><span :class="effect.isGood ? 'good' : 'bad'">{{ effect.value }}</span>
+                </li>
+              </ul>
             </section>
           </aside>
         </div>
@@ -211,8 +234,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <template v-if="experimental">1 expérimental</template>
           </small>
           <button type="button" class="secondary outline" @click="emit('close')">Annuler</button>
-          <button type="button" :disabled="!canAdd || saving" :aria-busy="saving" @click="add">
-            <i class="mdi mdi-star-plus-outline" aria-hidden="true" /> Ajouter à la wishlist
+          <button type="button" :disabled="!canSave || saving" :aria-busy="saving" @click="save">
+            {{ line ? 'Enregistrer' : 'Ajouter à la wishlist' }}
           </button>
         </footer>
       </section>
@@ -231,20 +254,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   place-items: center;
   padding: 1rem;
   background: rgb(0 0 0 / 60%);
-  backdrop-filter: blur(4px);
 }
 
 .dialog {
   display: flex;
   flex-direction: column;
-  width: min(980px, 100%);
+  width: min(820px, 100%);
   max-height: 90vh;
-  font-size: 0.85rem;
+  overflow: hidden;
+  font-size: 0.82rem;
   background: var(--pico-card-background-color);
   border: 1px solid var(--pico-muted-border-color);
-  border-radius: 14px;
-  box-shadow: 0 24px 70px rgb(0 0 0 / 50%);
-  overflow: hidden;
+  border-radius: var(--pico-border-radius);
 }
 
 header {
@@ -252,188 +273,116 @@ header {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem 0.9rem;
+  padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--pico-muted-border-color);
-  background: linear-gradient(120deg, color-mix(in srgb, var(--pico-primary) 12%, transparent), transparent 60%);
 }
 
-.heading { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
-.eyebrow { color: var(--pico-muted-color); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
-h3 { margin: 0; font-size: 1.15rem; }
-.current { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+.heading { display: flex; flex-direction: column; min-width: 0; line-height: 1.45; }
+.eyebrow, .current { color: var(--pico-muted-color); font-size: 0.75rem; }
+.current { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+h3 { margin: 0; font-size: 1rem; font-weight: 600; }
 .muted { color: var(--pico-muted-color); }
-
-.icon {
-  flex: 0 0 auto;
-  width: 2rem;
-  height: 2rem;
-  margin: 0;
-  padding: 0;
-  color: var(--pico-muted-color);
-  font-size: 1.1rem;
-  background: none;
-  border: none;
-  border-radius: 50%;
-  box-shadow: none;
-
-  &:hover { color: var(--pico-color); background: var(--pico-secondary-background); }
-}
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(14rem, 1fr);
   flex: 1;
   min-height: 0;
 
   @media (max-width: 760px) { grid-template-columns: 1fr; overflow-y: auto; }
 }
 
-.choices, .summary {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  padding: 1rem 1.25rem;
-  overflow-y: auto;
-}
-
-.summary {
-  border-left: 1px solid var(--pico-muted-border-color);
-  background: color-mix(in srgb, var(--pico-background-color) 45%, transparent);
-}
+.choices, .summary { display: flex; flex-direction: column; gap: 1rem; padding: 0.9rem 1rem; overflow-y: auto; }
+.summary { border-left: 1px solid var(--pico-muted-border-color); }
 
 h5 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.35rem;
   color: var(--pico-muted-color);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-
-  small { margin-left: 0.25rem; font-weight: 500; }
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
-.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.grades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.3rem; }
 
-.chip {
-  width: auto;
-  margin: 0;
-  padding: 0.35rem 0.75rem;
-  color: var(--pico-color);
-  font-size: 0.78rem;
-  font-weight: 500;
-  background: transparent;
-  border: 1px solid var(--pico-muted-border-color);
-  border-radius: 999px;
-  box-shadow: none;
-  transition: border-color 0.15s, background 0.15s;
-
-  &:hover { border-color: var(--pico-primary); }
-
-  &.active {
-    color: var(--pico-primary-inverse);
-    background: var(--pico-primary);
-    border-color: var(--pico-primary);
-  }
-
-  &.experimental.active { color: #fff; background: #c04fb2; border-color: #c04fb2; }
-}
-
-.grades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
-
-.grade {
+.grade-step {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.55rem 0.3rem;
+  gap: 0.15rem;
+  padding: 0.35rem 0.2rem;
+  color: var(--pico-muted-color);
   border: 1px solid var(--pico-muted-border-color);
-  border-top: 3px solid color-mix(in srgb, var(--grade-color) 35%, transparent);
-  border-radius: 10px;
-  transition: border-color 0.15s, background 0.15s;
+  border-radius: var(--pico-border-radius);
 
-  &.on {
-    border-color: color-mix(in srgb, var(--grade-color) 60%, transparent);
-    border-top-color: var(--grade-color);
-    background: color-mix(in srgb, var(--grade-color) 9%, transparent);
-  }
-
+  &.on { color: var(--pico-color); border-color: color-mix(in srgb, var(--grade-color) 55%, transparent); }
   &.off { opacity: 0.4; }
 }
 
-.grade-name { color: var(--grade-color); font-weight: 800; }
-.done { color: var(--pico-muted-color); font-size: 0.7rem; }
+.grade-name {
+  width: 100%;
+  margin: 0;
+  padding: 0.1rem 0;
+  color: var(--grade-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  &:hover:not(:disabled) { text-decoration: underline; }
+  &:disabled { opacity: 1; cursor: default; }
+}
+.done { font-size: 0.75rem; }
 
 .stepper {
   display: flex;
   align-items: center;
-  gap: 0.15rem;
 
   button {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.4rem;
+    height: 1.4rem;
     margin: 0;
     padding: 0;
-    color: var(--pico-color);
+    color: var(--pico-muted-color);
     font-size: 0.95rem;
     line-height: 1;
-    background: var(--pico-secondary-background);
+    background: none;
     border: none;
-    border-radius: 6px;
     box-shadow: none;
 
+    &:hover:not(:disabled) { color: var(--pico-color); }
     &:disabled { opacity: 0.35; }
   }
 
-  .value { min-width: 1.6rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+  .value { min-width: 1.5rem; text-align: center; font-variant-numeric: tabular-nums; }
 }
 
-.materials, .engineers { display: flex; flex-direction: column; gap: 0.15rem; margin: 0; padding: 0; }
+.summary ul { margin: 0; padding: 0; }
 
-.materials li, .engineers li {
+.summary li {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 0.5rem;
   margin: 0;
-  padding: 0.3rem 0;
+  padding: 0.2rem 0;
+  font-variant-numeric: tabular-nums;
   list-style: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--pico-muted-border-color) 60%, transparent);
-
-  &:last-child { border-bottom: none; }
 }
 
-.engineers li { justify-content: space-between; }
-
-.material-name {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.2;
-
-  small { color: var(--pico-muted-color); font-size: 0.68rem; }
-}
-
-.materials strong { font-variant-numeric: tabular-nums; }
-
-.effects { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-
-.effect {
-  padding: 0.15rem 0.5rem;
-  font-size: 0.72rem;
-  border-radius: 6px;
-
-  &.good { color: #3fb950; background: color-mix(in srgb, #3fb950 12%, transparent); }
-  &.bad { color: #e5484d; background: color-mix(in srgb, #e5484d 12%, transparent); }
-}
+.material-name { flex: 1; min-width: 0; }
+.material-name small { color: var(--pico-muted-color); font-size: 0.72rem; }
+.good { color: #3fb950; }
+.bad { color: #e5484d; }
 
 footer {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.6rem 1rem;
   border-top: 1px solid var(--pico-muted-border-color);
 
   small { flex: 1; }
-  button { width: auto; margin: 0; padding: 0.45rem 1rem; font-size: 0.85rem; }
+  button { width: auto; margin: 0; padding: 0.3rem 0.8rem; font-size: 0.82rem; }
 }
 </style>

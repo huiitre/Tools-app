@@ -5,16 +5,20 @@ import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import BlueprintDialog from './components/BlueprintDialog.vue'
+import ShoppingBlock from './components/ShoppingBlock.vue'
 import ShipModulesBlock from './components/ShipModulesBlock.vue'
 import WishlistBlock from './components/WishlistBlock.vue'
 import { useEngineeringPlanStore } from './store/engineeringPlan.store'
-import type { FleetModule, FleetShip } from './types/engineering.types'
+import type { FleetModule, FleetShip, WishlistLine } from './types/engineering.types'
+import { moduleOfLine } from './utils/wishlistDraft'
 
 const store = useEngineeringPlanStore()
 const canEdit = computed(() => useAuthStore().hasModuleAccess('elite_dangerous', RoleCode.USER))
 const loading = ref(true)
 const selectedShipId = ref<number | null>(null)
 const selectedModule = ref<FleetModule | null>(null)
+const editedLine = ref<WishlistLine | null>(null)
+const view = ref<'ships' | 'shopping'>('ships')
 
 const fleet = computed(() => store.fleet)
 // Vaisseaux à l'équipement connu d'abord, puis par type.
@@ -23,6 +27,16 @@ const ships = computed(() => [...(fleet.value?.ships ?? [])].sort((a, b) =>
 const ship = computed(() => ships.value.find(candidate => candidate.shipId === selectedShipId.value) ?? null)
 const wishlist = computed(() => store.wishlist.filter(line => line.commanderFid === fleet.value?.commanderFid))
 const shipWishlist = computed(() => wishlist.value.filter(line => line.shipId === selectedShipId.value))
+
+function editLine(line: WishlistLine) {
+  editedLine.value = line
+  selectedModule.value = moduleOfLine(line, ships.value)
+}
+
+function closeDialog() {
+  selectedModule.value = null
+  editedLine.value = null
+}
 
 const engineeredCount = (candidate: FleetShip) => (candidate.modules ?? []).filter(module => module.engineering).length
 
@@ -43,60 +57,50 @@ onMounted(async () => {
 <template>
   <div class="engineering-page">
     <template v-if="fleet">
-      <section class="card hero">
-        <i class="mdi mdi-wrench hero-icon" aria-hidden="true" />
-        <div class="identity">
-          <h2>Ingénierie</h2>
-          <span class="muted">CMDR {{ fleet.commanderName }}</span>
-        </div>
-        <dl class="stats">
-          <div><dt>Vaisseaux</dt><dd>{{ ships.length }}</dd></div>
-          <div><dt>Modules améliorés</dt><dd>{{ ships.reduce((sum, candidate) => sum + engineeredCount(candidate), 0) }}</dd></div>
-          <div><dt>Wishlist</dt><dd>{{ wishlist.length }}</dd></div>
-        </dl>
-      </section>
-
-      <div class="ship-list" role="tablist" aria-label="Vaisseaux">
-        <button
-          v-for="candidate in ships"
-          :key="candidate.shipId"
-          type="button"
-          role="tab"
-          class="ship"
-          :class="{ active: candidate.shipId === selectedShipId, unknown: !candidate.modules }"
-          :aria-selected="candidate.shipId === selectedShipId"
-          @click="selectedShipId = candidate.shipId"
-        >
-          <i class="mdi mdi-rocket-launch" aria-hidden="true" />
-          <span class="ship-text">
-            <strong>{{ shipTypeLabel(candidate.type) }}</strong>
-            <small>
-              {{ candidate.ident ?? candidate.name ?? '—' }} ·
-              <template v-if="candidate.modules">{{ engineeredCount(candidate) }} amélioré{{ engineeredCount(candidate) > 1 ? 's' : '' }}</template>
-              <template v-else>équipement inconnu</template>
-            </small>
-          </span>
+      <div class="views" role="tablist" aria-label="Vue">
+        <button type="button" role="tab" :aria-selected="view === 'ships'" :class="{ active: view === 'ships' }" @click="view = 'ships'">
+          <i class="mdi mdi-rocket-launch" aria-hidden="true" /> Vaisseaux
+        </button>
+        <button type="button" role="tab" :aria-selected="view === 'shopping'" :class="{ active: view === 'shopping' }" @click="view = 'shopping'">
+          <i class="mdi mdi-cart-outline" aria-hidden="true" /> Liste de courses
         </button>
       </div>
 
-      <div class="columns">
+      <ShoppingBlock v-if="view === 'shopping'" :lines="wishlist" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+
+      <div v-if="view === 'ships'" class="ships-view">
+        <nav class="card ship-list" aria-label="Vaisseaux">
+          <button
+            v-for="candidate in ships"
+            :key="candidate.shipId"
+            type="button"
+            class="ship"
+            :class="{ active: candidate.shipId === selectedShipId }"
+            :aria-current="candidate.shipId === selectedShipId"
+            @click="selectedShipId = candidate.shipId"
+          >
+            {{ shipTypeLabel(candidate.type) }}
+            <small v-if="candidate.modules">{{ engineeredCount(candidate) }} amélioré{{ engineeredCount(candidate) > 1 ? 's' : '' }}</small>
+            <small v-else>équipement inconnu</small>
+          </button>
+        </nav>
         <ShipModulesBlock v-if="ship" :ship="ship" :wishlist="shipWishlist" :can-edit="canEdit" @select="selectedModule = $event" />
-        <WishlistBlock :lines="wishlist" :fleet="fleet" :can-edit="canEdit" />
+        <WishlistBlock :lines="wishlist" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
       </div>
 
       <BlueprintDialog
-        v-if="selectedModule && ship"
+        v-if="selectedModule"
         :module="selectedModule"
-        :ship-id="ship.shipId"
+        :ship-id="selectedShipId"
         :commander-fid="fleet.commanderFid"
         :engineers="fleet.engineers?.engineers ?? []"
-        @close="selectedModule = null"
+        :line="editedLine"
+        @close="closeDialog"
       />
     </template>
 
     <section v-else class="card empty" :aria-busy="loading">
       <template v-if="!loading">
-        <i class="mdi mdi-wrench" aria-hidden="true" />
         <strong>Aucun vaisseau connu</strong>
         <small>Lance le jeu avec Tools (application de bureau) ouvert : il lit ton équipement dans le journal.</small>
       </template>
@@ -110,131 +114,99 @@ onMounted(async () => {
   flex-direction: column;
   gap: 0.75rem;
   width: 100%;
-  max-width: 1400px;
+  max-width: 1300px;
   margin: 0 auto;
   padding: 1rem 1.5rem;
 
   // Cadre et titre communs aux blocs de la page, comme la page Fleet carrier.
   :deep(.card) {
+    min-width: 0;
     margin: 0;
-    padding: 1rem 1.1rem;
+    padding: 0.8rem 1rem;
     background: var(--pico-card-background-color);
     border: 1px solid var(--pico-card-border-color);
-    border-radius: calc(var(--pico-border-radius) * 2);
+    border-radius: var(--pico-border-radius);
 
     h4 {
       display: flex;
-      align-items: center;
-      margin: 0 0 0.75rem;
-      font-size: 0.95rem;
-      font-weight: 700;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin: 0 0 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
 
-      .mdi { margin-right: 0.4rem; color: var(--pico-primary); }
+      .mdi { color: var(--pico-primary); }
+      small { color: var(--pico-muted-color); font-size: 0.75rem; font-weight: 400; }
     }
   }
 
   :deep(.muted) { color: var(--pico-muted-color); font-size: 0.8rem; }
-}
 
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.75rem;
-  background: linear-gradient(120deg, color-mix(in srgb, var(--pico-primary) 14%, var(--pico-card-background-color)), var(--pico-card-background-color) 55%) !important;
-}
-
-.hero-icon { color: var(--pico-primary); font-size: 2.2rem; line-height: 1; }
-
-.identity {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-
-  h2 { margin: 0; font-size: 1.4rem; font-weight: 700; }
-}
-
-.stats {
-  display: flex;
-  gap: 0.6rem;
-  margin: 0 0 0 auto;
-
-  div {
-    min-width: 6.5rem;
-    padding: 0.45rem 0.8rem;
-    border: 1px solid var(--pico-muted-border-color);
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--pico-background-color) 40%, transparent);
+  :deep(.empty) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 1.5rem;
+    color: var(--pico-muted-color);
+    font-size: 0.85rem;
+    text-align: center;
   }
-
-  dt { color: var(--pico-muted-color); font-size: 0.68rem; font-weight: 600; text-transform: uppercase; }
-  dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 }
 
-.ship-list {
+.views {
   display: flex;
-  gap: 0.5rem;
-  padding-bottom: 0.2rem;
-  overflow-x: auto;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+
+  button {
+    width: auto;
+    margin: 0 0 -1px;
+    padding: 0.35rem 0;
+    color: var(--pico-muted-color);
+    font-size: 0.9rem;
+    font-weight: 400;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+
+    &:hover { color: var(--pico-color); }
+    &.active { color: var(--pico-color); border-bottom-color: var(--pico-primary); }
+    &.active .mdi { color: var(--pico-primary); }
+  }
 }
+
+.ships-view {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr) 18.5rem;
+  align-items: start;
+  gap: 0.75rem;
+
+  @media (max-width: 1100px) { grid-template-columns: 11rem minmax(0, 1fr); }
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.engineering-page .ship-list { padding: 0.35rem; }
 
 .ship {
   display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.6rem;
-  width: auto;
+  flex-direction: column;
+  width: 100%;
   margin: 0;
-  padding: 0.55rem 0.9rem;
+  padding: 0.35rem 0.6rem;
   color: var(--pico-color);
+  font-size: 0.83rem;
+  font-weight: 400;
+  line-height: 1.3;
   text-align: left;
-  background: var(--pico-card-background-color);
-  border: 1px solid var(--pico-muted-border-color);
-  border-radius: 12px;
+  background: none;
+  border: none;
+  border-radius: var(--pico-border-radius);
   box-shadow: none;
-  transition: border-color 0.15s, background 0.15s;
 
-  .mdi { color: var(--pico-muted-color); font-size: 1.2rem; }
-  &:hover { border-color: var(--pico-primary); }
-
-  &.active {
-    border-color: var(--pico-primary);
-    background: color-mix(in srgb, var(--pico-primary) 12%, var(--pico-card-background-color));
-    box-shadow: 0 0 0 1px var(--pico-primary);
-
-    .mdi { color: var(--pico-primary); }
-  }
-
-  &.unknown { opacity: 0.6; }
-}
-
-.ship-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-
-  strong { font-size: 0.85rem; }
-  small { color: var(--pico-muted-color); font-size: 0.7rem; white-space: nowrap; }
-}
-
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
-  gap: 0.75rem;
-  align-items: start;
-
-  @media (max-width: 1000px) { grid-template-columns: 1fr; }
-}
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  color: var(--pico-muted-color);
-  text-align: center;
-
-  .mdi { font-size: 1.8rem; }
-  strong { color: var(--pico-color); font-size: 0.9rem; }
+  small { color: var(--pico-muted-color); font-size: 0.72rem; }
+  &:hover { background: color-mix(in srgb, var(--pico-muted-color) 14%, transparent); }
+  &.active { font-weight: 600; background: color-mix(in srgb, var(--pico-primary) 16%, transparent); }
 }
 </style>

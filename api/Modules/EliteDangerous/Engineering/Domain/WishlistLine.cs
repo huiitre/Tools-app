@@ -12,7 +12,10 @@ public sealed record WishlistLine(
     string? Blueprint,
     List<int> Rolls,
     string? Experimental,
-    DateTime CreatedAt);
+    DateTime CreatedAt)
+{
+    public NewWishlistLine ToNew() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental);
+}
 
 public sealed record NewWishlistLine(
     string CommanderFid,

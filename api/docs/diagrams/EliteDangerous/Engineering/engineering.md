@@ -7,6 +7,7 @@ flowchart LR
   subgraph Api
   EngineeringController["EngineeringController"]
   EngineeringStateRequest["EngineeringStateRequest"]
+  WishlistChangeRequest["WishlistChangeRequest"]
   WishlistLineRequest["WishlistLineRequest"]
   end
   subgraph Application
@@ -17,9 +18,11 @@ flowchart LR
   ListEngineeringFleetUseCase["ListEngineeringFleetUseCase"]
   ListEngineeringStatesUseCase["ListEngineeringStatesUseCase"]
   ListShipBlueprintsUseCase["ListShipBlueprintsUseCase"]
+  ListShoppingListsUseCase["ListShoppingListsUseCase"]
   ListWishlistUseCase["ListWishlistUseCase"]
   RecordEngineeringStateUseCase["RecordEngineeringStateUseCase"]
   RemoveWishlistLineUseCase["RemoveWishlistLineUseCase"]
+  UpdateWishlistLineUseCase["UpdateWishlistLineUseCase"]
   end
   subgraph Domain
   Blueprint["Blueprint"]
@@ -36,6 +39,7 @@ flowchart LR
   EngineeringTargets["EngineeringTargets"]
   FleetModule["FleetModule"]
   FleetShip["FleetShip"]
+  LineEngineer["LineEngineer"]
   MaterialStock["MaterialStock"]
   ModuleEngineering["ModuleEngineering"]
   ModuleInfo["ModuleInfo"]
@@ -43,6 +47,9 @@ flowchart LR
   NewWishlistLine["NewWishlistLine"]
   ShipLockerStock["ShipLockerStock"]
   ShipModule["ShipModule"]
+  ShoppingLine["ShoppingLine"]
+  ShoppingList["ShoppingList"]
+  ShoppingMaterial["ShoppingMaterial"]
   SoldShip["SoldShip"]
   StockLine["StockLine"]
   WishlistLine["WishlistLine"]
@@ -72,12 +79,15 @@ flowchart LR
   EngineeringController --> ListEngineeringFleetUseCase
   EngineeringController --> ListEngineeringStatesUseCase
   EngineeringController --> ListShipBlueprintsUseCase
+  EngineeringController --> ListShoppingListsUseCase
   EngineeringController --> ListWishlistUseCase
   EngineeringController --> RecordEngineeringStateUseCase
   EngineeringController --> RemoveWishlistLineUseCase
+  EngineeringController --> UpdateWishlistLineUseCase
   EngineeringController --> Blueprint
   EngineeringController --> CommanderEngineering
   EngineeringController --> EngineeringFleet
+  EngineeringController --> ShoppingList
   EngineeringController --> WishlistLine
   EngineeringFleet --> Blueprint
   EngineeringFleet --> CommanderEngineering
@@ -109,6 +119,7 @@ flowchart LR
   IEngineeringCatalogue --> ModuleInfo
   IEngineeringWishlistRepository --> NewWishlistLine
   IEngineeringWishlistRepository --> WishlistLine
+  LineEngineer --> EngineerStanding
   ListEngineeringFleetUseCase --> ICommanderEngineeringRepository
   ListEngineeringFleetUseCase --> IEngineeringCatalogue
   ListEngineeringFleetUseCase --> EngineeringFleet
@@ -116,6 +127,10 @@ flowchart LR
   ListEngineeringStatesUseCase --> CommanderEngineering
   ListShipBlueprintsUseCase --> IEngineeringCatalogue
   ListShipBlueprintsUseCase --> Blueprint
+  ListShoppingListsUseCase --> ICommanderEngineeringRepository
+  ListShoppingListsUseCase --> IEngineeringCatalogue
+  ListShoppingListsUseCase --> IEngineeringWishlistRepository
+  ListShoppingListsUseCase --> ShoppingList
   ListWishlistUseCase --> IEngineeringWishlistRepository
   ListWishlistUseCase --> WishlistLine
   MaterialStock --> StockLine
@@ -146,7 +161,22 @@ flowchart LR
   RemoveWishlistLineUseCase --> IEngineeringWishlistRepository
   ShipLockerStock --> StockLine
   ShipModule --> ModuleEngineering
+  ShoppingLine --> LineEngineer
+  ShoppingList --> Blueprint
+  ShoppingList --> BlueprintGrade
+  ShoppingList --> BlueprintIngredient
+  ShoppingList --> CommanderEngineering
+  ShoppingList --> LineEngineer
+  ShoppingList --> ShoppingLine
+  ShoppingList --> ShoppingMaterial
+  ShoppingList --> WishlistLine
+  UpdateWishlistLineUseCase --> IEngineeringCatalogue
+  UpdateWishlistLineUseCase --> IEngineeringWishlistRepository
+  UpdateWishlistLineUseCase --> Blueprint
+  UpdateWishlistLineUseCase --> WishlistLine
+  WishlistChangeRequest --> Blueprint
   WishlistLine --> Blueprint
+  WishlistLine --> NewWishlistLine
   WishlistLineRequest --> Blueprint
   WishlistLineRequest --> NewWishlistLine
 ```
