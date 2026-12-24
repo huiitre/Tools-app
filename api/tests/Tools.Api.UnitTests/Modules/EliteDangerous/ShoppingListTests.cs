@@ -35,7 +35,7 @@ public sealed class ShoppingListTests
     public void Materiaux_cumules_sur_les_lignes_et_compares_au_stock()
     {
         var list = ShoppingList.Of(State,
-            [Line(1, "Increased FSD Range", [2, 0, 0, 0, 3], "Mass Manager"), Line(2, "Increased FSD Range", [1, 0, 0, 0, 0], null)], Blueprints);
+            [Line(1, "Increased FSD Range", [2, 0, 0, 0, 3], "Mass Manager"), Line(2, "Increased FSD Range", [1, 0, 0, 0, 0], null)], null, Blueprints, []);
 
         Assert.Equal([("arsenic", 8, 4, 4), ("iron", 9, 100, 0)],
             list.Materials.Select(material => (material.Symbol, material.Needed, material.Owned, material.Missing)));
@@ -50,7 +50,7 @@ public sealed class ShoppingListTests
             Line(1, "Increased FSD Range", [0, 0, 0, 0, 1], null),
             Line(2, "Increased FSD Range", [0, 0, 0, 0, 1], "Mass Manager"),
             Line(3, null, [0, 0, 0, 0, 0], "Mass Manager")
-        ], Blueprints).Lines;
+        ], null, Blueprints, []).Lines;
 
         Assert.Equal([("Farseer", true), ("Martuuk", false), ("Dekker", false)], lines[0].Engineers.Select(engineer => (engineer.Name, engineer.Ready)));
         Assert.Equal(["Farseer", "Martuuk"], lines[1].Engineers.Select(engineer => engineer.Name));
@@ -63,7 +63,7 @@ public sealed class ShoppingListTests
     {
         var list = ShoppingList.Of(State with { Materials = null, Engineers = null },
             [Line(1, "Increased FSD Range", [1, 0, 0, 0, 0], "Inconnu"), Line(2, "Increased FSD Range", [1, 1, 0, 0, 0], null),
-             Line(3, "Increased FSD Range", [1, 0, 0, 0, 0], null)], Blueprints);
+             Line(3, "Increased FSD Range", [1, 0, 0, 0, 0], null)], null, Blueprints, []);
 
         Assert.Equal([false, false, true], list.Lines.Select(line => line.Complete));
         Assert.Equal((3, 0, 3), (list.Materials[0].Needed, list.Materials[0].Owned, list.Materials[0].Missing));

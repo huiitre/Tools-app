@@ -72,6 +72,17 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
         return [.. rows.Select(row => new ModuleInfo(row.Symbol, row.Name, row.Category, row.Class, row.Rating, row.Mount))];
     }
 
+    public async Task<List<TraderMaterial>> FindTraderMaterials()
+    {
+        await using var connection = await dataSource.OpenConnectionAsync();
+        var rows = await connection.QueryAsync<TraderMaterialRow>("""
+            SELECT symbol AS Symbol, name_en AS Name, name_fr AS NameFr, family AS Family, category AS Category, grade AS Grade
+            FROM tools_elite_dangerous.item
+            WHERE family IN ('RAW_MATERIAL', 'MANUFACTURED_MATERIAL', 'ENCODED_MATERIAL') AND grade IS NOT NULL
+            """);
+        return [.. rows.Select(row => new TraderMaterial(row.Symbol, row.Name, row.NameFr, row.Family, row.Category, row.Grade))];
+    }
+
     // Classes à propriétés : Dapper y convertit SMALLINT et tableaux, ce qu'il ne fait pas pour un constructeur.
     private sealed class RecipeRow
     {
@@ -92,6 +103,16 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
         public string Family { get; init; } = "";
         public int? Grade { get; init; }
         public int Count { get; init; }
+    }
+
+    private sealed class TraderMaterialRow
+    {
+        public string Symbol { get; init; } = "";
+        public string Name { get; init; } = "";
+        public string? NameFr { get; init; }
+        public string Family { get; init; } = "";
+        public string? Category { get; init; }
+        public int Grade { get; init; }
     }
 
     private sealed class EngineerRow

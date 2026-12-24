@@ -21,9 +21,9 @@ public sealed class ListShoppingListsUseCase(
     {
         var states = await repository.FindAllByUserId(CurrentUser.UserId);
         var wishlist = (await wishlistRepository.FindAllByUserId(CurrentUser.UserId))
-            .Where(line => shipId is null || line.ShipId == shipId)
             .ToLookup(line => line.CommanderFid);
         var blueprints = await catalogue.FindShipBlueprints();
-        return [.. states.Select(state => ShoppingList.Of(state, [.. wishlist[state.CommanderFid]], blueprints))];
+        var traderMaterials = await catalogue.FindTraderMaterials();
+        return [.. states.Select(state => ShoppingList.Of(state, [.. wishlist[state.CommanderFid]], shipId, blueprints, traderMaterials))];
     }
 }

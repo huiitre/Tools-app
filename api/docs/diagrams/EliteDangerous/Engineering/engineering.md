@@ -41,6 +41,8 @@ flowchart LR
   FleetShip["FleetShip"]
   LineEngineer["LineEngineer"]
   MaterialStock["MaterialStock"]
+  MaterialTrade["MaterialTrade"]
+  MaterialTrader["MaterialTrader"]
   ModuleEngineering["ModuleEngineering"]
   ModuleInfo["ModuleInfo"]
   ModuleModifier["ModuleModifier"]
@@ -52,6 +54,8 @@ flowchart LR
   ShoppingMaterial["ShoppingMaterial"]
   SoldShip["SoldShip"]
   StockLine["StockLine"]
+  TradeSide["TradeSide"]
+  TraderMaterial["TraderMaterial"]
   WishlistLine["WishlistLine"]
   end
   subgraph Infrastructure
@@ -117,6 +121,7 @@ flowchart LR
   ICommanderEngineeringRepository --> CommanderEngineering
   IEngineeringCatalogue --> Blueprint
   IEngineeringCatalogue --> ModuleInfo
+  IEngineeringCatalogue --> TraderMaterial
   IEngineeringWishlistRepository --> NewWishlistLine
   IEngineeringWishlistRepository --> WishlistLine
   LineEngineer --> EngineerStanding
@@ -134,6 +139,10 @@ flowchart LR
   ListWishlistUseCase --> IEngineeringWishlistRepository
   ListWishlistUseCase --> WishlistLine
   MaterialStock --> StockLine
+  MaterialTrade --> TradeSide
+  MaterialTrader --> TraderMaterial
+  MaterialTrader --> MaterialTrade
+  MaterialTrader --> TradeSide
   ModuleEngineering --> ModuleModifier
   NewWishlistLine --> Blueprint
   NewWishlistLine --> EngineeringTargets
@@ -151,6 +160,7 @@ flowchart LR
   PostgresEngineeringCatalogue --> BlueprintGrade
   PostgresEngineeringCatalogue --> BlueprintIngredient
   PostgresEngineeringCatalogue --> ModuleInfo
+  PostgresEngineeringCatalogue --> TraderMaterial
   PostgresEngineeringWishlistRepository -.-> IEngineeringWishlistRepository
   PostgresEngineeringWishlistRepository --> Blueprint
   PostgresEngineeringWishlistRepository --> NewWishlistLine
@@ -167,8 +177,11 @@ flowchart LR
   ShoppingList --> BlueprintIngredient
   ShoppingList --> CommanderEngineering
   ShoppingList --> LineEngineer
+  ShoppingList --> MaterialTrade
+  ShoppingList --> MaterialTrader
   ShoppingList --> ShoppingLine
   ShoppingList --> ShoppingMaterial
+  ShoppingList --> TraderMaterial
   ShoppingList --> WishlistLine
   UpdateWishlistLineUseCase --> IEngineeringCatalogue
   UpdateWishlistLineUseCase --> IEngineeringWishlistRepository
