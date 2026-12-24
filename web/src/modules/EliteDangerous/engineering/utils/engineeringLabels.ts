@@ -1,4 +1,4 @@
-import type { EngineerStanding, FleetModule, LineEngineer } from '../types/engineering.types'
+import type { CraftKey, EngineerStanding, FleetModule, LineEngineer } from '../types/engineering.types'
 
 const SLOTS: Record<string, string> = {
   Armour: 'Blindage',
@@ -37,7 +37,7 @@ export const MODULE_GROUPS = [
 
 export function moduleLabel(module: FleetModule): string {
   const size = module.class !== null && module.rating ? ` ${module.class}${module.rating}` : ''
-  return `${module.name ?? module.item}${size}`
+  return `${module.nameFr ?? module.name ?? module.item}${size}`
 }
 
 // Où en est le commandant avec un ingénieur : « Débloqué, rang 5 », « Invité »… ; « Inconnu » s'il ne l'a jamais croisé.
@@ -65,9 +65,44 @@ export function lineEngineerLabel(engineer: LineEngineer, topGrade: number | nul
   return `${engineer.name} · ${engineer.progress === null ? 'inconnu' : progressLabel(engineer.progress).toLowerCase()}`
 }
 
-// Familles de matériaux, dans l'ordre de l'inventaire du jeu.
-export const MATERIAL_FAMILIES = [
+// Familles échangées par les courtiers en matériaux, dans l'ordre de l'inventaire du jeu.
+export const TRADER_FAMILIES = [
   { family: 'RAW_MATERIAL', label: 'Bruts', icon: 'mdi-diamond-stone' },
   { family: 'MANUFACTURED_MATERIAL', label: 'Fabriqués', icon: 'mdi-cog' },
   { family: 'ENCODED_MATERIAL', label: 'Encodés', icon: 'mdi-database' },
 ]
+
+// Tout ce qu'une recette peut demander.
+export const SHOPPING_FAMILIES = [
+  ...TRADER_FAMILIES,
+  { family: 'MICRO_RESOURCE', label: 'À pied', icon: 'mdi-account-hard-hat' },
+  { family: 'COMMODITY', label: 'Marchandises', icon: 'mdi-package-variant-closed' },
+  { family: 'RARE_COMMODITY', label: 'Marchandises rares', icon: 'mdi-package-variant-closed' },
+]
+
+// Catégories de recettes hors modules de vaisseau.
+export const CRAFT_KINDS = [
+  { kind: 'SUIT_WEAPON_UPGRADE', label: 'Combinaisons et armes' },
+  { kind: 'ON_FOOT_MODIFICATION', label: 'Modifications à pied' },
+  { kind: 'SYNTHESIS', label: 'Synthèse' },
+  { kind: 'TECHNOLOGY_BROKER', label: 'Courtiers en technologie' },
+]
+
+const SYNTHESIS_GRADES = ['Basique', 'Standard', 'Premium']
+const CRAFT_TARGETS: Record<string, string> = { Suit: 'Combinaison', Weapon: 'Arme', Guardian: 'Gardiens', Human: 'Humain' }
+
+export function craftGradeLabel(craft: CraftKey): string {
+  if (craft.grade === null) return ''
+  return craft.kind === 'SYNTHESIS' ? SYNTHESIS_GRADES[craft.grade - 1] : `G${craft.grade}`
+}
+
+// Titre sous lequel une recette est rangée : la combinaison ou l'arme améliorée, sinon ce que vise la recette.
+export function craftGroup(craft: CraftKey): string {
+  return craft.kind === 'SUIT_WEAPON_UPGRADE' ? craft.name : CRAFT_TARGETS[craft.target] ?? craft.target
+}
+
+// Nom d'une recette sous son titre ; une synthèse sans bonus s'appelle « None » dans les données.
+export function craftName(craft: CraftKey): string {
+  if (craft.kind === 'SUIT_WEAPON_UPGRADE') return `Passer au grade ${craft.grade}`
+  return craft.name === 'None' ? 'Sans bonus' : craft.name
+}

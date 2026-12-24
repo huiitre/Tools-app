@@ -1,0 +1,35 @@
+info:
+  name: Engineer plans
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/engineering/engineer-plans?x=0&y=0&z=0"
+  params:
+    - name: x
+      value: "0"
+      type: query
+    - name: y
+      value: "0"
+      type: query
+    - name: z
+      value: "0"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Où aller pour faire la wishlist, par commandant. `visits` : ingénieurs débloqués, dans l'ordre de passage (`distance` depuis
+  l'arrêt précédent, `missing` : unités absentes du stock une fois servis les arrêts précédents). `unlocks` : ingénieurs à
+  débloquer, prérequis d'abord. `engineers` : tous les ingénieurs, `step` = prochaine étape (`DISCOVER`, `MEET`, `UNLOCK`,
+  `DONE`, `BARRED`).
+
+  `x`, `y`, `z` : position du commandant ; absents : Sol.
+
+  Rôle minimum : READ_ONLY.

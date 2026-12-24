@@ -16,6 +16,9 @@ using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure.Scheduling;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure.Spansh;
+using Tools.Api.Modules.EliteDangerous.FrenchNames.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.FrenchNames.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.FrenchNames.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Usecases;
@@ -99,6 +102,15 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<UpdateWishlistLineUseCase>();
         builder.Services.AddScoped<RemoveWishlistLineUseCase>();
         builder.Services.AddScoped<ListShoppingListsUseCase>();
+        builder.Services.AddScoped<ICraftWishRepository, PostgresCraftWishRepository>();
+        builder.Services.AddScoped<ListCraftRecipesUseCase>();
+        builder.Services.AddScoped<ListCraftWishesUseCase>();
+        builder.Services.AddScoped<SaveCraftWishUseCase>();
+        builder.Services.AddScoped<ListEngineerPlansUseCase>();
+
+        // Noms français des objets et modules, appris du journal.
+        builder.Services.AddScoped<IFrenchNameRepository, PostgresFrenchNameRepository>();
+        builder.Services.AddScoped<LearnFrenchNamesUseCase>();
 
         // Extracteur des données de référence. Sources par ordre de priorité : les données fixes d'abord (elles
         // ne contiennent que ce qui manque ailleurs ou doit l'emporter), puis FDevIDs, puis EDEngineer.

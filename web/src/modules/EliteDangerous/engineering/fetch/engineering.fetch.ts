@@ -1,6 +1,6 @@
 import { clientCore } from '@/services/axiosInstance'
 import type {
-  Blueprint, CommanderEngineering, EngineeringFleet, EngineeringObservation, NewWishlistLine, ShoppingList,
+  Blueprint, CommanderEngineering, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, EngineeringObservation, NewWishlistLine, ShoppingList,
   WishlistChange, WishlistLine,
 } from '../types/engineering.types'
 
@@ -26,6 +26,20 @@ export const addWishlistLine = (line: NewWishlistLine) =>
 
 export const updateWishlistLine = (lineId: number, change: WishlistChange) =>
   clientCore.put<WishlistLine>(`${BASE}/wishlist/${lineId}`, change)
+
+export const fetchCrafts = () =>
+  clientCore.get<CraftRecipe[]>(`${BASE}/crafts`)
+
+export const fetchCraftWishes = () =>
+  clientCore.get<CraftWish[]>(`${BASE}/craft-wishes`)
+
+// quantity 0 : retire la recette.
+export const saveCraftWish = (wish: CraftWish) =>
+  clientCore.put<void>(`${BASE}/craft-wishes`, wish)
+
+// Position qui ordonne les visites ; null : Sol.
+export const fetchEngineerPlans = (from: { x: number; y: number; z: number } | null) =>
+  clientCore.get<EngineerPlan[]>(`${BASE}/engineer-plans`, { params: from ? { x: from.x, y: from.y, z: from.z } : {} })
 
 // shipId null : toute la wishlist.
 export const fetchShoppingLists = (shipId: number | null) =>

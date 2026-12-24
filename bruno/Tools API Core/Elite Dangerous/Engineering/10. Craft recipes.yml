@@ -1,0 +1,21 @@
+info:
+  name: Craft recipes
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/engineering/crafts"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Recettes hors modules de vaisseau, avec ingrédients, ingénieurs et effets. `kind` : `SUIT_WEAPON_UPGRADE` (grades 2 à 5),
+  `ON_FOOT_MODIFICATION`, `SYNTHESIS` (grades 1 à 3), `TECHNOLOGY_BROKER`. `kind`, `target`, `name` et `grade` désignent une recette.
+
+  Rôle minimum : READ_ONLY.

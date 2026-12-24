@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
+import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
+import EngineersBlock from './components/EngineersBlock.vue'
+import CraftsBlock from './components/CraftsBlock.vue'
 import BlueprintDialog from './components/BlueprintDialog.vue'
 import ShoppingBlock from './components/ShoppingBlock.vue'
 import ShipModulesBlock from './components/ShipModulesBlock.vue'
@@ -18,7 +21,7 @@ const loading = ref(true)
 const selectedShipId = ref<number | null>(null)
 const selectedModule = ref<FleetModule | null>(null)
 const editedLine = ref<WishlistLine | null>(null)
-const view = ref<'ships' | 'shopping'>('ships')
+const view = ref<'ships' | 'crafts' | 'shopping' | 'engineers'>('ships')
 
 const fleet = computed(() => store.fleet)
 // Vaisseaux à l'équipement connu d'abord, puis par type.
@@ -26,6 +29,7 @@ const ships = computed(() => [...(fleet.value?.ships ?? [])].sort((a, b) =>
   Number(b.modules !== null) - Number(a.modules !== null) || shipTypeLabel(a.type).localeCompare(shipTypeLabel(b.type), 'fr')))
 const ship = computed(() => ships.value.find(candidate => candidate.shipId === selectedShipId.value) ?? null)
 const wishlist = computed(() => store.wishlist.filter(line => line.commanderFid === fleet.value?.commanderFid))
+const craftWishes = computed(() => store.craftWishes.filter(wish => wish.commanderFid === fleet.value?.commanderFid))
 const shipWishlist = computed(() => wishlist.value.filter(line => line.shipId === selectedShipId.value))
 
 function editLine(line: WishlistLine) {
@@ -39,6 +43,19 @@ function closeDialog() {
 }
 
 const engineeredCount = (candidate: FleetShip) => (candidate.modules ?? []).filter(module => module.engineering).length
+
+// Noms français appris en jeu : relus une fois la fenêtre fermée, pour ne pas toucher à un choix en cours.
+const frenchNames = useFrenchNamesStore()
+let shownNames = frenchNames.learned
+watch([() => frenchNames.learned, selectedModule], async () => {
+  if (selectedModule.value || shownNames === frenchNames.learned) return
+  shownNames = frenchNames.learned
+  try {
+    await store.load()
+  } catch (e) {
+    console.warn('[EliteEngineering] Noms français relus à la prochaine ouverture', e)
+  }
+})
 
 onMounted(async () => {
   try {
@@ -61,12 +78,18 @@ onMounted(async () => {
         <button type="button" role="tab" :aria-selected="view === 'ships'" :class="{ active: view === 'ships' }" @click="view = 'ships'">
           <i class="mdi mdi-rocket-launch" aria-hidden="true" /> Vaisseaux
         </button>
+        <button type="button" role="tab" :aria-selected="view === 'crafts'" :class="{ active: view === 'crafts' }" @click="view = 'crafts'">
+          <i class="mdi mdi-flask-outline" aria-hidden="true" /> Autres recettes
+        </button>
         <button type="button" role="tab" :aria-selected="view === 'shopping'" :class="{ active: view === 'shopping' }" @click="view = 'shopping'">
           <i class="mdi mdi-cart-outline" aria-hidden="true" /> Liste de courses
         </button>
+        <button type="button" role="tab" :aria-selected="view === 'engineers'" :class="{ active: view === 'engineers' }" @click="view = 'engineers'">
+          <i class="mdi mdi-account-wrench-outline" aria-hidden="true" /> Ingénieurs
+        </button>
       </div>
 
-      <ShoppingBlock v-if="view === 'shopping'" :lines="wishlist" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+      <ShoppingBlock v-if="view === 'shopping'" :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
 
       <div v-if="view === 'ships'" class="ships-view">
         <nav class="card ship-list" aria-label="Vaisseaux">
@@ -85,7 +108,14 @@ onMounted(async () => {
           </button>
         </nav>
         <ShipModulesBlock v-if="ship" :ship="ship" :wishlist="shipWishlist" :can-edit="canEdit" @select="selectedModule = $event" />
-        <WishlistBlock :lines="wishlist" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+        <WishlistBlock :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+      </div>
+
+      <EngineersBlock v-if="view === 'engineers'" :lines="wishlist" :crafts="craftWishes" :fleet="fleet" />
+
+      <div v-if="view === 'crafts'" class="crafts-view">
+        <CraftsBlock :commander-fid="fleet.commanderFid" :engineers="fleet.engineers?.engineers ?? []" :can-edit="canEdit" />
+        <WishlistBlock :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
       </div>
 
       <BlueprintDialog
@@ -151,6 +181,15 @@ onMounted(async () => {
     font-size: 0.85rem;
     text-align: center;
   }
+}
+
+.crafts-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18.5rem;
+  align-items: start;
+  gap: 0.75rem;
+
+  @media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .views {

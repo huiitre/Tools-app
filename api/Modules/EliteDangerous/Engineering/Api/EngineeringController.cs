@@ -60,6 +60,39 @@ public class EngineeringController : ControllerBase
         return updateWishlistLineUseCase.Execute(lineId, request.Blueprint, request.Rolls, request.Experimental);
     }
 
+    [HttpGet("crafts")]
+    public Task<List<CraftRecipe>> Crafts([FromServices] ListCraftRecipesUseCase listCraftRecipesUseCase)
+    {
+        return listCraftRecipesUseCase.Execute();
+    }
+
+    [HttpGet("craft-wishes")]
+    public Task<List<CraftWish>> CraftWishes([FromServices] ListCraftWishesUseCase listCraftWishesUseCase)
+    {
+        return listCraftWishesUseCase.Execute();
+    }
+
+    // Rejouable : la quantité envoyée remplace l'ancienne, 0 retire la recette.
+    [HttpPut("craft-wishes")]
+    public async Task<IActionResult> SaveCraftWish(
+        [FromServices] SaveCraftWishUseCase saveCraftWishUseCase,
+        [Required] CraftWishRequest request)
+    {
+        await saveCraftWishUseCase.Execute(request.ToWish());
+        return NoContent();
+    }
+
+    // Position du commandant, qui ordonne les visites ; absente : Sol.
+    [HttpGet("engineer-plans")]
+    public Task<List<EngineerPlan>> EngineerPlans(
+        [FromServices] ListEngineerPlansUseCase listEngineerPlansUseCase,
+        double x = 0,
+        double y = 0,
+        double z = 0)
+    {
+        return listEngineerPlansUseCase.Execute(new GalacticPosition(x, y, z));
+    }
+
     // shipId absent : toute la wishlist.
     [HttpGet("shopping-list")]
     public Task<List<ShoppingList>> ShoppingLists(
@@ -106,6 +139,17 @@ public sealed record WishlistLineRequest(
     [MaxLength(255)] string? Experimental)
 {
     public NewWishlistLine ToLine() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental);
+}
+
+public sealed record CraftWishRequest(
+    [Required, MaxLength(32)] string CommanderFid,
+    [Required, MaxLength(30)] string Kind,
+    [Required, MaxLength(100)] string Target,
+    [Required, MaxLength(255)] string Name,
+    int? Grade,
+    int Quantity)
+{
+    public CraftWish ToWish() => new(CommanderFid, Kind, Target, Name, Grade, Quantity);
 }
 
 public sealed record WishlistChangeRequest(

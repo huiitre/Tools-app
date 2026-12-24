@@ -5,6 +5,7 @@
 ```mermaid
 flowchart LR
   subgraph Api
+  CraftWishRequest["CraftWishRequest"]
   EngineeringController["EngineeringController"]
   EngineeringStateRequest["EngineeringStateRequest"]
   WishlistChangeRequest["WishlistChangeRequest"]
@@ -13,8 +14,12 @@ flowchart LR
   subgraph Application
   AddWishlistLineUseCase["AddWishlistLineUseCase"]
   ICommanderEngineeringRepository(["ICommanderEngineeringRepository"])
+  ICraftWishRepository(["ICraftWishRepository"])
   IEngineeringCatalogue(["IEngineeringCatalogue"])
   IEngineeringWishlistRepository(["IEngineeringWishlistRepository"])
+  ListCraftRecipesUseCase["ListCraftRecipesUseCase"]
+  ListCraftWishesUseCase["ListCraftWishesUseCase"]
+  ListEngineerPlansUseCase["ListEngineerPlansUseCase"]
   ListEngineeringFleetUseCase["ListEngineeringFleetUseCase"]
   ListEngineeringStatesUseCase["ListEngineeringStatesUseCase"]
   ListShipBlueprintsUseCase["ListShipBlueprintsUseCase"]
@@ -22,6 +27,7 @@ flowchart LR
   ListWishlistUseCase["ListWishlistUseCase"]
   RecordEngineeringStateUseCase["RecordEngineeringStateUseCase"]
   RemoveWishlistLineUseCase["RemoveWishlistLineUseCase"]
+  SaveCraftWishUseCase["SaveCraftWishUseCase"]
   UpdateWishlistLineUseCase["UpdateWishlistLineUseCase"]
   end
   subgraph Domain
@@ -32,13 +38,21 @@ flowchart LR
   CargoStock["CargoStock"]
   CommanderEngineering["CommanderEngineering"]
   CommanderShip["CommanderShip"]
+  CraftRecipe["CraftRecipe"]
+  CraftWish["CraftWish"]
+  Engineer["Engineer"]
+  EngineerCard["EngineerCard"]
+  EngineerPlan["EngineerPlan"]
   EngineerStanding["EngineerStanding"]
   EngineerStandings["EngineerStandings"]
+  EngineerUnlock["EngineerUnlock"]
+  EngineerVisit["EngineerVisit"]
   EngineeringFleet["EngineeringFleet"]
   EngineeringObservation["EngineeringObservation"]
   EngineeringTargets["EngineeringTargets"]
   FleetModule["FleetModule"]
   FleetShip["FleetShip"]
+  GalacticPosition["GalacticPosition"]
   LineEngineer["LineEngineer"]
   MaterialStock["MaterialStock"]
   MaterialTrade["MaterialTrade"]
@@ -49,17 +63,21 @@ flowchart LR
   NewWishlistLine["NewWishlistLine"]
   ShipLockerStock["ShipLockerStock"]
   ShipModule["ShipModule"]
+  ShoppingCraft["ShoppingCraft"]
   ShoppingLine["ShoppingLine"]
   ShoppingList["ShoppingList"]
   ShoppingMaterial["ShoppingMaterial"]
+  ShoppingReferences["ShoppingReferences"]
   SoldShip["SoldShip"]
   StockLine["StockLine"]
   TradeSide["TradeSide"]
   TraderMaterial["TraderMaterial"]
+  UnlockItem["UnlockItem"]
   WishlistLine["WishlistLine"]
   end
   subgraph Infrastructure
   PostgresCommanderEngineeringRepository["PostgresCommanderEngineeringRepository"]
+  PostgresCraftWishRepository["PostgresCraftWishRepository"]
   PostgresEngineeringCatalogue["PostgresEngineeringCatalogue"]
   PostgresEngineeringWishlistRepository["PostgresEngineeringWishlistRepository"]
   end
@@ -78,8 +96,36 @@ flowchart LR
   CommanderEngineering --> MaterialStock
   CommanderEngineering --> ShipLockerStock
   CommanderShip --> ShipModule
+  CraftRecipe --> BlueprintEffect
+  CraftRecipe --> BlueprintIngredient
+  CraftRecipe --> CraftWish
+  CraftWish --> CraftRecipe
+  CraftWishRequest --> CraftWish
+  Engineer --> GalacticPosition
+  Engineer --> BlueprintIngredient
+  EngineerCard --> Engineer
+  EngineerCard --> EngineerStanding
+  EngineerCard --> GalacticPosition
+  EngineerCard --> UnlockItem
+  EngineerPlan --> CommanderEngineering
+  EngineerPlan --> Engineer
+  EngineerPlan --> EngineerCard
+  EngineerPlan --> EngineerUnlock
+  EngineerPlan --> EngineerVisit
+  EngineerPlan --> GalacticPosition
+  EngineerPlan --> LineEngineer
+  EngineerPlan --> ShoppingCraft
+  EngineerPlan --> ShoppingList
+  EngineerPlan --> StockLine
   EngineerStandings --> EngineerStanding
+  EngineerUnlock --> Engineer
+  EngineerUnlock --> ShoppingCraft
+  EngineerVisit --> Engineer
+  EngineerVisit --> ShoppingCraft
   EngineeringController --> AddWishlistLineUseCase
+  EngineeringController --> ListCraftRecipesUseCase
+  EngineeringController --> ListCraftWishesUseCase
+  EngineeringController --> ListEngineerPlansUseCase
   EngineeringController --> ListEngineeringFleetUseCase
   EngineeringController --> ListEngineeringStatesUseCase
   EngineeringController --> ListShipBlueprintsUseCase
@@ -87,10 +133,15 @@ flowchart LR
   EngineeringController --> ListWishlistUseCase
   EngineeringController --> RecordEngineeringStateUseCase
   EngineeringController --> RemoveWishlistLineUseCase
+  EngineeringController --> SaveCraftWishUseCase
   EngineeringController --> UpdateWishlistLineUseCase
   EngineeringController --> Blueprint
   EngineeringController --> CommanderEngineering
+  EngineeringController --> CraftRecipe
+  EngineeringController --> CraftWish
+  EngineeringController --> EngineerPlan
   EngineeringController --> EngineeringFleet
+  EngineeringController --> GalacticPosition
   EngineeringController --> ShoppingList
   EngineeringController --> WishlistLine
   EngineeringFleet --> Blueprint
@@ -119,12 +170,24 @@ flowchart LR
   FleetShip --> Blueprint
   FleetShip --> FleetModule
   ICommanderEngineeringRepository --> CommanderEngineering
+  ICraftWishRepository --> CraftWish
   IEngineeringCatalogue --> Blueprint
+  IEngineeringCatalogue --> CraftRecipe
+  IEngineeringCatalogue --> Engineer
   IEngineeringCatalogue --> ModuleInfo
   IEngineeringCatalogue --> TraderMaterial
   IEngineeringWishlistRepository --> NewWishlistLine
   IEngineeringWishlistRepository --> WishlistLine
   LineEngineer --> EngineerStanding
+  ListCraftRecipesUseCase --> IEngineeringCatalogue
+  ListCraftRecipesUseCase --> CraftRecipe
+  ListCraftWishesUseCase --> ICraftWishRepository
+  ListCraftWishesUseCase --> CraftWish
+  ListEngineerPlansUseCase --> ICommanderEngineeringRepository
+  ListEngineerPlansUseCase --> IEngineeringCatalogue
+  ListEngineerPlansUseCase --> ListShoppingListsUseCase
+  ListEngineerPlansUseCase --> EngineerPlan
+  ListEngineerPlansUseCase --> GalacticPosition
   ListEngineeringFleetUseCase --> ICommanderEngineeringRepository
   ListEngineeringFleetUseCase --> IEngineeringCatalogue
   ListEngineeringFleetUseCase --> EngineeringFleet
@@ -133,9 +196,11 @@ flowchart LR
   ListShipBlueprintsUseCase --> IEngineeringCatalogue
   ListShipBlueprintsUseCase --> Blueprint
   ListShoppingListsUseCase --> ICommanderEngineeringRepository
+  ListShoppingListsUseCase --> ICraftWishRepository
   ListShoppingListsUseCase --> IEngineeringCatalogue
   ListShoppingListsUseCase --> IEngineeringWishlistRepository
   ListShoppingListsUseCase --> ShoppingList
+  ListShoppingListsUseCase --> ShoppingReferences
   ListWishlistUseCase --> IEngineeringWishlistRepository
   ListWishlistUseCase --> WishlistLine
   MaterialStock --> StockLine
@@ -143,6 +208,7 @@ flowchart LR
   MaterialTrader --> TraderMaterial
   MaterialTrader --> MaterialTrade
   MaterialTrader --> TradeSide
+  ModuleEngineering --> Engineer
   ModuleEngineering --> ModuleModifier
   NewWishlistLine --> Blueprint
   NewWishlistLine --> EngineeringTargets
@@ -154,11 +220,16 @@ flowchart LR
   PostgresCommanderEngineeringRepository --> MaterialStock
   PostgresCommanderEngineeringRepository --> ShipLockerStock
   PostgresCommanderEngineeringRepository --> ShipModule
+  PostgresCraftWishRepository -.-> ICraftWishRepository
+  PostgresCraftWishRepository --> CraftWish
   PostgresEngineeringCatalogue -.-> IEngineeringCatalogue
   PostgresEngineeringCatalogue --> Blueprint
   PostgresEngineeringCatalogue --> BlueprintEffect
   PostgresEngineeringCatalogue --> BlueprintGrade
   PostgresEngineeringCatalogue --> BlueprintIngredient
+  PostgresEngineeringCatalogue --> CraftRecipe
+  PostgresEngineeringCatalogue --> Engineer
+  PostgresEngineeringCatalogue --> GalacticPosition
   PostgresEngineeringCatalogue --> ModuleInfo
   PostgresEngineeringCatalogue --> TraderMaterial
   PostgresEngineeringWishlistRepository -.-> IEngineeringWishlistRepository
@@ -169,20 +240,33 @@ flowchart LR
   RecordEngineeringStateUseCase --> CommanderEngineering
   RecordEngineeringStateUseCase --> EngineeringObservation
   RemoveWishlistLineUseCase --> IEngineeringWishlistRepository
+  SaveCraftWishUseCase --> ICraftWishRepository
+  SaveCraftWishUseCase --> IEngineeringCatalogue
+  SaveCraftWishUseCase --> CraftWish
   ShipLockerStock --> StockLine
   ShipModule --> ModuleEngineering
+  ShoppingCraft --> LineEngineer
+  ShoppingCraft --> StockLine
   ShoppingLine --> LineEngineer
+  ShoppingLine --> StockLine
   ShoppingList --> Blueprint
   ShoppingList --> BlueprintGrade
   ShoppingList --> BlueprintIngredient
   ShoppingList --> CommanderEngineering
+  ShoppingList --> CraftWish
+  ShoppingList --> EngineerStanding
   ShoppingList --> LineEngineer
   ShoppingList --> MaterialTrade
   ShoppingList --> MaterialTrader
+  ShoppingList --> ShoppingCraft
   ShoppingList --> ShoppingLine
   ShoppingList --> ShoppingMaterial
-  ShoppingList --> TraderMaterial
+  ShoppingList --> ShoppingReferences
+  ShoppingList --> StockLine
   ShoppingList --> WishlistLine
+  ShoppingReferences --> Blueprint
+  ShoppingReferences --> CraftRecipe
+  ShoppingReferences --> TraderMaterial
   UpdateWishlistLineUseCase --> IEngineeringCatalogue
   UpdateWishlistLineUseCase --> IEngineeringWishlistRepository
   UpdateWishlistLineUseCase --> Blueprint

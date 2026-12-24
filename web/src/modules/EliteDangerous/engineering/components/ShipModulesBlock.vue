@@ -36,7 +36,7 @@ const size = (module: FleetModule) => (module.class !== null && module.rating ? 
         @click="emit('select', module)"
       >
         <span class="slot">{{ slotLabel(module.slot) }}</span>
-        <span class="name">{{ module.name ?? module.item }} <small v-if="size(module)">{{ size(module) }}</small></span>
+        <span class="name" :title="module.name ?? module.item">{{ module.nameFr ?? module.name ?? module.item }} <small v-if="size(module)">{{ size(module) }}</small></span>
         <span class="engineering">
           <template v-if="module.engineering">
             {{ module.blueprint ?? module.engineering.blueprintName }}
