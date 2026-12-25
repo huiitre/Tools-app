@@ -6,6 +6,7 @@ import CarrierBalanceBlock from './components/CarrierBalanceBlock.vue'
 import CarrierHoldBlock from './components/CarrierHoldBlock.vue'
 import CarrierJumpStatus from './components/CarrierJumpStatus.vue'
 import CarrierNextSystem from './components/CarrierNextSystem.vue'
+import CarrierRangeSummary from './components/CarrierRangeSummary.vue'
 import CarrierRouteBlock from './components/CarrierRouteBlock.vue'
 import CarrierShipsBlock from './components/CarrierShipsBlock.vue'
 import CarrierUpkeepBlock from './components/CarrierUpkeepBlock.vue'
@@ -45,6 +46,7 @@ onMounted(async () => {
             <template v-if="distance !== null"> · {{ distance < 0.1 ? 'dans ton système' : `à ${formatLy(distance)} de toi` }}</template>
           </span>
         </div>
+        <CarrierRangeSummary v-if="carrier.range" :range="carrier.range" />
         <CarrierNextSystem :route="carrier.route" />
         <CarrierJumpStatus class="jump" :jump="carrier.jump" :position="carrier.position" />
       </section>

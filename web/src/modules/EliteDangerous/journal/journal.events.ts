@@ -244,6 +244,18 @@ export interface CarrierDepositFuelEvent extends CarrierEvent {
   Total: number
 }
 
+// Entre la soute du vaisseau et celle du carrier ou d'un véhicule. Type : symbole de la marchandise (« tritium »).
+export interface CargoTransferEvent extends JournalEvent {
+  Transfers: Array<{ Type: string; Count: number; Direction: string }>
+}
+
+// MarketBuy et MarketSell.
+export interface MarketTradeEvent extends JournalEvent {
+  MarketID: number
+  Type: string
+  Count: number
+}
+
 export interface CarrierNameChangedEvent extends CarrierEvent {
   Callsign: string
   Name: string

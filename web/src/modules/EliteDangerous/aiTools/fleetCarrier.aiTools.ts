@@ -5,11 +5,11 @@ export const FLEET_CARRIER_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_fleet_carrier',
     title: 'Fleet carrier',
-    description: "Fleet carrier du commandant : position, solde, entretien par semaine, date à laquelle l'argent manquera, tritium, place à bord. Pour son itinéraire : elite_carrier_route.",
+    description: "Fleet carrier du commandant : position, solde, entretien par semaine, date à laquelle l'argent manquera, tritium, distance maximale possible, place à bord. Pour son itinéraire : elite_carrier_route.",
     readOnly: true,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: async () => ({
-      carriers: (await fetchFleetCarriers()).data.map(({ name, callsign, position, finance, balance, fuel, services, status, jump }) => ({
+      carriers: (await fetchFleetCarriers()).data.map(({ name, callsign, position, finance, balance, fuel, range, services, status, jump }) => ({
         name,
         callsign,
         system: position?.systemName,
@@ -17,8 +17,10 @@ export const FLEET_CARRIER_AI_TOOLS: AiTool[] = [
         // Prélèvements du jeudi seulement, sans les recettes ni le coût des sauts.
         forecast: balance,
         tritium: fuel,
+        // Distance maximale : réservoir seul, puis avec le tritium de la soute.
+        maxRange: range,
         weeklyCosts: services.filter(service => service.weeklyCost > 0).map(({ label, suspended, weeklyCost }) => ({ label, suspended, weeklyCost })),
-        hold: status && { totalCapacity: status.totalCapacity, cargo: status.cargo, freeSpace: status.freeSpace },
+        hold: status && { totalCapacity: status.totalCapacity, cargo: status.cargo, tritium: status.holdTritium, freeSpace: status.freeSpace },
         lastJump: jump && { system: jump.systemName, departsAt: jump.departsAt, cancelled: jump.cancelled },
       })),
     }),

@@ -199,7 +199,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     le carrier complet qu'elle rend. Phases du saut : `utils/carrierJump.ts`, déduites de l'heure de départ et de l'arrivée vécue à bord ; `composables/useCarrierJump.ts`
     fait avancer le décompte seul, sur la page comme dans l'overlay. Bloc de l'overlay « Système courant » :
     `CarrierOverlayBlock.vue`, en tête de l'overlay. Prochain système à copier en haut de la page :
-    `CarrierNextSystem.vue`. Carte : `galaxy/utils/mapCarrier.ts`. Réglages : `settings/components/FleetCarrierSection.vue`.
+    `CarrierNextSystem.vue` ; distance maximale, réservoir seul puis avec la soute : `CarrierRangeSummary.vue` (calcul de l'API). Soute
+    entre deux relevés du jeu : `CargoTransfer`, et ses propres achats et ventes au marché du carrier. Carte : `galaxy/utils/mapCarrier.ts`. Réglages : `settings/components/FleetCarrierSection.vue`.
   - `engineering/` (24/12/2026, règles métier dans `api/Modules/EliteDangerous/README.md`) : page Ingénierie, quatre vues (vaisseaux,
     autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `journal/engineering.journal.ts` traduit le journal en relevés,
     `store/engineering.store.ts` les envoie (2 s après le dernier) ; `store/engineeringPlan.store.ts` porte la page (plans, wishlist, liste de
@@ -581,7 +582,7 @@ le monde**.
 - Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
   `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
   Un seul composant pour que son design change en un seul endroit. Utilisé par la Bourse (onglets locaux) et Elite
-  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Carte galactique, Itinéraires planifiés, Fleet carrier, Statistiques, Paramètres).
+  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Fleet carrier, Carte galactique, Recherche, Itinéraires planifiés, Ingénierie, Statistiques, Paramètres).
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
   la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
   à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.

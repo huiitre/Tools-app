@@ -30,6 +30,8 @@ export interface CarrierStatus {
   totalCapacity: number
   freeSpace: number
   cargo: number
+  // Part de cargo en tritium, suivie par les transferts ; null : jamais suivie.
+  holdTritium: number | null
   reservedSpace: number
   dockingAccess: string | null
   pendingDecommission: boolean
@@ -140,6 +142,18 @@ export interface CarrierRoute {
   steps: CarrierRouteStepView[]
 }
 
+export interface CarrierRange {
+  distanceLy: number
+  // Le dernier saut peut être plus court que les 500 al de portée.
+  jumps: number
+}
+
+// Distance maximale à l'instant, avec le réservoir seul, puis avec le tritium de la soute s'il y en a.
+export interface CarrierRanges {
+  tank: CarrierRange
+  withHold: CarrierRange | null
+}
+
 // Carrier rendu par l'API : dernier état connu, coûts et prévisions calculés.
 export interface FleetCarrier {
   id: number
@@ -150,6 +164,8 @@ export interface FleetCarrier {
   finance: CarrierFinance | null
   fuel: CarrierFuel | null
   status: CarrierStatus | null
+  // null tant que le réservoir ou le chargement n'a jamais été lu.
+  range: CarrierRanges | null
   services: ServiceUpkeep[]
   balance: BalanceProjection | null
   position: CarrierPosition | null

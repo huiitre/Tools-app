@@ -11,6 +11,7 @@ public sealed record FleetCarrierView(
     CarrierFinance? Finance,
     CarrierFuel? Fuel,
     CarrierStatus? Status,
+    CarrierRangeView? Range,
     List<ServiceUpkeep> Services,
     BalanceProjection? Balance,
     CarrierPosition? Position,
@@ -27,6 +28,7 @@ public sealed record FleetCarrierView(
         carrier.Finance,
         carrier.Fuel,
         carrier.Status,
+        CarrierRangeView.From(carrier.Fuel, carrier.Status),
         carrier.Status is null ? [] : CarrierUpkeep.PerService(carrier.Status.Services),
         carrier.Finance is null || carrier.Status is null
             ? null
@@ -35,6 +37,17 @@ public sealed record FleetCarrierView(
         carrier.Ships,
         carrier.Jump,
         carrier.Route is null ? null : CarrierRouteView.From(carrier.Route, carrier.Fuel, carrier.Status));
+}
+
+// WithHold : en ajoutant le tritium de la soute ; absent s'il n'y en a pas ou s'il n'est pas connu.
+public sealed record CarrierRangeView(CarrierRange Tank, CarrierRange? WithHold)
+{
+    // Le chargement pèse sur chaque saut : sans relevé de la soute, pas de distance.
+    public static CarrierRangeView? From(CarrierFuel? fuel, CarrierStatus? status) => fuel is null || status is null
+        ? null
+        : new CarrierRangeView(
+            CarrierRange.Of(fuel.Tonnes, status.UsedSpace),
+            status.HoldTritium is > 0 and var tritium ? CarrierRange.Of(fuel.Tonnes, status.UsedSpace, tritium) : null);
 }
 
 public sealed record CarrierRouteView(int CurrentIndex, List<CarrierRouteStepView> Steps)

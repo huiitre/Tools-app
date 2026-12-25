@@ -12,6 +12,7 @@ flowchart LR
   subgraph Application
   AbandonCarrierRouteUseCase["AbandonCarrierRouteUseCase"]
   CarrierBalanceNotifier["CarrierBalanceNotifier"]
+  CarrierRangeView["CarrierRangeView"]
   CarrierRouteStepView["CarrierRouteStepView"]
   CarrierRouteView["CarrierRouteView"]
   FleetCarrierSettingsReader["FleetCarrierSettingsReader"]
@@ -35,6 +36,7 @@ flowchart LR
   CarrierJump["CarrierJump"]
   CarrierObservation["CarrierObservation"]
   CarrierPosition["CarrierPosition"]
+  CarrierRange["CarrierRange"]
   CarrierRoute["CarrierRoute"]
   CarrierRouteStep["CarrierRouteStep"]
   CarrierService["CarrierService"]
@@ -67,6 +69,10 @@ flowchart LR
   CarrierObservation --> CarrierPosition
   CarrierObservation --> CarrierShips
   CarrierObservation --> CarrierStatus
+  CarrierRange --> TritiumConsumption
+  CarrierRangeView --> CarrierRange
+  CarrierRangeView --> CarrierFuel
+  CarrierRangeView --> CarrierStatus
   CarrierRoute --> CarrierRouteStep
   CarrierRouteStepView --> CarrierRouteStep
   CarrierRouteStepView --> TritiumAtStep
