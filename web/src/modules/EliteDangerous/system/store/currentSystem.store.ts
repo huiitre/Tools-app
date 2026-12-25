@@ -12,9 +12,9 @@ export const useCurrentSystemStore = defineStore('eliteCurrentSystem', () => {
   const system = ref<CurrentSystem | null>(null)
 
   // Le jeu peut redonner le système où l'on est déjà (reconnexion) : ce qui est déjà appris reste.
-  function enterSystem(id64: number, name: string, starPos: number[] | null, populated: boolean) {
+  function enterSystem(id64: number, name: string, starPos: number[] | null, populated: boolean, jumpStarClass: string | null) {
     if (system.value?.id64 === id64) return
-    system.value = emptySystem(id64, name, starPos, populated)
+    system.value = emptySystem(id64, name, starPos, populated, jumpStarClass)
   }
 
   // Les événements d'un autre système (arrivés en retard) sont ignorés.

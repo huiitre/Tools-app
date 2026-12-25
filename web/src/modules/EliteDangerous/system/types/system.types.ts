@@ -8,6 +8,8 @@ export interface CurrentSystem {
   starPos: number[] | null
   // Habité : pas de bonus de première découverte en exobiologie.
   populated: boolean
+  // Classe de l'étoile d'arrivée annoncée par le saut (« A », « K_OrangeGiant ») ; null sans saut (carrier, connexion).
+  jumpStarClass: string | null
   // Nombre d'astres annoncé par le scan de découverte (klaxon) ; null avant.
   bodyCount: number | null
   allBodiesFound: boolean

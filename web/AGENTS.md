@@ -372,6 +372,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   (`isFirstDiscovery`, `system/utils/currentSystem.ts`) ; même règle pour l'étoile de chaque astre. Bonhomme bleu (`mdi-account`) sur l'astre
   dont le commandant est proche (`navigation.nearbyBody`, de `ApproachBody` à `LeaveBody`), page et overlay. Étoile unique
   nommée comme le système (« Eafots CW-E d11-8 », sans lettre) : groupe « Étoile principale » (`starKey`, `bodyGroups.ts`).
+  Étoile d'arrivée du système courant (25/12/2026) : classe et écopable ou non après le nom (`ArrivalStar.vue`, overlay et page), même quand le
+  filtre masque les étoiles ; classe donnée par `StartJump`, sinon l'étoile scannée à 0 Ls (`arrivalStarClass`).
 - Démarré par `useEliteBackgroundSession` (`App.vue`) pour un compte qui a le module. Dossier réglable dans
   l'onglet « Paramètres » du module (`EliteDangerous/settings/`, route `elite_dangerous_settings`), plus dans la page
   Paramètres générale (20/12/2026).

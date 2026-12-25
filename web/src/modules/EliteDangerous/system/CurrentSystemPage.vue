@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
+import { arrivalStarClass, isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
 import { computed } from 'vue'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
@@ -16,9 +16,9 @@ import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store
 import { unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
 import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 import { useExplorationStore } from '@/modules/EliteDangerous/exploration/store/exploration.store'
+import ArrivalStar from './components/ArrivalStar.vue'
 import StarGlyph from './components/StarGlyph.vue'
 import SystemBodiesTable from './components/SystemBodiesTable.vue'
-import { starLabel } from './bodyLabels'
 import { useBodyFilterStore } from '@/modules/EliteDangerous/system/store/bodyFilter.store'
 import { systemExobiology } from '@/modules/EliteDangerous/exobiology/utils/bodyExobiology'
 import { currentSystemOverlayShown, startCurrentSystemOverlay, toggleCurrentSystemOverlay } from './overlay/currentSystemOverlay.bridge'
@@ -44,7 +44,7 @@ const bodies = computed(() => system.value?.bodies ?? [])
 const bodyFilter = useBodyFilterStore()
 const exobiology = computed(() => systemExobiology(system.value, bodyFilter.excludedSpecies))
 const allExobiology = computed(() => systemExobiology(system.value))
-const mainStar = computed(() => bodies.value.find(body => body.kind === 'star' && body.type) ?? null)
+const starClass = computed(() => arrivalStarClass(system.value) ?? bodies.value.find(body => body.kind === 'star' && body.type)?.type ?? null)
 const knownBodies = computed(() => bodies.value.filter(body => body.kind).length)
 const scanState = computed(() => {
   if (!system.value) return 'Lance le jeu ou fais un saut.'
@@ -76,7 +76,7 @@ const stats = computed(() => [
       </div>
 
       <section class="hero card">
-        <StarGlyph v-if="mainStar?.type" :star-class="mainStar.type" :size="56" />
+        <StarGlyph v-if="starClass" :star-class="starClass" :size="56" />
         <span v-else class="no-star"><i class="mdi mdi-help" aria-hidden="true" /></span>
         <div class="identity">
           <h2>
@@ -84,7 +84,7 @@ const stats = computed(() => [
             {{ system?.name ?? 'Système inconnu' }}
           </h2>
           <small>
-            <template v-if="mainStar?.type">{{ starLabel(mainStar.type) }} · </template>{{ scanState }}
+            <template v-if="starClass"><ArrivalStar :star-class="starClass" detailed /> · </template>{{ scanState }}
           </small>
         </div>
         <ul class="stats">
