@@ -15,7 +15,7 @@ const { registerAutofocusIpc } = require('./ipc/autofocus.ipc.cjs')
 const { registerLogsIpc } = require('./ipc/logs.ipc.cjs')
 const { registerCaptureIpc } = require('./ipc/capture.ipc.cjs')
 const { registerAuthIpc } = require('./ipc/auth.ipc.cjs')
-const { registerOverlayIpc, stopOverlayHost, writeClipboardThroughHost } = require('./ipc/overlay.ipc.cjs')
+const { registerOverlayIpc, closeAllOverlays, stopOverlayHost, writeClipboardThroughHost } = require('./ipc/overlay.ipc.cjs')
 const { registerEliteJournalIpc } = require('./ipc/eliteJournal.ipc.cjs')
 const { registerMcpIpc } = require('./ipc/mcp.ipc.cjs')
 const logger = require('./logger/LoggerService.cjs')
@@ -99,6 +99,9 @@ function createWindow() {
   })
 
   logger.setMainWindow(mainWindow)
+  // Chargement complet seulement (démarrage, rafraîchissement) : changer de page dans Tools ne le déclenche pas.
+  mainWindow.webContents.on('did-navigate', closeAllOverlays)
+
 
   // Le switcher est une fenêtre à part entière : tant qu'il reste ouvert, 'window-all-closed' ne
   // se déclenche pas et l'application (tshark compris) survit à la fermeture de la fenêtre principale.

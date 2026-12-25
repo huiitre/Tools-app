@@ -159,6 +159,9 @@ et le contenu défile. Double-clic sur le coin : retour à la taille du contenu.
 fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
 l'écriture passe donc par l'hôte des overlays (X11, accepté sans focus), lancé au besoin même sans overlay ouvert ; dans un overlay,
 `useOverlayContent().copy(text)`. Premier utilisateur : l'overlay des itinéraires planifiés, ex-Road to Riches
+Réouverture (25/12/2026) : l'overlay laissé ouvert est retenu en local storage (`Core/Overlay/utils/overlayMemory.ts`) et rouvert par
+`restore…Overlay()`, une fois le journal relu (`useEliteBackgroundSession`) ; fermé par l'utilisateur, il est oublié. Page rechargée
+(`did-navigate`) : l'application ferme tous les overlays, la page rouvre les siens.
 (`modules/EliteDangerous/itinerary/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
 Fermeture de Tools : l'hôte voit ses fenêtres se fermer et écrit dans un tube déjà fermé (EPIPE) ; il
 écoute donc l'erreur sur stdout/stderr et s'arrête (sans ça : popup « A JavaScript error occurred » et

@@ -2,6 +2,7 @@ import { computed, watch } from 'vue'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
 import { useEliteJournalStore } from './journal.store'
+import { subscribeJournal } from './journal.dispatcher'
 import { connectNavigationToJournal } from '@/modules/EliteDangerous/navigation/journal/navigation.journal'
 import { connectShipToJournal } from '@/modules/EliteDangerous/ship/journal/ship.journal'
 import { connectCurrentSystemToJournal } from '@/modules/EliteDangerous/system/journal/currentSystem.journal'
@@ -12,6 +13,8 @@ import { connectFleetCarrierToJournal } from '@/modules/EliteDangerous/fleetCarr
 import { connectFrenchNamesToJournal } from '@/modules/EliteDangerous/frenchNames/journal/frenchNames.journal'
 import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/visits.journal'
 import { connectEngineeringToJournal } from '@/modules/EliteDangerous/engineering/journal/engineering.journal'
+import { restoreCurrentSystemOverlay } from '@/modules/EliteDangerous/system/overlay/currentSystemOverlay.bridge'
+import { restoreItineraryOverlay } from '@/modules/EliteDangerous/itinerary/overlay/itineraryOverlay.bridge'
 
 // Le journal est lu quelle que soit la page ouverte, tant que le compte connecté a le module Elite.
 export function useEliteBackgroundSession() {
@@ -32,6 +35,15 @@ export function useEliteBackgroundSession() {
   connectEngineeringToJournal()
   connectFrenchNamesToJournal()
   connectVisitsToJournal()
+  // Abonné en dernier : les overlays se rouvrent avec toutes les données relues.
+  subscribeJournal({
+    onReset: () => undefined,
+    handlers: {},
+    onHistoryLoaded: () => {
+      restoreCurrentSystemOverlay()
+      restoreItineraryOverlay()
+    },
+  })
 
   watch(allowed, (now, before) => {
     if (now) journal.start()
