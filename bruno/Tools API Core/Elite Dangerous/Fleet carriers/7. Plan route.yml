@@ -1,0 +1,35 @@
+info:
+  name: Plan route
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/fleet-carriers/1/route/plan"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "source": null,
+        "destinations": ["Eototari", "Sol"]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Calcule une route avec Spansh (10 à 30 s), sans rien enregistrer. `source` null : position du carrier. `destinations` :
+  1 à 10 systèmes dans l'ordre du voyage, l'arrivée en dernier. Réservoir, chargement et tritium en soute : derniers relevés.
+
+  200 avec `steps`, `jumps`, `distanceLy`, `tritiumUsed`, `tritiumToBuy`. 400 : `FLEET_CARRIER_PLAN_INVALID`,
+  `FLEET_CARRIER_PLAN_REFUSED` (système inconnu), `FLEET_CARRIER_NEVER_READ`. 404 : `FLEET_CARRIER_NOT_FOUND`.
+  503 : `FLEET_CARRIER_PLAN_UNAVAILABLE`.
+
+  Rôle minimum : USER.

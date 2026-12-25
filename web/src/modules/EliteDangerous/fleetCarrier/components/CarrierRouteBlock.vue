@@ -66,7 +66,9 @@ async function abandon() {
       </div>
     </header>
 
-    <p v-if="!route" class="muted">Aucun itinéraire. Importe l'export JSON du « Fleet Carrier Router » de Spansh.</p>
+    <p v-if="!route" class="muted">
+      Aucun itinéraire. <router-link :to="{ name: 'elite_dangerous_search_carrier' }">Calcule-le</router-link> ou importe l'export JSON du « Fleet Carrier Router » de Spansh.
+    </p>
     <div v-else class="table-wrap">
       <table>
         <thead>
@@ -83,6 +85,7 @@ async function abandon() {
               <button type="button" class="system" title="Copier le nom du système" @click="copyText(item.step.systemName)">{{ item.step.systemName }}</button>
               <small v-if="index === route.currentIndex" class="tag">Carrier ici</small>
               <small v-else-if="index === route.currentIndex + 1" class="tag">Prochain</small>
+              <small v-if="item.step.isStop && index > 0 && index < route.steps.length - 1" class="tag">Étape</small>
             </td>
             <td class="number">{{ index === 0 ? '—' : formatLy(item.step.distanceLy) }}</td>
             <td class="number">{{ item.tritium && index > 0 ? formatTonnes(item.tritium.needed) : '—' }}</td>
@@ -92,6 +95,7 @@ async function abandon() {
               <template v-else>Insuffisant</template>
             </td>
             <td>
+              <span v-if="route.steps[index + 1]?.tritium?.fromHold" class="refill">Verser {{ formatTonnes(route.steps[index + 1].tritium!.fromHold) }} de la soute</span>
               <span v-if="item.step.mustRestock" class="restock">Plein à faire ({{ formatTonnes(item.step.restockTonnes) }})</span>
               <span v-if="item.step.hasIcyRing" class="muted" title="Tritium minable sur place"> Anneau glacé{{ item.step.isPristine ? ', réserves intactes' : '' }}</span>
             </td>
@@ -99,7 +103,7 @@ async function abandon() {
         </tbody>
       </table>
     </div>
-    <p v-if="route" class="muted note">Le reste suppose le plein refait aux étapes de ravitaillement, avec le chargement actuel du carrier.</p>
+    <p v-if="route" class="muted note">Le reste suppose le réservoir refait avec la soute et aux étapes de ravitaillement, avec le chargement actuel du carrier.</p>
   </section>
 </template>
 
@@ -148,6 +152,7 @@ th, td { padding: 0.35rem 0.6rem; }
 
 .tag { margin-left: 0.5rem; color: var(--pico-primary); }
 .short { color: #e5484d; font-weight: 600; }
+.refill { font-weight: 600; }
 .restock { color: #d9822b; font-weight: 600; }
 p { margin: 0; }
 .note { margin-top: 0.5rem; }

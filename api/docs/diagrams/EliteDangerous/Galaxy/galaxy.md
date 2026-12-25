@@ -25,6 +25,7 @@ flowchart LR
   EdsmKnownBodiesSource["EdsmKnownBodiesSource"]
   EdsmStyleBodyReader["EdsmStyleBodyReader"]
   GalaxyHttp["GalaxyHttp"]
+  SpanshJob["SpanshJob"]
   SpanshKnownBodiesSource["SpanshKnownBodiesSource"]
   end
   EdGalaxyDataFootfallSource -.-> IFootfallSource

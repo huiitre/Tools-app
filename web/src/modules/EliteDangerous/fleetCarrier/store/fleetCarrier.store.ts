@@ -5,7 +5,7 @@ import { RoleCode } from '@/modules/Auth/types/auth.types'
 import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import * as fleetCarrierFetch from '../fetch/fleetCarrier.fetch'
-import type { CarrierObservation, CarrierPosition, FleetCarrier } from '../types/fleetCarrier.types'
+import type { CarrierObservation, CarrierPosition, CarrierRouteStep, FleetCarrier } from '../types/fleetCarrier.types'
 
 const FLUSH_DELAY_MS = 2000
 
@@ -84,10 +84,14 @@ export const useFleetCarrierStore = defineStore('eliteFleetCarrier', () => {
     replace((await fleetCarrierFetch.importCarrierRoute(id, file)).data)
   }
 
+  async function followPlannedRoute(id: number, steps: CarrierRouteStep[]) {
+    replace((await fleetCarrierFetch.followPlannedCarrierRoute(id, steps)).data)
+  }
+
   async function abandonRoute(id: number) {
     await fleetCarrierFetch.abandonCarrierRoute(id)
     carriers.value = carriers.value.map(item => item.id === id ? { ...item, route: null } : item)
   }
 
-  return { carriers, carrier, observe, resetObservations, load, importRoute, abandonRoute }
+  return { carriers, carrier, observe, resetObservations, load, importRoute, followPlannedRoute, abandonRoute }
 })

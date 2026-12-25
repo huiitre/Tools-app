@@ -85,10 +85,15 @@ public static class EliteDangerousModule
         builder.Services.AddTransient<ISystemPositionSource>(services => services.GetRequiredService<SpanshSystemPositionSource>());
         builder.Services.AddScoped<IFleetCarrierRepository, PostgresFleetCarrierRepository>();
         builder.Services.AddScoped<FleetCarrierSettingsReader>();
+        AddGalaxyClient<SpanshCarrierRoutePlanner>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<ICarrierRoutePlanner>(services => services.GetRequiredService<SpanshCarrierRoutePlanner>());
+        builder.Services.AddScoped<CarrierRouteFollower>();
 
         builder.Services.AddScoped<ListFleetCarriersUseCase>();
         builder.Services.AddScoped<RecordFleetCarrierUseCase>();
         builder.Services.AddScoped<ImportCarrierRouteUseCase>();
+        builder.Services.AddScoped<PlanCarrierRouteUseCase>();
+        builder.Services.AddScoped<FollowPlannedCarrierRouteUseCase>();
         builder.Services.AddScoped<AbandonCarrierRouteUseCase>();
         builder.Services.AddScoped<GetFleetCarrierSettingsUseCase>();
         builder.Services.AddScoped<UpdateFleetCarrierSettingsUseCase>();

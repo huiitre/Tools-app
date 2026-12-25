@@ -4,7 +4,7 @@ import { useReleases } from '@/modules/Downloads/composables/useReleases'
 import UpdateBanner from '@/modules/Downloads/components/UpdateBanner.vue'
 
 const { isWindows, isLinux } = useOS()
-const { latest, releases, loading, error } = useReleases()
+const { latest, releases, loading, error, load } = useReleases()
 </script>
 
 <template>
@@ -26,7 +26,7 @@ const { latest, releases, loading, error } = useReleases()
         <h1 class="hero-version">
           Tools <span class="version-tag">v{{ latest.version }}</span>
         </h1>
-        <UpdateBanner :latest="latest" />
+        <UpdateBanner :latest="latest" @outdated="load" />
         <p class="hero-subtitle">Application de bureau disponible sur Windows et Linux.</p>
 
         <div class="hero-actions">

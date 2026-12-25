@@ -1,6 +1,7 @@
 import { computed, effectScope, ref, watch } from 'vue'
 import type { OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
 import { closeOverlay, openOverlay, subscribeOverlay, updateOverlay } from '@/modules/Core/Overlay/services/overlay.service'
+import { forgetOverlay, rememberOverlay, rememberedOverlay } from '@/modules/Core/Overlay/utils/overlayMemory'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
@@ -28,6 +29,15 @@ let started = false
 
 export function toggleCurrentSystemOverlay(): void {
   currentSystemOverlayShown.value = !currentSystemOverlayShown.value
+  if (currentSystemOverlayShown.value) rememberOverlay(OVERLAY_ID, 'true')
+  else forgetOverlay(OVERLAY_ID)
+}
+
+// Rouvert s'il était affiché à la fermeture de Tools ou avant un rafraîchissement.
+export function restoreCurrentSystemOverlay(): void {
+  if (!rememberedOverlay(OVERLAY_ID)) return
+  startCurrentSystemOverlay()
+  currentSystemOverlayShown.value = true
 }
 
 // Démarré une seule fois, hors du composant appelant : l'overlay reste à jour en changeant de page.
@@ -115,7 +125,9 @@ function connectOverlay(): void {
 
   subscribeOverlay(OVERLAY_ID, {
     onEvent() {},
-    onClosed() {
+    onClosed(byUser) {
+      // Fermé avec Tools : il reviendra au prochain lancement.
+      if (byUser) forgetOverlay(OVERLAY_ID)
       // Fermé par Tools lui-même : déjà pris en compte.
       if (!isOpen) return
       isOpen = false

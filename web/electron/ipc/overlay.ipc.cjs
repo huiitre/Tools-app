@@ -29,8 +29,13 @@ function writeClipboardThroughHost(text) {
   return client?.writeClipboard(text) ?? false
 }
 
+// La page a été rechargée : elle ne connaît plus ses overlays et rouvre elle-même ceux qui étaient affichés.
+function closeAllOverlays() {
+  client?.closeAll()
+}
+
 function stopOverlayHost() {
   client?.stop()
 }
 
-module.exports = { registerOverlayIpc, stopOverlayHost, writeClipboardThroughHost }
+module.exports = { registerOverlayIpc, closeAllOverlays, stopOverlayHost, writeClipboardThroughHost }

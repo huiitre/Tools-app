@@ -5,7 +5,7 @@ export class ElectronUpdateService implements IUpdateService {
     await window.electron?.checkUpdate()
   }
 
-  onUpdateAvailable(callback: () => void): void {
+  onUpdateAvailable(callback: (version: string) => void): void {
     window.electron?.onUpdateAvailable(callback)
   }
 
@@ -13,8 +13,12 @@ export class ElectronUpdateService implements IUpdateService {
     window.electron?.onDownloadProgress(callback)
   }
 
-  onUpdateReady(callback: () => void): void {
+  onUpdateReady(callback: (version: string | null) => void): void {
     window.electron?.onUpdateReady(callback)
+  }
+
+  onDownloadFailed(callback: () => void): void {
+    window.electron?.onDownloadFailed(callback)
   }
 
   startDownload(): void {

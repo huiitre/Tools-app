@@ -68,7 +68,8 @@ En tant que commandant, je cherche des corps célestes depuis Tools et j'en fais
 
 Critères d'acceptation :
 - [x] La page « Fleet carrier » montre la banque, l'entretien par service, le tritium, la soute, les vaisseaux à bord, la position et la distance.
-- [x] Un seul itinéraire à la fois, importé depuis cette page (export du « Fleet Carrier Router » de Spansh) ; le remplacer demande confirmation.
+- [x] Un seul itinéraire à la fois, importé depuis cette page (export du « Fleet Carrier Router » de Spansh) ou calculé depuis la Recherche ; le remplacer demande confirmation.
+- [x] Calcul depuis Recherche › Fleet carrier : départ (position du carrier par défaut), jusqu'à 9 étapes dans l'ordre donné, arrivée ; aperçu avant de suivre la route.
 - [x] L'itinéraire avance à chaque arrivée du carrier, même loin du commandant, rattrape les sauts faits Tools fermé et s'efface à la dernière étape. Il ne touche pas aux itinéraires planifiés du vaisseau.
 - [x] Saut : programmé, verrouillage, en cours, attente, prêt, avec décompte ; une annulation en jeu est prise en compte.
 - [x] Overlay « Système courant » : avec un itinéraire, en tête de l'overlay, système actuel du carrier, tritium, puis saut et prochain système à copier ; sans, le décompte seul, le temps du saut.
@@ -94,6 +95,8 @@ Règles :
 - Tritium d'un saut : `5 + distance / 8 × (1 + (chargement + réservoir) / 25 000)` (`TritiumConsumption`), à 1 t près sur 7 sauts réels.
 - Le jeu ne redonne le réservoir qu'à l'ouverture de la gestion du carrier : après un saut il est estimé, et marqué comme tel, jusqu'au relevé suivant.
 - Distance maximale (`CarrierRange`) : sauts de 500 al, puis un dernier plus court ; réservoir seul, puis avec le tritium de la soute remis au réservoir avant chaque saut (25/12/2026).
+- Calcul de route : `POST /api/fleetcarrier/route` de Spansh avec le réservoir, le chargement et le tritium en soute du moment ; rien n'est enregistré avant « Suivre ». Une étape intermédiaire, que Spansh rend deux fois, n'est gardée qu'une fois.
+- Tritium de l'itinéraire : réservoir refait avec la soute dès qu'il ne suffit plus (`fromHold`) ; pour le prochain saut, l'avertissement reste tant que le plein n'est pas fait.
 - Tritium en soute (`status.holdTritium`) : absent du journal, suivi par Tools d'après les transferts entre vaisseau et carrier (total identique à tous les relevés du jeu du 21 au 25/12/2026).
 - Coordonnées du carrier, absentes du journal : systèmes visités, sinon la route, sinon Spansh.
 

@@ -212,6 +212,57 @@ public sealed class FleetCarrierTests
         Assert.False(steps[^1].Tritium!.Sufficient);
     }
 
+    // Départ, relais, étape sortie deux fois par Spansh, arrivée.
+    [Fact]
+    public void Une_etape_intermediaire_n_est_comptee_qu_une_fois()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse("""
+            { "jumps": [
+              { "id64": 1, "name": "A", "distance": 0, "fuel_used": 0, "is_desired_destination": 1 },
+              { "id64": 2, "name": "B", "distance": 500, "fuel_used": 85 },
+              { "id64": 3, "name": "C", "distance": 200, "fuel_used": 36, "is_desired_destination": 1 },
+              { "id64": 3, "name": "C", "distance": 0, "fuel_used": 0, "must_restock": 1, "restock_amount": 240, "is_desired_destination": 1 },
+              { "id64": 4, "name": "D", "distance": 100, "fuel_used": 20, "is_desired_destination": 1 }
+            ] }
+            """);
+
+        var planned = SpanshCarrierRoutePlanner.ToRoute(document.RootElement);
+
+        Assert.Equal(["A", "B", "C", "D"], planned.Steps.Select(step => step.SystemName));
+        Assert.Equal([true, false, true, true], planned.Steps.Select(step => step.IsStop));
+        Assert.True(planned.Steps[2].MustRestock);
+        Assert.Equal((3, 800d, 141, 240), (planned.Jumps, planned.DistanceLy, planned.TritiumUsed, planned.TritiumToBuy));
+    }
+
+    [Fact]
+    public void Un_calcul_demande_un_carrier_deja_lu_et_part_de_sa_position()
+    {
+        var read = Unknown with { Fuel = new CarrierFuel(1000, false, At("2026-12-25T19:12:15Z")), Status = StatusWithUsedSpace(6020) with { HoldTritium = 2843 } };
+        Assert.Equal("FLEET_CARRIER_NEVER_READ", Assert.ThrowsAny<AppException>(() => CarrierRoutePlan.For(Unknown, "Sol", ["Colonia"])).Code);
+        Assert.Equal("FLEET_CARRIER_PLAN_INVALID", Assert.ThrowsAny<AppException>(() => CarrierRoutePlan.For(read, "Sol", [" "])).Code);
+        Assert.Equal("FLEET_CARRIER_PLAN_INVALID", Assert.ThrowsAny<AppException>(() => CarrierRoutePlan.For(read, null, ["Colonia"])).Code);
+
+        var here = read with { Position = In(Steps()[0], "2026-12-22T19:30:10Z") };
+        var plan = CarrierRoutePlan.For(here, " ", ["Sol ", "", "Colonia"]);
+        Assert.Equal((here.Position!.SystemName, 1000, 6020, 2843), (plan.Source, plan.Tank, plan.UsedSpace, plan.HoldTritium));
+        Assert.Equal(["Sol", "Colonia"], plan.Destinations);
+    }
+
+    [Fact]
+    public void Le_tritium_de_la_soute_refait_le_reservoir_en_route()
+    {
+        var route = CarrierRoute.Start(Steps(), Eototari);
+
+        var later = TritiumProjection.Along(route, 200, 4423, 500);
+        Assert.Equal((0, true), (later[1].FromHold, later[1].Sufficient));
+        Assert.Equal((500, true), (later[2].FromHold, later[2].Sufficient));
+
+        // Prochain saut : signalé insuffisant tant que le plein n'est pas fait, la suite reste chiffrée.
+        var now = TritiumProjection.Along(route, 10, 4423, 500);
+        Assert.Equal((500, false), (now[0].FromHold, now[0].Sufficient));
+        Assert.True(now[1].Sufficient);
+    }
+
     [Theory]
     [InlineData("neutron")]
     [InlineData("riches")]

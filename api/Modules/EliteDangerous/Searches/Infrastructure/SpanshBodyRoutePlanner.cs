@@ -1,8 +1,6 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Searches.Domain;
@@ -10,25 +8,13 @@ using static Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh.
 
 namespace Tools.Api.Modules.EliteDangerous.Searches.Infrastructure;
 
-// Spansh, itinéraire touristique : `POST /api/tourist/route` → { job }, puis `GET /api/results/{job}` jusqu'au résultat.
+// Spansh, itinéraire touristique : `POST /api/tourist/route`.
 public sealed class SpanshBodyRoutePlanner(HttpClient httpClient) : IBodyRoutePlanner
 {
-    private const string Name = "spansh";
-    private static readonly TimeSpan FirstWait = TimeSpan.FromMilliseconds(500);
-    private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(8);
-    // Avec l'envoi et le dernier appel, reste sous la minute qu'un serveur web laisse d'ordinaire à une requête.
-    private static readonly TimeSpan Budget = TimeSpan.FromSeconds(30);
-
     public async Task<string?> Plan(BodyRoute route, CancellationToken cancellationToken)
     {
-        using var content = new FormUrlEncodedContent(ToForm(route));
-        using var submitted = await GalaxyHttp.PostJson(httpClient, "api/tourist/route", content, Name, cancellationToken);
-        if (submitted is null) return null;
-
-        var job = ReadString(submitted.RootElement, "job");
-        if (job.Length == 0) throw new GalaxySourceUnavailableException(Name, "calcul d'itinéraire sans identifiant");
-        using var finished = await WaitFor(job, cancellationToken);
-        return ToRouteData(finished.RootElement.GetProperty("result"), route);
+        using var finished = await SpanshJob.Run(httpClient, "api/tourist/route", ToForm(route), "system_jumps", cancellationToken);
+        return finished is null ? null : ToRouteData(finished.RootElement.GetProperty("result"), route);
     }
 
     private static List<KeyValuePair<string, string>> ToForm(BodyRoute route)
@@ -42,23 +28,6 @@ public sealed class SpanshBodyRoutePlanner(HttpClient httpClient) : IBodyRoutePl
         ];
         if (!string.IsNullOrWhiteSpace(route.Destination)) form.Add(new("final_destination", route.Destination.Trim()));
         return form;
-    }
-
-    private async Task<JsonDocument> WaitFor(string job, CancellationToken cancellationToken)
-    {
-        var started = Stopwatch.StartNew();
-        var wait = FirstWait;
-        while (started.Elapsed < Budget)
-        {
-            await Task.Delay(wait, cancellationToken);
-            wait = wait * 2 < LongestWait ? wait * 2 : LongestWait;
-
-            var document = await GalaxyHttp.GetJson(httpClient, $"api/results/{Uri.EscapeDataString(job)}", Name, cancellationToken)
-                ?? throw new GalaxySourceUnavailableException(Name, "calcul d'itinéraire introuvable");
-            if (TryGet(document.RootElement, "result", out var result) && HasList(result, "system_jumps")) return document;
-            document.Dispose();
-        }
-        throw new GalaxySourceUnavailableException(Name, "calcul d'itinéraire trop long");
     }
 
     // Spansh rend l'ordre et les sauts ; les planètes choisies sont replacées dans leur système.

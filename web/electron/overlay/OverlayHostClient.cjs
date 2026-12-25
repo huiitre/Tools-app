@@ -37,6 +37,10 @@ class OverlayHostClient {
     if (this.openIds.has(id)) this._send({ type: 'close', id })
   }
 
+  closeAll() {
+    for (const id of this.openIds) this.close(id)
+  }
+
   // Sous Wayland, seul l'hôte (X11) peut écrire sans focus : il est lancé au besoin, même sans overlay ouvert.
   // Faux ailleurs : l'appelant écrit lui-même.
   writeClipboard(text) {

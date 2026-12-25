@@ -14,6 +14,12 @@ export const searchRoutes = [
         component: () => import('@/modules/EliteDangerous/search/BodySearchPage.vue'),
         meta: { label: 'Corps célestes', icon: 'mdi-earth', requireAuth: true },
       },
+      {
+        name: 'elite_dangerous_search_carrier',
+        path: 'fleet-carrier',
+        component: () => import('@/modules/EliteDangerous/fleetCarrier/CarrierPlannerPage.vue'),
+        meta: { label: 'Fleet carrier', icon: 'mdi-ferry', requireAuth: true },
+      },
     ],
   },
 ]

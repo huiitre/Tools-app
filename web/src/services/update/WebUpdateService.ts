@@ -7,7 +7,7 @@ export class WebUpdateService implements IUpdateService {
     await registration?.update()
   }
 
-  onUpdateAvailable(_callback: () => void): void {
+  onUpdateAvailable(_callback: (version: string) => void): void {
     // Web: le SW télécharge automatiquement, onUpdateReady se déclenche directement
   }
 
@@ -15,8 +15,12 @@ export class WebUpdateService implements IUpdateService {
     // Web: pas de suivi de progression (géré par le SW)
   }
 
-  onUpdateReady(callback: () => void): void {
-    pwa.onNeedRefresh = callback
+  onUpdateReady(callback: (version: string | null) => void): void {
+    pwa.onNeedRefresh = () => callback(null)
+  }
+
+  onDownloadFailed(_callback: () => void): void {
+    // Web: pas de téléchargement suivi (géré par le SW)
   }
 
   startDownload(): void {

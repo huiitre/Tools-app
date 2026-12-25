@@ -87,7 +87,8 @@ function writeClipboard({ text }) {
 
 function close({ id }) {
   const overlay = overlays.get(id)
-  if (overlay && !overlay.win.isDestroyed()) overlay.win.close()
+  // destroy : fermeture immédiate, un overlay rouvert aussitôt ne réutilise pas une fenêtre en train de se fermer.
+  if (overlay && !overlay.win.isDestroyed()) overlay.win.destroy()
 }
 
 // Taille demandée, jamais celle relue sur la fenêtre : relue, elle gagne un pixel par appel sur un écran à l'échelle 1,5.

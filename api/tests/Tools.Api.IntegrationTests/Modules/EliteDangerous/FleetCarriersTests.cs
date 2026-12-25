@@ -121,6 +121,23 @@ public sealed class FleetCarriersTests : IClassFixture<ApiWebApplicationFactory>
     }
 
     [Fact]
+    public async Task Une_route_calculee_devient_l_itineraire_du_carrier()
+    {
+        using var client = NewUser();
+        var id = (await Json(await client.PutAsJsonAsync($"{Url}/state", State()))).GetProperty("id").GetInt64();
+        object Step(long system, string name) => new { systemAddress = system, systemName = name, distanceLy = 400, isStop = true };
+
+        var carrier = await Json(await client.PutAsJsonAsync($"{Url}/{id}/route/planned", new { steps = new[] { Step(2553081219419, "Eototari"), Step(10477373803, "Sol") } }));
+
+        Assert.Equal(0, carrier.GetProperty("route").GetProperty("currentIndex").GetInt32());
+        Assert.True(carrier.GetProperty("route").GetProperty("steps")[1].GetProperty("step").GetProperty("isStop").GetBoolean());
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"{Url}/{id}/route/planned", new { steps = new[] { Step(1, "Seul") } })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync($"{Url}/{id}/route/plan", new { destinations = Array.Empty<string>() })).StatusCode);
+        using var other = NewUser();
+        Assert.Equal(HttpStatusCode.NotFound, (await other.PostAsJsonAsync($"{Url}/{id}/route/plan", new { destinations = new[] { "Sol" } })).StatusCode);
+    }
+
+    [Fact]
     public async Task Un_compte_en_lecture_seule_ne_peut_pas_ecrire()
     {
         using var client = NewUser("READ_ONLY");

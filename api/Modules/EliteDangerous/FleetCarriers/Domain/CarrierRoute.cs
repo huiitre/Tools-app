@@ -12,7 +12,9 @@ public sealed record CarrierRouteStep(
     bool MustRestock,
     int RestockTonnes,
     bool HasIcyRing,
-    bool IsPristine);
+    bool IsPristine,
+    // Destination demandée au calcul (départ, étape ou arrivée), et non un simple relais.
+    bool IsStop = false);
 
 // Itinéraire suivi par le carrier. CurrentIndex = étape où il se trouve, -1 s'il n'est pas encore sur la route.
 public sealed record CarrierRoute(List<CarrierRouteStep> Steps, int CurrentIndex)

@@ -34,9 +34,10 @@ declare global {
       showTools: () => void
     }
     electron?: {
-      onUpdateAvailable: (callback: () => void) => void
+      onUpdateAvailable: (callback: (version: string) => void) => void
       onDownloadProgress: (callback: (percent: number) => void) => void
-      onUpdateReady: (callback: () => void) => void
+      onUpdateReady: (callback: (version: string) => void) => void
+      onDownloadFailed: (callback: () => void) => void
       checkUpdate: () => Promise<void>
       startDownload: () => void
       applyUpdate: () => void
