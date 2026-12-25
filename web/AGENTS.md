@@ -50,9 +50,9 @@ L'application utilise une abstraction `IUpdateService` pour gérer les mises à 
 4.  **Finalisation** : Une fois le worker activé (`statechange` -> `activated`), la page est rechargée via `window.location.reload()`.
 
 #### Electron
-1.  **Détection** : Dans `electron/main.cjs`, `autoUpdater.checkForUpdates()` est appelé au démarrage (hors mode dev).
-2.  **Notification** : L'événement `update-available` d'electron-updater envoie un message IPC `update-available` au renderer.
-3.  **Bridge** : Le `preload.cjs` expose `onUpdateAvailable` qui relaie l'événement au `ElectronUpdateService`.
+1.  **Détection** : `electron/update/AppUpdates.cjs` (créé par `main.cjs`, hors mode dev) appelle `autoUpdater.checkForUpdates()`.
+2.  **Notification** : `update-available`, `download-progress`, `update-downloaded` et `download-failed` partent vers le renderer, avec la version trouvée ou téléchargée.
+3.  **Bridge** : Le `preload.cjs` les expose à `ElectronUpdateService` ; `useAppUpdate` garde l'état, `offeredVersion` et `checking`.
 4.  **Application** : `applyUpdate()` envoie l'IPC `apply-update` au processus principal.
 5.  **Finalisation** : Le processus principal appelle `autoUpdater.quitAndInstall()`.
 
@@ -115,10 +115,14 @@ afficher (page Google figée, aucun lancement du handler dans `journalctl --user
 `port`).
 
 **Mises à jour Electron** : vérifiées au chargement de la fenêtre principale **et toutes les 5 minutes**
-(`UPDATE_CHECK_INTERVAL_MS` dans `main.cjs`), en production seulement ; la vérification périodique
-s'arrête dès qu'une version est trouvée. Plus fréquent risquerait d'être limité par GitHub.
-La note de version (`/downloads`, ouverte par le numéro de version du footer) lance aussi une vérification (IPC `check-update`)
-et propose la mise à jour sous le titre (`UpdateBanner.vue`) ; aucun bouton de vérification dans le footer (demande de l'utilisateur).
+(`UPDATE_CHECK_INTERVAL_MS` dans `main.cjs`), en production seulement. Plus fréquent risquerait d'être limité par GitHub.
+Une version trouvée n'arrête pas la recherche (25/12/2026) : seul un téléchargement en cours la suspend, sinon le bouton
+installait une version dépassée. Nouvelle vérification aussi (IPC `check-update`) au clic sur le bouton du header, à
+l'ouverture de la note de version et juste avant le téléchargement. Le bouton et le bandeau affichent « installée → proposée ».
+La note de version (`/downloads`, ouverte par le numéro de version du footer) propose la mise à jour sous le titre
+(`UpdateBanner.vue`) ; aucun bouton de vérification dans le footer (demande de l'utilisateur). Si ses notes sont plus récentes
+que la version proposée, elle annonce « en cours de publication » au lieu d'offrir l'ancienne ; si une version plus récente
+que ses notes est trouvée, elle les relit.
 Ne pas se fier à la note de version pour annoncer une mise à jour : elle paraît avant les fichiers (1 min 17 s pour la 2.75.0).
 
 **Linux : Electron tourne en Wayland natif.** Une fenêtre Wayland ne peut pas se mettre au premier plan
@@ -155,13 +159,13 @@ redimensionné, la fenêtre ne suit plus son contenu (`overlay:resize` ignoré) 
 et le contenu défile. Double-clic sur le coin : retour à la taille du contenu. Taille mémorisée par overlay
 (`sizes` dans `overlay-prefs.json`, absente = ajustée au contenu). Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })` ;
 `onClosed(byUser)` distingue la croix de l'overlay d'une fermeture par Tools (ou avec lui).
+Réouverture (25/12/2026) : l'overlay laissé ouvert est retenu en local storage (`Core/Overlay/utils/overlayMemory.ts`) et rouvert par
+`restore…Overlay()`, une fois le journal relu (`useEliteBackgroundSession`) ; fermé par l'utilisateur, il est oublié. Page rechargée
+(`did-navigate`) : l'application ferme tous les overlays, la page rouvre les siens.
 **Presse-papiers** : `window.electron.writeClipboard(text)` (IPC `clipboard:write-text`). Sous Wayland, une
 fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
 l'écriture passe donc par l'hôte des overlays (X11, accepté sans focus), lancé au besoin même sans overlay ouvert ; dans un overlay,
 `useOverlayContent().copy(text)`. Premier utilisateur : l'overlay des itinéraires planifiés, ex-Road to Riches
-Réouverture (25/12/2026) : l'overlay laissé ouvert est retenu en local storage (`Core/Overlay/utils/overlayMemory.ts`) et rouvert par
-`restore…Overlay()`, une fois le journal relu (`useEliteBackgroundSession`) ; fermé par l'utilisateur, il est oublié. Page rechargée
-(`did-navigate`) : l'application ferme tous les overlays, la page rouvre les siens.
 (`modules/EliteDangerous/itinerary/overlay/`, voir `api/Modules/EliteDangerous/README.md`, US-3).
 Fermeture de Tools : l'hôte voit ses fenêtres se fermer et écrit dans un tube déjà fermé (EPIPE) ; il
 écoute donc l'erreur sur stdout/stderr et s'arrête (sans ça : popup « A JavaScript error occurred » et
@@ -204,12 +208,12 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     `CarrierOverlayBlock.vue`, en tête de l'overlay. Prochain système à copier en haut de la page :
     `CarrierNextSystem.vue` ; distance maximale, réservoir seul puis avec la soute : `CarrierRangeSummary.vue` (calcul de l'API). Soute
     entre deux relevés du jeu : `CargoTransfer`, et ses propres achats et ventes au marché du carrier. Carte : `galaxy/utils/mapCarrier.ts`. Réglages : `settings/components/FleetCarrierSection.vue`.
+    Calcul d'une route (25/12/2026) : sous-onglet « Fleet carrier » de la Recherche, `CarrierPlannerPage.vue` et `store/carrierPlanner.store.ts`
+    (départ, étapes ajoutées une à une, arrivée) ; aperçu `PlannedRouteSummary.vue`, puis « Suivre cet itinéraire ».
   - `engineering/` (24/12/2026, règles métier dans `api/Modules/EliteDangerous/README.md`) : page Ingénierie, quatre vues (vaisseaux,
     autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `journal/engineering.journal.ts` traduit le journal en relevés,
     `store/engineering.store.ts` les envoie (2 s après le dernier) ; `store/engineeringPlan.store.ts` porte la page (plans, wishlist, liste de
     courses, vue ouverte), `store/shipBuilds.store.ts` les projets : l'API met la wishlist à jour avec le projet, le store la relit ensuite.
-    Calcul d'une route (25/12/2026) : sous-onglet « Fleet carrier » de la Recherche, `CarrierPlannerPage.vue` et `store/carrierPlanner.store.ts`
-    (départ, étapes ajoutées une à une, arrivée) ; aperçu `PlannedRouteSummary.vue`, puis « Suivre cet itinéraire ».
     Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
     `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).

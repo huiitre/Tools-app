@@ -6,6 +6,7 @@ if (process.argv.includes('--overlay-host')) {
 
 const { app, BrowserWindow, clipboard, ipcMain, nativeImage, session, shell, protocol, net } = require('electron')
 const { autoUpdater } = require('electron-updater')
+const { AppUpdates } = require('./update/AppUpdates.cjs')
 const path = require('path')
 const { createSwitcherWindow, getSwitcherWindow } = require('./windows/dofusSwitcher.cjs')
 const { registerSwitcherIpc } = require('./ipc/switcher.ipc.cjs')
@@ -98,10 +99,10 @@ function createWindow() {
     return { action: 'deny' }
   })
 
-  logger.setMainWindow(mainWindow)
   // Chargement complet seulement (démarrage, rafraîchissement) : changer de page dans Tools ne le déclenche pas.
   mainWindow.webContents.on('did-navigate', closeAllOverlays)
 
+  logger.setMainWindow(mainWindow)
 
   // Le switcher est une fenêtre à part entière : tant qu'il reste ouvert, 'window-all-closed' ne
   // se déclenche pas et l'application (tshark compris) survit à la fermeture de la fenêtre principale.
@@ -138,77 +139,14 @@ function createWindow() {
       })
     }
 
-    // Les logs de l'updater rejoignent ceux de l'application (page des logs) au lieu de la console.
-    autoUpdater.logger = {
-      info: (msg) => logger.info('Updater', String(msg)),
-      warn: (msg) => logger.warn('Updater', String(msg)),
-      error: (msg) => logger.error('Updater', String(msg)),
-      debug: (msg) => logger.debug('Updater', String(msg)),
-    }
-    autoUpdater.autoDownload = false
-    autoUpdater.autoInstallOnAppQuit = false
-
-    autoUpdater.on('checking-for-update', () => {
-      logger.info('Updater', 'Vérification des mises à jour...')
-    })
-
-    autoUpdater.on('update-available', (info) => {
-      logger.info('Updater', `Mise à jour disponible : ${info.version}`)
-      mainWindow.webContents.send('update-available')
-    })
-
-    autoUpdater.on('update-not-available', (info) => {
-      logger.info('Updater', `Pas de mise à jour. Version actuelle : ${info.version}`)
-    })
-
-    autoUpdater.on('error', (err) => {
-      logger.error('Updater', `Erreur : ${err.message}`)
-    })
-
-    autoUpdater.on('download-progress', (progress) => {
-      const percent = Math.round(progress.percent)
-      logger.info('Updater', `Téléchargement : ${percent}%`)
-      mainWindow.webContents.send('download-progress', percent)
-    })
-
-    autoUpdater.on('update-downloaded', (info) => {
-      logger.info('Updater', `Mise à jour téléchargée : ${info.version}`)
-      mainWindow.webContents.send('update-downloaded')
-    })
-
-    ipcMain.on('start-download', () => {
-      logger.info('Updater', 'Démarrage du téléchargement...')
-      autoUpdater.downloadUpdate()
-    })
-
-    ipcMain.on('apply-update', () => {
-      logger.info('Updater', 'Installation de la mise à jour...')
-      autoUpdater.quitAndInstall()
-    })
-
-    mainWindow.webContents.on('did-finish-load', () => {
-      autoUpdater.checkForUpdates()
-    })
-
-    // En plus de la vérification au chargement : une application laissée ouverte plusieurs jours
-    // voyait une nouvelle version seulement au redémarrage. Arrêt dès qu'une version est trouvée,
-    // pour ne pas renvoyer 'update-available' pendant le téléchargement.
-    let updateFound = false
-    autoUpdater.on('update-available', () => { updateFound = true })
-    setInterval(() => {
-      if (updateFound) return
-      Promise.resolve(autoUpdater.checkForUpdates()).catch(() => {}) // déjà journalisé par 'error'
-    }, UPDATE_CHECK_INTERVAL_MS)
+    const appUpdates = new AppUpdates(autoUpdater, logger, (channel, payload) => mainWindow.webContents.send(channel, payload))
+    ipcMain.on('start-download', () => appUpdates.download())
+    ipcMain.on('apply-update', () => appUpdates.install())
+    // Vérification demandée par l'interface : bouton du header et note de version.
+    ipcMain.handle('check-update', () => appUpdates.check())
+    mainWindow.webContents.on('did-finish-load', () => appUpdates.check())
+    setInterval(() => appUpdates.check(), UPDATE_CHECK_INTERVAL_MS)
   }
-
-  // Vérification à l'ouverture de la note de version ; une version trouvée est annoncée par 'update-available'.
-  ipcMain.handle('check-update', async () => {
-    try {
-      await autoUpdater.checkForUpdates()
-    } catch {
-      // déjà journalisé par 'error'
-    }
-  })
 
   ipcMain.handle('switcher:open', () => {
     logger.info('Main', 'Ouverture de la fenêtre Switcher')

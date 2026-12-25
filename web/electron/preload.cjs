@@ -1,9 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('electron', {
-  onUpdateAvailable: (callback) => ipcRenderer.on('update-available', () => callback()),
+  onUpdateAvailable: (callback) => ipcRenderer.on('update-available', (_, version) => callback(version)),
   onDownloadProgress: (callback) => ipcRenderer.on('download-progress', (_, percent) => callback(percent)),
-  onUpdateReady: (callback) => ipcRenderer.on('update-downloaded', () => callback()),
+  onUpdateReady: (callback) => ipcRenderer.on('update-downloaded', (_, version) => callback(version)),
+  onDownloadFailed: (callback) => ipcRenderer.on('download-failed', () => callback()),
   checkUpdate: () => ipcRenderer.invoke('check-update'),
   startDownload: () => ipcRenderer.send('start-download'),
   applyUpdate: () => ipcRenderer.send('apply-update'),

@@ -57,7 +57,8 @@ export function useReleases() {
   const loading = ref(true)
   const error = ref(false)
 
-  onMounted(async () => {
+  // Relecture ratée : les notes déjà affichées restent.
+  async function load() {
     try {
       const res = await fetch('https://api.github.com/repos/huiitre/Tools-app/releases')
       const data: Release[] = await res.json()
@@ -66,11 +67,13 @@ export function useReleases() {
       latest.value = parsed[0] ?? null
       releases.value = parsed.slice(1)
     } catch {
-      error.value = true
+      error.value = latest.value === null
     } finally {
       loading.value = false
     }
-  })
+  }
 
-  return { latest, releases, loading, error }
+  onMounted(load)
+
+  return { latest, releases, loading, error, load }
 }

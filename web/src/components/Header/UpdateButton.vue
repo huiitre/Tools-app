@@ -3,11 +3,17 @@ import { ref } from 'vue'
 import { useAppUpdate, useUpdatePolling } from '@/composables/useAppUpdate'
 import { useEnv } from '@/composables/useEnv'
 
-const { updateState, downloadProgress, startDownload, applyUpdate } = useAppUpdate()
+const { updateState, downloadProgress, offeredVersion, checking, checkForUpdate, startDownload, applyUpdate } = useAppUpdate()
 const { isElectron } = useEnv()
 useUpdatePolling()
 
 const showModal = ref(false)
+const version = __APP_VERSION__
+
+function open() {
+  showModal.value = true
+  void checkForUpdate()
+}
 </script>
 
 <template>
@@ -17,7 +23,7 @@ const showModal = ref(false)
     :class="{ 'is-downloading': updateState === 'downloading' }"
     title="Mise à jour disponible"
     aria-label="Mise à jour disponible"
-    @click="showModal = true"
+    @click="open"
   >
     <i class="mdi mdi-update" aria-hidden="true"></i>
     <span class="update-label">Mise à jour</span>
@@ -31,6 +37,8 @@ const showModal = ref(false)
           <h2>Nouvelle version disponible</h2>
         </div>
 
+        <p v-if="offeredVersion" class="versions">{{ version }} → <strong>{{ offeredVersion }}</strong></p>
+
         <!-- État : disponible (Electron uniquement) -->
         <template v-if="updateState === 'available'">
           <div class="modal-body">
@@ -38,7 +46,7 @@ const showModal = ref(false)
           </div>
           <div class="modal-footer">
             <button class="btn-secondary" @click="showModal = false">Plus tard</button>
-            <button class="btn-primary" @click="startDownload">Télécharger</button>
+            <button class="btn-primary" :aria-busy="checking" :disabled="checking" @click="startDownload">Télécharger</button>
           </div>
         </template>
 
@@ -58,7 +66,7 @@ const showModal = ref(false)
           </div>
           <div class="modal-footer">
             <button class="btn-secondary" @click="showModal = false">Plus tard</button>
-            <button class="btn-primary" @click="applyUpdate">
+            <button class="btn-primary" :disabled="checking" @click="applyUpdate">
               {{ isElectron ? 'Installer et redémarrer' : 'Recharger la page' }}
             </button>
           </div>
@@ -152,6 +160,10 @@ const showModal = ref(false)
   margin: 0;
   font-size: 1.1rem;
   font-weight: 600;
+}
+
+.versions {
+  margin: 0;
 }
 
 .modal-footer {
