@@ -55,6 +55,36 @@ public sealed class FleetCarrierTests
     public void Le_tritium_consomme_est_celui_du_jeu(double distance, int usedSpace, int tank, int expected) =>
         Assert.Equal(expected, TritiumConsumption.For(distance, usedSpace, tank));
 
+    // Carrier du 25/12/2026 : 3 652 t à bord, dont 475 t de tritium.
+    [Theory]
+    [InlineData(1000, 3652, 0, 6403, 13)]
+    [InlineData(1000, 3652, 475, 9500, 19)]
+    [InlineData(5, 3652, 0, 0, 0)]
+    [InlineData(0, 3652, 0, 0, 0)]
+    [InlineData(79, 3652, 0, 500, 1)]
+    public void La_distance_maximale_depend_du_reservoir_et_de_la_soute(int tank, int usedSpace, int holdTritium, int distance, int jumps) =>
+        Assert.Equal(new CarrierRange(distance, jumps), CarrierRange.Of(tank, usedSpace, holdTritium));
+
+    // Relevés aberrants envoyés à l'API : le calcul se termine quand même.
+    [Fact]
+    public void Des_valeurs_impossibles_restent_bornees()
+    {
+        Assert.Equal(CarrierRange.Of(1000, 0), CarrierRange.Of(int.MaxValue, int.MinValue, int.MaxValue));
+        Assert.Equal(CarrierRange.Of(1000, 25000, 25000), CarrierRange.Of(1000, int.MaxValue, int.MaxValue));
+    }
+
+    [Fact]
+    public void La_distance_avec_la_soute_demande_un_tritium_connu()
+    {
+        CarrierRangeView? RangeWith(CarrierStatus? status) =>
+            FleetCarrierView.From(Unknown with { Fuel = new CarrierFuel(1000, false, At("2026-12-25T19:12:15Z")), Status = status }, 6, At("2026-12-25T20:00:00Z")).Range;
+
+        Assert.Null(RangeWith(null));
+        Assert.Null(RangeWith(StatusWithUsedSpace(3652))!.WithHold);
+        Assert.Null(RangeWith(StatusWithUsedSpace(3652) with { HoldTritium = 0 })!.WithHold);
+        Assert.Equal(19, RangeWith(StatusWithUsedSpace(3652) with { HoldTritium = 475 })!.WithHold!.Jumps);
+    }
+
     [Fact]
     public void Un_saut_avance_la_route_et_decompte_le_tritium()
     {

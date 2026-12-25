@@ -36,7 +36,7 @@ public sealed class FleetCarriersTests : IClassFixture<ApiWebApplicationFactory>
         {
             services = new[] { new { role = "Refuel", installed = true, enabled = true }, new { role = "Shipyard", installed = false, enabled = false } },
             totalCapacity = 25000, freeSpace = 20408, cargo = 1422, reservedSpace = 2000, dockingAccess = "all", pendingDecommission = false,
-            at = "2026-12-22T19:00:00Z",
+            at = "2026-12-22T19:00:00Z", holdTritium = 1415,
         },
         position = new { systemAddress = system, systemName = "Système", at },
     };
@@ -71,6 +71,8 @@ public sealed class FleetCarriersTests : IClassFixture<ApiWebApplicationFactory>
         Assert.Equal(6_500_000, carrier.GetProperty("balance").GetProperty("weeklyUpkeep").GetInt64());
         Assert.Equal(-97.96875, carrier.GetProperty("position").GetProperty("x").GetDouble());
         Assert.Equal("F1", carrier.GetProperty("commanderFid").GetString());
+        var range = carrier.GetProperty("range");
+        Assert.True(range.GetProperty("withHold").GetProperty("distanceLy").GetInt32() > range.GetProperty("tank").GetProperty("distanceLy").GetInt32());
     }
 
     [Fact]

@@ -10,6 +10,7 @@ public sealed record CarrierFuel(int Tonnes, bool Estimated, DateTime At);
 // Service du carrier, sous son nom du journal (CrewRole). Enabled faux = suspendu.
 public sealed record CarrierService(string Role, bool Installed, bool Enabled);
 
+// HoldTritium : part de Cargo en tritium, suivie par Tools d'après les transferts ; null si elle n'a jamais été suivie.
 public sealed record CarrierStatus(
     List<CarrierService> Services,
     int TotalCapacity,
@@ -18,7 +19,8 @@ public sealed record CarrierStatus(
     int ReservedSpace,
     string? DockingAccess,
     bool PendingDecommission,
-    DateTime At)
+    DateTime At,
+    int? HoldTritium = null)
 {
     // Services, marchandises et place réservée : tout ce qui alourdit le carrier.
     public int UsedSpace => TotalCapacity - FreeSpace;

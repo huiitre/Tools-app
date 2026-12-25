@@ -64,6 +64,27 @@ describe('fleet carrier depuis le journal', () => {
     expect(last().fuel).toEqual({ tonnes: 1000, at: at(4) })
   })
 
+  it('suit la soute et son tritium entre deux relevés du jeu', async () => {
+    const { useNavigationStore } = await import('@/modules/EliteDangerous/navigation/store/navigation.store')
+    const dock = (marketId: number) => useNavigationStore().dock({ marketId, name: 'ABC-123', type: 'FleetCarrier', services: [] })
+    const transfer = (minute: number, ...moves: [string, number, string][]) =>
+      event('CargoTransfer', minute, { Transfers: moves.map(([Type, Count, Direction]) => ({ Type, Count, Direction })) })
+    dock(ID)
+    play([stats(838, 1), transfer(3, ['tritium', 300, 'tocarrier'], ['drones', 7, 'tocarrier'])])
+    expect(last().status).toMatchObject({ cargo: 407, freeSpace: 19693, holdTritium: 300, at: at(3) })
+    play([transfer(4, ['tritium', 120, 'toship']), event('MarketSell', 5, { MarketID: ID, Type: 'tritium', Count: 20 }), event('MarketBuy', 6, { MarketID: ID, Type: 'gold', Count: 10 })])
+    expect(last().status).toMatchObject({ cargo: 297, freeSpace: 19803, holdTritium: 200, at: at(6) })
+
+    // Relevé du jeu : le total est recalé, le tritium suivi reste.
+    play([stats(838, 7, { SpaceUsage: { TotalCapacity: 25000, Cargo: 290, CargoSpaceReserved: 50, FreeSpace: 19810 } })])
+    expect(last().status).toMatchObject({ cargo: 290, freeSpace: 19810, holdTritium: 200 })
+
+    observe.mockClear()
+    dock(8)
+    play([transfer(9, ['tritium', 50, 'tocarrier']), event('MarketSell', 10, { MarketID: 8, Type: 'tritium', Count: 20 })])
+    expect(observe).not.toHaveBeenCalled()
+  })
+
   it('un virement change le solde et le disponible', () => {
     play([stats(838, 1), event('CarrierBankTransfer', 2, { CarrierID: ID, CarrierType: 'FleetCarrier', Withdraw: 300, CarrierBalance: 700 })])
     expect(last().finance).toEqual({ balance: 700, availableBalance: 600, at: at(2) })

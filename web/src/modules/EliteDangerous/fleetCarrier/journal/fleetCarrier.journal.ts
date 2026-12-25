@@ -1,6 +1,7 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 import type {
+  CargoTransferEvent,
   CarrierArrivalEvent,
   CarrierBankTransferEvent,
   CarrierDepositFuelEvent,
@@ -11,11 +12,13 @@ import type {
   CarrierNameChangedEvent,
   CarrierStatsEvent,
   LoadoutEvent,
+  MarketTradeEvent,
   ShipyardSwapEvent,
   ShipyardTransferEvent,
   StoredShipsEvent,
 } from '@/modules/EliteDangerous/journal/journal.events'
 import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
+import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useFleetCarrierStore } from '@/modules/EliteDangerous/fleetCarrier/store/fleetCarrier.store'
 import type { CarrierObservation, CarrierShip } from '@/modules/EliteDangerous/fleetCarrier/types/fleetCarrier.types'
 
@@ -25,12 +28,15 @@ const emptyObservation = (carrierId: number): CarrierObservation => ({
   carrierId, callsign: null, name: null, finance: null, fuel: null, status: null, position: null, ships: null, jump: null,
 })
 
+const tritiumWithin = (tonnes: number, cargo: number) => Math.min(Math.max(0, tonnes), cargo)
+
 // Carrier d'escadron : même événements, mais ce n'est pas celui du commandant.
 const isPersonal = (event: CarrierEvent) => event.CarrierType === undefined || event.CarrierType === 'FleetCarrier'
 
 export function connectFleetCarrierToJournal(): void {
   const fleetCarrier = useFleetCarrierStore()
   const commanderStore = useCommanderStore()
+  const navigation = useNavigationStore()
   // Dernier état lu, par commandant (FID).
   let observed = new Map<string, CarrierObservation>()
   // StoredShips ne donne pas toujours le nom d'un vaisseau ; Loadout l'a quand il est piloté.
@@ -61,6 +67,20 @@ export function connectFleetCarrierToJournal(): void {
     return isPersonal(event) && current?.carrierId === event.CarrierID ? current : null
   }
 
+  // Marchandise entrée dans la soute du carrier (négatif : sortie). Le relevé du jeu suivant recale le total.
+  const moveCargo = (moves: { type: string; tonnes: number }[], at: string) => {
+    const current = known()
+    const status = current?.status
+    if (!current || !status) return
+    const total = moves.reduce((sum, move) => sum + move.tonnes, 0)
+    const tritium = moves.filter(move => move.type.toLowerCase() === 'tritium').reduce((sum, move) => sum + move.tonnes, 0)
+    const cargo = Math.max(0, status.cargo + total)
+    update({
+      ...current,
+      status: { ...status, cargo, freeSpace: status.freeSpace - total, holdTritium: tritiumWithin((status.holdTritium ?? 0) + tritium, cargo), at },
+    })
+  }
+
   const toShip = (id: number, type: string, name: string | undefined, value: number | undefined): CarrierShip =>
     ({ shipId: id, type, name: name?.trim() || shipNames.get(id) || null, value: value ?? null })
 
@@ -87,6 +107,7 @@ export function connectFleetCarrierToJournal(): void {
             totalCapacity: stats.SpaceUsage.TotalCapacity,
             freeSpace: stats.SpaceUsage.FreeSpace,
             cargo: stats.SpaceUsage.Cargo,
+            holdTritium: tritiumWithin(current.status?.holdTritium ?? 0, stats.SpaceUsage.Cargo),
             reservedSpace: stats.SpaceUsage.CargoSpaceReserved,
             dockingAccess: stats.DockingAccess ?? null,
             pendingDecommission: stats.PendingDecommission,
@@ -111,6 +132,21 @@ export function connectFleetCarrierToJournal(): void {
         const deposit = event as CarrierDepositFuelEvent
         const current = ownObservation(deposit)
         if (current) update({ ...current, fuel: { tonnes: deposit.Total, at: deposit.timestamp } })
+      },
+      // Aussi écrit entre le vaisseau et un véhicule : seulement appontés sur son carrier.
+      CargoTransfer: (event) => {
+        if (navigation.dockedStation?.marketId !== known()?.carrierId) return
+        const moves = (event as CargoTransferEvent).Transfers.map(({ Type, Count, Direction }) =>
+          ({ type: Type, tonnes: Direction === 'tocarrier' ? Count : Direction === 'toship' ? -Count : 0 }))
+        moveCargo(moves, event.timestamp)
+      },
+      MarketBuy: (event) => {
+        const { MarketID, Type, Count, timestamp } = event as MarketTradeEvent
+        if (MarketID === known()?.carrierId) moveCargo([{ type: Type, tonnes: -Count }], timestamp)
+      },
+      MarketSell: (event) => {
+        const { MarketID, Type, Count, timestamp } = event as MarketTradeEvent
+        if (MarketID === known()?.carrierId) moveCargo([{ type: Type, tonnes: Count }], timestamp)
       },
       CarrierNameChanged: (event) => {
         const renamed = event as CarrierNameChangedEvent

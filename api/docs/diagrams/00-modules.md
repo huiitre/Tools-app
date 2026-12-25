@@ -28,7 +28,7 @@ flowchart LR
   Extraction["Extraction<br/>27 types"]
   Extractors["Extractors<br/>21 types"]
   Feedback["Feedback<br/>12 types"]
-  FleetCarriers["FleetCarriers<br/>43 types"]
+  FleetCarriers["FleetCarriers<br/>45 types"]
   FrenchNames["FrenchNames<br/>8 types"]
   Galaxy["Galaxy<br/>17 types"]
   Game["Game<br/>7 types"]

@@ -28,6 +28,7 @@ http:
           "totalCapacity": 25000,
           "freeSpace": 20408,
           "cargo": 1422,
+          "holdTritium": 1415,
           "reservedSpace": 2000,
           "dockingAccess": "all",
           "pendingDecommission": false,

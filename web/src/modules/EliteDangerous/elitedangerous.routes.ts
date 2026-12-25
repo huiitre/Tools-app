@@ -15,12 +15,12 @@ export const routes = [
     meta: { requireAuth: true, requireModule: 'elite_dangerous' },
     redirect: { name: 'elite_dangerous_current_system' },
     children: [
-      // Ordre des onglets (décision de l'utilisateur) : tableau de bord, puis carte galactique.
+      // Ordre des onglets (décision de l'utilisateur) : tableau de bord, fleet carrier, puis carte galactique.
       ...systemRoutes,
+      ...fleetCarrierRoutes,
       ...galaxyRoutes,
       ...searchRoutes,
       ...itineraryRoutes,
-      ...fleetCarrierRoutes,
       ...engineeringRoutes,
       ...statisticsRoutes,
       ...settingsRoutes,

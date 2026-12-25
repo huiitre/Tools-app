@@ -16,6 +16,7 @@ settings:
 
 docs: |-
   Fleet carriers de l'utilisateur (un par commandant), le dernier mis à jour en premier : derniers relevés, entretien par
-  service, prévision du solde, itinéraire avec le tritium de chaque étape restante. Champs absents du journal : null.
+  service, prévision du solde, distance maximale (`range` : réservoir seul, puis `withHold` avec le tritium de la soute),
+  itinéraire avec le tritium de chaque étape restante. Champs absents du journal : null.
 
   Rôle minimum : READ_ONLY.

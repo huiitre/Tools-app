@@ -30,6 +30,7 @@ const rows = computed(() => {
   return [
     { label: 'Place libre', value: formatTonnes(status.freeSpace), important: true },
     { label: 'Marchandises', value: formatTonnes(status.cargo), important: true },
+    ...(status.holdTritium ? [{ label: 'dont tritium', value: formatTonnes(status.holdTritium), important: false }] : []),
     { label: "Réservé aux ordres d'achat", value: formatTonnes(status.reservedSpace), important: false },
     { label: 'Services et packs', value: formatTonnes(status.totalCapacity - status.freeSpace - status.cargo - status.reservedSpace), important: false },
     { label: 'Capacité', value: formatTonnes(status.totalCapacity), important: false },

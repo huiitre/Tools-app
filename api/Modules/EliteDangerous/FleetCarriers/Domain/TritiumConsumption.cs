@@ -6,13 +6,19 @@ public static class TritiumConsumption
 {
     public const int TankCapacity = 1000;
     public const double JumpRangeLy = 500;
-    private const double MaxCapacity = 25000;
+    public const int MaxCapacity = 25000;
 
     // Au-delà de la portée, plusieurs sauts : chacun paie ses 5 t.
     public static int For(double distanceLy, int usedSpace, int tankTonnes)
     {
         if (distanceLy <= 0) return 0;
         var jumps = Math.Ceiling(distanceLy / JumpRangeLy);
-        return (int)Math.Round(jumps * 5 + distanceLy / 8 * (1 + (usedSpace + tankTonnes) / MaxCapacity));
+        return (int)Math.Round(jumps * 5 + distanceLy / 8 * Weight(usedSpace, tankTonnes));
     }
+
+    // Longueur du saut que tout le réservoir permet, limitée à la portée ; 0 s'il ne couvre pas les 5 t de départ.
+    public static double DistanceFor(int tankTonnes, int usedSpace) =>
+        Math.Clamp((tankTonnes - 5) * 8 / Weight(usedSpace, tankTonnes), 0, JumpRangeLy);
+
+    private static double Weight(int usedSpace, int tankTonnes) => 1 + (usedSpace + tankTonnes) / (double)MaxCapacity;
 }

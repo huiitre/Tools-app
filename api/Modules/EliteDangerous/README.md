@@ -72,6 +72,7 @@ Critères d'acceptation :
 - [x] L'itinéraire avance à chaque arrivée du carrier, même loin du commandant, rattrape les sauts faits Tools fermé et s'efface à la dernière étape. Il ne touche pas aux itinéraires planifiés du vaisseau.
 - [x] Saut : programmé, verrouillage, en cours, attente, prêt, avec décompte ; une annulation en jeu est prise en compte.
 - [x] Overlay « Système courant » : avec un itinéraire, en tête de l'overlay, système actuel du carrier, tritium, puis saut et prochain système à copier ; sans, le décompte seul, le temps du saut.
+- [x] Distance maximale possible, en haut de la page : réservoir seul, puis avec le tritium de la soute.
 - [x] Tritium insuffisant pour le prochain saut : avertissement sur la page et dans l'overlay.
 - [x] Prévision du solde semaine par semaine, date de passage sous le seuil, date d'épuisement. Les semaines sont suivies de leur durée en mois et années, arrondie vers le bas (« 76 (1 an et 5 mois) »), sur la page et dans la notification ; texte calculé par l'API (`UpkeepDuration`).
 - [x] Seuil (6 mois par défaut) et notification (activée par défaut) réglables séparément ; notification chaque jeudi à midi, heure de Paris, tant que le solde est sous le seuil. Notification coupée : la page le signale quand même.
@@ -92,10 +93,13 @@ Règles :
 - Entretien : 5 M de base plus chaque service, moins cher s'il est suspendu (`CarrierUpkeep`). Absent du journal ; barème vérifié sur un carrier réel (12,85 M affichés en jeu) et sur le total d'Inara (34,95 M).
 - Tritium d'un saut : `5 + distance / 8 × (1 + (chargement + réservoir) / 25 000)` (`TritiumConsumption`), à 1 t près sur 7 sauts réels.
 - Le jeu ne redonne le réservoir qu'à l'ouverture de la gestion du carrier : après un saut il est estimé, et marqué comme tel, jusqu'au relevé suivant.
+- Distance maximale (`CarrierRange`) : sauts de 500 al, puis un dernier plus court ; réservoir seul, puis avec le tritium de la soute remis au réservoir avant chaque saut (25/12/2026).
+- Tritium en soute (`status.holdTritium`) : absent du journal, suivi par Tools d'après les transferts entre vaisseau et carrier (total identique à tous les relevés du jeu du 21 au 25/12/2026).
 - Coordonnées du carrier, absentes du journal : systèmes visités, sinon la route, sinon Spansh.
 
 Limites connues :
 - Prévision hors recettes des visiteurs et hors coût des sauts (absent du journal, ajouté par le jeu au prélèvement).
+- Achat ou vente d'un autre joueur au marché du carrier : absent du journal ; le total de la soute est recalé à l'ouverture de la gestion, la part de tritium non. Même limite sur un poste dont le journal ne contient pas tous les transferts.
 - Pas de mention « à bord / pas à bord » à l'écran (choix de l'utilisateur, 23/12/2026).
 - Fin du saut : à bord, l'arrivée écrite par le jeu (`CarrierJump`) l'arrête aussitôt ; ailleurs, le jeu n'écrit que la nouvelle position, au départ, et la minute mesurée dans le journal fait foi.
 - Durées du verrouillage (3 min 20) et de l'attente (5 min après le départ) reprises d'Elite Nexus et des écarts mesurés dans le journal : à confirmer en jeu. L'annulation n'apparaît dans aucun journal d'essai.
