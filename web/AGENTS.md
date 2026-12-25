@@ -208,6 +208,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `journal/engineering.journal.ts` traduit le journal en relevés,
     `store/engineering.store.ts` les envoie (2 s après le dernier) ; `store/engineeringPlan.store.ts` porte la page (plans, wishlist, liste de
     courses, vue ouverte), `store/shipBuilds.store.ts` les projets : l'API met la wishlist à jour avec le projet, le store la relit ensuite.
+    Calcul d'une route (25/12/2026) : sous-onglet « Fleet carrier » de la Recherche, `CarrierPlannerPage.vue` et `store/carrierPlanner.store.ts`
+    (départ, étapes ajoutées une à une, arrivée) ; aperçu `PlannedRouteSummary.vue`, puis « Suivre cet itinéraire ».
     Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
     `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).

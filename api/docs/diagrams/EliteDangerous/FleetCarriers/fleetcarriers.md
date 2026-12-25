@@ -6,25 +6,31 @@
 flowchart LR
   subgraph Api
   CarrierFuelRequest["CarrierFuelRequest"]
+  CarrierRoutePlanRequest["CarrierRoutePlanRequest"]
   FleetCarrierStateRequest["FleetCarrierStateRequest"]
   FleetCarriersController["FleetCarriersController"]
+  PlannedCarrierRouteRequest["PlannedCarrierRouteRequest"]
   end
   subgraph Application
   AbandonCarrierRouteUseCase["AbandonCarrierRouteUseCase"]
   CarrierBalanceNotifier["CarrierBalanceNotifier"]
   CarrierRangeView["CarrierRangeView"]
+  CarrierRouteFollower["CarrierRouteFollower"]
   CarrierRouteStepView["CarrierRouteStepView"]
   CarrierRouteView["CarrierRouteView"]
   FleetCarrierSettingsReader["FleetCarrierSettingsReader"]
   FleetCarrierSettingsView["FleetCarrierSettingsView"]
   FleetCarrierView["FleetCarrierView"]
+  FollowPlannedCarrierRouteUseCase["FollowPlannedCarrierRouteUseCase"]
   GetFleetCarrierSettingsUseCase["GetFleetCarrierSettingsUseCase"]
+  ICarrierRoutePlanner(["ICarrierRoutePlanner"])
   ICarrierRouteReader(["ICarrierRouteReader"])
   IFleetCarrierRepository(["IFleetCarrierRepository"])
   ISystemPositionSource(["ISystemPositionSource"])
   ImportCarrierRouteUseCase["ImportCarrierRouteUseCase"]
   ListFleetCarriersUseCase["ListFleetCarriersUseCase"]
   OwnedFleetCarrier["OwnedFleetCarrier"]
+  PlanCarrierRouteUseCase["PlanCarrierRouteUseCase"]
   RecordFleetCarrierUseCase["RecordFleetCarrierUseCase"]
   SystemCoordinates["SystemCoordinates"]
   UpdateFleetCarrierSettingsUseCase["UpdateFleetCarrierSettingsUseCase"]
@@ -38,6 +44,7 @@ flowchart LR
   CarrierPosition["CarrierPosition"]
   CarrierRange["CarrierRange"]
   CarrierRoute["CarrierRoute"]
+  CarrierRoutePlan["CarrierRoutePlan"]
   CarrierRouteStep["CarrierRouteStep"]
   CarrierService["CarrierService"]
   CarrierShip["CarrierShip"]
@@ -45,6 +52,7 @@ flowchart LR
   CarrierStatus["CarrierStatus"]
   CarrierUpkeep["CarrierUpkeep"]
   FleetCarrier["FleetCarrier"]
+  PlannedCarrierRoute["PlannedCarrierRoute"]
   ServiceUpkeep["ServiceUpkeep"]
   TritiumAtStep["TritiumAtStep"]
   TritiumConsumption["TritiumConsumption"]
@@ -54,6 +62,7 @@ flowchart LR
   subgraph Infrastructure
   CarrierBalanceSchedulerService["CarrierBalanceSchedulerService"]
   PostgresFleetCarrierRepository["PostgresFleetCarrierRepository"]
+  SpanshCarrierRoutePlanner["SpanshCarrierRoutePlanner"]
   SpanshCarrierRouteReader["SpanshCarrierRouteReader"]
   SpanshSystemPositionSource["SpanshSystemPositionSource"]
   end
@@ -74,6 +83,13 @@ flowchart LR
   CarrierRangeView --> CarrierFuel
   CarrierRangeView --> CarrierStatus
   CarrierRoute --> CarrierRouteStep
+  CarrierRouteFollower --> FleetCarrierSettingsReader
+  CarrierRouteFollower --> IFleetCarrierRepository
+  CarrierRouteFollower --> CarrierRoute
+  CarrierRouteFollower --> CarrierRouteStep
+  CarrierRouteFollower --> FleetCarrier
+  CarrierRoutePlan --> FleetCarrier
+  CarrierRoutePlanRequest --> CarrierRoutePlan
   CarrierRouteStepView --> CarrierRouteStep
   CarrierRouteStepView --> TritiumAtStep
   CarrierRouteView --> CarrierFuel
@@ -112,23 +128,32 @@ flowchart LR
   FleetCarrierView --> FleetCarrier
   FleetCarrierView --> ServiceUpkeep
   FleetCarriersController --> AbandonCarrierRouteUseCase
+  FleetCarriersController --> FollowPlannedCarrierRouteUseCase
   FleetCarriersController --> GetFleetCarrierSettingsUseCase
   FleetCarriersController --> ImportCarrierRouteUseCase
   FleetCarriersController --> ListFleetCarriersUseCase
+  FleetCarriersController --> PlanCarrierRouteUseCase
   FleetCarriersController --> RecordFleetCarrierUseCase
   FleetCarriersController --> UpdateFleetCarrierSettingsUseCase
+  FleetCarriersController --> PlannedCarrierRoute
+  FollowPlannedCarrierRouteUseCase --> CarrierRouteFollower
+  FollowPlannedCarrierRouteUseCase --> CarrierRouteStep
   GetFleetCarrierSettingsUseCase --> FleetCarrierSettingsReader
+  ICarrierRoutePlanner --> CarrierRoutePlan
+  ICarrierRoutePlanner --> PlannedCarrierRoute
   ICarrierRouteReader --> CarrierRouteStep
   IFleetCarrierRepository --> FleetCarrier
-  ImportCarrierRouteUseCase --> FleetCarrierSettingsReader
+  ImportCarrierRouteUseCase --> CarrierRouteFollower
   ImportCarrierRouteUseCase --> ICarrierRouteReader
-  ImportCarrierRouteUseCase --> IFleetCarrierRepository
-  ImportCarrierRouteUseCase --> CarrierRoute
-  ImportCarrierRouteUseCase --> CarrierRouteStep
-  ImportCarrierRouteUseCase --> FleetCarrier
   ListFleetCarriersUseCase --> FleetCarrierSettingsReader
   ListFleetCarriersUseCase --> IFleetCarrierRepository
   OwnedFleetCarrier --> FleetCarrier
+  PlanCarrierRouteUseCase --> ICarrierRoutePlanner
+  PlanCarrierRouteUseCase --> IFleetCarrierRepository
+  PlanCarrierRouteUseCase --> CarrierRoutePlan
+  PlanCarrierRouteUseCase --> PlannedCarrierRoute
+  PlannedCarrierRoute --> CarrierRouteStep
+  PlannedCarrierRouteRequest --> CarrierRouteStep
   PostgresFleetCarrierRepository -.-> IFleetCarrierRepository
   PostgresFleetCarrierRepository --> CarrierFinance
   PostgresFleetCarrierRepository --> CarrierFuel
@@ -144,6 +169,10 @@ flowchart LR
   RecordFleetCarrierUseCase --> CarrierObservation
   RecordFleetCarrierUseCase --> CarrierPosition
   RecordFleetCarrierUseCase --> FleetCarrier
+  SpanshCarrierRoutePlanner -.-> ICarrierRoutePlanner
+  SpanshCarrierRoutePlanner --> CarrierRoutePlan
+  SpanshCarrierRoutePlanner --> PlannedCarrierRoute
+  SpanshCarrierRoutePlanner --> TritiumConsumption
   SpanshCarrierRouteReader -.-> ICarrierRouteReader
   SpanshCarrierRouteReader --> CarrierRouteStep
   SpanshSystemPositionSource -.-> ISystemPositionSource

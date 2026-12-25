@@ -11,14 +11,14 @@ const props = defineProps<{
 
 const missing = computed(() => {
   const tritium = props.next?.tritium
-  return tritium && !tritium.sufficient && props.fuel ? { needed: tritium.needed, tank: props.fuel.tonnes } : null
+  return tritium && !tritium.sufficient && props.fuel ? { needed: tritium.needed, tank: props.fuel.tonnes, fromHold: tritium.fromHold } : null
 })
 </script>
 
 <template>
   <div v-if="missing" class="tritium-warning" role="alert">
     <i class="mdi mdi-alert" aria-hidden="true" />
-    Tritium insuffisant pour le prochain saut : {{ formatTonnes(missing.needed) }} nécessaires, {{ formatTonnes(missing.tank) }} au réservoir
+    Tritium insuffisant pour le prochain saut : {{ formatTonnes(missing.needed) }} nécessaires, {{ formatTonnes(missing.tank) }} au réservoir<template v-if="missing.fromHold">. Verse {{ formatTonnes(missing.fromHold) }} de la soute.</template>
   </div>
 </template>
 

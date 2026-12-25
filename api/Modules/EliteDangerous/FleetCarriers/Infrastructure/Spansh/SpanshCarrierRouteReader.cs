@@ -19,10 +19,28 @@ public sealed class SpanshCarrierRouteReader : ICarrierRouteReader
             throw InvalidFormat(fileName);
         }
 
-        var steps = SpanshJson.ReadList(result, "jumps").Select(ToStep).ToList();
+        var steps = ReadSteps(result);
         if (steps.Count < 2)
             throw AppException.Validation("FLEET_CARRIER_ROUTE_EMPTY", $"Le fichier {fileName} ne contient aucun saut.");
         if (steps.Exists(step => step.SystemAddress == 0 || step.SystemName == "")) throw InvalidFormat(fileName);
+
+        return steps;
+    }
+
+    // Une étape intermédiaire sort deux fois, à l'arrivée puis au départ : une seule est gardée.
+    public static List<CarrierRouteStep> ReadSteps(JsonElement result)
+    {
+        var steps = new List<CarrierRouteStep>();
+        foreach (var step in SpanshJson.ReadList(result, "jumps").Select(ToStep))
+        {
+            if (steps.Count > 0 && steps[^1].SystemAddress == step.SystemAddress)
+                steps[^1] = steps[^1] with
+                {
+                    MustRestock = steps[^1].MustRestock || step.MustRestock,
+                    RestockTonnes = Math.Max(steps[^1].RestockTonnes, step.RestockTonnes),
+                };
+            else steps.Add(step);
+        }
 
         return steps;
     }
@@ -37,7 +55,8 @@ public sealed class SpanshCarrierRouteReader : ICarrierRouteReader
         SpanshJson.ReadBool(jump, "must_restock"),
         (int)Math.Round(SpanshJson.ReadDouble(jump, "restock_amount")),
         SpanshJson.ReadBool(jump, "has_icy_ring"),
-        SpanshJson.ReadBool(jump, "is_system_pristine"));
+        SpanshJson.ReadBool(jump, "is_system_pristine"),
+        SpanshJson.ReadBool(jump, "is_desired_destination"));
 
     private static JsonDocument Parse(byte[] fileContent, string fileName)
     {

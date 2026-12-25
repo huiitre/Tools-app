@@ -1,0 +1,35 @@
+info:
+  name: Follow planned route
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/fleet-carriers/1/route/planned"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "steps": [
+          { "systemAddress": 2553081219419, "systemName": "Eototari", "x": -97.9, "y": -80.2, "z": -147.3, "distanceLy": 0, "mustRestock": false, "restockTonnes": 0, "hasIcyRing": false, "isPristine": false, "isStop": true },
+          { "systemAddress": 10477373803, "systemName": "Sol", "x": 0, "y": 0, "z": 0, "distanceLy": 194.3, "mustRestock": false, "restockTonnes": 0, "hasIcyRing": false, "isPristine": false, "isStop": true }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Suit une route calculée par « Plan route » : ses `steps`, tels quels. Elle **remplace** l'itinéraire du carrier.
+
+  200 avec le carrier complet. 400 : `FLEET_CARRIER_ROUTE_INVALID`, `FLEET_CARRIER_ROUTE_ALREADY_DONE`.
+  404 : `FLEET_CARRIER_NOT_FOUND`.
+
+  Rôle minimum : USER.

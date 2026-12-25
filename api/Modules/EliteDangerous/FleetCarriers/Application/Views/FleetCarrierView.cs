@@ -54,7 +54,7 @@ public sealed record CarrierRouteView(int CurrentIndex, List<CarrierRouteStepVie
 {
     public static CarrierRouteView From(CarrierRoute route, CarrierFuel? fuel, CarrierStatus? status)
     {
-        var tritium = fuel is null ? [] : TritiumProjection.Along(route, fuel.Tonnes, status?.UsedSpace ?? 0);
+        var tritium = fuel is null ? [] : TritiumProjection.Along(route, fuel.Tonnes, status?.UsedSpace ?? 0, status?.HoldTritium ?? 0);
         var firstRemaining = route.CurrentIndex + 1;
         return new CarrierRouteView(
             route.CurrentIndex,

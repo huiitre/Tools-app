@@ -121,6 +121,18 @@ export interface CarrierRouteStep {
   restockTonnes: number
   hasIcyRing: boolean
   isPristine: boolean
+  // Système demandé (départ, étape ou arrivée), et non un simple relais.
+  isStop: boolean
+}
+
+// Route calculée, pas encore suivie.
+export interface PlannedCarrierRoute {
+  steps: CarrierRouteStep[]
+  jumps: number
+  distanceLy: number
+  tritiumUsed: number
+  // Ce que ni le réservoir ni la soute ne couvrent.
+  tritiumToBuy: number
 }
 
 export interface TritiumAtStep {
@@ -128,6 +140,8 @@ export interface TritiumAtStep {
   // Reste au réservoir en arrivant ; null si le réservoir ne suffit pas.
   remaining: number | null
   sufficient: boolean
+  // À verser de la soute au réservoir avant ce saut ; 0 : rien à faire.
+  fromHold: number
 }
 
 export interface CarrierRouteStepView {

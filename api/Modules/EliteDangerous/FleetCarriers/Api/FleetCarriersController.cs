@@ -41,6 +41,28 @@ public class FleetCarriersController : ControllerBase
         return await importCarrierRouteUseCase.Execute(fleetCarrierId, content.ToArray(), file.FileName);
     }
 
+    // Calcul seulement : rien n'est enregistré.
+    [HttpPost("{fleetCarrierId:long}/route/plan")]
+    public Task<PlannedCarrierRoute> PlanRoute(
+        [FromServices] PlanCarrierRouteUseCase planCarrierRouteUseCase,
+        [FromRoute] long fleetCarrierId,
+        [Required] CarrierRoutePlanRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        return planCarrierRouteUseCase.Execute(fleetCarrierId, request.Source, request.Destinations, cancellationToken);
+    }
+
+    [HttpPut("{fleetCarrierId:long}/route/planned")]
+    public Task<FleetCarrierView> FollowPlannedRoute(
+        [FromServices] FollowPlannedCarrierRouteUseCase followPlannedCarrierRouteUseCase,
+        [FromRoute] long fleetCarrierId,
+        [Required] PlannedCarrierRouteRequest request
+    )
+    {
+        return followPlannedCarrierRouteUseCase.Execute(fleetCarrierId, request.Steps);
+    }
+
     [HttpDelete("{fleetCarrierId:long}/route")]
     public async Task<IActionResult> AbandonRoute(
         [FromServices] AbandonCarrierRouteUseCase abandonCarrierRouteUseCase,
@@ -97,3 +119,8 @@ public sealed record FleetCarrierStateRequest(
 }
 
 public sealed record CarrierFuelRequest(int Tonnes, DateTime At);
+
+// Source absente : position du carrier. Destinations dans l'ordre du voyage, l'arrivée en dernier.
+public sealed record CarrierRoutePlanRequest([MaxLength(100)] string? Source, [Required, MaxLength(CarrierRoutePlan.MaxDestinations)] List<string> Destinations);
+
+public sealed record PlannedCarrierRouteRequest([Required, MaxLength(5000)] List<CarrierRouteStep> Steps);
