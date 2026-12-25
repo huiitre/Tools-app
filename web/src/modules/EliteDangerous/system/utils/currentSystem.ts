@@ -1,7 +1,13 @@
 import type { BodySignals, CurrentSystem, OrganicSample, ScannedBody, SystemBody } from '@/modules/EliteDangerous/system/types/system.types'
 
-export function emptySystem(id64: number, name: string, starPos: number[] | null = null, populated = false): CurrentSystem {
-  return { id64, name, starPos, populated, bodyCount: null, allBodiesFound: false, bodies: [] }
+export function emptySystem(id64: number, name: string, starPos: number[] | null = null, populated = false, jumpStarClass: string | null = null): CurrentSystem {
+  return { id64, name, starPos, populated, jumpStarClass, bodyCount: null, allBodiesFound: false, bodies: [] }
+}
+
+// Classe de l'étoile près de laquelle on arrive : connue dès le saut, sinon par l'étoile scannée à 0 Ls.
+export function arrivalStarClass(system: CurrentSystem | null): string | null {
+  if (!system) return null
+  return system.jumpStarClass ?? system.bodies.find(body => body.kind === 'star' && body.distanceLs === 0)?.type ?? null
 }
 
 // Première découverte : un astre scanné que personne n'avait découvert (règle d'Elite Nexus).

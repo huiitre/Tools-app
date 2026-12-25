@@ -1,7 +1,7 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 import { trustedWasDiscovered } from '@/modules/EliteDangerous/journal/journal.events'
-import type { BodySignalsEvent, FssAllBodiesFoundEvent, FssDiscoveryScanEvent, NamedShare, ScanEvent, ScanOrganicEvent, SystemArrivalEvent } from '@/modules/EliteDangerous/journal/journal.events'
+import type { BodySignalsEvent, FssAllBodiesFoundEvent, FssDiscoveryScanEvent, NamedShare, ScanEvent, ScanOrganicEvent, StartJumpEvent, SystemArrivalEvent } from '@/modules/EliteDangerous/journal/journal.events'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import type { GasShare, ParentKind, ParentRef } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import type { BodyDetails, BodySignals, OrganicSample, OrganicScanType, ScannedBody } from '@/modules/EliteDangerous/system/types/system.types'
@@ -86,11 +86,14 @@ function toOrganic(event: ScanOrganicEvent): OrganicSample {
 
 export function connectCurrentSystemToJournal(): void {
   const current = useCurrentSystemStore()
+  // Dernier saut commencé : il annonce la classe de l'étoile d'arrivée, que l'arrivée ne redonne pas.
+  let lastJump: StartJumpEvent | null = null
 
   // Bases de la galaxie interrogées à une arrivée en direct, jamais pour chaque système de l'historique relu.
   const onArrival = (event: JournalEvent, live: boolean) => {
     const arrival = event as SystemArrivalEvent
-    current.enterSystem(arrival.SystemAddress, arrival.StarSystem, arrival.StarPos ?? null, (arrival.Population ?? 0) > 0)
+    const starClass = lastJump?.SystemAddress === arrival.SystemAddress ? lastJump.StarClass ?? null : null
+    current.enterSystem(arrival.SystemAddress, arrival.StarSystem, arrival.StarPos ?? null, (arrival.Population ?? 0) > 0, starClass)
     if (live) void current.loadKnownBodies(arrival.SystemAddress)
   }
 
@@ -100,12 +103,19 @@ export function connectCurrentSystemToJournal(): void {
   }
 
   subscribeJournal({
-    onReset: () => current.reset(),
+    onReset: () => {
+      lastJump = null
+      current.reset()
+    },
     // Au démarrage, le système où l'on se trouve est interrogé une fois, pas ceux de l'historique.
     onHistoryLoaded: () => {
       if (current.system) void current.loadKnownBodies(current.system.id64)
     },
     handlers: {
+      StartJump: (event) => {
+        const jump = event as StartJumpEvent
+        if (jump.JumpType === 'Hyperspace') lastJump = jump
+      },
       Location: onArrival,
       FSDJump: onArrival,
       CarrierJump: onArrival,

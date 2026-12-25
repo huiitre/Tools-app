@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
-import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
+import { arrivalStarClass, isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
 
 // Événements du journal réel (19/12/2026), réduits aux champs utiles.
 const SYSTEM = 'Scheau Phoe XE-U b50-1'
@@ -41,6 +41,16 @@ describe('système courant depuis le journal', () => {
     play(jump, planet)
     play({ ...jump, StarSystem: 'Autre', SystemAddress: 5 }, planet)
     expect(current.system).toMatchObject({ name: 'Autre', bodies: [] })
+  })
+
+  it("connaît l'étoile d'arrivée dès le saut, ou par son scan après un saut de carrier", () => {
+    const start: JournalEvent = { timestamp: 't', event: 'StartJump', JumpType: 'Hyperspace', StarSystem: SYSTEM, SystemAddress: ID, StarClass: 'A' }
+    play(start, { timestamp: 't', event: 'StartJump', JumpType: 'Supercruise' }, jump)
+    expect(arrivalStarClass(current.system)).toBe('A')
+    play({ ...jump, event: 'CarrierJump', StarSystem: 'Autre', SystemAddress: 5 })
+    expect(arrivalStarClass(current.system)).toBeNull()
+    play({ ...star, SystemAddress: 5, BodyName: 'Autre B', BodyID: 2, DistanceFromArrivalLS: 900, StarType: 'M' }, { ...star, SystemAddress: 5, BodyName: 'Autre A' })
+    expect(arrivalStarClass(current.system)).toBe('K')
   })
 
   it('ne prend pas pour une première découverte un astre balisé ou déjà cartographié', () => {

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { knownFromTitle } from '@/modules/EliteDangerous/system/utils/knownBodies'
-import { isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
+import { arrivalStarClass, isFirstDiscovery } from '@/modules/EliteDangerous/system/utils/currentSystem'
 import type { CurrentSystem } from '@/modules/EliteDangerous/system/types/system.types'
 import type { BodyExobiology } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
 import ExobioLines from '@/modules/EliteDangerous/exobiology/components/ExobioLines.vue'
+import ArrivalStar from './ArrivalStar.vue'
 import { bodyTypeLabel, formatLs } from '../bodyLabels'
 import { bodyValueAfterMapping, firstMappingPossible } from '../utils/bodyValue'
 import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
@@ -29,6 +30,7 @@ withDefaults(defineProps<{
           <i v-if="isFirstDiscovery(system)" class="mdi mdi-star-four-points first-system" title="Première découverte : un astre n'avait jamais été découvert" />
           {{ system.name }}
         </strong>
+        <ArrivalStar v-if="arrivalStarClass(system)" :star-class="arrivalStarClass(system)!" class="arrival" />
         <span class="muted">
           {{ system.bodies.filter(b => b.kind).length }}<template v-if="system.bodyCount !== null"> / {{ system.bodyCount }}</template> astres
           <template v-if="system.allBodiesFound"> · tous trouvés</template>
@@ -73,10 +75,13 @@ withDefaults(defineProps<{
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.75rem;
+  gap: 0 0.75rem;
   white-space: nowrap;
 }
+
+.arrival { font-size: 0.85em; }
 
 .muted { opacity: 0.6; font-size: 0.85em; }
 
