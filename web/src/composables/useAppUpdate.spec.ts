@@ -7,6 +7,7 @@ const service = vi.hoisted(() => ({
 }))
 
 vi.mock('@/services/toast', () => ({ default: { error: vi.fn() } }))
+vi.mock('./useEnv', () => ({ useEnv: () => ({ isWeb: false, isElectron: true }) }))
 vi.mock('@/services/update/update.service', () => ({
   updateService: {
     onUpdateAvailable: (callback: (version: string) => void) => { service.available = callback },
