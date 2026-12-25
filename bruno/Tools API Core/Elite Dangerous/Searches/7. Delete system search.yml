@@ -1,0 +1,20 @@
+info:
+  name: Delete system search
+  type: http
+  seq: 7
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/elite-dangerous/searches/system/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Supprime une recherche système, pour tout le monde : les boutons du site qui l'utilisent ouvrent alors une page sans critères.
+
+  Rôle minimum : MODERATOR dans le module.

@@ -1,0 +1,46 @@
+info:
+  name: Search bodies
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/searches/bodies"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "criteria": {
+          "origin": "Sol",
+          "destination": null,
+          "radius": 400,
+          "subtypes": ["High metal content world"],
+          "atmospheres": ["Thin Ammonia", "Thin Carbon dioxide", "Thin Sulphur dioxide"],
+          "volcanismTypes": [],
+          "temperature": { "min": 165, "max": 200 },
+          "gravity": { "min": null, "max": 0.4 },
+          "distanceToArrival": { "min": null, "max": 300000 },
+          "pressure": { "min": null, "max": null },
+          "minBiologicalSignals": null,
+          "minMappingValue": null,
+          "updatedBefore": "2021-05-19"
+        },
+        "originPosition": null
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Cherche des corps célestes sur Spansh, 500 au plus, groupés par système. `total` compte aussi ceux qui ne sont pas rendus.
+
+  `originPosition` : coordonnées du départ, pour un système que Spansh ne connaît pas. Avec `destination`, `radius` est la distance à la ligne droite.
+
+  503 : Spansh ne répond pas. Rôle minimum : READ_ONLY.

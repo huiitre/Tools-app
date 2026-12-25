@@ -1,0 +1,20 @@
+info:
+  name: Delete search
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/elite-dangerous/searches/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Supprime une recherche de l'utilisateur ; 404 pour celle d'un autre ou une recherche système.
+
+  Rôle minimum : USER.

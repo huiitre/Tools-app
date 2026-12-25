@@ -34,6 +34,9 @@ using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Searches.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Searches.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Searches.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Usecases;
@@ -126,6 +129,25 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<UpdateShipBuildUseCase>();
         builder.Services.AddScoped<DeleteShipBuildUseCase>();
         builder.Services.AddScoped<BuildWishlist>();
+
+        // Recherche dans la galaxie : corps célestes, itinéraire à partir des résultats, recherches enregistrées.
+        AddGalaxyClient<SpanshBodySearchSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        AddGalaxyClient<SpanshBodyRoutePlanner>(builder, SpanshKnownBodiesSource.BaseUrl);
+        AddGalaxyClient<SpanshSystemNameSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<IBodySearchSource>(services => services.GetRequiredService<SpanshBodySearchSource>());
+        builder.Services.AddTransient<IBodyRoutePlanner>(services => services.GetRequiredService<SpanshBodyRoutePlanner>());
+        builder.Services.AddTransient<ISystemNameSource>(services => services.GetRequiredService<SpanshSystemNameSource>());
+        builder.Services.AddScoped<ISavedSearchRepository, PostgresSavedSearchRepository>();
+        builder.Services.AddScoped<ListSearchesUseCase>();
+        builder.Services.AddScoped<SaveSearchUseCase>();
+        builder.Services.AddScoped<UpdateSearchUseCase>();
+        builder.Services.AddScoped<DeleteSearchUseCase>();
+        builder.Services.AddScoped<SaveSystemSearchUseCase>();
+        builder.Services.AddScoped<UpdateSystemSearchUseCase>();
+        builder.Services.AddScoped<DeleteSystemSearchUseCase>();
+        builder.Services.AddScoped<SearchBodiesUseCase>();
+        builder.Services.AddScoped<CreateBodyItineraryUseCase>();
+        builder.Services.AddScoped<SuggestSystemNamesUseCase>();
 
         // Noms français des objets et modules, appris du journal.
         builder.Services.AddScoped<IFrenchNameRepository, PostgresFrenchNameRepository>();

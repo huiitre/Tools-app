@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useItineraryStore } from './store/itinerary.store'
 import ItineraryList from './components/ItineraryList.vue'
 import ItineraryTracker from './components/ItineraryTracker.vue'
@@ -8,6 +9,8 @@ import { startItineraryOverlay } from './overlay/itineraryOverlay.bridge'
 import toast from '@/services/toast'
 
 const store = useItineraryStore()
+const route = useRoute()
+const router = useRouter()
 startItineraryOverlay()
 store.openDisplayedItinerary()
 
@@ -19,6 +22,11 @@ onMounted(async () => {
   } catch {
     toast.error('Erreur lors du chargement des itinéraires')
   }
+  // ?open=<id> : itinéraire tout juste créé ailleurs (page Recherche).
+  const requested = route.query.open
+  if (typeof requested !== 'string') return
+  await router.replace({ query: {} })
+  await onSelect(requested)
 })
 
 async function onSelect(id: string) {
