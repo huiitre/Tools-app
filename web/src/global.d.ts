@@ -1,5 +1,6 @@
 import type { CaptureStatus, CapturePriceList, CaptureItemOffers } from '@/modules/Dofus/capture/capture.types'
 import type { OverlayClosed, OverlayEvent, OverlayOpenOptions, OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
+import type { McpReply, McpRequest, McpSettings, McpState } from '@/modules/Core/AiTools/aiTools.types'
 import type { GameStateFile, JournalBatch, JournalFolderResult, JournalStatus } from '@/modules/EliteDangerous/journal/journal.types'
 
 interface ElectronLogEntry {
@@ -114,6 +115,12 @@ declare global {
       onEliteJournalStatus: (callback: (status: JournalStatus) => void) => void;
       onEliteGameStateFile: (callback: (file: GameStateFile) => void) => void;
       onEliteGameRunning: (callback: (running: boolean) => void) => void;
+      // Serveur MCP (assistants IA)
+      getMcpState: () => Promise<McpState>;
+      configureMcp: (change: McpSettings) => Promise<McpState>;
+      setMcpReady: (ready: boolean) => void;
+      onMcpRequest: (callback: (request: McpRequest) => void) => void;
+      replyMcp: (reply: McpReply) => void;
 
       // Google OAuth
       openExternal: (url: string) => Promise<void>;

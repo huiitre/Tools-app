@@ -62,7 +62,7 @@ async function addToWorkshops() {
 </script>
 
 <template>
-  <div class="overlay" @click.self="emit('close')">
+  <div class="overlay" role="dialog" aria-modal="true" aria-label="Ajouter à un atelier" @click.self="emit('close')">
     <div class="modal">
       <h3 class="modal-title">
         Ajouter {{ itemCount }} objet{{ itemCount > 1 ? 's' : '' }} à un atelier

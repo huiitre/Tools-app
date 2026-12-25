@@ -380,6 +380,36 @@ Key channels:
 - `update-available` / `apply-update` — electron-updater flow
 - `overlay:*` — ouvrir, mettre à jour, fermer un overlay ; `overlay:event` / `overlay:closed` reviennent à la fenêtre principale
 
+## Serveur MCP et outils pour assistant IA (25/12/2026)
+
+Trajet d'un appel : `api/docs/ARCHITECTURE.md` (« Serveur MCP »).
+
+- `electron/mcp/McpServer.cjs` : HTTP sur `127.0.0.1:47815`, sans rien connaître des outils. `McpPrefs.cjs` : réglages et
+  jeton dans `mcp-prefs.json` (dossier `userData`, lisible par le seul utilisateur).
+- `src/modules/Core/AiTools/` : `useAiToolServer` (monté dans `App.vue`, avec la liste des modules) répond aux demandes
+  d'Electron ; `AiToolDispatcher` lance l'outil si le module est ouvert à l'utilisateur.
+- `src/modules/<Module>/aiTools/` : outils du module, un fichier par sujet. Elite : `eliteAiTools.ts` ; Dofus : `dofusAiTools.ts`.
+- Dofus : `dofusTool` (`dofusGame.ts`) entoure chaque outil. Il charge le jeu et le serveur choisis en haut de Tools (pas le
+  jeu qui tourne) et les rappelle dans la réponse ou l'erreur. Un outil ne change jamais de jeu ni de serveur.
+- Dofus, coûts et ressources d'un atelier : `summarizeWorkshop` (`workshop/utils/workshopSummary.ts`), commun à la page et aux
+  outils ; `useWorkshopSummary` lui passe l'atelier ouvert.
+- La recherche de corps par un assistant utilise le store de la page Recherche : ses critères et résultats s'y voient.
+- Réglages : Paramètres, « Assistants IA » (`Settings/sections/AiAssistantsSection.vue`), dans l'application seulement.
+
+Règles d'un outil :
+
+- Il répond à une vraie question du joueur ; il ne recopie pas une route de l'API.
+- Aucun calcul métier : mêmes stores, `fetch` et utilitaires que les pages. Un calcul manquant va dans l'API ou un utilitaire partagé.
+- Lire ne change pas la page ouverte (appels `fetch` directs) ; écrire passe par le store, pour que la page reste à jour.
+- Réponse courte, limite par défaut, noms lisibles plutôt que codes.
+- Une erreur dit quoi corriger et cite les choix (`findByName`).
+- `readOnly: false` dès qu'il modifie quelque chose. Pas de suppression d'itinéraire, de projet ni d'atelier.
+- Afficher une page : un seul outil commun, `tools_show_page` (`Core/AiTools/showPageTool.ts`). Le module déclare ses pages dans
+  `pages` (`elitePages.ts`, `dofusPages.ts`) ; la page lit l'élément à ouvrir dans l'adresse, puis la vide. Un élément peut avoir sa
+  propre page (`route` et `params`), et `check` refuse d'ouvrir une page sans rien à montrer (banque hors Retro).
+- Une page où quitter ferait perdre une saisie le signale avec `useUnsavedWork` ; les fenêtres (`aria-modal="true"`) sont détectées.
+- Nom préfixé par le module (`elite_`, `dofus_`). Un module n'utilise pas les outils d'un autre.
+
 ## Capture Dofus 3 (tshark) — autofocus, sniffer HDV et détection des fenêtres
 
 Écoute **passive** du serveur de jeu Dofus 3 (port 5555) : un seul `tshark`, partagé par l'autofocus

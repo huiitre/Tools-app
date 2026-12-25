@@ -28,6 +28,22 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 
 ## User stories
 
+### US-11 — Interroger Elite avec un assistant IA (codée le 25/12/2026)
+
+**En tant que** joueur, **je veux** demander à mon assistant IA où j'en suis **afin de** ne pas quitter le jeu.
+
+Tout est dans l'application (`web/src/modules/EliteDangerous/aiTools/`) ; l'API n'a rien de propre au MCP. Outils :
+
+- Itinéraires : `elite_routes`, `elite_current_route`, `elite_follow_route`, `elite_rename_route`.
+- Recherche : `elite_search_bodies`, `elite_check_first_footfall`, `elite_create_route`, `elite_save_search`.
+- Ingénierie : `elite_wishlist`, `elite_material_trades`, `elite_engineers_plan`, `elite_update_wishlist`.
+- Vaisseaux : `elite_ship_builds`, `elite_compare_ships`, `elite_slot_modules`, `elite_save_ship_build`.
+- Fleet carrier : `elite_fleet_carrier`, `elite_carrier_route`.
+- Exobiologie : `elite_unsold_samples`, `elite_current_system_biology`.
+- Affichage (« montre-moi… ») : outil commun `tools_show_page`, pages d'Elite dans `elitePages.ts`.
+
+Écarté par l'utilisateur : cocher une planète.
+
 ### US-10 — Chercher dans la galaxie (codée le 25/12/2026)
 
 En tant que commandant, je cherche des corps célestes depuis Tools et j'en fais un itinéraire planifié, sans passer par le site de Spansh.

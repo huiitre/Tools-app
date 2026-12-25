@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import CatalogueToolbar from '@/modules/Dofus/catalogue/components/CatalogueToolbar.vue'
 import CatalogueHeader from '@/modules/Dofus/catalogue/components/CatalogueHeader.vue'
 import CatalogueRow from '@/modules/Dofus/catalogue/components/CatalogueRow.vue'
@@ -38,6 +39,20 @@ watch(
     if (catalogueStore.q === null ||catalogueStore.q.length === 0) return;
     catalogueStore.search()
   },
+)
+
+//* ?q=<texte> : recherche demandée par un assistant IA, page déjà ouverte ou non. L'adresse est ensuite vidée.
+const route = useRoute()
+const router = useRouter()
+
+watch(
+  () => route.query.q,
+  (requested) => {
+    if (typeof requested !== 'string') return
+    catalogueStore.setQuery(requested)
+    router.replace({ query: {} })
+  },
+  { immediate: true },
 )
 
 //* Changement de jeu : la recherche est relancée dès que le serveur du nouveau jeu est choisi,

@@ -25,7 +25,7 @@ const confirmDelete = async () => {
 
 <template>
   <div class="overlay" @click.self="emit('close')">
-    <div class="popup" role="alertdialog" aria-labelledby="delete-workshop-title">
+    <div class="popup" role="alertdialog" aria-modal="true" aria-labelledby="delete-workshop-title">
       <div class="icon">
         <i class="mdi mdi-delete-alert-outline" />
       </div>

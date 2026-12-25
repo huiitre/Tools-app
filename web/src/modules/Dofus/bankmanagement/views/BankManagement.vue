@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useBankManagementStore } from '../bankmanagement.store';
+import { bankValue } from '../bankValue';
 import { useHdvSnifferStore } from '@/modules/Dofus/hdv/hdvSniffer.store';
 import { useDofusStore } from '@/modules/Dofus/dofus.store';
 import { useOS } from '@/composables/useOS';
@@ -26,28 +27,7 @@ const now = ref(Date.now());
 let tickInterval: any = null;
 
 /* ========================= STATS ========================= */
-const bankStats = computed(() => {
-  let totalValue = 0;
-  let withPrice = 0;
-  let withoutPrice = 0;
-
-  for (const item of store.items) {
-    if (!item.metadata) {
-      withoutPrice++;
-      continue;
-    }
-
-    const priceData = getPrice(item.metadata.id);
-    if (priceData && priceData.communityAveragePrice > 0) {
-      totalValue += priceData.communityAveragePrice * item.quantity;
-      withPrice++;
-    } else {
-      withoutPrice++;
-    }
-  }
-
-  return { totalValue, withPrice, withoutPrice };
-});
+const bankStats = computed(() => bankValue(store.items, getPrice));
 
 const totalValueDisplay = computed(() => {
   const val = bankStats.value.totalValue;

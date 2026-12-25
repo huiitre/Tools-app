@@ -63,18 +63,20 @@ export const useItineraryStore = defineStore('itinerary', () => {
     }
   }
 
-  async function loadItinerary(id: string) {
-    // Même objet que l'itinéraire suivi ou affiché : une case cochée d'un côté se voit aussitôt de l'autre.
+  // Itinéraire complet, sans l'ouvrir dans la page.
+  // Même objet que l'itinéraire suivi ou affiché : une case cochée d'un côté se voit aussitôt de l'autre.
+  async function readItinerary(id: string): Promise<ItineraryDetail> {
     const alreadyLoaded = [trackedItinerary.value, displayedItinerary.value].find(e => e?.id === id)
-    if (alreadyLoaded) {
-      currentItinerary.value = alreadyLoaded
-      return
-    }
+    if (alreadyLoaded) return alreadyLoaded
+    const { data } = await itineraryFetch.fetchItinerary(id)
+    const parsed: ItineraryRouteData = JSON.parse(data.routeData)
+    return { ...data, parsedRouteData: parsed }
+  }
+
+  async function loadItinerary(id: string) {
     loading.value = true
     try {
-      const { data } = await itineraryFetch.fetchItinerary(id)
-      const parsed: ItineraryRouteData = JSON.parse(data.routeData)
-      currentItinerary.value = { ...data, parsedRouteData: parsed }
+      currentItinerary.value = await readItinerary(id)
     } finally {
       loading.value = false
     }
@@ -260,6 +262,7 @@ export const useItineraryStore = defineStore('itinerary', () => {
     clearTypes,
     setSort,
     fetchItineraries,
+    readItinerary,
     loadItinerary,
     openDisplayedItinerary,
     closeItinerary,

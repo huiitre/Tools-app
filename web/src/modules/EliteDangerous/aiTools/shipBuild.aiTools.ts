@@ -1,0 +1,172 @@
+import type { AiTool } from '@/modules/Core/AiTools/aiTools.types'
+import { findByName, matchByName } from '@/modules/Core/AiTools/aiToolNames'
+import { fetchShipBlueprints } from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
+import { evaluateBuild, fetchSlotModules } from '@/modules/EliteDangerous/engineering/fetch/outfitting.fetch'
+import { useShipBuildsStore } from '@/modules/EliteDangerous/engineering/store/shipBuilds.store'
+import type { BuildEngineering, BuildModule } from '@/modules/EliteDangerous/engineering/types/outfitting.types'
+import { moduleVariant, modulesOf, withSlot } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
+import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
+import { findSheet, fittedLabel, readShips, sheetView, shipLabel, slotsView } from './ships'
+
+const ANY_SHIP = { type: 'string', minLength: 1, description: 'Projet, vaisseau possédé ou vaisseau du jeu.' }
+const SLOT = { type: 'string', pattern: '^[A-Za-z0-9_]+$', description: 'Emplacement, tel que rendu par elite_ship_builds (ex. FrameShiftDrive, Slot01_Size6).' }
+const DEFAULT_GRADE = 5
+// Un emplacement optionnel accepte plusieurs centaines de modules.
+const LISTED_MODULES = 60
+
+interface SlotChange {
+  slot: string
+  module?: string
+  empty?: boolean
+  blueprint?: string
+  grade?: number
+  experimental?: string
+}
+
+// Ce qui n'est pas demandé garde sa valeur actuelle ; l'ensemble devient une amélioration à faire.
+async function engineeringFor(change: SlotChange, target: string | null, current: BuildEngineering | null): Promise<BuildEngineering> {
+  if (!target) throw new Error(`Le module de ${change.slot} ne s'améliore pas chez les ingénieurs.`)
+  const recipes = (await fetchShipBlueprints()).data.filter(recipe => recipe.target === target)
+  const find = (query: string, experimental: boolean) =>
+    findByName(recipes.filter(recipe => recipe.experimental === experimental), query, experimental ? 'Effet expérimental' : 'Plan', recipe => [recipe.name]).name
+  const blueprint = change.blueprint ? find(change.blueprint, false) : current?.blueprint ?? null
+  const grade = blueprint === null ? 0 : change.grade ?? (change.blueprint ? DEFAULT_GRADE : current?.grade ?? DEFAULT_GRADE)
+  const plan = recipes.find(recipe => !recipe.experimental && recipe.name === blueprint)
+  if (plan && !plan.grades.some(entry => entry.grade === grade)) throw new Error(`Le plan ${plan.name} n'a pas de grade ${grade}.`)
+  return { blueprint, grade, experimental: change.experimental ? find(change.experimental, true) : current?.experimental ?? null, modifiers: null }
+}
+
+async function applyChange(change: SlotChange, ship: string, modules: BuildModule[]): Promise<BuildModule[]> {
+  // L'API refuse un emplacement que ce vaisseau n'a pas.
+  const choices = (await fetchSlotModules(ship, change.slot)).data
+  if (change.empty) return withSlot(modules, change.slot, null, null)
+  const current = modules.find(entry => entry.slot === change.slot)
+  const key = change.module
+    ? findByName(choices, change.module, `Module pour ${change.slot}`, module => [fittedLabel(module), `${module.nameFr ?? module.name} ${moduleVariant(module)}`]).key
+    : current?.module
+  if (!key) throw new Error(`L'emplacement ${change.slot} est vide : indique un module.`)
+  const kept = key === current?.module ? current.engineering : null
+  const improved = change.blueprint !== undefined || change.grade !== undefined || change.experimental !== undefined
+  const target = choices.find(module => module.key === key)?.target ?? null
+  return withSlot(modules, change.slot, key, improved ? await engineeringFor(change, target, kept) : kept)
+}
+
+export const SHIP_BUILD_AI_TOOLS: AiTool[] = [
+  {
+    name: 'elite_ship_builds',
+    title: 'Projets de vaisseau',
+    description: 'Sans nom : projets de vaisseau et vaisseaux possédés. Avec un nom : équipement complet et fiche chiffrée (saut, vitesse, boucliers, coque, armes, énergie, prix).',
+    readOnly: true,
+    inputSchema: { type: 'object', properties: { name: ANY_SHIP }, additionalProperties: false },
+    run: async (args: { name?: string }) => {
+      const ships = await readShips()
+      if (args.name) {
+        const found = await findSheet(ships, args.name)
+        return { ...sheetView(found), slots: slotsView(found.sheet) }
+      }
+      return {
+        projects: ships.builds.map(build => ({ name: build.name, ship: shipTypeLabel(build.ship), updatedAt: build.updatedAt })),
+        // equipmentKnown faux : vaisseau vu au hangar mais jamais piloté avec Tools lancé.
+        ownedShips: ships.fleet.ships.map(ship => ({ name: shipLabel(ship), equipmentKnown: ship.modules !== null })),
+      }
+    },
+  },
+  {
+    name: 'elite_compare_ships',
+    title: 'Comparer deux vaisseaux',
+    description: 'Fiches chiffrées de deux vaisseaux côte à côte : projets, vaisseaux possédés ou vaisseaux neufs du jeu.',
+    readOnly: true,
+    inputSchema: { type: 'object', properties: { first: ANY_SHIP, second: ANY_SHIP }, required: ['first', 'second'], additionalProperties: false },
+    run: async (args: { first: string; second: string }) => {
+      const ships = await readShips()
+      const [first, second] = await Promise.all([findSheet(ships, args.first), findSheet(ships, args.second)])
+      return { first: sheetView(first), second: sheetView(second) }
+    },
+  },
+  {
+    name: 'elite_slot_modules',
+    title: "Modules d'un emplacement",
+    description: "Modules qui vont dans un emplacement d'un vaisseau, avec prix (CR), masse (t) et énergie (MW), et améliorations d'ingénieur possibles. Les dégâts et boucliers se lisent sur la fiche du vaisseau, une fois le projet enregistré.",
+    readOnly: true,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ship: ANY_SHIP,
+        slot: SLOT,
+        search: { type: 'string', minLength: 1, description: 'Mots du nom, de la taille ou de la monture (ex. shield generator, 6A, Gimballed). À donner si la liste est coupée.' },
+      },
+      required: ['ship', 'slot'],
+      additionalProperties: false,
+    },
+    run: async (args: { ship: string; slot: string; search?: string }) => {
+      const { sheet } = await findSheet(await readShips(), args.ship)
+      const [choices, recipes] = await Promise.all([fetchSlotModules(sheet.ship, args.slot), fetchShipBlueprints()])
+      const matching = args.search ? matchByName(choices.data, args.search, module => [fittedLabel(module), module.nameFr ?? '']) : choices.data
+      const listed = matching.slice(0, LISTED_MODULES)
+      const targets = [...new Set(listed.flatMap(module => module.target ?? []))]
+      const names = (target: string, experimental: boolean) =>
+        recipes.data.filter(recipe => recipe.target === target && recipe.experimental === experimental).map(recipe => recipe.name)
+      return {
+        ship: shipTypeLabel(sheet.ship),
+        slot: args.slot,
+        total: matching.length,
+        modules: listed.map(module => ({ name: fittedLabel(module), price: module.price, mass: module.mass, power: module.power })),
+        // Liste coupée : les noms restants, pour préciser la recherche.
+        otherNames: matching.length > listed.length ? [...new Set(matching.slice(LISTED_MODULES).map(module => module.name))] : undefined,
+        engineering: targets.map(target => ({ module: target, blueprints: names(target, false), experimentals: names(target, true) })),
+      }
+    },
+  },
+  {
+    name: 'elite_save_ship_build',
+    title: 'Enregistrer un projet',
+    description: 'Crée un projet de vaisseau à partir d\'un vaisseau existant, ou modifie un projet, emplacement par emplacement. Les améliorations à faire vont dans la wishlist. Modules possibles : elite_slot_modules. Pour montrer le projet : tools_show_page, page elite_ships. Ne change rien dans le jeu.',
+    readOnly: false,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', minLength: 1, maxLength: 100, description: "Nom du projet. S'il existe déjà, il est modifié ; sinon il est créé." },
+        basedOn: { ...ANY_SHIP, description: "Point de départ d'un nouveau projet : vaisseau possédé, autre projet ou vaisseau du jeu. Obligatoire à la création, interdit ensuite." },
+        changes: {
+          type: 'array',
+          description: 'Emplacements à changer ; les autres restent tels quels.',
+          items: {
+            type: 'object',
+            properties: {
+              slot: SLOT,
+              module: { type: 'string', description: 'Nouveau module (ex. 5A Frame Shift Drive). Absent : le module en place reste.' },
+              empty: { type: 'boolean', description: "Vider l'emplacement." },
+              blueprint: { type: 'string', description: "Plan d'ingénieur voulu (ex. Increased range)." },
+              grade: { type: 'integer', minimum: 1, maximum: 5, description: 'Grade voulu, 5 par défaut avec un plan.' },
+              experimental: { type: 'string', description: 'Effet expérimental voulu.' },
+            },
+            required: ['slot'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['name'],
+      additionalProperties: false,
+    },
+    run: async (args: { name: string; basedOn?: string; changes?: SlotChange[] }) => {
+      const name = args.name.trim()
+      if (!name) throw new Error('Donne un nom au projet.')
+      const ships = await readShips()
+      const existing = ships.builds.find(build => build.name.toLowerCase() === name.toLowerCase())
+      if (existing && args.basedOn) throw new Error(`Le projet « ${existing.name} » existe déjà : choisis un autre nom, ou retire basedOn pour le modifier.`)
+      if (!existing && !args.basedOn) throw new Error(`Aucun projet « ${name} » : indique basedOn pour le créer.`)
+
+      const base = existing ? null : (await findSheet(ships, args.basedOn ?? '')).sheet
+      const ship = existing?.ship ?? base?.ship ?? ''
+      let modules = existing?.modules ?? (base ? modulesOf(base) : [])
+      for (const change of args.changes ?? []) modules = await applyChange(change, ship, modules)
+
+      const store = useShipBuildsStore()
+      const saved = existing
+        ? await store.update(existing.id, existing.name, modules)
+        : await store.add({ commanderFid: ships.fleet.commanderFid, name, ship, modules })
+      const { data: sheet } = await evaluateBuild(saved.ship, saved.modules)
+      return { done: existing ? 'Projet modifié' : 'Projet créé', ...sheetView({ label: saved.name, sheet }), slots: slotsView(sheet) }
+    },
+  },
+]

@@ -17,6 +17,7 @@ const { registerCaptureIpc } = require('./ipc/capture.ipc.cjs')
 const { registerAuthIpc } = require('./ipc/auth.ipc.cjs')
 const { registerOverlayIpc, stopOverlayHost, writeClipboardThroughHost } = require('./ipc/overlay.ipc.cjs')
 const { registerEliteJournalIpc } = require('./ipc/eliteJournal.ipc.cjs')
+const { registerMcpIpc } = require('./ipc/mcp.ipc.cjs')
 const logger = require('./logger/LoggerService.cjs')
 
 // Lancée depuis le menu ou un raccourci, l'AppImage n'a pas de terminal : stdout/stderr sont des
@@ -275,6 +276,7 @@ app.whenReady().then(() => {
   registerAuthIpc(() => mainWindow)
   registerOverlayIpc(() => mainWindow)
   registerEliteJournalIpc(() => mainWindow)
+  registerMcpIpc(() => mainWindow)
   createWindow()
 
   app.on('activate', () => {

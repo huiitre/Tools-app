@@ -12,12 +12,16 @@ import { useAuthStore } from '@/modules/Auth/auth.store'
 import { isModuleAllowed } from '@/router/moduleAccess'
 import { useDofusBackgroundSession } from '@/modules/Dofus/capture/useDofusBackgroundSession'
 import { useEliteBackgroundSession } from '@/modules/EliteDangerous/journal/useEliteBackgroundSession'
+import { useAiToolServer } from '@/modules/Core/AiTools/useAiToolServer'
+import { DOFUS_AI_TOOLS } from '@/modules/Dofus/aiTools/dofusAiTools'
+import { ELITE_AI_TOOLS } from '@/modules/EliteDangerous/aiTools/eliteAiTools'
 
 const uiStore = useUIStore()
 const authStore = useAuthStore()
 
 useDofusBackgroundSession()
 useEliteBackgroundSession()
+useAiToolServer([ELITE_AI_TOOLS, DOFUS_AI_TOOLS])
 
 const route = useRoute()
 const router = useRouter()

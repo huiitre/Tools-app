@@ -134,7 +134,7 @@ const deleteLink = async (linkId: number) => {
 </script>
 
 <template>
-  <div class="overlay" @click.self="emit('close')">
+  <div class="overlay" role="dialog" aria-modal="true" aria-label="Modifier l'atelier" @click.self="emit('close')">
     <div class="popup">
 
       <header class="popup-header">

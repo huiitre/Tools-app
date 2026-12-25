@@ -1330,40 +1330,21 @@ expirées de `tools_core.user_password_reset`. Chaque environnement possède sa
 propre base : le conteneur QA nettoie `tools_qa` et le conteneur Production sa
 base de production ; ils sont donc totalement indépendants.
 
-## Idée : serveur MCP dans l'application Electron (noté le 20/12/2026, rien de fait)
+## Serveur MCP dans l'application Electron (codé le 25/12/2026)
 
-Objectif de l'utilisateur : donner à un assistant IA (Claude Code, Claude Desktop) un accès simple aux données des
-modules (Elite Dangerous, Dofus, Todolist…), **depuis l'application Electron qui tourne**, comme Elite Nexus (pas
-depuis l'API, décision de l'utilisateur).
+Donne à un assistant IA (Claude Code…) un accès aux données de l'utilisateur, depuis l'application ouverte. Serveur et
+outils sont dans `web/` ; l'API n'a rien de propre au MCP (décision de l'utilisateur, 25/12/2026).
 
-- **MCP** (Model Context Protocol) : un serveur expose des « outils » (nom, description, paramètres en schéma JSON)
-  que l'assistant appelle.
-- **Comment fait Elite Nexus** (lu dans son `mcp.rs`) : Claude Code lance `EliteNexus --mcp` (transport stdio) ; ce
-  second processus relaie chaque appel à l'application ouverte par une socket Unix (tube nommé sous Windows) : aucun
-  port réseau. Désactivé tant que l'utilisateur ne l'active pas, outils en lecture seule, un appel à la fois, 2 min au
-  plus, 30 appels par minute.
-- **Pour Tools, deux façons** :
-  - comme Nexus : `Tools --mcp` (branchement en tête de `main.cjs`, comme `--overlay-host`) qui relaie à l'application ;
-  - plus simple, recommandée : le processus principal d'Electron sert MCP en HTTP sur `127.0.0.1` (SDK officiel
-    TypeScript `@modelcontextprotocol/sdk`), Claude Code configuré avec l'URL et un jeton ; vérifier le jeton et
-    l'origine (une page web peut viser `localhost`).
-- **Où sont les données** : dans la fenêtre principale (stores Pinia, session connectée, appels à l'API), pas dans le
-  processus principal. Chaque appel d'outil est donc transmis à la fenêtre (IPC), qui répond avec ses stores ou ses
-  fonctions `fetch` existantes. Elite : tout le journal y est déjà. Dofus, Todolist : appels à l'API avec la session de
-  l'utilisateur, droits inchangés.
-- **Trajet d'un appel** (exemple validé : « les objets de mon atelier Crafeu 190 ») :
-  1. Claude Code appelle l'outil `dofus_workshop_items` (`name = "Crafeu 190"`), annoncé avec sa description.
-  2. Electron, processus principal (`electron/mcp/McpServer.cjs`, par exemple) : serveur MCP local, vérifie le jeton,
-     transmet l'appel à la fenêtre par IPC (`mcp:call`) et attend. Aucun métier.
-  3. Fenêtre principale : distributeur (`src/modules/Core/Mcp/mcp.dispatcher.ts`, par exemple) où chaque module inscrit
-     ses outils au démarrage, comme le distributeur du journal Elite.
-  4. Outil du module (`src/modules/Dofus/workshop/mcp/workshop.mcp.ts`, par exemple) : réutilise l'existant,
-     `useFetchWorkshops()` puis `useFetchWorkshopDetail(id)` (`clientCoreDofus`, donc la session et les droits de
-     l'interface), renvoie l'utile (objets, niveaux, quantités, ingrédients). Introuvable : le dire avec la liste des
-     ateliers.
-  5. Retour par le même chemin jusqu'à Claude Code. Tools fermé ou déconnecté : erreur claire.
-  Seule l'étape 4 s'écrit pour chaque nouvel outil ; 2, 3 et 5 une fois pour toutes.
-- **Convention (décision de l'utilisateur, 20/12/2026)** : une fois ce socle en place, créer les outils MCP utiles
-  **en même temps** que le développement d'une fonctionnalité, pas après coup.
-- **Difficultés prévues** : Tools ouvert et connecté pour répondre ; réglage pour activer ou couper l'accès ; outils
-  en lecture seule d'abord, écriture au cas par cas ; descriptions des outils soignées (c'est ce que l'assistant lit).
+Trajet d'un appel :
+
+1. L'assistant appelle `http://127.0.0.1:47815/mcp` avec son jeton.
+2. Electron (`web/electron/mcp/McpServer.cjs`, SDK officiel) vérifie l'hôte, l'origine, le jeton et les arguments, puis
+   transmet à la fenêtre principale par IPC (`web/electron/ipc/mcp.ipc.cjs`). Aucun métier.
+3. La fenêtre (`web/src/modules/Core/AiTools/aiToolDispatcher.ts`) lance l'outil, si l'utilisateur a accès au
+   module.
+4. L'outil lit les stores et les appels à l'API déjà utilisés par les pages, avec la session de l'utilisateur.
+
+- Désactivé par défaut. Modifications désactivées par défaut aussi : ces outils ne sont alors même pas proposés.
+- 30 appels par minute, 2 minutes au plus par appel. Chaque modification est signalée dans Tools.
+- **Convention (décision de l'utilisateur, 20/12/2026)** : créer les outils utiles **en même temps** que la
+  fonctionnalité, pas après coup. Règles d'écriture : `web/AGENTS.md`.

@@ -59,7 +59,7 @@ const save = async () => {
 </script>
 
 <template>
-  <div class="overlay" @click.self="emit('close')">
+  <div class="overlay" role="dialog" aria-modal="true" aria-label="Tags de l'atelier" @click.self="emit('close')">
     <div class="popup">
       <div class="content">
         <template v-if="breeds.length">
