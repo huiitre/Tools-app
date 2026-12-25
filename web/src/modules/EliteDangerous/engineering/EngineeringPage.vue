@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
@@ -77,6 +78,31 @@ watch(ship, async (current) => {
   }
 })
 
+// ?build=<id>, ?ship=<id> ou ?view=<vue> : ce qu'un assistant IA demande de montrer, page déjà ouverte ou non.
+const route = useRoute()
+const router = useRouter()
+
+async function openRequested() {
+  const { build, ship: shipId, view: requestedView } = route.query
+  if (!build && !shipId && !requestedView) return
+  await router.replace({ query: {} })
+  if (requestedView === 'shopping' || requestedView === 'engineers' || requestedView === 'crafts') {
+    view.value = requestedView
+    return
+  }
+  view.value = 'ships'
+  if (build) {
+    source.value = 'builds'
+    selectedBuildId.value = Number(build)
+  }
+  if (shipId) {
+    source.value = 'fleet'
+    selectedShipId.value = Number(shipId)
+  }
+}
+
+watch(() => route.query, openRequested)
+
 function openBuild(build: ShipBuild) {
   source.value = 'builds'
   selectedBuildId.value = build.id
@@ -127,6 +153,7 @@ onMounted(async () => {
     // Par défaut, le dernier vaisseau dont l'équipement a été lu.
     const latest = [...ships.value].filter(candidate => candidate.modules).sort((a, b) => b.at.localeCompare(a.at))[0]
     selectedShipId.value = latest?.shipId ?? ships.value[0]?.shipId ?? null
+    await openRequested()
   } catch {
     toast.error('Erreur lors du chargement de l\'ingénierie')
   } finally {

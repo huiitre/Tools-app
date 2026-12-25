@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import SettingsNav, { type SettingsSection } from './SettingsNav.vue'
 import AccountProfileSection from './sections/AccountProfileSection.vue'
 import AccountSecuritySection from './sections/AccountSecuritySection.vue'
+import AiAssistantsSection from './sections/AiAssistantsSection.vue'
 import AutofocusMappingSection from './sections/AutofocusMappingSection.vue'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 
@@ -21,6 +22,8 @@ const currentSection = ref<SettingsSection>('account-profile')
       />
 
       <AccountSecuritySection v-if="currentSection === 'account-security'" />
+
+      <AiAssistantsSection v-if="currentSection === 'ai-assistants'" />
 
       <section v-if="currentSection === 'module-dofus'">
         <AutofocusMappingSection />

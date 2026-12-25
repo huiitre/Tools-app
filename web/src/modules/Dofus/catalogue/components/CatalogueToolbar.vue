@@ -22,6 +22,11 @@ watch(searchValue, (value) => {
   }, 300)
 })
 
+//* Recherche venue d'ailleurs que du champ.
+watch(() => catalogueStore.q, (q) => {
+  if ((q ?? '') !== searchValue.value.trim()) searchValue.value = q ?? ''
+})
+
 onBeforeUnmount(() => {
   if (debounceTimer) clearTimeout(debounceTimer)
 })

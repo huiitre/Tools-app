@@ -86,6 +86,13 @@ contextBridge.exposeInMainWorld('electron', {
   onEliteGameStateFile: (callback) => ipcRenderer.on('elite-journal:state-file', (_, file) => callback(file)),
   onEliteGameRunning: (callback) => ipcRenderer.on('elite-journal:game-running', (_, running) => callback(running)),
 
+  // Serveur MCP (assistants IA)
+  getMcpState: () => ipcRenderer.invoke('mcp:state'),
+  configureMcp: (change) => ipcRenderer.invoke('mcp:configure', change),
+  setMcpReady: (ready) => ipcRenderer.send('mcp:ready', ready),
+  onMcpRequest: (callback) => ipcRenderer.on('mcp:request', (_, request) => callback(request)),
+  replyMcp: (reply) => ipcRenderer.send('mcp:reply', reply),
+
   // Google OAuth
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
   startGoogleLoopback: () => ipcRenderer.invoke('auth:google-loopback-start'),

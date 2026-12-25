@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useItineraryStore } from './store/itinerary.store'
 import ItineraryList from './components/ItineraryList.vue'
@@ -22,12 +22,18 @@ onMounted(async () => {
   } catch {
     toast.error('Erreur lors du chargement des itinéraires')
   }
-  // ?open=<id> : itinéraire tout juste créé ailleurs (page Recherche).
+  await openRequested()
+})
+
+// ?open=<id> : itinéraire demandé ailleurs (page Recherche, assistant IA), page déjà ouverte ou non.
+async function openRequested() {
   const requested = route.query.open
   if (typeof requested !== 'string') return
   await router.replace({ query: {} })
   await onSelect(requested)
-})
+}
+
+watch(() => route.query.open, openRequested)
 
 async function onSelect(id: string) {
   try {

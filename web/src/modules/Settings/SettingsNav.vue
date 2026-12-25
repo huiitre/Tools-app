@@ -2,7 +2,11 @@
 export type SettingsSection =
   | 'account-profile'
   | 'account-security'
+  | 'ai-assistants'
   | 'module-dofus'
+
+// Le serveur pour assistants IA n'existe que dans l'application.
+const isElectron = !!window.electron
 
 defineProps<{ currentSection: SettingsSection }>()
 
@@ -20,6 +24,7 @@ const emit = defineEmits<{ (e: 'select', section: SettingsSection): void }>()
         <ul>
           <li :class="{ active: currentSection === 'account-profile' }" @click="emit('select', 'account-profile')">Profil</li>
           <li :class="{ active: currentSection === 'account-security' }" @click="emit('select', 'account-security')">Sécurité</li>
+          <li v-if="isElectron" :class="{ active: currentSection === 'ai-assistants' }" @click="emit('select', 'ai-assistants')">Assistants IA</li>
         </ul>
       </div>
 
@@ -40,6 +45,7 @@ const emit = defineEmits<{ (e: 'select', section: SettingsSection): void }>()
         <ul>
           <li :class="{ active: currentSection === 'account-profile' }" @click="emit('select', 'account-profile')">Profil</li>
           <li :class="{ active: currentSection === 'account-security' }" @click="emit('select', 'account-security')">Sécurité</li>
+          <li v-if="isElectron" :class="{ active: currentSection === 'ai-assistants' }" @click="emit('select', 'ai-assistants')">Assistants IA</li>
         </ul>
       </div>
 

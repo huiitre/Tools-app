@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import toast from '@/services/toast'
+import { useUnsavedWork } from '@/modules/Core/AiTools/unsavedWork'
 import { ApiException } from '@/services/ApiException'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { evaluateBuild, fetchStockShip } from '../fetch/outfitting.fetch'
@@ -33,6 +34,16 @@ const groups = computed(() => MODULE_GROUPS
   .filter(group => group.slots.length > 0))
 const changed = computed(() => sheet.value !== null
   && (!sameModules(modulesOf(sheet.value), reference.value) || (props.build !== null && name.value.trim() !== props.build.name)))
+
+useUnsavedWork(() => changed.value ? `vaisseau « ${name.value} » modifié mais pas enregistré` : null)
+
+// Projet modifié par un assistant IA : la fiche suit, sauf si une modification est en cours ici.
+watch(() => props.build, (build, before) => {
+  if (!build || !before || !sheet.value || saving.value) return
+  if (!sameModules(modulesOf(sheet.value), reference.value) || name.value.trim() !== before.name) return
+  name.value = build.name
+  void load()
+})
 
 // L'API cite les emplacements par leur nom de jeu.
 const problems = computed(() => (sheet.value?.problems ?? []).map(problem =>

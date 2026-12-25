@@ -1,0 +1,67 @@
+import { findByName, matchByName } from '@/modules/Core/AiTools/aiToolNames'
+import { fetchEngineeringFleet } from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
+import { evaluateBuild, fetchFleetShip, fetchShipBuilds, fetchShipOffers, fetchStockShip } from '@/modules/EliteDangerous/engineering/fetch/outfitting.fetch'
+import type { EngineeringFleet, FleetShip } from '@/modules/EliteDangerous/engineering/types/engineering.types'
+import type { BuildSheet, FittedModule, ShipBuild, ShipOffer } from '@/modules/EliteDangerous/engineering/types/outfitting.types'
+import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
+
+// Vaisseaux et projets du commandant, lus sans toucher à la page Ingénierie ouverte.
+export interface CommanderShips {
+  fleet: EngineeringFleet
+  builds: ShipBuild[]
+}
+
+export interface NamedSheet {
+  label: string
+  sheet: BuildSheet
+}
+
+export async function readShips(): Promise<CommanderShips> {
+  const [fleets, builds] = await Promise.all([fetchEngineeringFleet(), fetchShipBuilds()])
+  // Le commandant mis à jour le plus récemment, comme la page Ingénierie.
+  const fleet = fleets.data[0]
+  if (!fleet) throw new Error('Commandant inconnu : laisse Tools lire le journal du jeu.')
+  return { fleet, builds: builds.data.filter(build => build.commanderFid === fleet.commanderFid) }
+}
+
+export function shipLabel(ship: FleetShip): string {
+  return [shipTypeLabel(ship.type), ship.name ? `« ${ship.name} »` : '', ship.ident ?? ''].filter(part => part !== '').join(' ')
+}
+
+export const shipNames = (ship: FleetShip): string[] => [shipLabel(ship), shipTypeLabel(ship.type), ship.name ?? '', ship.ident ?? '']
+export const buildNames = (build: ShipBuild): string[] => [build.name]
+
+// Un projet, sinon un vaisseau possédé, sinon un vaisseau neuf du jeu.
+export async function findSheet({ fleet, builds }: CommanderShips, query: string): Promise<NamedSheet> {
+  if (matchByName(builds, query, buildNames).length > 0) {
+    const build = findByName(builds, query, 'Projet', buildNames)
+    return { label: `Projet « ${build.name} »`, sheet: (await evaluateBuild(build.ship, build.modules)).data }
+  }
+  if (matchByName(fleet.ships, query, shipNames).length > 0) {
+    const ship = findByName(fleet.ships, query, 'Vaisseau', shipNames)
+    return { label: shipLabel(ship), sheet: (await fetchFleetShip(fleet.commanderFid, ship.shipId)).data }
+  }
+  const offers = (await fetchShipOffers()).data.filter(offer => offer.known)
+  const offer = findByName(offers, query, 'Projet ou vaisseau', (candidate: ShipOffer) => [candidate.name])
+  return { label: `${offer.name} neuf`, sheet: (await fetchStockShip(offer.symbol)).data }
+}
+
+export function fittedLabel(module: FittedModule): string {
+  return [`${module.class}${module.rating}`, module.name, module.mount ?? '', module.preEngineered ? '(pré-amélioré)' : ''].filter(part => part !== '').join(' ')
+}
+
+export function sheetView({ label, sheet }: NamedSheet) {
+  return { name: label, ship: shipTypeLabel(sheet.ship), statistics: sheet.statistics, problems: sheet.problems }
+}
+
+export function slotsView(sheet: BuildSheet) {
+  return sheet.slots.map(({ slot, category, size, module }) => ({
+    slot,
+    category,
+    size,
+    module: module && fittedLabel(module),
+    blueprint: module?.engineering?.blueprint,
+    grade: module?.engineering?.grade,
+    experimental: module?.engineering?.experimental,
+  }))
+}

@@ -73,6 +73,18 @@ l'étape 8.
 - Le front envoie la version choisie dans `X-Game-Version-Id` et le serveur dans
   `X-Game-Serve-Id` (orthographe d'origine conservée, voir `DofusHeaders`).
 
+## Outils pour assistant IA (MCP, 25/12/2026)
+
+Tout est dans l'application (`web/src/modules/Dofus/aiTools/`) ; l'API n'a rien de propre au MCP. Outils :
+
+- Ateliers : `dofus_workshops`, `dofus_workshop`, `dofus_workshop_missing`, `dofus_create_workshop`, `dofus_set_obtained`.
+- Objets : `dofus_search_items`, `dofus_item_recipe`, `dofus_item_prices`.
+- Banque (Dofus Retro seulement, dernière lecture gardée sur le PC) : `dofus_bank`, `dofus_workshop_from_bank`.
+- Almanax : `dofus_almanax`.
+- Affichage par `tools_show_page` : `dofus_workshops`, `dofus_catalogue`, `dofus_almanax`, `dofus_bank`.
+
+Ils portent sur le jeu et le serveur choisis en haut de Tools. Un prix inconnu compte 0 dans les coûts, l'outil le signale.
+
 ## Modèle de données
 
 Schéma `tools_dofus`, alimenté par la synchronisation.
