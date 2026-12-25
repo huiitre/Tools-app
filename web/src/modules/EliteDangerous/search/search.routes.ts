@@ -1,0 +1,19 @@
+// Un sous-onglet par type de recherche, chacun à son adresse. Le premier s'ouvre par défaut.
+export const searchRoutes = [
+  {
+    name: 'elite_dangerous_search',
+    path: 'search',
+    component: () => import('@/modules/EliteDangerous/search/SearchPage.vue'),
+    redirect: { name: 'elite_dangerous_search_bodies' },
+    meta: { label: 'Recherche', icon: 'mdi-magnify', requireAuth: true },
+    children: [
+      {
+        // ?search=<code> : ouvre une recherche système et la lance (boutons du site).
+        name: 'elite_dangerous_search_bodies',
+        path: 'bodies',
+        component: () => import('@/modules/EliteDangerous/search/BodySearchPage.vue'),
+        meta: { label: 'Corps célestes', icon: 'mdi-earth', requireAuth: true },
+      },
+    ],
+  },
+]

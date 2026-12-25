@@ -37,6 +37,10 @@ const visible = computed(() => visibleItineraries(props.itineraries, store.selec
     <!-- TOOLBAR -->
     <div class="toolbar">
       <ItineraryListFilters v-if="itineraries.length" :itineraries="itineraries" :visible-count="visible.length" />
+      <router-link class="btn-import" :to="{ name: 'elite_dangerous_search_bodies', query: { search: 'stratum' } }">
+        <span class="mdi mdi-magnify" />
+        Route Stratum
+      </router-link>
       <button class="btn-import" @click="emit('import')">
         <span class="mdi mdi-upload" />
         Importer un itinéraire
@@ -110,7 +114,7 @@ const visible = computed(() => visibleItineraries(props.itineraries, store.selec
 .btn-import {
   flex-shrink: 0;
   width: auto;
-  margin: 0 0 0 auto;
+  margin: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -121,6 +125,7 @@ const visible = computed(() => visibleItineraries(props.itineraries, store.selec
   color: var(--pico-form-element-color);
   border: 1px solid var(--pico-form-element-border-color);
   cursor: pointer;
+  text-decoration: none;
   font-weight: 500;
   transition: border-color 0.2s, color 0.2s;
 
@@ -129,6 +134,9 @@ const visible = computed(() => visibleItineraries(props.itineraries, store.selec
     color: var(--pico-primary);
   }
 }
+
+// Boutons poussés à droite, le premier entraîne le suivant.
+a.btn-import { margin-left: auto; }
 
 .empty-state {
   display: flex;

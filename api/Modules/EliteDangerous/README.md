@@ -22,10 +22,29 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Ingénierie, lot 5 : à pied, synthèse, courtiers en technologie | codé le 24/12/2026 : onglet « Autres recettes » (206 recettes, recherche, quantité), même wishlist et même liste de courses, casier Odyssey et soute comptés, `V2.96.0` appliquée en local, Bruno ; tests, vraies données de la base locale et captures Chrome ; pas encore essayé dans l'app |
 | Ingénierie, lot 6 : ordre de passage et déblocages | codé le 24/12/2026 : onglet « Ingénieurs » (visites ordonnées depuis la position du commandant, déblocages utiles à la wishlist, état des 38 ingénieurs), Bruno ; tests, vraies données de la base locale et captures Chrome ; pas encore essayé dans l'app |
 | Ingénierie, lot 7 : projets de vaisseau | codé le 24/12/2026 : sous-module `Outfitting`, `V2.97.0` appliquée en local, Bruno ; onglet Vaisseaux en trois listes (mes vaisseaux, mes projets, tous les vaisseaux), choix des modules et améliorations, fiche complète recalculée à chaque changement, wishlist mise à jour à l'enregistrement ; chiffres vérifiés contre Coriolis (343 équipements) et contre le journal (masse, saut et soute des 6 vaisseaux) ; captures Chrome sur données réelles ; pas encore essayé dans l'app |
+| Recherche (US-10 : corps célestes, recherches enregistrées, création d'itinéraire) | codé le 25/12/2026 : API (sous-module `Searches`), `V2.98.0` appliquée en local, Bruno, page « Recherche » ; tests API et web, vrai Spansh et base locale (172 planètes en moins d'une seconde, itinéraire de 131 étapes en 1,3 s), page essayée dans Chrome avec ces réponses ; pas encore essayé dans l'app |
 | Noms français des objets et modules | codé le 24/12/2026 : sous-module `FrenchNames`, Bruno, capture dans le journal ; tests et essai sur les 110 journaux réels et la base locale ; pas encore vu en jeu |
 | Tous les types d'itinéraires Spansh (US-8) | codé le 23/12/2026 : API, `V2.90.0` appliquée en local, Bruno, front, overlay ; tests API et web, SQL vérifié sur la base locale, rendu vu en capture (Chrome sans écran, vrais exports) ; suivi vérifié en rejouant le journal réel sur la route exact plotter ; validé par l'utilisateur dans l'app le 23/12/2026 |
 
 ## User stories
+
+### US-10 — Chercher dans la galaxie (codée le 25/12/2026)
+
+En tant que commandant, je cherche des corps célestes depuis Tools et j'en fais un itinéraire planifié, sans passer par le site de Spansh.
+
+- Une page « Recherche », un sous-onglet par type de recherche, chacun avec son adresse, son formulaire et son use case. Fait : corps célestes.
+  Prévus : itinéraires, trajets commerciaux, fleet carrier, stations. Pas de moteur de recherche universel.
+- Tous les critères sont préremplis et modifiables. Départ rempli avec le système actuel à l'ouverture de la page, sans
+  suivre les sauts ensuite ni écraser une saisie ; vide dans un navigateur. Sa position part en coordonnées, donc valable dans un système que
+  Spansh ne connaît pas. Arrivée facultative : le rayon devient l'écart à la ligne droite.
+- Résultats par système, du plus proche au plus loin. Systèmes déjà visités (journal) décochés d'avance, au choix de les recocher.
+- Noms de systèmes proposés pendant la saisie : à partir de 3 lettres, 300 ms après la dernière touche, réponses gardées un jour par l'API
+  (Spansh ne publie aucune limite d'appels). Saisie libre toujours possible.
+- « Vérifier le ×5 » : seulement au clic, sur les planètes choisies ; celles déjà foulées sont décochées.
+- « Créer l'itinéraire » : Spansh ordonne les systèmes, l'itinéraire s'ouvre dans la page Itinéraires. Départ que Spansh ne
+  connaît pas : la route part du système choisi le plus proche, et la page le dit.
+- Recherches enregistrées : celles de l'utilisateur, et les recherches système, visibles par tous, gérées par un modérateur du module.
+  Un bouton du site ouvre et lance une recherche système par son code : `/elite_dangerous/search/bodies?search=stratum`.
 
 ### US-9 — Suivre mon fleet carrier
 
@@ -306,6 +325,9 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - *24/12/2026* — Limites du calcul : modules éteints comptés allumés (l'état `On` du journal n'est pas enregistré) ; sans effet chiffré : Smart Rounds, Dazzle Shell et les 3 expérimentaux de mines ; un module pré-amélioré ne se ré-améliore pas ; nombre d'armes expérimentales non contrôlé. Écart connu : des relevés du Mandalay de mai-juin 2026 ont 40 t de plus au journal, cause non établie.
 - *24/12/2026* — Projets (`ship_build`) : équipement en JSONB, remplacé en entier. Enregistrer un projet met sa wishlist à jour dans la même transaction (choix de l'utilisateur, plus de bouton d'envoi) : lignes avec `build_id`, supprimées avec le projet ; seuls les emplacements dont l'amélioration à faire a changé sont touchés, pour garder les essais réglés à la main et ne pas faire revenir une ligne faite. Les améliorations déjà posées sur un vaisseau copié n'y vont pas ; une amélioration rehaussée repart du grade 1.
 - *24/12/2026* — Plans retrouvés par leur nom ou leur code du journal : `BlueprintIndex` (domaine d'`Engineering`), seul endroit qui le fait, utilisé aussi par `Outfitting`. Total de ce que possède le commandant : `CommanderEngineering.Stock()`. Étapes et relations avec un ingénieur : constantes `EngineerStep` et `EngineerProgress`.
+
+- *25/12/2026* — Recherches enregistrées : une table, `user_id` nul pour une recherche système. Routes et use cases séparés (`/searches`, rôle User ; `/searches/system`, rôle Moderator), sans test de rôle dans le contrôleur ni use case qui en appelle un autre ; les règles communes sont dans `SavedSearch`. Le code d'une recherche système vient de son premier nom et ne change plus ; elle ne garde ni départ ni arrivée.
+- *25/12/2026* — Spansh, corps célestes : `is_landable` n'est pas filtré (faux sur les astres relevés avant Odyssey), 500 astres au plus, la même recherche est gardée 10 minutes. Itinéraire : calcul Spansh attendu 30 s au plus.
 
 ## Hors périmètre
 

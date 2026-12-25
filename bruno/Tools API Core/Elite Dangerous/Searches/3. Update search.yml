@@ -1,0 +1,44 @@
+info:
+  name: Update search
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/searches/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Exobiologie Stratum",
+        "criteria": {
+          "origin": null,
+          "destination": null,
+          "radius": 400,
+          "subtypes": ["High metal content world"],
+          "atmospheres": ["Thin Ammonia", "Thin Carbon dioxide", "Thin Sulphur dioxide"],
+          "volcanismTypes": [],
+          "temperature": { "min": 165, "max": 200 },
+          "gravity": { "min": null, "max": 0.4 },
+          "distanceToArrival": { "min": null, "max": 300000 },
+          "pressure": { "min": null, "max": null },
+          "minBiologicalSignals": null,
+          "minMappingValue": null,
+          "updatedBefore": "2021-05-19"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Modifie une recherche de l'utilisateur ; 404 pour celle d'un autre ou une recherche système.
+
+  Rôle minimum : USER.

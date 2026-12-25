@@ -48,6 +48,7 @@ flowchart LR
   Outfitting["Outfitting<br/>53 types"]
   Realtime["Realtime<br/>11 types"]
   Savings["Savings<br/>11 types"]
+  Searches["Searches<br/>35 types"]
   Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>18 types"]
@@ -160,6 +161,8 @@ flowchart LR
   Outfitting --> Security
   Savings --> Common
   Savings --> Security
+  Searches --> Itineraries
+  Searches --> Security
   ServerData --> Common
   ServerData --> Security
   Settings --> Security

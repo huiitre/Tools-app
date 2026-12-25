@@ -209,6 +209,12 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).
     Vaisseau ou projet d'une ligne : `lineShipLabel` (`utils/shipBuild.ts`). « Manquants seulement » est en local storage, vue et liste ouvertes
     en mémoire (Pinia).
+  - `search/` (25/12/2026, US-10 de `api/Modules/EliteDangerous/README.md`) : page Recherche. Un sous-onglet = une route enfant dans
+    `search.routes.ts`, `SearchPage.vue` les affiche tous. `store/bodySearch.store.ts` porte critères (local storage), résultats, choix et vérification
+    du ×5 ; `journal/visits.journal.ts` et `store/visits.store.ts` gardent systèmes visités, astres scannés et prélevés. Valeurs de Spansh et
+    libellés français : `utils/bodyChoices.ts`. Un champ de saisie vidé vaut '' : `cleanCriteria` le remet à null, seul endroit qui le fait.
+    Champ d'un nom de système, avec suggestions : `components/SystemNameField.vue`, à réutiliser pour les autres recherches.
+    Ouvrir une recherche système depuis le site : `?search=<code>` ; ouvrir un itinéraire tout juste créé : `itineraries?open=<id>`.
   - `frenchNames/` (24/12/2026) : `journal/` relève au passage les noms français des objets, `store/` les envoie ; `learned` change quand la
     base en a gagné, les pages affichées se relisent.
 - **Message d'erreur de l'API** : `axiosInstance` rejette une `ApiException` ; afficher `error instanceof ApiException ? error.message : 'texte de

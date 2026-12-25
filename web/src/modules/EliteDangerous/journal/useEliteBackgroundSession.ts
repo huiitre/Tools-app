@@ -10,6 +10,7 @@ import { connectExplorationToJournal } from '@/modules/EliteDangerous/exploratio
 import { connectCommanderToJournal } from '@/modules/EliteDangerous/commander/journal/commander.journal'
 import { connectFleetCarrierToJournal } from '@/modules/EliteDangerous/fleetCarrier/journal/fleetCarrier.journal'
 import { connectFrenchNamesToJournal } from '@/modules/EliteDangerous/frenchNames/journal/frenchNames.journal'
+import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/visits.journal'
 import { connectEngineeringToJournal } from '@/modules/EliteDangerous/engineering/journal/engineering.journal'
 
 // Le journal est lu quelle que soit la page ouverte, tant que le compte connecté a le module Elite.
@@ -30,6 +31,7 @@ export function useEliteBackgroundSession() {
   connectFleetCarrierToJournal()
   connectEngineeringToJournal()
   connectFrenchNamesToJournal()
+  connectVisitsToJournal()
 
   watch(allowed, (now, before) => {
     if (now) journal.start()

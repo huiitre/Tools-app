@@ -1,4 +1,5 @@
 import { itineraryRoutes } from '@/modules/EliteDangerous/itinerary/itinerary.routes'
+import { searchRoutes } from '@/modules/EliteDangerous/search/search.routes'
 import { fleetCarrierRoutes } from '@/modules/EliteDangerous/fleetCarrier/fleetCarrier.routes'
 import { engineeringRoutes } from '@/modules/EliteDangerous/engineering/engineering.routes'
 import { statisticsRoutes } from '@/modules/EliteDangerous/statistics/statistics.routes'
@@ -17,6 +18,7 @@ export const routes = [
       // Ordre des onglets (décision de l'utilisateur) : tableau de bord, puis carte galactique.
       ...systemRoutes,
       ...galaxyRoutes,
+      ...searchRoutes,
       ...itineraryRoutes,
       ...fleetCarrierRoutes,
       ...engineeringRoutes,

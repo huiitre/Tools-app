@@ -1,0 +1,44 @@
+info:
+  name: Create itinerary
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/searches/bodies/itinerary"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Route Stratum",
+        "source": "Sol",
+        "destination": null,
+        "range": 60,
+        "systems": [
+          {
+            "id64": 524648777587,
+            "name": "Eafots DC-C d13-15",
+            "distance": 300.5,
+            "bodies": [
+              { "bodyId": 7, "name": "Eafots DC-C d13-15 A 4", "subtype": "High metal content world", "atmosphere": "Thin Ammonia", "distanceToArrival": 1451, "scanValue": 11652, "mappingValue": 50492 }
+            ]
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Ordonne les systèmes choisis (Spansh, quelques secondes) et crée l'itinéraire planifié.
+
+  `source` en réponse : départ réel de la route. Départ inconnu de Spansh : c'est le système choisi le plus proche.
+
+  Rôle minimum : USER.
