@@ -34,6 +34,14 @@ describe('commandant', () => {
     expect(store.commander?.credits).toBe(81_014_000)
   })
 
+  it('garde le solde de Status.json quand Tools démarre en pleine partie', () => {
+    status('2026-12-25T19:50:00Z', 4_448_193_342)
+    dispatcher.dispatchJournalBatch({ sessionStart: true, live: false, events: [
+      { timestamp: '2026-12-25T18:19:27Z', event: 'LoadGame', FID: 'F1', Commander: 'huiitre', GameMode: 'Solo', Credits: 2_790_265_070 },
+    ] })
+    expect(store.commander?.credits).toBe(4_448_193_342)
+  })
+
   it('ignore un Status.json antérieur au chargement : il appartient au commandant précédent', () => {
     login('F1', 'huiitre', '2026-12-20T10:00:00Z', 1000)
     login('F2', 'autre', '2026-12-20T11:00:00Z', 50)

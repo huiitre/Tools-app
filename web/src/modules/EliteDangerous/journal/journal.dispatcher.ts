@@ -53,16 +53,18 @@ export function dispatchJournalBatch(batch: JournalBatch): void {
     sessionEvents.push(event)
     for (const subscriber of subscribers) deliver(subscriber, event, batch.live)
   }
-  if (batch.sessionStart) for (const subscriber of subscribers) historyLoaded(subscriber)
+  if (!batch.sessionStart) return
+  for (const subscriber of subscribers) {
+    // Lus avant l'historique mais plus récents que lui : ils ont le dernier mot (solde du commandant).
+    for (const [name, content] of stateFiles) deliverStateFile(subscriber, name, content, false)
+    historyLoaded(subscriber)
+  }
 }
 
 // Historique relu (démarrage de la lecture, autre dossier) : il remplace tout ; les fichiers d'état restent ceux du jeu.
 function startSession(): void {
   sessionEvents = []
-  for (const subscriber of subscribers) {
-    subscriber.onReset()
-    for (const [name, content] of stateFiles) deliverStateFile(subscriber, name, content, false)
-  }
+  for (const subscriber of subscribers) subscriber.onReset()
 }
 
 export function resetJournal(): void {

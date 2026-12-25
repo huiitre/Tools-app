@@ -288,7 +288,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   abonne un adaptateur aux types d'événements et aux fichiers d'état voulus ; branché tardivement, il reçoit la session
   en cours et la dernière version de chaque fichier. `live` vaut `false` pour un événement relu : ne déclencher aucune
   action (copie, annonce) dans ce cas. `onReset` : lot de l'historique (démarrage de la lecture, autre dossier) ; les fichiers d'état sont relivrés
-  après la remise à zéro. Tous les adaptateurs s'abonnent au lancement de Tools (`useEliteBackgroundSession`, appelé par
+  après l'historique, car plus récents (25/12/2026 : sinon Tools lancé en pleine partie gardait les crédits du chargement). Tous les adaptateurs s'abonnent au lancement de Tools (`useEliteBackgroundSession`, appelé par
   `App.vue`), avant la lecture, quelle que soit la page ; le distributeur garde tout l'historique pour un abonné tardif.
 - `navigation` : où est le commandant (`currentSystem`, `lastArrival`, `nearbyBody`, `dockedStation`), d'où il vient
   (`arrivals`), où il va (`jumpTarget`, `plottedRoute` lue dans `NavRoute.json`, et `nextJump` : étoile, écopable,
