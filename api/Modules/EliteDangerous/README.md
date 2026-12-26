@@ -250,6 +250,10 @@ vendus (calculs du tableau de bord, depuis le journal). Petit, sans prendre de p
   que les blocs « à vendre » du tableau de bord (`unsoldTotal`, `exploration.unsold`), passés par le pont de l'overlay
   (`atStake`). Pas de couleur d'alerte. Front seul, rien côté API.
 
+- Boussole de prélèvement (26/12/2026) : au 3e prélèvement, elle laisse place à « 3/3, Analyse en cours »,
+  affiché même loin de la planète jusqu'à l'événement `Analyse` (4 à 6 s après, ou à la sortie à pied suivante si on
+  rembarque trop tôt). Une espèce n'est « Analysée » qu'à cet événement ; avant, une mort ou un autre `Log` la fait perdre.
+
 ### US-7 — Connaître un système avant le scan FSS (V5, codée le 20/12/2026 sauf EDDN en direct ; repoussée de la V3 à la V4, puis à la V5 le 20/12/2026)
 
 En tant que commandant, je veux voir les astres déjà connus d'un système et leurs espèces probables dès mon arrivée,

@@ -49,9 +49,10 @@ describe('système courant', () => {
     system = recordOrganic(system, sample('Sample'))
     expect(system.bodies[0].organics).toMatchObject([{ samples: 2, variantLabel: 'Stratum Tectonicas - Vert' }])
     system = recordOrganic(system, sample('Sample'))
+    expect(system.bodies[0].organics).toMatchObject([{ samples: 3, analysed: false }])
     system = recordOrganic(system, sample('Analyse'))
     system = recordOrganic(system, sample('Log'))
-    expect(system.bodies[0].organics).toMatchObject([{ samples: 3 }])
+    expect(system.bodies[0].organics).toMatchObject([{ samples: 3, analysed: true }])
   })
 
   describe('série entamée abandonnée, comme dans le jeu', () => {
@@ -80,6 +81,15 @@ describe('système courant', () => {
       let system = recordOrganic(twoBodies(), organic(5, 'Log', 'Araneamus'))
       system = recordOrganic(system, organic(5, 'Sample', 'Araneamus'))
       expect(samplesOf(system, 5)).toEqual([['Araneamus', 2]])
+    })
+
+    it('3 prélèvements sans analyse se perdent comme une série entamée', () => {
+      let system = recordOrganic(twoBodies(), organic(5, 'Log', 'Tectonicas'))
+      system = recordOrganic(system, organic(5, 'Sample', 'Tectonicas'))
+      system = recordOrganic(system, organic(5, 'Sample', 'Tectonicas'))
+      expect(samplesOf(system, 5)).toEqual([['Tectonicas', 3]])
+      expect(samplesOf(dropUnfinishedOrganics(system), 5)).toEqual([])
+      expect(samplesOf(recordOrganic(system, organic(9, 'Log', 'Bacterium')), 5)).toEqual([])
     })
 
     it('la mort jette toutes les séries entamées, garde les analysées', () => {

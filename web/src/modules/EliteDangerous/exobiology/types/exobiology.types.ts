@@ -229,7 +229,7 @@ export interface SamplingSeries {
   species: string
   value: number | null
   colonyRangeM: number | null
-  // 1 ou 2 : l'analyse (3) termine la série.
+  // Prélèvements faits, de 1 à 3 ; à 3, la série attend encore son analyse.
   stage: number
   // Positions des prélèvements faits pendant que Tools tournait.
   points: SamplePoint[]

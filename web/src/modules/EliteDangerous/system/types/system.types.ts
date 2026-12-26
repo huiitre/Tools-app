@@ -80,8 +80,10 @@ export interface OrganicScan {
   species: string
   speciesLabel: string
   variantLabel: string | null
-  // Échantillons pris, de 1 à 3 (3 = analysée).
+  // Échantillons pris, de 1 à 3.
   samples: number
+  // Analyse terminée, quelques secondes après le 3e échantillon : avant, l'espèce peut encore être perdue.
+  analysed: boolean
   // Espèce déjà enregistrée dans le codex du commandant.
   wasLogged: boolean | null
 }
