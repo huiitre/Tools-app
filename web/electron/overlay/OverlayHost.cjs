@@ -3,6 +3,7 @@ const path = require('path')
 const readline = require('readline')
 const { overlayWindowOptions } = require('./overlayWindowOptions.cjs')
 const { HOST_MESSAGE_PREFIX } = require('./overlayProtocol.cjs')
+const { dockLayout, dockPosition, sideNear, usableSide } = require('./overlayDock.cjs')
 
 // Hôte des overlays, process lancé avec `--overlay-host` : seul en X11 sous Linux, ordres sur stdin, réponses sur stdout.
 
@@ -12,7 +13,9 @@ const RAISE_EVERY_MS = 2000
 const MIN_WIDTH = 160
 const MIN_HEIGHT = 80
 
-// id de l'overlay → { win, state, drag, size, fitted, locked } ; size = choisie à la main (null = ajustée au contenu), fitted = dernière taille du contenu
+// id de l'overlay → { win, state, position, drag, size, fitted, locked, dock, layout }
+// size = choisie à la main (null = ajustée au contenu), fitted = dernière taille du contenu
+// dock = côté où il se colle à state.dockTo (null = libre), layout = largeur et hauteur imposées par ce collage
 const overlays = new Map()
 
 function send(message) {
@@ -45,7 +48,7 @@ function resolvePosition(position) {
   return { x: workArea.x + DEFAULT_OFFSET, y: workArea.y + DEFAULT_OFFSET }
 }
 
-function open({ id, state, position, size, locked }) {
+function open({ id, state, position, size, locked, dock }) {
   const existing = overlays.get(id)
   if (existing && !existing.win.isDestroyed()) {
     update({ id, state })
@@ -53,12 +56,16 @@ function open({ id, state, position, size, locked }) {
   }
 
   const preload = path.join(__dirname, '..', 'preloads', 'overlay.cjs')
-  const win = new BrowserWindow(overlayWindowOptions(process.platform, preload, resolvePosition(position)))
+  const start = resolvePosition(position)
+  const win = new BrowserWindow(overlayWindowOptions(process.platform, preload, start))
   win.setAlwaysOnTop(true, 'screen-saver')
   // Taille retenue ignorée si l'overlay n'est pas (ou plus) redimensionnable.
   const kept = state?.resizable === true ? size ?? null : null
   if (kept) win.setContentSize(kept.width, kept.height)
-  overlays.set(id, { win, state, drag: null, size: kept, fitted: null, locked: locked === true })
+  // Collé en haut tant que l'utilisateur n'a rien choisi.
+  const side = !state?.dockTo || dock === 'free' ? null : dock ?? 'top'
+  overlays.set(id, { win, state, position: start, drag: null, size: kept, fitted: null, locked: locked === true, dock: side, layout: null })
+  placeDocked(id)
 
   const target = contentUrl(id)
   if (target.url) win.loadURL(target.url)
@@ -69,6 +76,7 @@ function open({ id, state, position, size, locked }) {
     const overlay = overlays.get(id)
     if (overlay) clearInterval(overlay.drag)
     overlays.delete(id)
+    placeDocked(id)
     send({ type: 'closed', id, byUser: overlay?.closedByUser === true })
   })
 }
@@ -99,31 +107,86 @@ function requestedSize(overlay) {
   return { width, height }
 }
 
+// Position demandée, pas celle relue : même raison que la taille.
+function boundsOf(overlay) {
+  return { ...overlay.position, ...requestedSize(overlay) }
+}
+
+function moveTo(overlay, position) {
+  overlay.position = position
+  // Pas de setPosition : il agrandit la fenêtre à chaque appel sur un écran mis à l'échelle, jusqu'à saturer la mémoire.
+  overlay.win.setBounds(boundsOf(overlay))
+}
+
+function dockTarget(overlay) {
+  const target = overlays.get(overlay.state?.dockTo)
+  return target && !target.win.isDestroyed() ? target : null
+}
+
+function setLayout(overlay, layout) {
+  if (overlay.layout?.width === layout?.width && overlay.layout?.maxHeight === layout?.maxHeight) return
+  overlay.layout = layout
+  overlay.win.webContents.send('overlay:layout', layout)
+}
+
+// Colle l'overlay à sa cible ; libre ou cible fermée : il reste où il est, à la taille de son contenu.
+function place(overlay) {
+  if (overlay.win.isDestroyed()) return
+  const target = overlay.dock ? dockTarget(overlay) : null
+  if (!target) {
+    setLayout(overlay, null)
+    return
+  }
+  const bounds = boundsOf(target)
+  const { bounds: area } = screen.getDisplayMatching(bounds)
+  const size = requestedSize(overlay)
+  const side = usableSide(bounds, overlay.dock, size.width, area)
+  setLayout(overlay, dockLayout(bounds, side, area))
+  moveTo(overlay, dockPosition(bounds, side, size))
+}
+
+// L'overlay a bougé ou changé de taille : lui s'il est collé, puis ceux qui sont collés à lui.
+function placeDocked(id) {
+  for (const [otherId, other] of overlays) {
+    if (!other.drag && (otherId === id || other.state?.dockTo === id)) place(other)
+  }
+}
+
 // Une fenêtre notification ne se déplace pas à la souris (KWin l'ignore) : on suit le curseur.
 function startDrag(id, overlay) {
   if (overlay.locked) return
   clearInterval(overlay.drag)
   const cursor = screen.getCursorScreenPoint()
-  const [x, y] = overlay.win.getPosition()
-  const grab = { dx: cursor.x - x, dy: cursor.y - y }
+  const grab = { dx: cursor.x - overlay.position.x, dy: cursor.y - overlay.position.y }
   let last = cursor
   overlay.drag = setInterval(() => {
     if (overlay.win.isDestroyed()) return
     const point = screen.getCursorScreenPoint()
     if (point.x === last.x && point.y === last.y) return
     last = point
-    // Pas de setPosition : il agrandit la fenêtre à chaque appel sur un écran mis à l'échelle, jusqu'à saturer la mémoire.
-    const { width, height } = requestedSize(overlay)
-    overlay.win.setBounds({ x: point.x - grab.dx, y: point.y - grab.dy, width, height })
+    moveTo(overlay, { x: point.x - grab.dx, y: point.y - grab.dy })
+    snap(overlay)
+    placeDocked(id)
   }, DRAG_TICK_MS)
+}
+
+// Pendant le déplacement : collé au bord approché, sinon libre. La largeur ne change qu'au lâcher, sous le curseur.
+function snap(overlay) {
+  const target = dockTarget(overlay)
+  if (!target) return
+  const bounds = boundsOf(target)
+  const { bounds: area } = screen.getDisplayMatching(bounds)
+  overlay.dock = sideNear(bounds, boundsOf(overlay), area)
+  if (overlay.dock) moveTo(overlay, dockPosition(bounds, overlay.dock, requestedSize(overlay)))
 }
 
 function stopDrag(id, overlay) {
   if (!overlay.drag) return
   clearInterval(overlay.drag)
   overlay.drag = null
-  const [x, y] = overlay.win.getPosition()
-  send({ type: 'moved', id, position: { x, y } })
+  placeDocked(id)
+  send({ type: 'moved', id, position: overlay.position })
+  if (overlay.state?.dockTo) send({ type: 'docked', id, side: overlay.dock ?? 'free' })
 }
 
 // Coin bas-droit : même principe que le déplacement, la taille suit le curseur.
@@ -160,6 +223,7 @@ function resetSize(id, overlay) {
 function registerWindowIpc() {
   ipcMain.handle('overlay:get-state', (event) => overlayOf(event.sender)?.overlay.state ?? null)
 
+  ipcMain.handle('overlay:get-layout', (event) => overlayOf(event.sender)?.overlay.layout ?? null)
   ipcMain.handle('overlay:get-locked', (event) => overlayOf(event.sender)?.overlay.locked ?? false)
   ipcMain.on('overlay:set-locked', (event, locked) => {
     const found = overlayOf(event.sender)
@@ -174,6 +238,7 @@ function registerWindowIpc() {
     if (!found || found.overlay.size) return
     found.overlay.fitted = { width: Math.ceil(size.width), height: Math.ceil(size.height) }
     found.overlay.win.setContentSize(found.overlay.fitted.width, found.overlay.fitted.height)
+    placeDocked(found.id)
   })
   ipcMain.handle('overlay:is-sized', (event) => !!overlayOf(event.sender)?.overlay.size)
   ipcMain.on('overlay:resize-start', (event) => {

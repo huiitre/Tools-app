@@ -5,6 +5,8 @@ export interface OverlayState {
   title?: string
   closable?: boolean
   lockable?: boolean
+  // Identifiant de l'overlay auquel celui-ci peut se coller ; l'utilisateur choisit le côté en le déplaçant.
+  dockTo?: string
   // Coin bas-droit pour redimensionner, déverrouillé seulement.
   resizable?: boolean
   borderColor?: string
@@ -19,9 +21,16 @@ export interface OverlayOpenOptions {
   title?: string
   closable?: boolean
   lockable?: boolean
+  dockTo?: string
   resizable?: boolean
   borderColor?: string
   titleColor?: string
+}
+
+// Dimensions imposées à un overlay collé à un autre ; largeur null : celle de son contenu.
+export interface OverlayLayout {
+  width: number | null
+  maxHeight: number
 }
 
 export interface OverlayEvent {

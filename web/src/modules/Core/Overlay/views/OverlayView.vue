@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type Component } from 'vue'
 import OverlayFrame from '../components/OverlayFrame.vue'
 import { overlayComponents } from '../overlay.registry'
-import type { OverlayState } from '../types/overlay.types'
+import type { OverlayLayout, OverlayState } from '../types/overlay.types'
 
 // Fenêtre d'un overlay : le cadre, le composant du module dans le slot, la taille et le déplacement.
 
@@ -12,10 +12,14 @@ const root = ref<HTMLElement | null>(null)
 const locked = ref(false)
 // Taille choisie à la main (coin bas-droit) : la fenêtre ne suit plus le contenu, qui défile.
 const sized = ref(false)
+// Collé à un autre overlay : largeur et hauteur maximale imposées.
+const layout = ref<OverlayLayout | null>(null)
 let resizing = false
 let resizeObserver: ResizeObserver | null = null
 
 const props = computed(() => state.value?.props ?? {})
+const rootWidth = computed(() => layout.value?.width ? `${layout.value.width}px` : undefined)
+const maxHeight = computed(() => layout.value ? `${layout.value.maxHeight}px` : undefined)
 
 function applyState(next: OverlayState | null) {
   const previous = state.value?.component
@@ -32,6 +36,8 @@ function onMouseDown(event: MouseEvent) {
   if (target.closest('button, a, input, select, textarea, label')) return
   // Clic sur une barre de défilement : on fait défiler, on ne déplace pas.
   if (target.scrollHeight > target.clientHeight && event.offsetX >= target.clientWidth) return
+  // Sans sélection de texte : la glisser ensuite ferait perdre le relâchement de la souris.
+  event.preventDefault()
   window.overlay?.dragStart()
 }
 
@@ -88,8 +94,10 @@ onMounted(async () => {
   }
 
   window.overlay?.onState(applyState)
+  window.overlay?.onLayout((next) => { layout.value = next })
   window.addEventListener('mouseup', onMouseUp)
   applyState(await window.overlay?.getState() ?? null)
+  layout.value = await window.overlay?.getLayout() ?? null
   locked.value = await window.overlay?.getLocked() ?? false
   sized.value = await window.overlay?.isSized() ?? false
 
@@ -104,7 +112,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="overlay-root" :class="{ locked, sized }" @mousedown="onMouseDown">
+  <div ref="root" class="overlay-root" :class="{ locked, sized }" :style="{ width: rootWidth }" @mousedown="onMouseDown">
     <OverlayFrame
       v-if="state"
       :title="state.title"
@@ -112,6 +120,7 @@ onBeforeUnmount(() => {
       :lockable="state.lockable"
       :locked="locked"
       :filled="sized"
+      :max-height="maxHeight"
       :border-color="state.borderColor"
       :title-color="state.titleColor"
       @close="closeOverlay"

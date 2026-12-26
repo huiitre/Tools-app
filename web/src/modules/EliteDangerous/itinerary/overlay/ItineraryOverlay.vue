@@ -16,6 +16,8 @@ const props = defineProps<{
   current: ItineraryTrackedSystem | null
   next: ItineraryTrackedNext | null
   travel: ItineraryTrackedTravel | null
+  // Couleur du thème de Tools.
+  accent: string
 }>()
 
 const dots = computed(() => (props.travel?.stars ?? []).map(star => (
@@ -51,7 +53,7 @@ function formatDistance(ls: number): string {
 </script>
 
 <template>
-  <div class="itinerary-overlay">
+  <div class="itinerary-overlay" :style="{ '--accent': accent }">
     <button
       type="button"
       class="status"
@@ -73,7 +75,7 @@ function formatDistance(ls: number): string {
       <span class="tag">{{ copiedName === current.name ? 'Copié' : LOCATION_LABELS[current.location] }}</span>
     </div>
 
-    <template v-if="current">
+    <div v-if="current?.bodies.length" class="bodies">
       <label v-for="body in current.bodies" :key="body.id64" class="body" :class="{ done: body.done }">
         <input
           type="checkbox"
@@ -84,7 +86,7 @@ function formatDistance(ls: number): string {
         <span v-if="body.subtype" class="body-subtype">{{ body.subtype }}</span>
         <span class="body-distance">{{ formatDistance(body.distance) }}</span>
       </label>
-    </template>
+    </div>
 
     <!-- Avant de sauter : le plein d'abord, la surcharge ensuite. -->
     <template v-if="next">
@@ -136,11 +138,24 @@ function formatDistance(ls: number): string {
 <style lang="scss" scoped>
 // Accent du thème éclairci : lisible sur le fond sombre de l'overlay, quel que soit le thème.
 .itinerary-overlay {
-  --overlay-accent-text: color-mix(in srgb, var(--overlay-accent) 65%, white);
+  --overlay-accent-text: color-mix(in srgb, var(--accent) 65%, white);
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 260px;
+  min-height: 0;
+
+  > * { flex-shrink: 0; }
+}
+
+// Place comptée (overlay collé) : seule la liste des planètes défile, le système suivant reste visible.
+.bodies {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  gap: 3px;
+  min-height: 20px;
+  overflow-y: auto;
 }
 
 // Bouton sans apparence propre : même rendu que le texte d'avant, cliquable.
