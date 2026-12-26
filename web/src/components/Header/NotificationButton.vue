@@ -205,6 +205,18 @@ onBeforeUnmount(() => {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
 }
 
+/* Téléphone : la cloche n'est pas au bord de l'écran, la fenêtre s'aligne donc sur l'écran. */
+@media (max-width: 640px) {
+  .notif-popover {
+    position: fixed;
+    top: calc(56px + 0.5rem);
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+    max-height: calc(100dvh - 56px - 1rem);
+  }
+}
+
 /* Transition */
 .notif-popover-enter-active,
 .notif-popover-leave-active {
