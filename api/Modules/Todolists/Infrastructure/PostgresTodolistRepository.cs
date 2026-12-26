@@ -1,6 +1,7 @@
 using Dapper;
 using Npgsql;
 using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.Core.Security.Domain;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Todolists.Domain;
 
@@ -12,7 +13,7 @@ public sealed class PostgresTodolistRepository(
     PostgresSession session) : ITodolistRepository
 {
     private const string SelectColumns = """
-        SELECT id, name, is_active AS Active, is_favorite AS Favorite, color_hex AS ColorHex, display_order AS DisplayOrder
+        SELECT id, name, is_active AS Active, is_favorite AS Favorite, color_hex AS ColorHex, display_order AS DisplayOrder, module_code AS ModuleCode
         FROM tools_todolist.todolist
         """;
 
@@ -50,8 +51,8 @@ public sealed class PostgresTodolistRepository(
     public Task<long> Create(long userId, Todolist todolist) =>
         Connection().ExecuteScalarAsync<long>(new CommandDefinition(
             """
-            INSERT INTO tools_todolist.todolist (user_id, name, is_active, is_favorite, color_hex, display_order)
-            VALUES (@UserId, @Name, @Active, @Favorite, @ColorHex, @DisplayOrder)
+            INSERT INTO tools_todolist.todolist (user_id, name, is_active, is_favorite, color_hex, display_order, module_code)
+            VALUES (@UserId, @Name, @Active, @Favorite, @ColorHex, @DisplayOrder, @ModuleCode)
             RETURNING id
             """,
             new
@@ -61,7 +62,8 @@ public sealed class PostgresTodolistRepository(
                 todolist.Active,
                 todolist.Favorite,
                 todolist.ColorHex,
-                DisplayOrder = checked((int)todolist.DisplayOrder)
+                DisplayOrder = checked((int)todolist.DisplayOrder),
+                ModuleCode = todolist.Module?.ToCode()
             },
             session.Transaction));
 
@@ -74,6 +76,7 @@ public sealed class PostgresTodolistRepository(
                 is_favorite = @Favorite,
                 color_hex = @ColorHex,
                 display_order = @DisplayOrder,
+                module_code = @ModuleCode,
                 updated_at = now()
             WHERE id = @Id AND user_id = @UserId
             """,
@@ -85,7 +88,8 @@ public sealed class PostgresTodolistRepository(
                 todolist.Active,
                 todolist.Favorite,
                 todolist.ColorHex,
-                DisplayOrder = checked((int)todolist.DisplayOrder)
+                DisplayOrder = checked((int)todolist.DisplayOrder),
+                ModuleCode = todolist.Module?.ToCode()
             },
             session.Transaction)) > 0;
 
@@ -96,10 +100,10 @@ public sealed class PostgresTodolistRepository(
             session.Transaction)) > 0;
 
     private static Todolist ToDomain(TodolistRow row) =>
-        Todolist.Rehydrate(row.Id, row.Name, row.Active, row.Favorite, row.ColorHex, row.DisplayOrder);
+        Todolist.Rehydrate(row.Id, row.Name, row.Active, row.Favorite, row.ColorHex, row.DisplayOrder, ModuleCodes.Parse(row.ModuleCode));
 
     private NpgsqlConnection Connection() => session.Connection
         ?? throw new InvalidOperationException("Aucune transaction ouverte : cette écriture doit être encadrée.");
 
-    private sealed record TodolistRow(long Id, string Name, bool Active, bool Favorite, string ColorHex, int DisplayOrder);
+    private sealed record TodolistRow(long Id, string Name, bool Active, bool Favorite, string ColorHex, int DisplayOrder, string? ModuleCode);
 }

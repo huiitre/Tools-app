@@ -97,7 +97,7 @@ const visible = computed(() => visibleItineraries(props.itineraries, store.selec
 
 <style lang="scss" scoped>
 .itinerary-page {
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
 }
 
 .toolbar {

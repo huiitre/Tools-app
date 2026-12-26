@@ -14,9 +14,5 @@ import ExobioStatisticsBlock from './components/ExobioStatisticsBlock.vue'
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  width: 100%;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
 }
 </style>

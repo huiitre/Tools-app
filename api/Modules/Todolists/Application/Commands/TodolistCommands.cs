@@ -1,14 +1,15 @@
 namespace Tools.Api.Modules.Todolists.Application.Commands;
 
 // Le propriétaire n'est jamais dans une commande : c'est l'appelant authentifié.
-// Champ null = valeur par défaut à la création, inchangé à la modification.
+// Champ null = valeur par défaut à la création, inchangé à la modification. ModuleCode vide = aucun module.
 
 public sealed record CreateTodolistCommand(
     string? Name,
     bool? Active,
     bool? Favorite,
     string? ColorHex,
-    long? DisplayOrder);
+    long? DisplayOrder,
+    string? ModuleCode);
 
 public sealed record UpdateTodolistCommand(
     long TodolistId,
@@ -16,7 +17,8 @@ public sealed record UpdateTodolistCommand(
     bool? Active,
     bool? Favorite,
     string? ColorHex,
-    long? DisplayOrder);
+    long? DisplayOrder,
+    string? ModuleCode);
 
 public sealed record CreateTodoCommand(
     long TodolistId,

@@ -10,6 +10,7 @@ import ImportModal from '../components/ImportModal.vue'
 import BourseModal from '../components/BourseModal.vue'
 import { formatDate } from '../utils/bourseFormat'
 import toast from '@/services/toast'
+import ModuleLayout from '@/components/ui/ModuleLayout.vue'
 import ModuleTabs from '@/components/ui/ModuleTabs.vue'
 import type { ModuleTab } from '@/components/ui/moduleTabs.types'
 
@@ -50,58 +51,58 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="bourse">
-    <header class="bourse-header">
-      <ModuleTabs :tabs="tabs" :active="tab" @select="tab = $event as Tab" />
-    </header>
+  <ModuleLayout>
+    <template #header><ModuleTabs :tabs="tabs" :active="tab" @select="tab = $event as Tab" /></template>
 
-    <div v-if="store.loading && store.accounts.length === 0" aria-busy="true" class="loading">Chargement…</div>
+    <div class="bourse">
+      <div v-if="store.loading && store.accounts.length === 0" aria-busy="true" class="loading">Chargement…</div>
 
-    <template v-else-if="tab === 'account'">
-      <div class="account-bar">
-        <template v-if="store.accounts.length">
-          <select :value="store.selectedAccountId ?? undefined" aria-label="Compte" @change="onSelect">
-            <option v-for="a in store.accounts" :key="a.id" :value="a.id">{{ a.label }} · {{ a.kind }} · {{ a.broker }}</option>
-          </select>
-          <small v-if="store.selectedAccount">ouvert le {{ formatDate(store.selectedAccount.openedOn) }}</small>
-        </template>
-        <div class="spacer" />
-        <button v-if="store.selectedAccount" type="button" @click="showImport = true">
-          <i class="mdi mdi-upload" aria-hidden="true" /> Importer un relevé
-        </button>
-        <button type="button" class="secondary" @click="showCreate = true">
-          <i class="mdi mdi-plus" aria-hidden="true" /> Compte
-        </button>
-        <button v-if="store.selectedAccount" type="button" class="icon" aria-label="Supprimer ce compte" title="Supprimer ce compte" @click="showDelete = true">
-          <i class="mdi mdi-trash-can-outline" aria-hidden="true" />
-        </button>
-      </div>
+      <template v-else-if="tab === 'account'">
+        <div class="account-bar">
+          <template v-if="store.accounts.length">
+            <select :value="store.selectedAccountId ?? undefined" aria-label="Compte" @change="onSelect">
+              <option v-for="a in store.accounts" :key="a.id" :value="a.id">{{ a.label }} · {{ a.kind }} · {{ a.broker }}</option>
+            </select>
+            <small v-if="store.selectedAccount">ouvert le {{ formatDate(store.selectedAccount.openedOn) }}</small>
+          </template>
+          <div class="spacer" />
+          <button v-if="store.selectedAccount" type="button" @click="showImport = true">
+            <i class="mdi mdi-upload" aria-hidden="true" /> Importer un relevé
+          </button>
+          <button type="button" class="secondary" @click="showCreate = true">
+            <i class="mdi mdi-plus" aria-hidden="true" /> Compte
+          </button>
+          <button v-if="store.selectedAccount" type="button" class="icon" aria-label="Supprimer ce compte" title="Supprimer ce compte" @click="showDelete = true">
+            <i class="mdi mdi-trash-can-outline" aria-hidden="true" />
+          </button>
+        </div>
 
-      <p v-if="store.accounts.length === 0" class="empty">
-        Crée ton compte (PEA ou compte-titres) puis importe le relevé d'opérations de ta banque.
-      </p>
-      <div v-else-if="store.summaryLoading && !store.summary" aria-busy="true" class="loading">Calcul…</div>
-      <AccountSummary v-else-if="store.summary" :summary="store.summary" />
-    </template>
-
-    <InstrumentsPanel v-else-if="tab === 'instruments'" />
-    <template v-else>
-      <PlanPanel />
-      <ProjectionPanel />
-    </template>
-
-    <CreateAccountModal v-if="showCreate" @close="showCreate = false" />
-    <ImportModal v-if="showImport && store.selectedAccount" :account="store.selectedAccount" @close="showImport = false" />
-    <BourseModal v-if="showDelete && store.selectedAccount" title="Supprimer le compte" :locked="deleting" @close="showDelete = false">
-      <p>
-        Supprimer <strong>{{ store.selectedAccount.label }}</strong> et toutes ses opérations importées ? Cette action est définitive.
-      </p>
-      <template #footer>
-        <button type="button" class="secondary" :disabled="deleting" @click="showDelete = false">Annuler</button>
-        <button type="button" class="danger" :aria-busy="deleting" :disabled="deleting" @click="confirmDelete">Supprimer</button>
+        <p v-if="store.accounts.length === 0" class="empty">
+          Crée ton compte (PEA ou compte-titres) puis importe le relevé d'opérations de ta banque.
+        </p>
+        <div v-else-if="store.summaryLoading && !store.summary" aria-busy="true" class="loading">Calcul…</div>
+        <AccountSummary v-else-if="store.summary" :summary="store.summary" />
       </template>
-    </BourseModal>
-  </div>
+
+      <InstrumentsPanel v-else-if="tab === 'instruments'" />
+      <template v-else>
+        <PlanPanel />
+        <ProjectionPanel />
+      </template>
+
+      <CreateAccountModal v-if="showCreate" @close="showCreate = false" />
+      <ImportModal v-if="showImport && store.selectedAccount" :account="store.selectedAccount" @close="showImport = false" />
+      <BourseModal v-if="showDelete && store.selectedAccount" title="Supprimer le compte" :locked="deleting" @close="showDelete = false">
+        <p>
+          Supprimer <strong>{{ store.selectedAccount.label }}</strong> et toutes ses opérations importées ? Cette action est définitive.
+        </p>
+        <template #footer>
+          <button type="button" class="secondary" :disabled="deleting" @click="showDelete = false">Annuler</button>
+          <button type="button" class="danger" :aria-busy="deleting" :disabled="deleting" @click="confirmDelete">Supprimer</button>
+        </template>
+      </BourseModal>
+    </div>
+  </ModuleLayout>
 </template>
 
 <style lang="scss" scoped>
@@ -109,11 +110,7 @@ async function confirmDelete() {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
 }
-
 
 .account-bar {
   display: flex;

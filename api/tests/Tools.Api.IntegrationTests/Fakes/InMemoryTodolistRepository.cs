@@ -49,7 +49,7 @@ public sealed class InMemoryTodolistRepository : ITodolistRepository, ITodoRepos
         {
             var id = nextTodolistId++;
             todolists.Add((userId, Todolist.Rehydrate(
-                id, todolist.Name, todolist.Active, todolist.Favorite, todolist.ColorHex, todolist.DisplayOrder)));
+                id, todolist.Name, todolist.Active, todolist.Favorite, todolist.ColorHex, todolist.DisplayOrder, todolist.Module)));
             return Task.FromResult(id);
         }
     }
@@ -135,7 +135,7 @@ public sealed class InMemoryTodolistRepository : ITodolistRepository, ITodoRepos
 
     // Copies : un use case qui modifie l'entité lue ne doit pas écrire en mémoire sans passer par Update.
     private static Todolist Copy(Todolist todolist) => Todolist.Rehydrate(
-        todolist.Id!.Value, todolist.Name, todolist.Active, todolist.Favorite, todolist.ColorHex, todolist.DisplayOrder);
+        todolist.Id!.Value, todolist.Name, todolist.Active, todolist.Favorite, todolist.ColorHex, todolist.DisplayOrder, todolist.Module);
 
     private static Todo Copy(Todo todo) => Todo.Rehydrate(
         todo.Id!.Value, todo.TodolistId, todo.Name, todo.Description, todo.Completed, todo.DisplayOrder, todo.Priority);

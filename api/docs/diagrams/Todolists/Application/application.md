@@ -13,6 +13,7 @@ flowchart LR
   DeleteTodolistUseCase["DeleteTodolistUseCase"]
   ITodoRepository(["ITodoRepository"])
   ITodolistRepository(["ITodolistRepository"])
+  LinkableModule["LinkableModule"]
   ListMyTodolistsUseCase["ListMyTodolistsUseCase"]
   ListTodosUseCase["ListTodosUseCase"]
   TodoView["TodoView"]

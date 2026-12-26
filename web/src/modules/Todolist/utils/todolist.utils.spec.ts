@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Todo, Todolist } from '../types/todolist.types'
 import {
+  groupByModule,
   groupTodolists,
+  linkableModules,
+  listsOfModule,
   nextDisplayOrder,
   nextPriority,
   parseQuickAdd,
@@ -29,7 +32,45 @@ const list = (overrides: Partial<Todolist>): Todolist => ({
   favorite: false,
   colorHex: '#FFFFFF',
   displayOrder: 0,
+  moduleCode: null,
   ...overrides,
+})
+
+describe('listes d\'un module', () => {
+  it('favorites d\'abord, sans les archivées ni celles d\'un autre module', () => {
+    const lists = [
+      list({ id: 1, moduleCode: 'dofus' }),
+      list({ id: 2, moduleCode: 'elite_dangerous' }),
+      list({ id: 3, moduleCode: 'elite_dangerous', favorite: true, displayOrder: 5 }),
+      list({ id: 4, moduleCode: 'elite_dangerous', active: false }),
+      list({ id: 5 }),
+    ]
+    expect(listsOfModule(lists, 'elite_dangerous').map(entry => entry.id)).toEqual([3, 2])
+  })
+
+  it('range les listes par module, favorites d\'abord, « Sans module » à la fin', () => {
+    const role = { id: '1', code: 'USER', name: '', description: '', active: true }
+    const modules = [{ id: '1', code: 'elite_dangerous', name: 'Elite Dangerous', description: '', active: true, role }]
+    const lists = [
+      list({ id: 1 }),
+      list({ id: 2, moduleCode: 'elite_dangerous', displayOrder: 1 }),
+      list({ id: 3, moduleCode: 'elite_dangerous', displayOrder: 2, favorite: true }),
+      list({ id: 4, moduleCode: 'bourse' }),
+      list({ id: 5, moduleCode: 'bourse', active: false }),
+    ]
+    expect(groupByModule(lists, modules).map(group => [group.name, group.lists.map(entry => entry.id)])).toEqual([
+      ['bourse', [4]],
+      ['Elite Dangerous', [3, 2]],
+      ['Sans module', [1]],
+    ])
+  })
+
+  it('ne propose que les modules ouverts, jamais la To-do', () => {
+    const role = { id: '1', code: 'READ_ONLY', name: '', description: '', active: true }
+    const module = (code: string, active = true) => ({ id: code, code, name: code, description: '', active, role })
+    const modules = [module('todolist'), module('dofus'), module('riot', false), { ...module('bourse'), role: { ...role, active: false } }]
+    expect(linkableModules(modules).map(entry => entry.code)).toEqual(['dofus'])
+  })
 })
 
 describe('parseQuickAdd', () => {

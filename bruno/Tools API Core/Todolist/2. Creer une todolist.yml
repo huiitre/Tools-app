@@ -17,7 +17,8 @@ http:
         "active": true,
         "favorite": false,
         "colorHex": "#3366FF",
-        "displayOrder": 0
+        "displayOrder": 0,
+        "moduleCode": "elite_dangerous"
       }
   auth: inherit
 
@@ -37,3 +38,5 @@ docs: |-
   - `400 NAME_REQUIRED` — nom absent ou fait d'espaces.
   - `400 COLOR_HEX_INVALID` — couleur qui n'est pas `#RGB` ou `#RRGGBB`.
   - `400 INACTIVE_TODOLIST_CANNOT_BE_FAVORITE` — `active` false et `favorite` true.
+  - `400 TODOLIST_MODULE_INVALID` — `moduleCode` inconnu, fermé à l'appelant ou `todolist` ; une
+    chaîne vide = aucun module.

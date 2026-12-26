@@ -1,19 +1,33 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useTodolistStore } from '../todolist.store'
 import TodoItem from './TodoItem.vue'
 import type { Todo, TodoFilter, TodoPatch, TodoSort, Todolist } from '../types/todolist.types'
-import { PRIORITY_LABELS, parseQuickAdd, progress, reorderedTodos, visibleTodos } from '../utils/todolist.utils'
+import { linkableModules, PRIORITY_LABELS, parseQuickAdd, progress, reorderedTodos, visibleTodos } from '../utils/todolist.utils'
 import toast from '@/services/toast'
+import { useAuthStore } from '@/modules/Auth/auth.store'
 
 const SORT_KEY = 'todolist.sort'
 
 const props = defineProps<{
   todolist: Todolist
+  // Dans le panneau d'un module, le lien est déjà connu : le choix du module est masqué.
+  hideModule?: boolean
 }>()
 
 const store = useTodolistStore()
+const auth = useAuthStore()
+const router = useRouter()
+
+// Seuls les modules qui ont une page peuvent montrer la liste.
+const modules = computed(() => linkableModules(auth.user?.modules ?? []).filter(module => router.hasRoute(module.code)))
+// Lien gardé vers un module qui n'est plus ouvert à l'utilisateur.
+const closedModule = computed(() => {
+  const code = props.todolist.moduleCode
+  return code && !modules.value.some(module => module.code === code) ? code : null
+})
 
 const filter = ref<TodoFilter>('open')
 const sort = ref<TodoSort>((localStorage.getItem(SORT_KEY) as TodoSort) || 'manual')
@@ -131,6 +145,10 @@ function changeColor(event: Event) {
   if (colorHex !== props.todolist.colorHex.toUpperCase()) updateList({ colorHex }, 'Impossible de changer la couleur.')
 }
 
+function changeModule(event: Event) {
+  updateList({ moduleCode: (event.target as HTMLSelectElement).value || null }, 'Impossible de lier la liste au module.')
+}
+
 async function toggleArchived() {
   try {
     await store.setArchived(props.todolist.id, props.todolist.active)
@@ -176,6 +194,19 @@ async function removeList() {
       <span v-if="!todolist.active" class="archived-badge">Archivée</span>
 
       <div class="header-actions">
+        <select
+          v-if="!hideModule"
+          class="module-select"
+          aria-label="Module lié"
+          title="La liste s'ouvre aussi depuis l'en-tête de ce module"
+          :value="todolist.moduleCode ?? ''"
+          @change="changeModule"
+        >
+          <option value="">Aucun module</option>
+          <option v-if="closedModule" :value="closedModule" disabled>{{ closedModule }} (accès fermé)</option>
+          <option v-for="module in modules" :key="module.id" :value="module.code">{{ module.name }}</option>
+        </select>
+
         <button
           v-if="todolist.active"
           type="button"
@@ -416,6 +447,15 @@ async function removeList() {
   gap: 0.2rem;
 }
 
+.module-select {
+  margin: 0;
+  width: auto;
+  max-width: 11rem;
+  height: 2rem;
+  padding: 0 1.9rem 0 0.6rem;
+  font-size: 0.78rem;
+}
+
 .confirm-delete {
   display: inline-flex;
   align-items: center;
@@ -443,6 +483,14 @@ async function removeList() {
   &:hover { background: color-mix(in srgb, var(--pico-muted-border-color) 45%, transparent); color: inherit; }
   &.danger:hover { color: #e5484d; }
   &.starred { color: #f5b301; }
+}
+
+// Écran étroit : le module et les actions passent sous le nom, qui garde toute la largeur.
+@media (max-width: 768px) {
+  .panel-header { flex-wrap: wrap; }
+  .title, .title-input { flex: 1; }
+  .header-actions { flex-basis: 100%; }
+  .module-select { margin-right: auto; }
 }
 
 /* ── Progression ─────────────────────────────────────────────────── */

@@ -13,7 +13,7 @@ flowchart LR
   Api["Api<br/>2 types"]
   ApiKeys["ApiKeys<br/>15 types"]
   AppLogs["AppLogs<br/>21 types"]
-  Application["Application<br/>27 types"]
+  Application["Application<br/>28 types"]
   Auth["Auth<br/>71 types"]
   Breeding["Breeding<br/>26 types"]
   Breeds["Breeds<br/>7 types"]

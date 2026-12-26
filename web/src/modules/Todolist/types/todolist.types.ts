@@ -9,6 +9,8 @@ export interface Todolist {
   favorite: boolean
   colorHex: string
   displayOrder: number
+  // Module qui affiche la liste dans son en-tête.
+  moduleCode: string | null
 }
 
 export interface Todo {

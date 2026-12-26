@@ -602,11 +602,20 @@ le monde**.
 
 - Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
   `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
-  Un seul composant pour que son design change en un seul endroit. Utilisé par la Bourse (onglets locaux) et Elite
+  Un seul composant pour que son design change en un seul endroit. Il porte aussi le bouton To-do, à droite ; sur écran
+  étroit, les onglets défilent. À étendre à tous les modules, même sans onglet (décision de l'utilisateur, 26/12/2026). Utilisé par la Bourse (onglets locaux) et Elite
   (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Fleet carrier, Carte galactique, Recherche, Itinéraires planifiés, Ingénierie, Statistiques, Paramètres).
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
   la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
   à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.
+- **Cadre commun `src/components/ui/ModuleLayout.vue`** (26/12/2026, décision de l'utilisateur) : en-tête sur toute la
+  largeur (slot `header`), puis la page avec les mêmes marges partout (1rem 1.5rem). Une page ne pose donc ni marge
+  extérieure ni largeur maximale. Slot par défaut pour un module à page unique (Bourse) ; sinon il affiche les routes
+  enfants, dont la largeur vient de `meta.pageWidth` sur la route enfant directe du module :
+  - absente : centrée, 1300 px ;
+  - `wide` : tout l'écran, mêmes marges (Elite : Tableau de bord, Recherche) ;
+  - `full` : ni marge ni défilement commun, la page gère ses volets (Elite : Itinéraires planifiés).
+  Appliqué à la Bourse et à Elite ; les autres modules suivent un par un.
 
 ## Key Configuration
 
@@ -922,10 +931,12 @@ Todolist/
 │                              (recherche : normalizeSearchText de @/utils/searchNormalize)
 ├── aiTools/                   outils pour assistant IA : listes (list.aiTools.ts), tâches (task.aiTools.ts)
 ├── views/TodolistView.vue     colonne des listes + panneau
-└── components/                TodolistSidebar, TodolistPanel, TodoItem
+└── components/                TodolistSidebar, TodolistPanel, TodoItem ; ModuleTodoButton et ModuleTodoPanel (autres modules)
 ```
 
-- **Listes** (colonne de gauche) : favorites en tête, puis les autres, archivées repliées ; compteur
+- **Listes** (colonne de gauche) : rangées sous le nom de leur module (`groupByModule`, ordre alphabétique, « Sans
+  module » à la fin ; décision de l'utilisateur, 26/12/2026), favorites (étoile) en tête de leur module, le
+  glisser-déposer reste dans un module (le module se change dans l'en-tête de la liste) ; archivées repliées ; compteur
   de tâches restantes ; glisser-déposer qui renumérote `displayOrder`. Création : nom seul, couleur
   tirée d'une palette (changeable ensuite par la pastille de l'en-tête, `input type="color"`
   invisible posé dessus). Dernière liste ouverte gardée en localStorage (`todolist.selected`).
@@ -943,6 +954,10 @@ Todolist/
 - **Store** : les créations répondent `201` sans corps, la liste concernée est donc relue ; tout
   le reste est optimiste avec retour arrière en cas de refus. Vidé à la déconnexion
   (`resetSessionStores`).
+- **Dans les autres modules** (26/12/2026) : `ModuleTodoButton`, posé par `ModuleTabs`, trouve le module par
+  `meta.requireModule` et ouvre `ModuleTodoPanel`, qui réutilise `TodolistPanel` (`hide-module`). Dernière liste ouverte
+  gardée par module (`todolist.module.<code>`). À la fermeture, le champ en cours est quitté, donc enregistré. Le lien se
+  choisit sur la page To-do ; `null` y part en chaîne vide (`updateTodolist`).
 - **Assistant IA** (26/12/2026) : 9 outils `todolist_*`, lire, créer, modifier, cocher, réordonner et supprimer listes et
   tâches. Une écriture relit d'abord le store, puis reconnaît tout avant de changer quoi que ce soit ; créer une liste ne
   change pas celle affichée. Noms identiques : id « #12 ».

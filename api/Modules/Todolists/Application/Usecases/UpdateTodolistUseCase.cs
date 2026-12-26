@@ -26,6 +26,7 @@ public sealed class UpdateTodolistUseCase(
 
         // Les invariants sont revérifiés sur l'état obtenu.
         todolist.Update(command.Name, command.Active, command.Favorite, command.ColorHex, command.DisplayOrder);
+        if (command.ModuleCode is not null) todolist.LinkTo(LinkableModule.Resolve(command.ModuleCode, CurrentUser));
 
         await using var transaction = await transactionManager.BeginAsync();
         if (!await todolistRepository.Update(CurrentUser.UserId, todolist)) throw TodolistErrors.TodolistNotFound();
