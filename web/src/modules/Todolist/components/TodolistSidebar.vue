@@ -2,12 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useTodolistStore } from '../todolist.store'
-import { groupTodolists } from '../utils/todolist.utils'
+import { groupTodolists, nextListColor } from '../utils/todolist.utils'
 import type { Todolist } from '../types/todolist.types'
 import toast from '@/services/toast'
-
-// Couleurs proposées à la création ; la couleur se change ensuite librement dans l'en-tête.
-const PALETTE = ['#3B82F6', '#22C55E', '#F59E0B', '#EF4444', '#A855F7', '#14B8A6', '#EC4899', '#64748B']
 
 const store = useTodolistStore()
 
@@ -34,7 +31,7 @@ async function create() {
   if (!name) return
   creating.value = true
   try {
-    await store.createList(name, PALETTE[store.todolists.length % PALETTE.length])
+    await store.createList(name, nextListColor(store.todolists))
     newName.value = ''
   } catch (error) {
     toast.error(reason(error, 'Impossible de créer la liste.'))
