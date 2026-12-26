@@ -600,22 +600,30 @@ le monde**.
 
 ## Sous-menu des modules et paramètres par module (20/12/2026, décision de l'utilisateur)
 
-- Sous-menu générique `src/components/ui/ModuleTabs.vue` (onglets soulignés, design repris de la Bourse) : props
-  `tabs: ModuleTab[]` (`moduleTabs.types.ts` : `key`, `label`, `icon` mdi facultative) et `active`, événement `select(key)`.
-  Un seul composant pour que son design change en un seul endroit. Il porte aussi le bouton To-do, à droite ; sur écran
-  étroit, les onglets défilent. À étendre à tous les modules, même sans onglet (décision de l'utilisateur, 26/12/2026). Utilisé par la Bourse (onglets locaux) et Elite
-  (`EliteDangerousNav.vue` : un onglet par route enfant, `meta.label` et `meta.icon`, dans l'ordre de `elitedangerous.routes.ts` : Tableau de bord (onglet par défaut), Fleet carrier, Carte galactique, Recherche, Itinéraires planifiés, Ingénierie, Statistiques, Paramètres).
+- **En-tête commun à tous les modules** (décision de l'utilisateur, 26/12/2026), même sans onglet (Traduction, To-do) :
+  - `src/components/ui/ModuleTabs.vue` : le design, à un seul endroit. Props `tabs: ModuleTab[]` (`moduleTabs.types.ts` :
+    `key`, `label`, `icon` mdi et `disabled` facultatives) et `active`, événement `select(key)`. De gauche à droite :
+    slot `start` (choix propre au module : jeu et serveur Dofus, joueur Palworld, compte Valorant), onglets, slot `end`
+    (boutons du module), bouton To-do. Écran étroit : les onglets défilent, `start` passe sur sa propre ligne.
+  - `src/components/ui/ModuleNav.vue` : un onglet par route enfant (`meta.label`, `meta.icon`), dans l'ordre des routes ;
+    prop `disabled-tabs`, événement `reselect` (clic sur l'onglet déjà ouvert), mêmes slots. Un module à plusieurs pages
+    l'utilise directement (Temtem) ou dans son `<Module>Nav.vue` s'il a ses propres boutons.
+  - Onglets d'Elite, dans l'ordre : Tableau de bord (par défaut), Fleet carrier, Carte galactique, Recherche, Itinéraires
+    planifiés, Ingénierie, Statistiques, Paramètres.
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
   la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
-  à migrer au fil de l'eau, avec leur sous-menu passé sur `ModuleTabs`.
+  à migrer au fil de l'eau.
 - **Cadre commun `src/components/ui/ModuleLayout.vue`** (26/12/2026, décision de l'utilisateur) : en-tête sur toute la
   largeur (slot `header`), puis la page avec les mêmes marges partout (1rem 1.5rem). Une page ne pose donc ni marge
   extérieure ni largeur maximale. Slot par défaut pour un module à page unique (Bourse) ; sinon il affiche les routes
   enfants, dont la largeur vient de `meta.pageWidth` sur la route enfant directe du module :
   - absente : centrée, 1300 px ;
-  - `wide` : tout l'écran, mêmes marges (Elite : Tableau de bord, Recherche) ;
-  - `full` : ni marge ni défilement commun, la page gère ses volets (Elite : Itinéraires planifiés).
-  Appliqué à la Bourse et à Elite ; les autres modules suivent un par un.
+  - `wide` : tout l'écran, mêmes marges (Almanax, Catalogue et Banque Dofus, Catalogue, Marchands et Élevage Palworld,
+    skins Valorant, Tableau de bord et Recherche Elite) ;
+  - `full` : ni marge ni défilement commun, la page gère ses volets (Atelier et Logs Dofus, simulateur Temtem, Itinéraires
+    planifiés Elite).
+  `meta.pageFit: true` : la page tient dans la hauteur de l'écran, avec les marges communes (Traduction, Marchands,
+  Élevage). Pour une page unique, ces deux réglages se posent sur la route du module. Écran étroit : marges de 1rem.
 
 ## Key Configuration
 
@@ -642,7 +650,7 @@ src/modules/Admin/
 ├── admin.routes.ts              # /admin → redirect dashboard, children: dashboard + users + modules
 ├── Admin.vue                    # Layout avec AdminNav
 ├── shared/components/
-│   └── AdminNav.vue             # Génère les onglets depuis route.matched (même pattern que RiotNav)
+│   └── AdminNav.vue             # Génère les onglets depuis route.matched (ancien en-tête, hors modules)
 ├── dashboard/
 │   ├── fetch/adminStats.fetch.ts   # GET /api/v3/admin/stats
 │   ├── types/adminStats.types.ts
@@ -799,7 +807,7 @@ src/modules/Temtem/
 ├── Temtem.vue              nav + router-view ; charge le catalogue à l'entrée
 ├── temtem.routes.ts        route racine nommée « temtem »
 ├── shared/
-│   ├── components/         TemtemNav, TemtemContextTrigger, TemtemContextFloating
+│   ├── components/         TemtemContextTrigger, TemtemContextFloating
 │   ├── temtem.helpers.ts   dexNumber(), typesOf()
 │   └── types/              TemtemSummary, TemtemDetail, TemtemTechnique, TemtemTrait…
 ├── temtemdex/              store + fetch du catalogue, vue, popup « ajouter à une équipe »
@@ -1319,7 +1327,7 @@ Références visuelles (structure UI à reproduire dans nos codes/conventions, p
 ### Structure de la page
 
 Nouvel onglet top-level dans la nav Palworld (même pattern que Server/Tier list/Paldex) :
-- Nouveau fichier `web/src/modules/Palworld/breeding/breeding.routes.ts`, importé dans `web/src/modules/Palworld/palworld.routes.ts` (`...breedingRoutes`), route `name: 'palworld-breeding'`, `meta: { label: 'Élevage', requireAuth: true }` → apparaît automatiquement dans `PalworldNav.vue` (génère les tabs depuis `route.matched` children + `meta.label`, rien à modifier dans le nav lui-même).
+- Nouveau fichier `web/src/modules/Palworld/breeding/breeding.routes.ts`, importé dans `web/src/modules/Palworld/palworld.routes.ts` (`...breedingRoutes`), route `name: 'palworld-breeding'`, `meta: { label: 'Élevage', requireAuth: true }` → apparaît automatiquement dans les onglets (`ModuleNav.vue`).
 - À l'intérieur de cette page, **une barre de boutons en haut** pour switcher entre 4 vues (état local `ref`, ou sous-routes enfants `palworld-breeding-calculator` etc. si on veut des URLs distinctes par vue — au choix de l'implémenteur, mais le param `?pal=` doit survivre au changement de vue) :
   1. **Calculateur d'élevage** — vue par défaut.
   2. **Trouver toutes les combinaisons pour l'enfant** — vue inverse.

@@ -101,7 +101,6 @@ watch(
 
 <style scoped lang="scss">
 #dofus-catalogue {
-  padding: 0.75rem;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;

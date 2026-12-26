@@ -5,6 +5,7 @@ export const routes = [
     component: () => import('@/modules/Dofus/almanax/views/Almanax.vue'),
     meta: {
       label: 'Almanax',
+      pageWidth: 'wide',
     },
   }
 ]

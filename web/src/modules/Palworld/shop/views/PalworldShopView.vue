@@ -58,18 +58,9 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .shop {
-  padding: 1.5rem;
-  max-width: 1500px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
   height: 100%;
   min-height: 0;
   overflow: hidden;
-}
-
-@media (max-width: 640px) {
-  .shop { padding: 1rem; }
 }
 
 .shop-layout {

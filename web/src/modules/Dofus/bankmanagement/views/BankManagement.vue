@@ -178,9 +178,9 @@ watch(
 </script>
 
 <template>
-  <div class="container-fluid bank-management-page">
+  <div class="bank-management-page">
     <!-- Bloc Compatibilité -->
-    <div class="container">
+    <div>
       <aside v-if="!isEnvCompatible" class="compatibility-warning">
         <header><strong>Accès restreint</strong></header>
         <ul class="warning-list">
@@ -316,16 +316,11 @@ watch(
 </template>
 
 <style scoped lang="scss">
-.bank-management-page {
-  padding: 1rem 0;
-}
-
 .bank-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1.5rem;
-  padding: 0 1.5rem;
   margin-bottom: 0.5rem;
 }
 
@@ -490,8 +485,7 @@ watch(
 }
 
 .items-container {
-  width: 90%;
-  max-width: 1400px;
+  width: 100%;
 }
 
 .items-grid {

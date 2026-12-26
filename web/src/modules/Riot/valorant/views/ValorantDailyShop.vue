@@ -134,7 +134,7 @@ const { open: openSkinDetail } = useValorantSkinDetail()
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  min-height: calc(100vh - 56px - 52px);
+  min-height: calc(100vh - 12rem);
   padding: 2rem 1rem;
   text-align: center;
 
@@ -157,12 +157,6 @@ const { open: openSkinDetail } = useValorantSkinDetail()
   color: var(--pico-del-color);
   font-size: 0.9rem;
   margin: 0 0 0.5rem;
-}
-
-.shop-wrapper {
-  padding: 1.5rem;
-  max-width: 1200px;
-  margin: 0 auto;
 }
 
 /* ── Shop meta bar ───────────────────────────────────────────────────────── */

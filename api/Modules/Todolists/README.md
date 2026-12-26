@@ -9,7 +9,7 @@ Listes de tâches personnelles : chaque utilisateur du module gère ses todolist
 | Migration BDD | `V2.7.0__todolist.sql`, `V2.99.0__todolist_module.sql` (module lié) |
 | API (8 routes) + Bruno | livrées le 29/11/2026, tests unitaires et d'intégration verts |
 | Front | livré le 29/11/2026 (`web/src/modules/Todolist/`), voir `web/AGENTS.md` |
-| Listes liées à un module, en-tête commun (US-3) | étape 1 codée le 26/12/2026 (Elite, Bourse) ; étape 2, après essai : en-tête commun dans tous les modules |
+| Listes liées à un module, en-tête commun (US-3) | codé le 26/12/2026, dans tous les modules |
 | Outils pour assistant IA (MCP) | codés le 26/12/2026 (`web/src/modules/Todolist/aiTools/`), aucune route ajoutée |
 | Retrait de l'API Java | fait le 29/11/2026 |
 
@@ -51,7 +51,7 @@ Critères d'acceptation :
 - [x] Bouton tout à droite de l'en-tête commun, avec le nombre de tâches restantes. Absent sans le rôle `USER` sur `todolist`, et dans la To-do elle-même.
 - [x] Panneau à droite : choix de la liste, gestion complète, création d'une liste déjà liée. Un clic à l'extérieur ou Échap le ferme.
 - [x] Cas d'erreur : module inconnu, fermé à l'appelant ou `todolist` → `400 TODOLIST_MODULE_INVALID`.
-- [ ] En-tête commun dans tous les modules, Traduction comprise.
+- [x] En-tête commun dans tous les modules, Traduction comprise.
 
 Droits : `USER` dans le module `todolist`, `READ_ONLY` dans le module lié.
 

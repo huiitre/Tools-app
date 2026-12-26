@@ -190,8 +190,6 @@ onMounted(async () => {
   grid-template-columns: minmax(420px, 1.15fr) minmax(360px, 0.85fr);
   gap: 2rem;
   align-items: stretch;
-  max-width: 1560px;
-  margin: 0 auto;
   padding-bottom: 2rem;
 }
 

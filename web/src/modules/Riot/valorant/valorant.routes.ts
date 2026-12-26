@@ -13,6 +13,7 @@ export const valorantRoutes = [
     component: () => import('@/modules/Riot/valorant/views/ValorantSkinCatalog.vue'),
     meta: {
       label: 'Valorant Skins',
+      pageWidth: 'wide',
     },
   },
 ]

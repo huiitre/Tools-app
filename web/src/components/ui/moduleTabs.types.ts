@@ -4,4 +4,5 @@ export interface ModuleTab {
   label: string
   // Classe d'icône Material Design (« mdi-cog »).
   icon?: string
+  disabled?: boolean
 }

@@ -5,6 +5,6 @@ export const routes = [
     name: 'translation',
     path: '/translation',
     component: () => import('@/modules/Translation/views/TranslatorView.vue'),
-    meta: { requireAuth: true, requireModule: 'translation' },
+    meta: { requireAuth: true, requireModule: 'translation', pageFit: true },
   },
 ]

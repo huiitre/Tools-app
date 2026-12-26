@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 
+import ModuleLayout from '@/components/ui/ModuleLayout.vue'
 import DofusNav from '@/modules/Dofus/shared/components/DofusNav.vue'
 import toast from '@/services/toast'
 import { useFetchGameVersions } from '@/modules/Dofus/game/fetch/game.fetch'
@@ -81,33 +82,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div id="dofus">
-    <DofusNav />
-
-    <section class="dofus-content">
-      <router-view v-slot="{ Component }">
-        <Transition name="dofus-page" mode="out-in">
-          <component :is="Component" />
-        </Transition>
-      </router-view>
-    </section>
-  </div>
+  <ModuleLayout>
+    <template #header><DofusNav /></template>
+  </ModuleLayout>
 </template>
-
-<style lang="scss" scoped>
-/* Transitions */
-.dofus-page-enter-active,
-.dofus-page-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.dofus-page-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.dofus-page-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-</style>

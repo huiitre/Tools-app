@@ -16,16 +16,14 @@ import WorkshopSidebar from '@/modules/Dofus/workshop/components/WorkshopSidebar
 <style lang="scss" scoped>
 #dofus-atelier {
   display: flex;
-  flex: 1;
+  min-height: 100%;
   background: var(--pico-background-color);
   color: var(--pico-color);
 }
 
 .content {
   flex: 1;
-  padding: 2rem;
-  // max-width: 1400px;
-  margin: 0 auto;
-  width: 100%;
+  min-width: 0;
+  padding: 1rem 1.5rem;
 }
 </style>
