@@ -10,13 +10,19 @@ export function surfaceDistanceM(a: SamplePoint, b: SamplePoint, radiusM: number
   return 2 * radiusM * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-// Un Log ouvre une série, Sample la poursuit, l'analyse la termine (null).
-// Boussole affichée seulement près de l'astre de la série : la série reste, le jeu la garde jusqu'au Log suivant.
+// Les 3 prélèvements sont faits, il ne manque que l'analyse.
+export function awaitsAnalysis(series: SamplingSeries): boolean {
+  return series.stage >= 3
+}
+
+// Boussole seulement près de l'astre de la série ; en attente d'analyse, affichée partout : elle se termine n'importe où.
 export function compassSeries(series: SamplingSeries | null, nearbyBodyId: number | null, systemAddress: number | null): SamplingSeries | null {
+  if (series && awaitsAnalysis(series)) return series
   if (!series || series.bodyId !== nearbyBodyId || series.systemAddress !== systemAddress) return null
   return series
 }
 
+// Un Log ouvre une série, Sample la poursuit, l'analyse la termine (null).
 export function recordSample(series: SamplingSeries | null, scan: OrganicSampleScan, position: SurfacePosition | null): SamplingSeries | null {
   if (scan.scanType === 'Analyse') return null
   const same = series !== null && series.speciesSymbol === scan.speciesSymbol && series.bodyId === scan.bodyId && series.systemAddress === scan.systemAddress
@@ -25,7 +31,7 @@ export function recordSample(series: SamplingSeries | null, scan: OrganicSampleS
   return {
     ...base,
     bodyName: base.bodyName ?? position?.bodyName ?? null,
-    stage: scan.scanType === 'Log' ? 1 : Math.min(2, base.stage + 1),
+    stage: scan.scanType === 'Log' ? 1 : Math.min(3, base.stage + 1),
     points: [...base.points, ...point],
   }
 }

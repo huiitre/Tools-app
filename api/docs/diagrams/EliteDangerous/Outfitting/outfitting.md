@@ -15,6 +15,7 @@ flowchart LR
   BuildWishlist["BuildWishlist"]
   DeleteShipBuildUseCase["DeleteShipBuildUseCase"]
   EvaluateBuildUseCase["EvaluateBuildUseCase"]
+  FleetShipReader["FleetShipReader"]
   GetFleetShipUseCase["GetFleetShipUseCase"]
   GetStockShipUseCase["GetStockShipUseCase"]
   IOutfittingCatalogue(["IOutfittingCatalogue"])
@@ -38,6 +39,7 @@ flowchart LR
   EngineeringEffects["EngineeringEffects"]
   FittedModule["FittedModule"]
   HullStatistics["HullStatistics"]
+  JumpDrive["JumpDrive"]
   JumpStatistics["JumpStatistics"]
   MassStatistics["MassStatistics"]
   MotionStatistics["MotionStatistics"]
@@ -100,9 +102,11 @@ flowchart LR
   EvaluateBuildUseCase --> BuildSheet
   FittedModule --> BuildEngineering
   FittedModule --> OutfittingModule
-  GetFleetShipUseCase --> IOutfittingCatalogue
+  FleetShipReader --> IOutfittingCatalogue
+  FleetShipReader --> BuildSheet
+  FleetShipReader --> ShipBuild
+  GetFleetShipUseCase --> FleetShipReader
   GetFleetShipUseCase --> BuildSheet
-  GetFleetShipUseCase --> ShipBuild
   GetStockShipUseCase --> IOutfittingCatalogue
   GetStockShipUseCase --> BuildModule
   GetStockShipUseCase --> BuildSheet
@@ -111,6 +115,7 @@ flowchart LR
   IShipBuildRepository --> BuildModule
   IShipBuildRepository --> NewShipBuild
   IShipBuildRepository --> ShipBuild
+  JumpStatistics --> JumpDrive
   ListShipBuildsUseCase --> IShipBuildRepository
   ListShipBuildsUseCase --> ShipBuild
   ListShipOffersUseCase --> IOutfittingCatalogue
@@ -165,6 +170,7 @@ flowchart LR
   ShipCalculator --> DamageShares
   ShipCalculator --> EngineeredModule
   ShipCalculator --> HullStatistics
+  ShipCalculator --> JumpDrive
   ShipCalculator --> JumpStatistics
   ShipCalculator --> MassStatistics
   ShipCalculator --> MotionStatistics

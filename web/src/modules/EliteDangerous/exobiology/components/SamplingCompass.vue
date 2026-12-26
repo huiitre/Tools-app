@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { SamplingSeries, SurfacePosition } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
-import { isMeasurable, nearestDistanceM, nearestTurn, sampleMarks } from '../utils/sampling'
+import { awaitsAnalysis, isMeasurable, nearestDistanceM, nearestTurn, sampleMarks } from '../utils/sampling'
 import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 
 // Boussole du prélèvement en cours : le commandant au centre, devant lui en haut, ses prélèvements et leur
-// distance de colonie autour. Partagée par la page et l'overlay (props seules).
+// distance de colonie autour ; après le 3e, seulement l'attente de l'analyse. Partagée par la page et l'overlay (props seules).
 const props = defineProps<{
   series: SamplingSeries
   position: SurfacePosition | null
@@ -16,6 +16,7 @@ const DIAL = 88
 // Les positions du jeu arrivent toutes les 1 à 3 s : les points glissent de l'une à l'autre.
 const GLIDE = 'transform 1s linear'
 
+const awaiting = computed(() => awaitsAnalysis(props.series))
 const measurable = computed(() => isMeasurable(props.series, props.position))
 const marks = computed(() => measurable.value && props.position ? sampleMarks(props.series, props.position) : [])
 const nearest = computed(() => nearestDistanceM(marks.value))
@@ -43,6 +44,7 @@ watch(() => props.position?.heading, heading => {
 })
 
 const status = computed(() => {
+  if (awaiting.value) return { text: 'Analyse en cours', tone: 'warn' }
   if (!props.position || (props.series.bodyName !== null && props.series.bodyName !== props.position.bodyName)) return { text: 'Hors de la planète', tone: 'muted' }
   if (!measurable.value) return { text: 'Premier prélèvement non localisé', tone: 'muted' }
   if (farEnough.value) return { text: 'Assez loin', tone: 'ok' }
@@ -53,7 +55,7 @@ const status = computed(() => {
 
 <template>
   <div class="sampling-compass">
-    <svg class="dial" viewBox="-100 -100 200 200" role="img" :aria-label="`Boussole de prélèvement : ${status.text}`">
+    <svg v-if="!awaiting" class="dial" viewBox="-100 -100 200 200" role="img" :aria-label="`Boussole de prélèvement : ${status.text}`">
       <circle class="ring" r="88" />
       <circle class="ring inner" r="44" />
       <g v-for="(dot, index) in dots" :key="index" :style="{ transform: `translate(${dot.x}px, ${dot.y}px)`, transition: GLIDE }">
@@ -83,7 +85,7 @@ const status = computed(() => {
       <strong class="status" :class="status.tone">
         {{ status.text }}<i v-if="status.tone === 'ok'" class="mdi mdi-check-circle" aria-hidden="true" />
       </strong>
-      <span class="caption">
+      <span v-if="!awaiting" class="caption">
         <template v-if="nearest !== null">Plus proche : {{ Math.round(nearest) }} m · </template>
         <template v-if="range !== null">colonie {{ range }} m</template>
       </span>

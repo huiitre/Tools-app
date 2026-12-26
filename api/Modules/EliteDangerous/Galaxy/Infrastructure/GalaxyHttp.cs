@@ -8,20 +8,23 @@ namespace Tools.Api.Modules.EliteDangerous.Galaxy.Infrastructure;
 // toute autre panne en GalaxySourceUnavailableException.
 internal static class GalaxyHttp
 {
-    public static Task<JsonDocument?> GetJson(HttpClient httpClient, string url, string source, CancellationToken cancellationToken) =>
-        ReadJson(() => httpClient.GetAsync(url, cancellationToken), HttpStatusCode.NotFound, source, cancellationToken);
+    // described : statut d'erreur dont la source explique la cause en JSON, rendu comme une réponse normale.
+    public static Task<JsonDocument?> GetJson(
+        HttpClient httpClient, string url, string source, CancellationToken cancellationToken, HttpStatusCode? described = null) =>
+        ReadJson(() => httpClient.GetAsync(url, cancellationToken), HttpStatusCode.NotFound, source, cancellationToken, described);
 
     public static Task<JsonDocument?> PostJson(HttpClient httpClient, string url, HttpContent content, string source, CancellationToken cancellationToken) =>
         ReadJson(() => httpClient.PostAsync(url, content, cancellationToken), HttpStatusCode.BadRequest, source, cancellationToken);
 
     private static async Task<JsonDocument?> ReadJson(
-        Func<Task<HttpResponseMessage>> send, HttpStatusCode unknown, string source, CancellationToken cancellationToken)
+        Func<Task<HttpResponseMessage>> send, HttpStatusCode unknown, string source, CancellationToken cancellationToken,
+        HttpStatusCode? described = null)
     {
         try
         {
             using var response = await send();
             if (response.StatusCode == unknown) return null;
-            if (!response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode && response.StatusCode != described)
                 throw new GalaxySourceUnavailableException(source, $"réponse {(int)response.StatusCode}");
 
             await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);

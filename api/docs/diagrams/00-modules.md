@@ -45,10 +45,10 @@ flowchart LR
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>18 types"]
   Notifications["Notifications<br/>17 types"]
-  Outfitting["Outfitting<br/>53 types"]
+  Outfitting["Outfitting<br/>55 types"]
   Realtime["Realtime<br/>11 types"]
   Savings["Savings<br/>11 types"]
-  Searches["Searches<br/>35 types"]
+  Searches["Searches<br/>48 types"]
   Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>18 types"]
@@ -162,6 +162,7 @@ flowchart LR
   Savings --> Common
   Savings --> Security
   Searches --> Itineraries
+  Searches --> Outfitting
   Searches --> Security
   ServerData --> Common
   ServerData --> Security

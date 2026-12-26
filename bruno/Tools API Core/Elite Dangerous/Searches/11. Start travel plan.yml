@@ -1,0 +1,37 @@
+info:
+  name: Start travel plan
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/searches/travel"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "commanderFid": "F0000000",
+        "shipId": 13,
+        "source": "Sol",
+        "destination": "Colonia",
+        "useNeutrons": true,
+        "refuelEverywhere": true,
+        "cargo": 0
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lance le calcul d'un trajet avec un vaisseau du commandant (Spansh, exact plotter). Rend `jobId`, à relire avec « Get travel plan ».
+
+  `commanderFid`, `shipId` : voir « Engineering / Fleet ». `cargo` : tonnes à bord.
+
+  Rôle minimum : USER.

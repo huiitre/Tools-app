@@ -80,3 +80,30 @@ export interface CreatedItinerary {
   id: string
   source: string
 }
+
+// Trajet à calculer avec un vaisseau du commandant.
+export interface TravelPlanRequest {
+  commanderFid: string
+  shipId: number
+  source: string
+  destination: string
+  useNeutrons: boolean
+  refuelEverywhere: boolean
+  // Tonnes à bord.
+  cargo: number
+}
+
+// Trajet calculé. neutrons, refuels : arrêts où surcharger et où faire le plein.
+export interface TravelSummary {
+  source: string
+  destination: string
+  jumps: number
+  neutrons: number
+  refuels: number
+  distanceLy: number
+}
+
+export interface TravelPlanState {
+  finished: boolean
+  travel: TravelSummary | null
+}

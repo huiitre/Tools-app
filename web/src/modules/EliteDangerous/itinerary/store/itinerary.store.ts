@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
+import { PLANNED_TRAVEL_SOURCE } from '../types/itinerary.types'
 import type { ItineraryDetail, ItinerarySummary, ItineraryRouteData, ItineraryTracking, ItineraryType } from '../types/itinerary.types'
 import * as itineraryFetch from '../fetch/itinerary.fetch'
 import { routeSystems } from '../utils/itineraryRoute'
@@ -188,15 +189,36 @@ export const useItineraryStore = defineStore('itinerary', () => {
     let stepIndex = itinerary.currentSystemIndex
 
     for (const arrival of navigation.arrivals) {
-      if (Date.parse(arrival.arrivedAt) > savedAt) stepIndex = stepAfterArrival(systems, stepIndex, arrival.system.id64)
+      if (Date.parse(arrival.arrivedAt) <= savedAt) continue
+      stepIndex = stepAfterArrival(systems, stepIndex, arrival.system.id64)
+      if (endsTravel(itinerary, stepIndex, arrival.system.id64)) return void finishTravel(itinerary)
     }
     if (stepIndex !== itinerary.currentSystemIndex) scheduleSave(itinerary, stepIndex, [])
+  }
+
+  // Arrivée au bout d'un trajet calculé par Tools.
+  function endsTravel(itinerary: ItineraryDetail, stepIndex: number, arrivedSystemId: number): boolean {
+    if (itinerary.source !== PLANNED_TRAVEL_SOURCE) return false
+    const systems = routeSystems(itinerary)
+    return stepIndex === systems.length - 1 && systems[stepIndex]?.id64 === arrivedSystemId
+  }
+
+  // Trajet terminé : effacé. En cas d'échec il reste dans la liste, à supprimer à la main.
+  async function finishTravel(itinerary: ItineraryDetail) {
+    if (saveTimer) clearTimeout(saveTimer)
+    try {
+      await removeItinerary(itinerary.id)
+      toast.success(`${itinerary.name} : arrivé, itinéraire effacé`)
+    } catch {
+      toast.error("Arrivé, mais l'itinéraire n'a pas pu être effacé")
+    }
   }
 
   // Le commandant est arrivé dans un système : sur l'étape en cours ou la suivante, le nom d'après est prêt à coller.
   function followArrival(itinerary: ItineraryDetail, arrivedSystemId: number, byJump: boolean) {
     const systems = routeSystems(itinerary)
     const stepIndex = stepAfterArrival(systems, itinerary.currentSystemIndex, arrivedSystemId)
+    if (endsTravel(itinerary, stepIndex, arrivedSystemId)) return void finishTravel(itinerary)
     if (stepIndex !== itinerary.currentSystemIndex) scheduleSave(itinerary, stepIndex, [])
     if (byJump && systems[stepIndex]?.id64 === arrivedSystemId) copyNextSystem(itinerary, stepIndex)
   }

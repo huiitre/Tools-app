@@ -7,9 +7,7 @@ import type { BodySearchCriteria, FoundSystem, ValueRange } from '@/modules/Elit
 import { ATMOSPHERES, atmosphereLabel, SUBTYPES, subtypeLabel, VOLCANISM_TYPES, volcanismLabel } from '@/modules/EliteDangerous/search/utils/bodyChoices'
 import { emptyCriteria } from '@/modules/EliteDangerous/search/utils/bodySearchCriteria'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
-
-// Sous le délai du serveur MCP : une longue vérification rend la main et reprend à l'appel suivant.
-const FOOTFALL_WAIT_MS = 90_000
+import { waitFor } from './waitFor'
 
 const RANGE = {
   type: 'object',
@@ -94,17 +92,6 @@ function requireResults(): FoundSystem[] {
   const systems = useBodySearchStore().result?.systems ?? []
   if (systems.length === 0) throw new Error('Aucun résultat : lance d\'abord elite_search_bodies.')
   return systems
-}
-
-// Rend faux si la vérification dure encore à la fin du délai ; elle continue alors en arrière-plan.
-async function waitFor(check: Promise<unknown>): Promise<boolean> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<boolean>(resolve => { timer = setTimeout(() => resolve(false), FOOTFALL_WAIT_MS) })
-  try {
-    return await Promise.race([check.then(() => true), timeout])
-  } finally {
-    clearTimeout(timer)
-  }
 }
 
 let footfallCheck: Promise<number | null> | null = null

@@ -7,6 +7,8 @@ export const useShipStore = defineStore('eliteShip', () => {
   const fuel = ref<FuelLevel | null>(null)
   const fuelCapacity = ref<number | null>(null)
   const info = ref<ShipInfo | null>(null)
+  // Tonnes de cargaison à bord.
+  const cargoTonnes = ref(0)
 
   function updateFuel(main: number, reservoir: number) {
     fuel.value = { main, reservoir, capacity: fuelCapacity.value }
@@ -22,11 +24,16 @@ export const useShipStore = defineStore('eliteShip', () => {
     info.value = ship
   }
 
+  function setCargo(tonnes: number) {
+    cargoTonnes.value = tonnes
+  }
+
   function reset() {
     fuel.value = null
     fuelCapacity.value = null
     info.value = null
+    cargoTonnes.value = 0
   }
 
-  return { fuel, info, updateFuel, setFuelCapacity, setInfo, reset }
+  return { fuel, info, cargoTonnes, updateFuel, setFuelCapacity, setInfo, setCargo, reset }
 })

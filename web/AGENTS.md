@@ -224,6 +224,9 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     du ×5 ; `journal/visits.journal.ts` et `store/visits.store.ts` gardent systèmes visités, astres scannés et prélevés. Valeurs de Spansh et
     libellés français : `utils/bodyChoices.ts`. Un champ de saisie vidé vaut '' : `cleanCriteria` le remet à null, seul endroit qui le fait.
     Champ d'un nom de système, avec suggestions : `components/SystemNameField.vue`, à réutiliser pour les autres recherches.
+    Trajet (26/12/2026, US-12) : `travel/TravelPlannerPage.vue` et `travel/travelPlanner.store.ts` (lance le calcul puis le relit, continue si on change de
+    page). `itinerary.store.ts` efface à l'arrivée un trajet dont la source est `PLANNED_TRAVEL_SOURCE`. Points des prochaines étoiles :
+    `system/components/StarDots.vue`, commun à l'overlay du système et à celui des trajets.
     Ouvrir une recherche système depuis le site : `?search=<code>` ; ouvrir un itinéraire tout juste créé : `itineraries?open=<id>`.
   - `frenchNames/` (24/12/2026) : `journal/` relève au passage les noms français des objets, `store/` les envoie ; `learned` change quand la
     base en a gagné, les pages affichées se relisent.

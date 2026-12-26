@@ -57,7 +57,7 @@ export function recordSignals(system: CurrentSystem, signals: BodySignals): Curr
 export function dropUnfinishedOrganics(system: CurrentSystem, keep: { bodyId: number; species: string } | null = null): CurrentSystem {
   let changed = false
   const bodies = system.bodies.map(body => {
-    const organics = body.organics.filter(organic => organic.samples >= 3 || (body.bodyId === keep?.bodyId && organic.species === keep.species))
+    const organics = body.organics.filter(organic => organic.analysed || (body.bodyId === keep?.bodyId && organic.species === keep.species))
     if (organics.length === body.organics.length) return body
     changed = true
     return { ...body, organics }
@@ -74,13 +74,15 @@ export function recordOrganic(system: CurrentSystem, sample: OrganicSample): Cur
     const existing = current.organics.find(organic => organic.species === sample.species)
     const before = existing?.samples ?? 0
     let samples = Math.min(3, before + 1)
-    if (sample.scanType === 'Analyse' || before === 3) samples = 3
+    const analysed = sample.scanType === 'Analyse' || existing?.analysed === true
+    if (analysed) samples = 3
     else if (sample.scanType === 'Log') samples = 1
     const organic = {
       species: sample.species,
       speciesLabel: sample.speciesLabel,
       variantLabel: sample.variantLabel ?? existing?.variantLabel ?? null,
       samples,
+      analysed,
       wasLogged: sample.wasLogged ?? existing?.wasLogged ?? null,
     }
     const organics = existing

@@ -1,6 +1,6 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
-import type { LoadoutEvent, StatusFile } from '@/modules/EliteDangerous/journal/journal.events'
+import type { CargoEvent, LoadoutEvent, StatusFile } from '@/modules/EliteDangerous/journal/journal.events'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 
@@ -17,12 +17,17 @@ export function connectShipToJournal(): void {
         ship.setFuelCapacity(loadout.FuelCapacity.Main)
         if (typeof loadout.Ship !== 'string') return
         ship.setInfo({
+          id: loadout.ShipID,
           type: shipTypeLabel(loadout.Ship),
           name: loadout.ShipName?.trim() || null,
           ident: loadout.ShipIdent?.trim() || null,
           rebuy: loadout.Rebuy,
           maxJumpRangeLy: loadout.MaxJumpRange,
         })
+      },
+      Cargo: (event) => {
+        const cargo = event as CargoEvent
+        if (cargo.Vessel === 'Ship') ship.setCargo(cargo.Count)
       },
     },
     stateFiles: {

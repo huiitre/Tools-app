@@ -22,6 +22,12 @@ const STATES: Record<ExobioState, { icon: string; label: string }> = {
   analysed: { icon: 'mdi-check-decagram', label: 'Analysée' },
 }
 
+// 3 prélèvements faits sans analyse : icône validée, en jaune (couleur de l'état « échantillonnée »).
+function stateLook(line: ExobioLine): { icon: string; label: string } {
+  if (line.state === 'sampled' && line.samples >= 3) return { icon: STATES.analysed.icon, label: 'Prélèvements terminés, analyse à finir à pied' }
+  return STATES[line.state]
+}
+
 interface ShownLine {
   line: ExobioLine
   // Espèce masquée par le filtre, plus probable que celles affichées de son genre.
@@ -68,7 +74,7 @@ function percent(line: ExobioLine): string {
         :class="[line.state, { low: line.payout < LOW_VALUE && line.samples === 0, masked: favourite || hiddenSpecies.includes(line.species) }]"
         :title="favourite ? 'Masquée par le filtre Plantes, mais plus probable que l\'espèce affichée' : undefined"
       >
-        <i :class="['mdi', STATES[line.state].icon, 'state']" :title="STATES[line.state].label" />
+        <i :class="['mdi', stateLook(line).icon, 'state']" :title="stateLook(line).label" />
         <span class="species">
           <span class="name">{{ line.species }}<small v-if="line.colour && !compact"> · {{ line.colour }}</small></span>
           <i v-if="favourite || hiddenSpecies.includes(line.species)" class="mdi mdi-eye-off-outline hidden-mark" title="Masquée par le filtre Plantes" />

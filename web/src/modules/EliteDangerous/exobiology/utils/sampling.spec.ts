@@ -21,6 +21,8 @@ describe('prélèvements', () => {
     series = recordSample(series, stratum('Sample'), at(26.65, -105.19))
     expect(series).toMatchObject({ stage: 2 })
     expect(series?.points).toHaveLength(2)
+    series = recordSample(series, stratum('Sample'), at(26.66, -105.19))
+    expect(series).toMatchObject({ stage: 3 })
     expect(recordSample(series, stratum('Analyse'), at(26.66, -105.19))).toBeNull()
   })
 
@@ -61,6 +63,16 @@ describe('boussole près de l\'astre', () => {
     expect(compassSeries(series, null, 1)).toBeNull()
     expect(compassSeries(series, 7, 1)).toBeNull()
     expect(compassSeries(series, 4, 2)).toBeNull()
+  })
+})
+
+describe('3 prélèvements sans analyse', () => {
+  const two = recordSample(recordSample(null, stratum('Log'), null), stratum('Sample'), null)
+  const three = recordSample(two, stratum('Sample'), null)
+
+  it('reste affichée hors de l\'astre et du système, jusqu\'à l\'analyse', () => {
+    expect(compassSeries(two, null, 2)).toBeNull()
+    expect(compassSeries(three, null, 2)).toBe(three)
   })
 })
 

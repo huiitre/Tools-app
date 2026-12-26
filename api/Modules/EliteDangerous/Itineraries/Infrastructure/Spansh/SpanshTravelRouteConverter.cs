@@ -10,7 +10,8 @@ namespace Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh;
 public static class SpanshTravelRouteConverter
 {
     // Exact plotter et colonisation : chaque élément est un saut.
-    public static ImportedRoute ConvertJumps(JsonElement result)
+    // supercharge faux : trajet calculé sans étoiles à neutrons, celles qu'il croise ne servent pas.
+    public static ImportedRoute ConvertJumps(JsonElement result, bool supercharge = true)
     {
         var jumps = ReadList(result, "jumps");
         var steps = new JsonArray();
@@ -22,8 +23,9 @@ public static class SpanshTravelRouteConverter
                 ReadString(jump, "name"),
                 steps.Count == 0 ? 0 : 1,
                 ReadDouble(jump, "distance"),
-                ReadBool(jump, "has_neutron"),
-                ReadBool(jump, "must_refuel")));
+                supercharge && ReadBool(jump, "has_neutron"),
+                ReadBool(jump, "must_refuel"),
+                TryGet(jump, "is_scoopable", out _) ? ReadBool(jump, "is_scoopable") : null));
         }
 
         return Route(steps);
@@ -64,10 +66,13 @@ public static class SpanshTravelRouteConverter
         return Route(steps);
     }
 
-    private static JsonObject TravelStep(JsonElement source, string name, long jumps, double distance, bool neutron, bool refuel)
+    private static JsonObject TravelStep(JsonElement source, string name, long jumps, double distance, bool neutron, bool refuel, bool? scoopable = null)
     {
         var step = Step(ReadLong(source, "id64"), name, jumps, distance);
-        step["travel"] = new JsonObject { ["neutron"] = neutron, ["refuel"] = refuel };
+        var travel = new JsonObject { ["neutron"] = neutron, ["refuel"] = refuel };
+        // Absent : la source ne le dit pas.
+        if (scoopable is not null) travel["scoopable"] = scoopable;
+        step["travel"] = travel;
         return step;
     }
 

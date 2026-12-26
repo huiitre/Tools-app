@@ -69,7 +69,7 @@ export function bodyExobiology(system: CurrentSystem, body: SystemBody, excluded
     lines.push({
       genus: species?.genus ?? organic.speciesLabel.split(' ')[0],
       species: species?.name ?? organic.speciesLabel,
-      state: organic.samples >= 3 ? 'analysed' : 'sampled',
+      state: organic.analysed ? 'analysed' : 'sampled',
       likelihood: 1,
       payout: value,
       expectedValue: value,

@@ -126,6 +126,7 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<IShipBuildRepository, PostgresShipBuildRepository>();
         builder.Services.AddScoped<ListShipOffersUseCase>();
         builder.Services.AddScoped<GetStockShipUseCase>();
+        builder.Services.AddScoped<FleetShipReader>();
         builder.Services.AddScoped<GetFleetShipUseCase>();
         builder.Services.AddScoped<ListSlotModulesUseCase>();
         builder.Services.AddScoped<EvaluateBuildUseCase>();
@@ -153,6 +154,11 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<SearchBodiesUseCase>();
         builder.Services.AddScoped<CreateBodyItineraryUseCase>();
         builder.Services.AddScoped<SuggestSystemNamesUseCase>();
+        AddGalaxyClient<SpanshTravelRoutePlanner>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<ITravelRoutePlanner>(services => services.GetRequiredService<SpanshTravelRoutePlanner>());
+        builder.Services.AddScoped<StartTravelPlanUseCase>();
+        builder.Services.AddScoped<GetTravelPlanUseCase>();
+        builder.Services.AddScoped<CreateTravelItineraryUseCase>();
 
         // Noms français des objets et modules, appris du journal.
         builder.Services.AddScoped<IFrenchNameRepository, PostgresFrenchNameRepository>();

@@ -1,0 +1,22 @@
+info:
+  name: Create travel itinerary
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/searches/travel/00000000-0000-0000-0000-000000000000/itinerary"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Crée l'itinéraire d'un trajet calculé. L'application l'efface à l'arrivée (`source` : `tools`).
+
+  Remplacer l'identifiant par le `jobId` de « Start travel plan ».
+
+  Rôle minimum : USER.

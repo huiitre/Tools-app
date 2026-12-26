@@ -1,5 +1,7 @@
 import { clientCore } from '@/services/axiosInstance'
-import type { BodyItineraryRequest, BodySearchCriteria, BodySearchResult, CreatedItinerary, GalaxyPosition, SavedSearch } from '../types/search.types'
+import type {
+  BodyItineraryRequest, BodySearchCriteria, BodySearchResult, CreatedItinerary, GalaxyPosition, SavedSearch, TravelPlanRequest, TravelPlanState,
+} from '../types/search.types'
 
 const BASE = '/elite-dangerous/searches'
 const SYSTEM = `${BASE}/system`
@@ -24,3 +26,8 @@ export const searchBodies = (criteria: BodySearchCriteria, originPosition: Galax
 
 export const createBodyItinerary = (request: BodyItineraryRequest) =>
   clientCore.post<CreatedItinerary>(`${BASE}/bodies/itinerary`, request)
+
+// Le calcul d'un trajet se lance, puis se relit jusqu'à être terminé.
+export const startTravelPlan = (request: TravelPlanRequest) => clientCore.post<{ jobId: string }>(`${BASE}/travel`, request)
+export const fetchTravelPlan = (jobId: string) => clientCore.get<TravelPlanState>(`${BASE}/travel/${jobId}`)
+export const createTravelItinerary = (jobId: string) => clientCore.post<CreatedItinerary>(`${BASE}/travel/${jobId}/itinerary`)

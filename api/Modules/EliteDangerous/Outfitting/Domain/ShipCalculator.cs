@@ -6,6 +6,8 @@ public static class ShipCalculator
     private const double CargoHatchPower = 0.6;
     // Secondes avant qu'un bouclier effondré commence à revenir.
     private const double CollapseDelay = 16;
+    // FSD Mk II du Caspian : une étoile à neutrons multiplie sa portée par 6 au lieu de 4.
+    private const string StrongSupercharge = "overchargebooster_mkii";
 
     private static readonly HashSet<string> HullReinforcements = ["hr", "ghrp", "mahr"];
     private static readonly HashSet<string> ModuleReinforcements = ["mrp", "gmrp"];
@@ -40,7 +42,7 @@ public static class ShipCalculator
         var drive = InGroup(modules, "fsd").FirstOrDefault();
         if (drive is null)
         {
-            return new JumpStatistics(0, 0, 0, 0, 0);
+            return new JumpStatistics(0, 0, 0, 0, 0, null);
         }
         var bonus = InGroup(modules, "gfsb").Sum(module => module.Stat("jumpboost"));
         var maxFuel = Math.Min(drive.Stat("maxfuel"), mass.Fuel);
@@ -65,7 +67,9 @@ public static class ShipCalculator
             Single(mass.Unladen + mass.Fuel, mass.Fuel),
             Single(mass.Laden, mass.Fuel),
             Total(mass.Unladen + mass.Fuel),
-            Total(mass.Laden));
+            Total(mass.Laden),
+            new JumpDrive(drive.Stat("optmass"), drive.Stat("maxfuel"), drive.Stat("fuelmul"), drive.Stat("fuelpower"),
+                drive.Module.Symbol.Contains(StrongSupercharge, StringComparison.OrdinalIgnoreCase) ? 6 : 4, bonus));
     }
 
     // Réservoir plein, soute vide.

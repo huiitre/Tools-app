@@ -23,10 +23,24 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Ingénierie, lot 6 : ordre de passage et déblocages | codé le 24/12/2026 : onglet « Ingénieurs » (visites ordonnées depuis la position du commandant, déblocages utiles à la wishlist, état des 38 ingénieurs), Bruno ; tests, vraies données de la base locale et captures Chrome ; pas encore essayé dans l'app |
 | Ingénierie, lot 7 : projets de vaisseau | codé le 24/12/2026 : sous-module `Outfitting`, `V2.97.0` appliquée en local, Bruno ; onglet Vaisseaux en trois listes (mes vaisseaux, mes projets, tous les vaisseaux), choix des modules et améliorations, fiche complète recalculée à chaque changement, wishlist mise à jour à l'enregistrement ; chiffres vérifiés contre Coriolis (343 équipements) et contre le journal (masse, saut et soute des 6 vaisseaux) ; captures Chrome sur données réelles ; pas encore essayé dans l'app |
 | Recherche (US-10 : corps célestes, recherches enregistrées, création d'itinéraire) | codé le 25/12/2026 : API (sous-module `Searches`), `V2.98.0` appliquée en local, Bruno, page « Recherche » ; tests API et web, vrai Spansh et base locale (172 planètes en moins d'une seconde, itinéraire de 131 étapes en 1,3 s), page essayée dans Chrome avec ces réponses ; pas encore essayé dans l'app |
+| Trajet d'un système à un autre (US-12) | codé le 26/12/2026 : API (`Searches`), Bruno, sous-onglet « Trajet » de la Recherche, overlay propre aux trajets, outils IA, sans migration ; tests API et web, vrai Spansh et base locale (Caspian, 7 550 al : 20 sauts, 63 s), page et overlay vus dans Chrome ; pas encore essayé dans l'app |
 | Noms français des objets et modules | codé le 24/12/2026 : sous-module `FrenchNames`, Bruno, capture dans le journal ; tests et essai sur les 110 journaux réels et la base locale ; pas encore vu en jeu |
 | Tous les types d'itinéraires Spansh (US-8) | codé le 23/12/2026 : API, `V2.90.0` appliquée en local, Bruno, front, overlay ; tests API et web, SQL vérifié sur la base locale, rendu vu en capture (Chrome sans écran, vrais exports) ; suivi vérifié en rejouant le journal réel sur la route exact plotter ; validé par l'utilisateur dans l'app le 23/12/2026 |
 
 ## User stories
+
+### US-12 — Calculer un trajet (codée le 26/12/2026)
+
+**En tant que** commandant, **je veux** calculer un long trajet avec mon vaisseau **afin de** le suivre sans passer par le site de Spansh.
+
+- Sous-onglet « Trajet » de la Recherche : départ (vide = position actuelle), arrivée, « Utiliser les étoiles à neutrons », « Plein à chaque
+  étoile écopable » (cochées par défaut, retenues sur le poste).
+- Vaisseau piloté, avec ses améliorations et sa cargaison ; départ réservoir plein. Choisir un autre vaisseau : écarté pour l'instant.
+- Résultat avant création : sauts, étoiles à neutrons, pleins, distance. « Créer l'itinéraire » l'enregistre et ouvre sa page.
+- Un trajet créé ici est effacé à l'arrivée, même survenue Tools fermé, s'il est suivi. Une route importée reste dans la liste.
+- Overlay d'un trajet (importé ou non) : quoi faire avant de sauter (plein, puis surcharge), distance et étoile du prochain système, 10
+  prochaines étoiles en points, sauts faits et distance restante. Les autres types gardent leur affichage.
+- Écarté : injections FSD, étapes intermédiaires, choix de l'algorithme, carburant prévu.
 
 ### US-11 — Interroger Elite avec un assistant IA (codée le 25/12/2026)
 
@@ -36,6 +50,7 @@ Tout est dans l'application (`web/src/modules/EliteDangerous/aiTools/`) ; l'API 
 
 - Itinéraires : `elite_routes`, `elite_current_route`, `elite_follow_route`, `elite_rename_route`.
 - Recherche : `elite_search_bodies`, `elite_check_first_footfall`, `elite_create_route`, `elite_save_search`.
+- Trajet : `elite_plan_travel`, `elite_create_travel_route`.
 - Ingénierie : `elite_wishlist`, `elite_material_trades`, `elite_engineers_plan`, `elite_update_wishlist`.
 - Vaisseaux : `elite_ship_builds`, `elite_compare_ships`, `elite_slot_modules`, `elite_save_ship_build`.
 - Fleet carrier : `elite_fleet_carrier`, `elite_carrier_route`.
@@ -116,7 +131,7 @@ Limites connues :
 |---|---|---|
 | `exploration` | Road to Riches, terrestres, ammoniac, rocheux et riches en métaux | planètes et valeurs |
 | `exobiology` | exobiologie ; touristique issu d'une recherche de corps | planètes, espèces si Spansh les donne |
-| `travel` | neutron, exact plotter, touristique sans planète, colonisation | étoile à neutrons, plein à faire |
+| `travel` | neutron, exact plotter, touristique sans planète, colonisation | étoile à neutrons, plein à faire, écopable ou non (exact plotter et colonisation) |
 | `trade` | route commerciale, boucles commerciales | station, marchandises à vendre puis à acheter, profit |
 | `engineers` | tournée des ingénieurs | ingénieur, améliorations et effets expérimentaux |
 
@@ -250,6 +265,10 @@ vendus (calculs du tableau de bord, depuis le journal). Petit, sans prendre de p
   que les blocs « à vendre » du tableau de bord (`unsoldTotal`, `exploration.unsold`), passés par le pont de l'overlay
   (`atStake`). Pas de couleur d'alerte. Front seul, rien côté API.
 
+- Boussole de prélèvement (26/12/2026) : au 3e prélèvement, elle laisse place à « 3/3, Analyse en cours »,
+  affiché même loin de la planète jusqu'à l'événement `Analyse` (4 à 6 s après, ou à la sortie à pied suivante si on
+  rembarque trop tôt). Une espèce n'est « Analysée » qu'à cet événement ; avant, une mort ou un autre `Log` la fait perdre.
+
 ### US-7 — Connaître un système avant le scan FSS (V5, codée le 20/12/2026 sauf EDDN en direct ; repoussée de la V3 à la V4, puis à la V5 le 20/12/2026)
 
 En tant que commandant, je veux voir les astres déjà connus d'un système et leurs espèces probables dès mon arrivée,
@@ -351,6 +370,10 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 
 - *25/12/2026* — Recherches enregistrées : une table, `user_id` nul pour une recherche système. Routes et use cases séparés (`/searches`, rôle User ; `/searches/system`, rôle Moderator), sans test de rôle dans le contrôleur ni use case qui en appelle un autre ; les règles communes sont dans `SavedSearch`. Le code d'une recherche système vient de son premier nom et ne change plus ; elle ne garde ni départ ni arrivée.
 - *25/12/2026* — Spansh, corps célestes : `is_landable` n'est pas filtré (faux sur les astres relevés avant Odyssey), 500 astres au plus, la même recherche est gardée 10 minutes. Itinéraire : calcul Spansh attendu 30 s au plus.
+- *26/12/2026* — Trajet : un seul calcul, l'exact plotter de Spansh (`/api/generic/route`). Le neutron plotter ignore le carburant et donne plus de sauts (34 au lieu de 20 sur l'essai).
+- *26/12/2026* — Le calcul dure une minute ou plus : `POST /searches/travel` rend un numéro, `GET /searches/travel/{jobId}` se relit toutes les 2 s, `POST …/itinerary` crée l'itinéraire. L'API relit la route chez Spansh au lieu de la recevoir du client. Trajet impossible : Spansh reste « en cours » plusieurs minutes puis répond 500 avec `error` et `job` ; le client abandonne à 3 minutes.
+- *26/12/2026* — FSD : valeurs améliorées de `ShipCalculator` (`JumpStatistics.Drive`), les mêmes que la fiche du vaisseau. Le FSD Mk II du Caspian (`overchargebooster_mkii`) multiplie par 6 près d'une étoile à neutrons, les autres par 4. Un module sans données fausse la masse, donc la portée.
+- *26/12/2026* — Trajet à effacer : `source` vaut `tools` (`spansh` pour le reste), sans colonne de plus. L'effacement est fait par l'application, seule à connaître la position.
 
 ## Hors périmètre
 
