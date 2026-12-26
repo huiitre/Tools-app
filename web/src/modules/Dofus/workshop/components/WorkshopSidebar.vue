@@ -123,7 +123,6 @@ onBeforeUnmount(cancelClose)
 <style lang="scss" scoped>
 .sidebar {
   width: 220px;
-  height: 100%;
   flex-shrink: 0;
   padding: 1rem 0;
   border-right: 1px solid var(--pico-muted-border-color);
@@ -286,7 +285,7 @@ nav {
 
   .sidebar.expanded {
     width: 220px;
-    max-height: calc(100vh - 4rem);
+    max-height: calc(100vh - 9.5rem);
     overflow-y: auto;
     border-right: 1px solid var(--pico-muted-border-color);
     box-shadow: var(--pico-card-box-shadow);

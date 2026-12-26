@@ -7,12 +7,14 @@ export async function fetchTodolists(): Promise<Todolist[]> {
   return data
 }
 
-export async function createTodolist(payload: { name: string; colorHex?: string; displayOrder?: number }): Promise<void> {
+export async function createTodolist(payload: { name: string; colorHex?: string; displayOrder?: number; moduleCode?: string }): Promise<void> {
   await clientCore.post('/todolists', payload)
 }
 
 export async function updateTodolist(todolistId: number, patch: TodolistPatch): Promise<void> {
-  await clientCore.patch(`/todolists/${todolistId}`, patch)
+  // L'API ignore un champ null : une chaîne vide retire le module.
+  const payload = patch.moduleCode === null ? { ...patch, moduleCode: '' } : patch
+  await clientCore.patch(`/todolists/${todolistId}`, payload)
 }
 
 export async function deleteTodolist(todolistId: number): Promise<void> {

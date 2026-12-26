@@ -25,7 +25,7 @@ public class TodolistsController : ControllerBase
     )
     {
         await createTodolistUseCase.Execute(new CreateTodolistCommand(
-            request.Name, request.Active, request.Favorite, request.ColorHex, request.DisplayOrder));
+            request.Name, request.Active, request.Favorite, request.ColorHex, request.DisplayOrder, request.ModuleCode));
 
         return StatusCode(StatusCodes.Status201Created);
     }
@@ -38,7 +38,7 @@ public class TodolistsController : ControllerBase
     )
     {
         await updateTodolistUseCase.Execute(new UpdateTodolistCommand(
-            todolistId, request.Name, request.Active, request.Favorite, request.ColorHex, request.DisplayOrder));
+            todolistId, request.Name, request.Active, request.Favorite, request.ColorHex, request.DisplayOrder, request.ModuleCode));
 
         return NoContent();
     }
@@ -103,7 +103,7 @@ public class TodolistsController : ControllerBase
     }
 
     // Tout est facultatif : les obligations sont vérifiées par le domaine, avec ses codes d'erreur.
-    public sealed record TodolistRequest(string? Name, bool? Active, bool? Favorite, string? ColorHex, long? DisplayOrder);
+    public sealed record TodolistRequest(string? Name, bool? Active, bool? Favorite, string? ColorHex, long? DisplayOrder, string? ModuleCode);
 
     // `Completed` est ignoré à la création : une tâche naît non terminée.
     public sealed record TodoRequest(string? Name, string? Description, bool? Completed, long? DisplayOrder, string? Priority);

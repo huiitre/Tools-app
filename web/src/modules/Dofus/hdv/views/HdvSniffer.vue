@@ -33,9 +33,9 @@ const progressPercent = computed(() => {
 </script>
 
 <template>
-  <div class="container-fluid hdv-sniffer-page">
+  <div class="hdv-sniffer-page">
     <header class="hdv-header sniffer-hero-header">
-      <div class="container hero-content">
+      <div class="hero-content">
         <hgroup class="text-center">
           <h1>Hôtel de Vente</h1>
           <p>Scan automatique des prix par catégories</p>
@@ -73,7 +73,7 @@ const progressPercent = computed(() => {
     </header>
 
     <main class="results-main">
-      <div class="container results-container">
+      <div>
         <div v-if="hdvStore.captures.length > 0" class="results-list">
           <template v-for="capture in hdvStore.captures" :key="capture.id">
             <HdvBatchRow
@@ -109,7 +109,7 @@ const progressPercent = computed(() => {
 .hdv-header {
   background-color: var(--pico-background-color);
   border-bottom: 1px solid var(--pico-muted-border-color);
-  padding: 1.5rem 0;
+  padding-bottom: 1.5rem;
   display: flex;
   justify-content: center;
 
@@ -123,8 +123,7 @@ const progressPercent = computed(() => {
 }
 .status-summary { display: flex; align-items: center; gap: 1rem; .badge { padding: 0.4rem 1rem; border-radius: 2rem; font-weight: 700; } }
 .btn-clear { margin: 0; padding: 0.4rem 1rem; font-size: 0.75rem; font-weight: 800; border-radius: 2rem; display: flex; align-items: center; gap: 0.3rem; }
-.results-main { padding: 2rem 0; }
-.results-container { max-width: 900px; margin: 0 auto; }
+.results-main { padding: 1.5rem 0 0; }
 .results-list { display: flex; flex-direction: column; gap: 0.5rem; }
 .text-center { text-align: center; }
 .empty-state {

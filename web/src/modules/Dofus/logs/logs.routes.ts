@@ -5,6 +5,7 @@ export const logsRoutes = [
     component: () => import('@/modules/Dofus/logs/LogsView.vue'),
     meta: {
       label: 'Logs',
+      pageWidth: 'full',
     },
   },
 ]

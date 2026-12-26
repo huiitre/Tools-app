@@ -6,7 +6,8 @@ export const bankRoutes: RouteRecordRaw[] = [
     name: 'dofus-bankmanagement',
     component: () => import('./views/BankManagement.vue'),
     meta: {
-      label: 'Bank Management'
+      label: 'Bank Management',
+      pageWidth: 'wide',
     },
   }
 ];

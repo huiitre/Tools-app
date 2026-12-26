@@ -2,25 +2,26 @@
 import { computed, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useTodolistStore } from '../todolist.store'
-import { groupTodolists, nextListColor } from '../utils/todolist.utils'
-import type { Todolist } from '../types/todolist.types'
+import { useAuthStore } from '@/modules/Auth/auth.store'
+import { groupByModule, groupTodolists, nextListColor } from '../utils/todolist.utils'
+import type { TodolistModuleGroup } from '../utils/todolist.utils'
 import toast from '@/services/toast'
 
 const store = useTodolistStore()
+const auth = useAuthStore()
 
 const newName = ref('')
 const creating = ref(false)
 const showArchived = ref(false)
 
-const groups = computed(() => groupTodolists(store.todolists))
+const archived = computed(() => groupTodolists(store.todolists).archived)
 
 // Copies locales pour le glisser-déposer : l'ordre n'est appliqué au store qu'au lâcher.
-const favorites = ref<Todolist[]>([])
-const others = ref<Todolist[]>([])
-watch(groups, value => {
-  favorites.value = [...value.favorites]
-  others.value = [...value.others]
-}, { immediate: true })
+const moduleGroups = ref<TodolistModuleGroup[]>([])
+function resetGroups() {
+  moduleGroups.value = groupByModule(store.todolists, auth.user?.modules ?? [])
+}
+watch(() => [store.todolists, auth.user?.modules], resetGroups, { immediate: true, deep: true })
 
 function reason(error: any, fallback: string) {
   return error?.response?.data?.message || error?.message || fallback
@@ -42,9 +43,12 @@ async function create() {
 
 async function persistOrder() {
   try {
-    await store.reorderLists([...favorites.value, ...others.value, ...groups.value.archived].map(list => list.id))
+    await store.reorderLists([...moduleGroups.value.flatMap(group => group.lists), ...archived.value].map(list => list.id))
   } catch (error) {
     toast.error(reason(error, "Impossible d'enregistrer le nouvel ordre."))
+  } finally {
+    // Une favorite reste en tête de son module, même déposée plus bas.
+    resetGroups()
   }
 }
 </script>
@@ -66,10 +70,10 @@ async function persistOrder() {
 
     <!-- Pas de <nav> : Pico y met ses listes en ligne (flex, marges négatives). -->
     <div class="lists">
-      <template v-if="favorites.length">
-        <p class="section-title"><i class="mdi mdi-star" /> Favorites</p>
-        <VueDraggable v-model="favorites" tag="ul" :animation="150" @end="persistOrder">
-          <li v-for="list in favorites" :key="list.id">
+      <template v-for="group in moduleGroups" :key="group.moduleCode ?? ''">
+        <p class="section-title">{{ group.name }}</p>
+        <VueDraggable v-model="group.lists" tag="ul" :animation="150" @end="persistOrder">
+          <li v-for="list in group.lists" :key="list.id">
             <button
               type="button"
               class="list-entry"
@@ -78,36 +82,21 @@ async function persistOrder() {
             >
               <span class="dot" :style="{ background: list.colorHex }" />
               <span class="list-name">{{ list.name }}</span>
+              <i v-if="list.favorite" class="mdi mdi-star" title="Favorite" />
               <span v-if="store.remainingOf(list.id)" class="remaining">{{ store.remainingOf(list.id) }}</span>
             </button>
           </li>
         </VueDraggable>
       </template>
 
-      <p v-if="favorites.length && others.length" class="section-title">Listes</p>
-      <VueDraggable v-model="others" tag="ul" :animation="150" @end="persistOrder">
-        <li v-for="list in others" :key="list.id">
-          <button
-            type="button"
-            class="list-entry"
-            :class="{ active: list.id === store.selectedId }"
-            @click="store.select(list.id)"
-          >
-            <span class="dot" :style="{ background: list.colorHex }" />
-            <span class="list-name">{{ list.name }}</span>
-            <span v-if="store.remainingOf(list.id)" class="remaining">{{ store.remainingOf(list.id) }}</span>
-          </button>
-        </li>
-      </VueDraggable>
-
-      <template v-if="groups.archived.length">
+      <template v-if="archived.length">
         <button type="button" class="section-toggle" @click="showArchived = !showArchived">
           <i class="mdi" :class="showArchived ? 'mdi-chevron-down' : 'mdi-chevron-right'" />
           Archivées
-          <span class="archived-count">{{ groups.archived.length }}</span>
+          <span class="archived-count">{{ archived.length }}</span>
         </button>
         <ul v-if="showArchived">
-          <li v-for="list in groups.archived" :key="list.id">
+          <li v-for="list in archived" :key="list.id">
             <button
               type="button"
               class="list-entry archived"
@@ -179,9 +168,9 @@ async function persistOrder() {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--pico-muted-color);
-
-  .mdi-star { color: #f5b301; }
 }
+
+.mdi-star { flex: none; color: #f5b301; font-size: 0.8rem; }
 
 .list-entry {
   width: 100%;
@@ -266,10 +255,10 @@ async function persistOrder() {
     gap: 0.4rem;
     padding-bottom: 0.25rem;
 
-    ul { flex-direction: row; gap: 0.4rem; }
+    ul { flex: none; flex-direction: row; gap: 0.4rem; }
   }
 
-  .section-title { display: none; }
+  .section-title { flex: none; margin: 0; white-space: nowrap; }
 
   .list-entry {
     width: auto;

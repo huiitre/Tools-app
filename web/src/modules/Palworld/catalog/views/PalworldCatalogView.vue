@@ -219,18 +219,9 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .items-page {
-  padding: 1.5rem;
-  max-width: 1500px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-@media (max-width: 640px) {
-  .items-page { padding: 1rem; }
 }
 
 .items-header {

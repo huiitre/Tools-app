@@ -17,14 +17,6 @@ const isPathFinder = computed(() => route.name === 'palworld-breeding-path')
 </template>
 
 <style lang="scss" scoped>
-.breeding-layout {
-  padding: 1.5rem 2rem 0;
-  max-width: 1800px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-}
-
 .breeding-layout--path {
   display: flex;
   flex-direction: column;
@@ -36,12 +28,6 @@ const isPathFinder = computed(() => route.name === 'palworld-breeding-path')
 .breeding-layout--path .breeding-route {
   flex: 1;
   min-height: 0;
-}
-
-@media (max-width: 640px) {
-  .breeding-layout {
-    padding: 1rem 1rem 0;
-  }
 }
 
 @media (max-width: 1050px) {

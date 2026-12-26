@@ -2,17 +2,18 @@ import type { AiTool } from '@/modules/Core/AiTools/aiTools.types'
 import { fetchTodolists, fetchTodos } from '../fetch/todolist.fetch'
 import type { TodolistPatch } from '../types/todolist.types'
 import { groupTodolists, nextListColor, progress } from '../utils/todolist.utils'
-import { findEntry, findEntryToDelete, freshStore, requireName } from './entries'
+import { findEntry, findEntryToDelete, findModuleCode, freshStore, moduleName, requireName } from './entries'
 
 export const LIST_NAME = { type: 'string', minLength: 1, maxLength: 255, description: 'Nom de la liste, ou son id (« #12 »).' }
 const NEW_NAME = { type: 'string', minLength: 1, maxLength: 255 }
 const COLOR = { type: 'string', pattern: '^#[A-Fa-f0-9]{6}$', description: 'Couleur, comme #3B82F6.' }
+const MODULE = { type: 'string', minLength: 1, maxLength: 100, description: "Module de Tools dont l'en-tête montre la liste, par son nom (« Elite Dangerous »)." }
 
 export const LIST_AI_TOOLS: AiTool[] = [
   {
     name: 'todolist_lists',
     title: 'Mes listes de tâches',
-    description: "Listes de tâches (to-do lists) de l'utilisateur, avec leur nombre de tâches faites et au total. Pour les tâches : todolist_tasks.",
+    description: "Listes de tâches (to-do lists) de l'utilisateur, avec leur module lié et leur nombre de tâches faites et au total. Pour les tâches : todolist_tasks.",
     readOnly: true,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: async () => {
@@ -20,7 +21,7 @@ export const LIST_AI_TOOLS: AiTool[] = [
       return {
         lists: await Promise.all([...favorites, ...others, ...archived].map(async list => {
           const { done, total } = progress(await fetchTodos(list.id))
-          return { id: `#${list.id}`, name: list.name, favorite: list.favorite, archived: !list.active, color: list.colorHex, done, total }
+          return { id: `#${list.id}`, name: list.name, favorite: list.favorite, archived: !list.active, module: moduleName(list.moduleCode), color: list.colorHex, done, total }
         })),
       }
     },
@@ -32,15 +33,16 @@ export const LIST_AI_TOOLS: AiTool[] = [
     readOnly: false,
     inputSchema: {
       type: 'object',
-      properties: { name: { ...NEW_NAME, description: 'Nom de la liste, pas encore utilisé.' }, color: COLOR, favorite: { type: 'boolean' } },
+      properties: { name: { ...NEW_NAME, description: 'Nom de la liste, pas encore utilisé.' }, color: COLOR, favorite: { type: 'boolean' }, module: MODULE },
       required: ['name'],
       additionalProperties: false,
     },
-    run: async (args: { name: string; color?: string; favorite?: boolean }) => {
+    run: async (args: { name: string; color?: string; favorite?: boolean; module?: string }) => {
       const name = requireName(args.name)
+      const moduleCode = args.module ? findModuleCode(args.module) ?? undefined : undefined
       const store = await freshStore()
       if (store.todolists.some(list => list.name === name)) throw new Error(`La liste « ${name} » existe déjà.`)
-      const created = await store.createList(name, args.color ?? nextListColor(store.todolists), false)
+      const created = await store.createList(name, args.color ?? nextListColor(store.todolists), false, moduleCode)
       if (!created) throw new Error('Liste créée mais introuvable ensuite : vérifie avec todolist_lists.')
       if (args.favorite) await store.updateList(created.id, { favorite: true })
       return { done: 'Liste créée', id: `#${created.id}`, name }
@@ -49,7 +51,7 @@ export const LIST_AI_TOOLS: AiTool[] = [
   {
     name: 'todolist_update_list',
     title: 'Modifier une liste de tâches',
-    description: 'Renomme une liste de tâches, change sa couleur, la met en favorite, l\'archive ou la restaure. Un champ absent ne change pas.',
+    description: 'Renomme une liste de tâches, change sa couleur, la lie à un module, la met en favorite, l\'archive ou la restaure. Un champ absent ne change pas.',
     readOnly: false,
     inputSchema: {
       type: 'object',
@@ -57,6 +59,7 @@ export const LIST_AI_TOOLS: AiTool[] = [
         list: LIST_NAME,
         name: { ...NEW_NAME, description: 'Nouveau nom.' },
         color: COLOR,
+        module: { ...MODULE, description: `${MODULE.description} « aucun » retire le lien.` },
         favorite: { type: 'boolean', description: 'Impossible sur une liste archivée.' },
         archived: { type: 'boolean', description: 'true : archiver ; false : restaurer.' },
       },
@@ -64,12 +67,13 @@ export const LIST_AI_TOOLS: AiTool[] = [
       minProperties: 2,
       additionalProperties: false,
     },
-    run: async (args: { list: string; name?: string; color?: string; favorite?: boolean; archived?: boolean }) => {
+    run: async (args: { list: string; name?: string; color?: string; module?: string; favorite?: boolean; archived?: boolean }) => {
       const store = await freshStore()
       const list = findEntry(store.todolists, args.list, 'Liste')
       const patch: TodolistPatch = {}
       if (args.name !== undefined) patch.name = requireName(args.name)
       if (args.color !== undefined) patch.colorHex = args.color
+      if (args.module !== undefined) patch.moduleCode = findModuleCode(args.module)
       if (args.favorite !== undefined) patch.favorite = args.favorite
       if (args.archived !== undefined) patch.active = !args.archived
       // Une liste archivée ne peut pas rester favorite.

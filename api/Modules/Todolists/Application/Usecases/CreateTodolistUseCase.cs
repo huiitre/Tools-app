@@ -27,6 +27,7 @@ public sealed class CreateTodolistUseCase(
             favorite: command.Favorite,
             colorHex: command.ColorHex,
             displayOrder: command.DisplayOrder);
+        if (command.ModuleCode is not null) todolist.LinkTo(LinkableModule.Resolve(command.ModuleCode, CurrentUser));
 
         await using var transaction = await transactionManager.BeginAsync();
         var todolistId = await todolistRepository.Create(CurrentUser.UserId, todolist);

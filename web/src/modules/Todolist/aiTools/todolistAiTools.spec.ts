@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.hoisted(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined }))
 vi.mock('../fetch/todolist.fetch')
 
+import { useAuthStore } from '@/modules/Auth/auth.store'
 import * as api from '../fetch/todolist.fetch'
 import { useTodolistStore } from '../todolist.store'
 import type { Todo, Todolist } from '../types/todolist.types'
@@ -14,7 +15,7 @@ const call = (name: string, args: object = {}): Promise<any> => TODOLIST_AI_TOOL
 let lists: Todolist[]
 let todos: Todo[]
 
-const list = (id: number, name: string): Todolist => ({ id, name, active: true, favorite: false, colorHex: '#FFFFFF', displayOrder: id })
+const list = (id: number, name: string): Todolist => ({ id, name, active: true, favorite: false, colorHex: '#FFFFFF', displayOrder: id, moduleCode: null })
 const todo = (id: number, name: string, completed = false): Todo => ({ id, todolistId: 1, name, description: 'Avant', completed, displayOrder: id, priority: 'NORMAL' })
 
 describe('outils IA Todolist', () => {
@@ -26,7 +27,7 @@ describe('outils IA Todolist', () => {
     todos = [todo(10, 'Pain'), todo(11, 'Lait entier'), todo(12, 'Œufs', true)]
     vi.mocked(api.fetchTodolists).mockImplementation(async () => lists.map(entry => ({ ...entry })))
     vi.mocked(api.fetchTodos).mockImplementation(async listId => todos.filter(entry => entry.todolistId === listId).map(entry => ({ ...entry })))
-    vi.mocked(api.createTodolist).mockImplementation(async payload => { lists.push({ ...list(3, payload.name), colorHex: payload.colorHex! }) })
+    vi.mocked(api.createTodolist).mockImplementation(async payload => { lists.push({ ...list(3, payload.name), colorHex: payload.colorHex!, moduleCode: payload.moduleCode ?? null }) })
     vi.mocked(api.createTodo).mockImplementation(async (todolistId, payload) => {
       todos.push({ ...todo(20 + todos.length, payload.name), todolistId, description: payload.description ?? null, priority: payload.priority ?? 'NORMAL', displayOrder: payload.displayOrder ?? 0 })
     })
@@ -71,6 +72,19 @@ describe('outils IA Todolist', () => {
     expect(api.updateTodolist).toHaveBeenCalledWith(2, { active: false, favorite: false })
     expect(await call('todolist_order_tasks', { list: 'Courses', tasks: ['Lait entier'] })).toMatchObject({ tasks: ['Lait entier', 'Pain'] })
     expect(vi.mocked(api.updateTodo).mock.calls).toEqual([[1, 11, { displayOrder: 0 }], [1, 10, { displayOrder: 1 }], [1, 12, { displayOrder: 2 }]])
+  })
+
+  it('lie une liste à un module ouvert, et retire le lien', async () => {
+    const role = { active: true, code: 'USER' }
+    useAuthStore().user = { modules: [
+      { id: '1', code: 'elite_dangerous', name: 'Elite Dangerous', active: true, role },
+      { id: '2', code: 'todolist', name: 'TodoList', active: true, role },
+    ] } as never
+    await call('todolist_create_list', { name: 'Ingénieurs', module: 'elite' })
+    expect(await call('todolist_lists')).toMatchObject({ lists: [{}, {}, { name: 'Ingénieurs', module: 'Elite Dangerous' }] })
+    await call('todolist_update_list', { list: 'Ingénieurs', module: 'aucun' })
+    expect(api.updateTodolist).toHaveBeenLastCalledWith(3, { moduleCode: null })
+    await expect(call('todolist_update_list', { list: 'Courses', module: 'todolist' })).rejects.toThrow('introuvable')
   })
 
   it("rend le message de l'API et relit la liste après un ajout refusé", async () => {

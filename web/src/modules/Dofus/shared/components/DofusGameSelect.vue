@@ -63,8 +63,7 @@ const selectedGameServerId = computed<number | null>({
 .dofus-game-select {
   display: flex;
   align-items: center;
-  padding-left: 0.6rem;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .dofus-gameversion-select__input,

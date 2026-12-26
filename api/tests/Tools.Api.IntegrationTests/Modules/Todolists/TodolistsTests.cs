@@ -131,7 +131,38 @@ public sealed class TodolistsTests : IClassFixture<ApiWebApplicationFactory>
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var updated = Assert.Single((await client.GetFromJsonAsync<List<TodolistView>>("/todolists"))!);
-        Assert.Equal(new TodolistView(todolist.Id, "Après", true, true, "#123456", 4), updated);
+        Assert.Equal(new TodolistView(todolist.Id, "Après", true, true, "#123456", 4, null), updated);
+    }
+
+    [Fact]
+    public async Task Une_todolist_se_lie_a_un_module_ouvert_puis_se_delie()
+    {
+        using var client = factory.CreateClientForUser(
+            Interlocked.Increment(ref nextUserId),
+            new Dictionary<string, string> { [TodolistModuleCode] = "USER", ["DOFUS"] = "READ_ONLY" });
+        var todolist = await CreateTodolist(client, new { name = "Ateliers", moduleCode = "dofus" });
+        Assert.Equal("dofus", todolist.ModuleCode);
+
+        using var renamed = await client.PatchAsJsonAsync($"/todolists/{todolist.Id}", new { name = "Mes ateliers" });
+        Assert.Equal("dofus", Assert.Single((await client.GetFromJsonAsync<List<TodolistView>>("/todolists"))!).ModuleCode);
+
+        using var unlinked = await client.PatchAsJsonAsync($"/todolists/{todolist.Id}", new { moduleCode = "" });
+        Assert.Equal(HttpStatusCode.NoContent, unlinked.StatusCode);
+        Assert.Null(Assert.Single((await client.GetFromJsonAsync<List<TodolistView>>("/todolists"))!).ModuleCode);
+    }
+
+    [Theory]
+    [InlineData("riot")]
+    [InlineData("inconnu")]
+    [InlineData("todolist")]
+    public async Task Un_module_ferme_inconnu_ou_todolist_ne_peut_pas_etre_lie(string moduleCode)
+    {
+        using var client = NewUser();
+
+        using var response = await client.PostAsJsonAsync("/todolists", new { name = "Ko", moduleCode });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("TODOLIST_MODULE_INVALID", await ReadCode(response));
     }
 
     [Fact]

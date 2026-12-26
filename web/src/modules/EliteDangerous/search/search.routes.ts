@@ -5,7 +5,7 @@ export const searchRoutes = [
     path: 'search',
     component: () => import('@/modules/EliteDangerous/search/SearchPage.vue'),
     redirect: { name: 'elite_dangerous_search_bodies' },
-    meta: { label: 'Recherche', icon: 'mdi-magnify', requireAuth: true },
+    meta: { label: 'Recherche', icon: 'mdi-magnify', requireAuth: true, pageWidth: 'wide' },
     children: [
       {
         // ?search=<code> : ouvre une recherche système et la lance (boutons du site).

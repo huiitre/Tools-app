@@ -373,12 +373,6 @@ onUnmounted(() => {
 </template>
 
 <style lang="scss" scoped>
-.catalog-wrapper {
-  padding: 1.5rem;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
 /* ── Toolbar ────────────────────────────────────────────────────────────── */
 .catalog-toolbar {
   display: flex;

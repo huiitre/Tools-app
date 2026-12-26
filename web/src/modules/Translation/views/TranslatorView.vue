@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import ModuleLayout from '@/components/ui/ModuleLayout.vue'
+import ModuleTabs from '@/components/ui/ModuleTabs.vue'
 import axios from 'axios'
 import LanguagePicker from '../components/LanguagePicker.vue'
 import { useTranslationStore } from '../store/translation.store'
@@ -175,155 +177,155 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="translator-page">
-    <header class="translator-title">
-      <h1>Traduction</h1>
-      <p>Tape ou colle un texte, la traduction suit.</p>
-    </header>
+  <ModuleLayout>
+    <template #header><ModuleTabs :tabs="[]" active="" /></template>
 
-    <div v-if="languagesError" class="translator-banner" role="alert">
-      <i class="mdi mdi-cloud-off-outline" aria-hidden="true" />
-      Le service de traduction ne répond pas pour le moment.
-    </div>
+    <main class="translator-page">
+      <header class="translator-title">
+        <h1>Traduction</h1>
+        <p>Tape ou colle un texte, la traduction suit.</p>
+      </header>
 
-    <section class="translator" :class="{ busy: loading }">
-      <div class="translator-bar">
-        <div class="bar-side">
-          <LanguagePicker
-            v-model="store.source"
-            :codes="store.languages.map(l => l.code)"
-            :detected="detected?.language"
-            allow-auto
-            label="Langue du texte"
-          />
-        </div>
-
-        <button
-          type="button"
-          class="swap"
-          :disabled="!canSwap"
-          title="Inverser les langues"
-          aria-label="Inverser les langues"
-          @click="swap"
-        >
-          <i class="mdi mdi-swap-horizontal" aria-hidden="true" />
-        </button>
-
-        <div class="bar-side bar-side--target">
-          <LanguagePicker v-model="store.target" :codes="store.targetCodes" label="Langue de traduction" />
-        </div>
+      <div v-if="languagesError" class="translator-banner" role="alert">
+        <i class="mdi mdi-cloud-off-outline" aria-hidden="true" />
+        Le service de traduction ne répond pas pour le moment.
       </div>
 
-      <div class="translator-panes">
-        <!-- SOURCE -->
-        <div class="pane pane--source">
-          <textarea
-            ref="textarea"
-            v-model="text"
-            class="source-input"
-            :maxlength="TRANSLATION_MAX_CHARACTERS"
-            placeholder="Saisis le texte à traduire"
-            spellcheck="true"
-            @paste="onPaste"
-            @keydown="onKeydown"
-          />
-
-          <button v-if="text" type="button" class="icon-btn clear-btn" title="Effacer" aria-label="Effacer le texte" @click="clear">
-            <i class="mdi mdi-close" aria-hidden="true" />
-          </button>
-
-          <footer class="pane-footer">
-            <div class="pane-actions">
-              <button
-                v-if="canSpeak"
-                type="button"
-                class="icon-btn"
-                :class="{ active: speaking === 'source' }"
-                :disabled="!text.trim()"
-                :title="speaking === 'source' ? 'Arrêter la lecture' : 'Écouter'"
-                @click="speak('source')"
-              >
-                <i class="mdi" :class="speaking === 'source' ? 'mdi-stop' : 'mdi-volume-high'" aria-hidden="true" />
-              </button>
-              <span class="hint">Ctrl + Entrée pour traduire tout de suite</span>
-            </div>
-
-            <div class="counter" :class="{ near: nearLimit, full: atLimit }">
-              <span>{{ formatCount(length) }} / {{ formatCount(TRANSLATION_MAX_CHARACTERS) }}</span>
-              <span class="counter-track"><span class="counter-fill" :style="{ width: `${fill * 100}%` }" /></span>
-            </div>
-          </footer>
-
-          <p v-if="truncated" class="pane-notice">
-            <i class="mdi mdi-content-cut" aria-hidden="true" />
-            Texte coupé à {{ formatCount(TRANSLATION_MAX_CHARACTERS) }} caractères, la limite d'une traduction.
-          </p>
-        </div>
-
-        <!-- TRADUCTION -->
-        <div class="pane pane--target" aria-live="polite">
-          <span class="progress" aria-hidden="true" />
-
-          <div class="target-body">
-            <p v-if="error" class="target-error">
-              <i class="mdi mdi-alert-circle-outline" aria-hidden="true" />
-              {{ error }}
-            </p>
-
-            <p v-else-if="result" class="target-text">{{ result }}</p>
-
-            <div v-else-if="loading" class="target-skeleton" aria-label="Traduction en cours">
-              <span /><span /><span />
-            </div>
-
-            <p v-else class="target-placeholder">La traduction apparaîtra ici</p>
+      <section class="translator" :class="{ busy: loading }">
+        <div class="translator-bar">
+          <div class="bar-side">
+            <LanguagePicker
+              v-model="store.source"
+              :codes="store.languages.map(l => l.code)"
+              :detected="detected?.language"
+              allow-auto
+              label="Langue du texte"
+            />
           </div>
 
-          <footer class="pane-footer">
-            <div class="pane-actions">
-              <button
-                v-if="canSpeak"
-                type="button"
-                class="icon-btn"
-                :class="{ active: speaking === 'target' }"
-                :disabled="!result"
-                :title="speaking === 'target' ? 'Arrêter la lecture' : 'Écouter'"
-                @click="speak('target')"
-              >
-                <i class="mdi" :class="speaking === 'target' ? 'mdi-stop' : 'mdi-volume-high'" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                class="icon-btn"
-                :disabled="!result"
-                title="Copier la traduction"
-                @click="copy(result, 'Traduction')"
-              >
-                <i class="mdi mdi-content-copy" aria-hidden="true" />
-              </button>
+          <button
+            type="button"
+            class="swap"
+            :disabled="!canSwap"
+            title="Inverser les langues"
+            aria-label="Inverser les langues"
+            @click="swap"
+          >
+            <i class="mdi mdi-swap-horizontal" aria-hidden="true" />
+          </button>
+
+          <div class="bar-side bar-side--target">
+            <LanguagePicker v-model="store.target" :codes="store.targetCodes" label="Langue de traduction" />
+          </div>
+        </div>
+
+        <div class="translator-panes">
+          <!-- SOURCE -->
+          <div class="pane pane--source">
+            <textarea
+              ref="textarea"
+              v-model="text"
+              class="source-input"
+              :maxlength="TRANSLATION_MAX_CHARACTERS"
+              placeholder="Saisis le texte à traduire"
+              spellcheck="true"
+              @paste="onPaste"
+              @keydown="onKeydown"
+            />
+
+            <button v-if="text" type="button" class="icon-btn clear-btn" title="Effacer" aria-label="Effacer le texte" @click="clear">
+              <i class="mdi mdi-close" aria-hidden="true" />
+            </button>
+
+            <footer class="pane-footer">
+              <div class="pane-actions">
+                <button
+                  v-if="canSpeak"
+                  type="button"
+                  class="icon-btn"
+                  :class="{ active: speaking === 'source' }"
+                  :disabled="!text.trim()"
+                  :title="speaking === 'source' ? 'Arrêter la lecture' : 'Écouter'"
+                  @click="speak('source')"
+                >
+                  <i class="mdi" :class="speaking === 'source' ? 'mdi-stop' : 'mdi-volume-high'" aria-hidden="true" />
+                </button>
+                <span class="hint">Ctrl + Entrée pour traduire tout de suite</span>
+              </div>
+
+              <div class="counter" :class="{ near: nearLimit, full: atLimit }">
+                <span>{{ formatCount(length) }} / {{ formatCount(TRANSLATION_MAX_CHARACTERS) }}</span>
+                <span class="counter-track"><span class="counter-fill" :style="{ width: `${fill * 100}%` }" /></span>
+              </div>
+            </footer>
+
+            <p v-if="truncated" class="pane-notice">
+              <i class="mdi mdi-content-cut" aria-hidden="true" />
+              Texte coupé à {{ formatCount(TRANSLATION_MAX_CHARACTERS) }} caractères, la limite d'une traduction.
+            </p>
+          </div>
+
+          <!-- TRADUCTION -->
+          <div class="pane pane--target" aria-live="polite">
+            <span class="progress" aria-hidden="true" />
+
+            <div class="target-body">
+              <p v-if="error" class="target-error">
+                <i class="mdi mdi-alert-circle-outline" aria-hidden="true" />
+                {{ error }}
+              </p>
+
+              <p v-else-if="result" class="target-text">{{ result }}</p>
+
+              <div v-else-if="loading" class="target-skeleton" aria-label="Traduction en cours">
+                <span /><span /><span />
+              </div>
+
+              <p v-else class="target-placeholder">La traduction apparaîtra ici</p>
             </div>
 
-            <span v-if="durationLabel && result && !error" class="meta">
-              <template v-if="detected">Détectée : {{ languageName(detected.language) }} · </template>{{ durationLabel }}
-            </span>
-          </footer>
+            <footer class="pane-footer">
+              <div class="pane-actions">
+                <button
+                  v-if="canSpeak"
+                  type="button"
+                  class="icon-btn"
+                  :class="{ active: speaking === 'target' }"
+                  :disabled="!result"
+                  :title="speaking === 'target' ? 'Arrêter la lecture' : 'Écouter'"
+                  @click="speak('target')"
+                >
+                  <i class="mdi" :class="speaking === 'target' ? 'mdi-stop' : 'mdi-volume-high'" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  :disabled="!result"
+                  title="Copier la traduction"
+                  @click="copy(result, 'Traduction')"
+                >
+                  <i class="mdi mdi-content-copy" aria-hidden="true" />
+                </button>
+              </div>
+
+              <span v-if="durationLabel && result && !error" class="meta">
+                <template v-if="detected">Détectée : {{ languageName(detected.language) }} · </template>{{ durationLabel }}
+              </span>
+            </footer>
+          </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </ModuleLayout>
 </template>
 
 <style scoped lang="scss">
 .translator-page {
-  // Remplit la zone de contenu de Page.vue (qui défile) ; en dessous de 520 px, la page défile.
+  // Remplit la zone de contenu du module (qui défile) ; en dessous de 520 px, la page défile.
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 520px;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-  box-sizing: border-box;
 }
 
 .translator-title {
@@ -653,7 +655,7 @@ onBeforeUnmount(() => {
 /* ── Mobile : volets empilés ───────────────────────────── */
 @media (max-width: 768px) {
   // Volets empilés à hauteur fixe : c'est la page qui défile, chaque volet garde son défilement.
-  .translator-page { height: auto; min-height: 0; padding: 1rem 0.75rem 2rem; }
+  .translator-page { height: auto; min-height: 0; }
 
   .translator-panes { grid-template-columns: 1fr; grid-template-rows: auto auto; }
 

@@ -1,4 +1,6 @@
 import { normalizeSearchText } from '@/utils/searchNormalize'
+import { RoleCode, hasAtLeast } from '@/modules/Auth/types/auth.types'
+import type { ModuleType } from '@/modules/Auth/auth.store'
 import type { Todo, TodoFilter, TodoPriority, TodoSort, Todolist } from '../types/todolist.types'
 
 export const PRIORITIES: TodoPriority[] = ['NORMAL', 'HAUT', 'URGENT']
@@ -47,6 +49,42 @@ export function groupTodolists(todolists: Todolist[]) {
   }
 }
 
+
+// Listes à montrer dans l'en-tête d'un module, favorites d'abord ; les archivées restent sur la page To-do.
+export function listsOfModule(todolists: Todolist[], moduleCode: string): Todolist[] {
+  const { favorites, others } = groupTodolists(todolists.filter(list => list.moduleCode === moduleCode))
+  return [...favorites, ...others]
+}
+
+export interface TodolistModuleGroup {
+  moduleCode: string | null
+  name: string
+  lists: Todolist[]
+}
+
+// Listes actives rangées par module, dans l'ordre alphabétique ; celles sans module à la fin.
+export function groupByModule(todolists: Todolist[], modules: ModuleType[]): TodolistModuleGroup[] {
+  const { favorites, others } = groupTodolists(todolists)
+  const groups: TodolistModuleGroup[] = []
+  for (const list of [...favorites, ...others]) {
+    const group = groups.find(candidate => candidate.moduleCode === list.moduleCode)
+    if (group) {
+      group.lists.push(list)
+      continue
+    }
+    const name = list.moduleCode === null
+      ? 'Sans module'
+      : modules.find(module => module.code === list.moduleCode)?.name ?? list.moduleCode
+    groups.push({ moduleCode: list.moduleCode, name, lists: [list] })
+  }
+  return groups.sort((left, right) =>
+    Number(left.moduleCode === null) - Number(right.moduleCode === null) || left.name.localeCompare(right.name, 'fr'))
+}
+
+// Modules auxquels l'utilisateur peut lier une liste : ceux qui lui sont ouverts, sauf la To-do elle-même.
+export function linkableModules(modules: ModuleType[]): ModuleType[] {
+  return modules.filter(module => module.code !== 'todolist' && module.active && module.role.active && hasAtLeast(module.role.code, RoleCode.READ_ONLY))
+}
 
 // Les tâches terminées sont toujours rendues après les tâches ouvertes.
 export function visibleTodos(todos: Todo[], filter: TodoFilter, sort: TodoSort, search: string): Todo[] {

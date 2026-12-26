@@ -2,6 +2,8 @@ import { findByName } from '@/modules/Core/AiTools/aiToolNames'
 import { normalizeSearchText } from '@/utils/searchNormalize'
 import { fetchTodolists } from '../fetch/todolist.fetch'
 import { useTodolistStore } from '../todolist.store'
+import { linkableModules } from '../utils/todolist.utils'
+import { useAuthStore } from '@/modules/Auth/auth.store'
 import type { TodoPriority, Todolist } from '../types/todolist.types'
 
 interface Entry {
@@ -45,6 +47,16 @@ export function requireName(name: string): string {
   const trimmed = name.trim()
   if (!trimmed) throw new Error('Le nom ne peut pas être vide.')
   return trimmed
+}
+
+// Module désigné par son nom ; « aucun » retire le lien.
+export function findModuleCode(name: string): string | null {
+  if (normalizeSearchText(name.trim()) === 'aucun') return null
+  return findByName(linkableModules(useAuthStore().user?.modules ?? []), name, 'Module', module => [module.name, module.code]).code
+}
+
+export function moduleName(code: string | null): string | undefined {
+  return useAuthStore().user?.modules.find(module => module.code === code)?.name ?? code ?? undefined
 }
 
 export async function readList(name: string): Promise<Todolist> {

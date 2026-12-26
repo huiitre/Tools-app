@@ -375,7 +375,7 @@ function clearFilters() {
 </template>
 
 <style scoped lang="scss">
-.inventory { padding: 2rem; max-width: 1300px; margin: 0 auto; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 1.25rem; }
+.inventory { display: flex; flex-direction: column; gap: 1.25rem; }
 .inventory-header { display: flex; flex-direction: column; gap: .8rem; }
 .inventory-toolbar, .sort-controls, .element-tabs, .passive-filter, .inventory-card, .inventory-card footer { display: flex; align-items: center; }
 .inventory-toolbar, .element-tabs, .passive-filter { gap: .5rem; flex-wrap: wrap; }
@@ -449,5 +449,5 @@ function clearFilters() {
 .iv-perfect { color: #f0bd3d; font-weight: 900; }
 .current-hp { margin-top: .15rem; color: var(--pico-muted-color); font-size: .58rem; white-space: nowrap; }
 .sentinel { display: flex; justify-content: center; align-items: center; min-height: 60px; }
-@media (max-width: 640px) { .inventory { padding: 1rem; }.pal-count { margin-left: 0; }.filter-separator { display: none; } }
+@media (max-width: 640px) { .pal-count { margin-left: 0; }.filter-separator { display: none; } }
 </style>

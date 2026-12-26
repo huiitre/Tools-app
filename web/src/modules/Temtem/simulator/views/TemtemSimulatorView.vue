@@ -415,7 +415,7 @@ function resetEnemies() {
   max-width: none;
   box-sizing: border-box;
   margin: 0;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
 }
 
 .arena > header {

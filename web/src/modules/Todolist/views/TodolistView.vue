@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import ModuleLayout from '@/components/ui/ModuleLayout.vue'
+import ModuleTabs from '@/components/ui/ModuleTabs.vue'
 import { useTodolistStore } from '../todolist.store'
 import TodolistSidebar from '../components/TodolistSidebar.vue'
 import TodolistPanel from '../components/TodolistPanel.vue'
@@ -10,41 +12,37 @@ onMounted(() => store.ensureLoaded())
 </script>
 
 <template>
-  <div class="todolist-page">
-    <div v-if="store.error" class="error-banner">
-      <i class="mdi mdi-alert-circle-outline" />
-      {{ store.error }}
-      <button type="button" class="retry" @click="store.reload()">Réessayer</button>
-    </div>
+  <ModuleLayout>
+    <template #header><ModuleTabs :tabs="[]" active="" /></template>
 
-    <div v-else-if="store.loading && !store.loaded" class="status">
-      <span class="spinner" />
-      Chargement de vos listes…
-    </div>
+    <div class="todolist-page">
+      <div v-if="store.error" class="error-banner">
+        <i class="mdi mdi-alert-circle-outline" />
+        {{ store.error }}
+        <button type="button" class="retry" @click="store.reload()">Réessayer</button>
+      </div>
 
-    <div v-else class="layout">
-      <TodolistSidebar class="layout-sidebar" />
+      <div v-else-if="store.loading && !store.loaded" class="status">
+        <span class="spinner" />
+        Chargement de vos listes…
+      </div>
 
-      <TodolistPanel v-if="store.selected" :todolist="store.selected" class="layout-panel" />
+      <div v-else class="layout">
+        <TodolistSidebar class="layout-sidebar" />
 
-      <div v-else class="layout-panel welcome">
-        <i class="mdi mdi-format-list-checks" />
-        <h2>{{ store.todolists.length ? 'Choisissez une liste' : 'Créez votre première liste' }}</h2>
-        <p>Courses, travail, projets… une liste par sujet, à gauche.</p>
+        <TodolistPanel v-if="store.selected" :todolist="store.selected" class="layout-panel" />
+
+        <div v-else class="layout-panel welcome">
+          <i class="mdi mdi-format-list-checks" />
+          <h2>{{ store.todolists.length ? 'Choisissez une liste' : 'Créez votre première liste' }}</h2>
+          <p>Courses, travail, projets… une liste par sujet, à gauche.</p>
+        </div>
       </div>
     </div>
-  </div>
+  </ModuleLayout>
 </template>
 
 <style lang="scss" scoped>
-.todolist-page {
-  padding: 1.5rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
-}
-
 // Pas de défilement interne : c'est la page qui défile, liste et tâches comprises.
 .layout {
   display: grid;
@@ -75,8 +73,6 @@ onMounted(() => store.ensureLoaded())
 
 // Sur mobile, la colonne passe au-dessus et la page défile en entier.
 @media (max-width: 768px) {
-  .todolist-page { padding: 1rem; }
-
   // minmax(0, …) : sans lui, la rangée de listes impose sa largeur et la page déborde.
   .layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 

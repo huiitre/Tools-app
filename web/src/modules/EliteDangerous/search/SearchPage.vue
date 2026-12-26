@@ -17,7 +17,7 @@ const tabs = searchRoutes[0].children
 </template>
 
 <style lang="scss" scoped>
-.search-page { display: grid; gap: 0.75rem; padding: 1rem; }
+.search-page { display: grid; gap: 0.75rem; }
 .tabs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.3rem; }
 
 .tab {

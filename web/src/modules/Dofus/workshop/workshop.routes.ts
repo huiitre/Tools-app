@@ -8,6 +8,7 @@ export const routes = [
     component: () => import('@/modules/Dofus/workshop/views/Workshop.vue'),
     meta: {
       label: 'Atelier',
+      pageWidth: 'full',
     },
     beforeEnter: () => {
       const authStore = useAuthStore()

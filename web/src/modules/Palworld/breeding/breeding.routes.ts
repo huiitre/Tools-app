@@ -3,7 +3,7 @@ export const breedingRoutes = [
     name: 'palworld-breeding',
     path: 'breeding',
     component: () => import('@/modules/Palworld/breeding/Breeding.vue'),
-    meta: { label: 'Élevage', requireAuth: true },
+    meta: { label: 'Élevage', requireAuth: true, pageWidth: 'wide', pageFit: true },
     redirect: { name: 'palworld-breeding-calculator' },
     children: [
       {

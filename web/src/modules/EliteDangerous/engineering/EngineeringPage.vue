@@ -297,10 +297,6 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  width: 100%;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
 
   // Cadre et titre communs aux blocs de la page, comme la page Fleet carrier.
   :deep(.card) {

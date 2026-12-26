@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Tools.Api.Modules.Core.Common.Application.Exceptions;
+using Tools.Api.Modules.Core.Security.Domain;
 
 namespace Tools.Api.Modules.Todolists.Domain;
 
@@ -34,13 +35,17 @@ public sealed partial class Todolist
 
     public long DisplayOrder { get; private set; }
 
+    // Module qui affiche la liste dans son en-tête, ou null.
+    public ModuleCode? Module { get; private set; }
+
     private Todolist(
         long? id,
         string name,
         bool active,
         bool favorite,
         string colorHex,
-        long displayOrder
+        long displayOrder,
+        ModuleCode? module
     ) {
         Id = id;
         Name = name;
@@ -48,6 +53,7 @@ public sealed partial class Todolist
         Favorite = favorite;
         ColorHex = colorHex;
         DisplayOrder = displayOrder;
+        Module = module;
 
         EnsureInactiveIsNotFavorite();
     }
@@ -67,7 +73,8 @@ public sealed partial class Todolist
         bool active,
         bool favorite,
         string colorHex,
-        long displayOrder
+        long displayOrder,
+        ModuleCode? module
     ) {
         return new Todolist(
             id: id,
@@ -75,7 +82,8 @@ public sealed partial class Todolist
             active: active,
             favorite: favorite,
             colorHex: colorHex,
-            displayOrder: displayOrder
+            displayOrder: displayOrder,
+            module: module
         );
     }
 
@@ -92,7 +100,8 @@ public sealed partial class Todolist
             active: active ?? true,
             favorite: favorite ?? false,
             colorHex: colorHex ?? "#FFFFFF",
-            displayOrder: displayOrder ?? 0
+            displayOrder: displayOrder ?? 0,
+            module: null
         );
     }
 
@@ -111,4 +120,7 @@ public sealed partial class Todolist
 
         EnsureInactiveIsNotFavorite();
     }
+
+    // Null retire le lien.
+    public void LinkTo(ModuleCode? module) => Module = module;
 }

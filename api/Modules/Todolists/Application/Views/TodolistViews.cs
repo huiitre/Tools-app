@@ -1,3 +1,4 @@
+using Tools.Api.Modules.Core.Security.Domain;
 using Tools.Api.Modules.Todolists.Domain;
 
 namespace Tools.Api.Modules.Todolists.Application.Views;
@@ -8,7 +9,8 @@ public sealed record TodolistView(
     bool Active,
     bool Favorite,
     string ColorHex,
-    long DisplayOrder)
+    long DisplayOrder,
+    string? ModuleCode)
 {
     public static TodolistView From(Todolist todolist) => new(
         todolist.Id!.Value,
@@ -16,7 +18,8 @@ public sealed record TodolistView(
         todolist.Active,
         todolist.Favorite,
         todolist.ColorHex,
-        todolist.DisplayOrder);
+        todolist.DisplayOrder,
+        todolist.Module?.ToCode());
 }
 
 public sealed record TodoView(

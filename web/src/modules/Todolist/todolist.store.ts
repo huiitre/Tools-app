@@ -10,7 +10,7 @@ import {
   updateTodolist,
 } from './fetch/todolist.fetch'
 import type { NewTodo, Todo, TodoPatch, TodoPriority, Todolist, TodolistPatch } from './types/todolist.types'
-import { nextDisplayOrder } from './utils/todolist.utils'
+import { listsOfModule, nextDisplayOrder } from './utils/todolist.utils'
 
 const SELECTED_KEY = 'todolist.selected'
 
@@ -36,6 +36,7 @@ export const useTodolistStore = defineStore('todolist', {
     todosOf: state => (todolistId: number): Todo[] => state.todos[todolistId] ?? [],
     remainingOf: state => (todolistId: number): number =>
       (state.todos[todolistId] ?? []).filter(todo => !todo.completed).length,
+    listsOf: state => (moduleCode: string): Todolist[] => listsOfModule(state.todolists, moduleCode),
   },
 
   actions: {
@@ -69,10 +70,10 @@ export const useTodolistStore = defineStore('todolist', {
       else localStorage.setItem(SELECTED_KEY, String(todolistId))
     },
 
-    // open : faux pour ne pas changer la liste affichée (création par un assistant).
-    async createList(name: string, colorHex: string, open = true) {
+    // open : faux pour ne pas changer la liste affichée sur la page To-do.
+    async createList(name: string, colorHex: string, open = true, moduleCode?: string) {
       const knownIds = new Set(this.todolists.map(list => list.id))
-      await createTodolist({ name, colorHex, displayOrder: nextDisplayOrder(this.todolists) })
+      await createTodolist({ name, colorHex, moduleCode, displayOrder: nextDisplayOrder(this.todolists) })
       this.todolists = await fetchTodolists()
       const created = this.todolists.find(list => !knownIds.has(list.id))
       if (created) {

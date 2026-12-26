@@ -125,9 +125,3 @@ const days = computed(() => {
     <FullPageLoader :visible="almanaxStore.loading" />
   </div>
 </template>
-
-<style lang="scss" scoped>
-#dofus-almanax {
-  padding: 0.5rem;
-}
-</style>

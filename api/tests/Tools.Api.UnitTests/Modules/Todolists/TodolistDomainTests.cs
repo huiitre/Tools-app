@@ -1,4 +1,5 @@
 using Tools.Api.Modules.Core.Common.Application.Exceptions;
+using Tools.Api.Modules.Core.Security.Domain;
 using Tools.Api.Modules.Todolists.Domain;
 using Xunit;
 
@@ -67,13 +68,14 @@ public sealed class TodolistDomainTests
     [Fact]
     public void Une_modification_partielle_ne_touche_que_les_champs_fournis()
     {
-        var todolist = Todolist.Rehydrate(7, "Avant", true, false, "#123456", 3);
+        var todolist = Todolist.Rehydrate(7, "Avant", true, false, "#123456", 3, ModuleCode.Dofus);
 
         todolist.Update("Après", null, null, null, null);
 
         Assert.Equal("Après", todolist.Name);
         Assert.Equal("#123456", todolist.ColorHex);
         Assert.Equal(3, todolist.DisplayOrder);
+        Assert.Equal(ModuleCode.Dofus, todolist.Module);
     }
 
     [Fact]

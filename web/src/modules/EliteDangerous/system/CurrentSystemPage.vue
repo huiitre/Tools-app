@@ -137,16 +137,9 @@ const stats = computed(() => [
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 0.75rem;
-  width: 100%;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
 
   // Commandant en colonne à gauche : le reste de la page commence en haut.
-  &.with-commander {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    max-width: 1560px;
-  }
+  &.with-commander { grid-template-columns: 15rem minmax(0, 1fr); }
 }
 
 .main-column {
