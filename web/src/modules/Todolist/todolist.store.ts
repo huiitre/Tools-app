@@ -9,7 +9,7 @@ import {
   updateTodo,
   updateTodolist,
 } from './fetch/todolist.fetch'
-import type { Todo, TodoPatch, TodoPriority, Todolist, TodolistPatch } from './types/todolist.types'
+import type { NewTodo, Todo, TodoPatch, TodoPriority, Todolist, TodolistPatch } from './types/todolist.types'
 import { nextDisplayOrder } from './utils/todolist.utils'
 
 const SELECTED_KEY = 'todolist.selected'
@@ -69,14 +69,15 @@ export const useTodolistStore = defineStore('todolist', {
       else localStorage.setItem(SELECTED_KEY, String(todolistId))
     },
 
-    async createList(name: string, colorHex: string) {
+    // open : faux pour ne pas changer la liste affichée (création par un assistant).
+    async createList(name: string, colorHex: string, open = true) {
       const knownIds = new Set(this.todolists.map(list => list.id))
       await createTodolist({ name, colorHex, displayOrder: nextDisplayOrder(this.todolists) })
       this.todolists = await fetchTodolists()
       const created = this.todolists.find(list => !knownIds.has(list.id))
       if (created) {
         this.todos[created.id] = []
-        this.select(created.id)
+        if (open) this.select(created.id)
       }
       return created
     },
@@ -130,12 +131,17 @@ export const useTodolistStore = defineStore('todolist', {
     },
 
     async addTodo(todolistId: number, name: string, priority: TodoPriority | null) {
-      await createTodo(todolistId, {
-        name,
-        priority: priority ?? undefined,
-        displayOrder: nextDisplayOrder(this.todosOf(todolistId)),
-      })
-      await this.loadTodos(todolistId)
+      await this.addTodos(todolistId, [{ name, priority: priority ?? undefined }])
+    },
+
+    // Une par une, dans l'ordre donné ; la liste est relue même si l'une d'elles est refusée.
+    async addTodos(todolistId: number, todos: NewTodo[]) {
+      const firstOrder = nextDisplayOrder(this.todosOf(todolistId))
+      try {
+        for (const [index, todo] of todos.entries()) await createTodo(todolistId, { ...todo, displayOrder: firstOrder + index })
+      } finally {
+        await this.loadTodos(todolistId)
+      }
     },
 
     async updateTodo(todolistId: number, todoId: number, patch: TodoPatch) {

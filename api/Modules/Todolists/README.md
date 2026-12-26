@@ -9,6 +9,7 @@ Listes de tâches personnelles : chaque utilisateur du module gère ses todolist
 | Migration BDD | aucune : schéma `tools_todolist` existant (`V2.7.0__todolist.sql`) |
 | API (8 routes) + Bruno | livrées le 29/11/2026, tests unitaires et d'intégration verts |
 | Front | livré le 29/11/2026 (`web/src/modules/Todolist/`), voir `web/AGENTS.md` |
+| Outils pour assistant IA (MCP) | codés le 26/12/2026 (`web/src/modules/Todolist/aiTools/`), aucune route ajoutée |
 | Retrait de l'API Java | fait le 29/11/2026 |
 
 ## User stories
@@ -45,7 +46,7 @@ Droits : `USER` dans le module `todolist`.
 - Une todolist inactive ne peut pas être favorite : vérifié sur l'état obtenu, après toutes les affectations.
 - Une todolist ou un todo d'un autre utilisateur est introuvable (`404`), jamais interdit : son existence n'est pas divulguée.
 - Le propriétaire n'est jamais dans la requête : c'est l'appelant authentifié. Le filtre est fait dans le use case et dans le SQL.
-- Une description de todo ne peut pas être effacée, seulement remplacée (champ `null` = inchangé).
+- Description de todo : champ `null` ou absent = inchangé ; une chaîne vide l'efface.
 
 ## Modèle de données
 

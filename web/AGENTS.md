@@ -408,7 +408,8 @@ Trajet d'un appel : `api/docs/ARCHITECTURE.md` (« Serveur MCP »).
   jeton dans `mcp-prefs.json` (dossier `userData`, lisible par le seul utilisateur).
 - `src/modules/Core/AiTools/` : `useAiToolServer` (monté dans `App.vue`, avec la liste des modules) répond aux demandes
   d'Electron ; `AiToolDispatcher` lance l'outil si le module est ouvert à l'utilisateur.
-- `src/modules/<Module>/aiTools/` : outils du module, un fichier par sujet. Elite : `eliteAiTools.ts` ; Dofus : `dofusAiTools.ts`.
+- `src/modules/<Module>/aiTools/` : outils du module, un fichier par sujet. Elite : `eliteAiTools.ts` ; Dofus : `dofusAiTools.ts` ;
+  Todolist : `todolistAiTools.ts`.
 - Dofus : `dofusTool` (`dofusGame.ts`) entoure chaque outil. Il charge le jeu et le serveur choisis en haut de Tools (pas le
   jeu qui tourne) et les rappelle dans la réponse ou l'erreur. Un outil ne change jamais de jeu ni de serveur.
 - Dofus, coûts et ressources d'un atelier : `summarizeWorkshop` (`workshop/utils/workshopSummary.ts`), commun à la page et aux
@@ -424,11 +425,12 @@ Règles d'un outil :
 - Réponse courte, limite par défaut, noms lisibles plutôt que codes.
 - Une erreur dit quoi corriger et cite les choix (`findByName`).
 - `readOnly: false` dès qu'il modifie quelque chose. Pas de suppression d'itinéraire, de projet ni d'atelier.
+  Exception : les listes et tâches de Todolist (26/12/2026), sur leur nom complet ou leur id seulement.
 - Afficher une page : un seul outil commun, `tools_show_page` (`Core/AiTools/showPageTool.ts`). Le module déclare ses pages dans
   `pages` (`elitePages.ts`, `dofusPages.ts`) ; la page lit l'élément à ouvrir dans l'adresse, puis la vide. Un élément peut avoir sa
   propre page (`route` et `params`), et `check` refuse d'ouvrir une page sans rien à montrer (banque hors Retro).
 - Une page où quitter ferait perdre une saisie le signale avec `useUnsavedWork` ; les fenêtres (`aria-modal="true"`) sont détectées.
-- Nom préfixé par le module (`elite_`, `dofus_`). Un module n'utilise pas les outils d'un autre.
+- Nom préfixé par le module (`elite_`, `dofus_`, `todolist_`). Un module n'utilise pas les outils d'un autre.
 
 ## Capture Dofus 3 (tshark) — autofocus, sniffer HDV et détection des fenêtres
 
@@ -918,6 +920,7 @@ Todolist/
 ├── types/todolist.types.ts    miroir de TodolistView / TodoView
 ├── utils/todolist.utils.ts    logique pure testée (.spec.ts) : saisie rapide, filtres, tri, ordre
 │                              (recherche : normalizeSearchText de @/utils/searchNormalize)
+├── aiTools/                   outils pour assistant IA : listes (list.aiTools.ts), tâches (task.aiTools.ts)
 ├── views/TodolistView.vue     colonne des listes + panneau
 └── components/                TodolistSidebar, TodolistPanel, TodoItem
 ```
@@ -940,6 +943,9 @@ Todolist/
 - **Store** : les créations répondent `201` sans corps, la liste concernée est donc relue ; tout
   le reste est optimiste avec retour arrière en cas de refus. Vidé à la déconnexion
   (`resetSessionStores`).
+- **Assistant IA** (26/12/2026) : 9 outils `todolist_*`, lire, créer, modifier, cocher, réordonner et supprimer listes et
+  tâches. Une écriture relit d'abord le store, puis reconnaît tout avant de changer quoi que ce soit ; créer une liste ne
+  change pas celle affichée. Noms identiques : id « #12 ».
 - **Mobile** : la colonne devient une rangée de pastilles qui défile horizontalement.
 
 **Pièges rencontrés** :

@@ -26,6 +26,13 @@ export function parseQuickAdd(input: string): { name: string; priority: TodoPrio
   return { name: match[2].trim(), priority: match[1].length === 2 ? 'URGENT' : 'HAUT' }
 }
 
+// Couleurs proposées à la création ; la couleur se change ensuite librement dans l'en-tête.
+const PALETTE = ['#3B82F6', '#22C55E', '#F59E0B', '#EF4444', '#A855F7', '#14B8A6', '#EC4899', '#64748B']
+
+export function nextListColor(todolists: Todolist[]): string {
+  return PALETTE[todolists.length % PALETTE.length]
+}
+
 export function byDisplayOrder<T extends { displayOrder: number; id: number }>(left: T, right: T): number {
   return left.displayOrder - right.displayOrder || left.id - right.id
 }

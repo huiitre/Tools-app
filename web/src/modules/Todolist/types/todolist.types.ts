@@ -25,5 +25,11 @@ export interface Todo {
 export type TodolistPatch = Partial<Omit<Todolist, 'id'>>
 export type TodoPatch = Partial<Pick<Todo, 'name' | 'description' | 'completed' | 'displayOrder' | 'priority'>>
 
+export interface NewTodo {
+  name: string
+  description?: string
+  priority?: TodoPriority
+}
+
 export type TodoFilter = 'open' | 'done' | 'all'
 export type TodoSort = 'manual' | 'priority'
