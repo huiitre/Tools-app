@@ -355,6 +355,8 @@ export interface EngineerProgressEvent extends JournalEvent, Partial<EngineerPro
 
 export interface CargoEvent extends JournalEvent {
   Vessel: string
+  // Tonnes à bord.
+  Count: number
   // Absent des anciens journaux : le contenu n'était que dans Cargo.json.
   Inventory?: NamedCount[]
 }

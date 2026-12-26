@@ -23,6 +23,7 @@ export const ELITE_AI_PAGES: AiPage[] = [
   { name: 'elite_dashboard', description: 'système actuel, ses astres et ses espèces.', route: 'elite_dangerous_current_system' },
   { name: 'elite_galaxy_map', description: 'carte galactique.', route: 'elite_dangerous_galaxy' },
   { name: 'elite_body_search', description: 'résultats de la dernière recherche de corps célestes.', route: 'elite_dangerous_search_bodies' },
+  { name: 'elite_travel_planner', description: "calcul d'un trajet d'un système à un autre, dernier résultat.", route: 'elite_dangerous_search_travel' },
   { name: 'elite_itineraries', description: "itinéraires ; item : le nom de l'un d'eux. L'ouvrir le fait suivre, comme un clic, sauf s'il est en pause ou qu'un autre est affiché.", route: 'elite_dangerous_itinerary', findItem: findItinerary },
   { name: 'elite_ships', description: "vaisseaux et projets, équipement et fiche ; item : un projet ou un vaisseau possédé.", route: 'elite_dangerous_engineering', query: { view: 'ships' }, findItem: findShip },
   { name: 'elite_shopping_list', description: "matériaux qui manquent pour la wishlist et échanges chez les courtiers.", route: 'elite_dangerous_engineering', query: { view: 'shopping' } },

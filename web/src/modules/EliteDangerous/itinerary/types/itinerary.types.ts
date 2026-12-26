@@ -43,6 +43,8 @@ export interface ItineraryBody {
 export interface ItineraryTravelStep {
   neutron: boolean
   refuel: boolean
+  // Absent si la source ne le dit pas.
+  scoopable?: boolean
 }
 
 // Quantité à 0 : non précisée (boucle commerciale), le profit est alors celui d'une tonne.
@@ -139,7 +141,20 @@ export interface ItineraryTrackedSystem {
 export interface ItineraryTrackedNext {
   name: string
   jumps: number
+  // Années-lumière depuis l'étape en cours.
+  distance?: number
   travel?: ItineraryTravelStep
+}
+
+export interface ItineraryStar extends ItineraryTravelStep {
+  id64: number
+  name: string
+}
+
+// Reste d'un trajet après l'étape en cours.
+export interface ItineraryTrackedTravel {
+  stars: ItineraryStar[]
+  remainingLy: number
 }
 
 export interface ItineraryTracking {
@@ -152,7 +167,12 @@ export interface ItineraryTracking {
   current: ItineraryTrackedSystem | null
   // Absent sur la dernière étape.
   next: ItineraryTrackedNext | null
+  // Trajets seulement.
+  travel: ItineraryTrackedTravel | null
 }
+
+// Source d'un trajet calculé par Tools : effacé à l'arrivée, contrairement à une route importée.
+export const PLANNED_TRAVEL_SOURCE = 'tools'
 
 export interface ItinerarySource {
   id: string

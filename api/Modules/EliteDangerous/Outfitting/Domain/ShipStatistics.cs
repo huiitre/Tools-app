@@ -9,7 +9,11 @@ public sealed record ShipStatistics(
 public sealed record MassStatistics(double Hull, double Unladen, double Laden, double Fuel, double ReserveFuel, int Cargo, int Passengers);
 
 // Années-lumière. Max : un seul saut, avec juste le carburant qu'il consomme (MaxJumpRange du journal). Range : tout le réservoir.
-public sealed record JumpStatistics(double Max, double FullTank, double Laden, double RangeUnladen, double RangeLaden);
+// Drive null : aucun FSD.
+public sealed record JumpStatistics(double Max, double FullTank, double Laden, double RangeUnladen, double RangeLaden, JumpDrive? Drive);
+
+// FSD amélioré, tel qu'un calcul de route le demande. RangeBonus : survolteur Guardian, en années-lumière.
+public sealed record JumpDrive(double OptimalMass, double MaxFuel, double FuelMultiplier, double FuelPower, int SuperchargeMultiplier, double RangeBonus);
 
 // Boost null : répartiteur trop faible pour la propulsion auxiliaire. Vitesses en m/s, rotations en degrés/s.
 public sealed record MotionStatistics(double Speed, double? Boost, double Pitch, double Roll, double Yaw);

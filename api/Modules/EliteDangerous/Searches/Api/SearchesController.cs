@@ -81,6 +81,29 @@ public sealed class SearchesController : ControllerBase
         var route = new BodyRoute(request.Source, request.Destination, request.Range, request.Systems);
         return createBodyItineraryUseCase.Execute(request.Name, route, cancellationToken);
     }
+
+    // Lance le calcul d'un trajet, trop long pour une seule requête : le client en relit ensuite l'état.
+    [HttpPost("travel")]
+    public Task<StartedTravelPlan> StartTravelPlan(
+        [FromServices] StartTravelPlanUseCase startTravelPlanUseCase, [Required] TravelPlanRequest request, CancellationToken cancellationToken)
+    {
+        var travel = new TravelRequest(request.Source, request.Destination, request.UseNeutrons, request.RefuelEverywhere, request.Cargo);
+        return startTravelPlanUseCase.Execute(request.CommanderFid, request.ShipId, travel, cancellationToken);
+    }
+
+    [HttpGet("travel/{jobId:guid}")]
+    public Task<TravelPlanView> GetTravelPlan(
+        [FromServices] GetTravelPlanUseCase getTravelPlanUseCase, Guid jobId, CancellationToken cancellationToken)
+    {
+        return getTravelPlanUseCase.Execute(jobId, cancellationToken);
+    }
+
+    [HttpPost("travel/{jobId:guid}/itinerary")]
+    public Task<CreatedItinerary> CreateTravelItinerary(
+        [FromServices] CreateTravelItineraryUseCase createTravelItineraryUseCase, Guid jobId, CancellationToken cancellationToken)
+    {
+        return createTravelItineraryUseCase.Execute(jobId, cancellationToken);
+    }
 }
 
 public sealed record SavedSearchRequest([Required, MaxLength(100)] string Name, [Required] BodySearchCriteria Criteria);
@@ -93,3 +116,13 @@ public sealed record BodyItineraryRequest(
     [MaxLength(100)] string? Destination,
     double Range,
     [Required] List<RouteSystem> Systems);
+
+// Cargo : tonnes à bord.
+public sealed record TravelPlanRequest(
+    [Required, MaxLength(50)] string CommanderFid,
+    int ShipId,
+    [Required, MaxLength(100)] string Source,
+    [Required, MaxLength(100)] string Destination,
+    bool UseNeutrons,
+    bool RefuelEverywhere,
+    int Cargo);

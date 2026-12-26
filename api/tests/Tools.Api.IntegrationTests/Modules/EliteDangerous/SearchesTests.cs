@@ -45,4 +45,25 @@ public sealed class SearchesTests(ApiWebApplicationFactory factory) : IClassFixt
         // Sans système de départ.
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/searches/bodies", new { criteria = Criteria(100) })).StatusCode);
     }
+
+    private static object Travel(string? destination) => new { commanderFid = "F1", shipId = 1, source = "Sol", destination, useNeutrons = true };
+
+    [Fact]
+    public async Task Un_lecteur_ne_calcule_et_ne_cree_aucun_trajet()
+    {
+        using var client = NewUser(3952, "READ_ONLY");
+        var job = $"/elite-dangerous/searches/travel/{Guid.NewGuid()}";
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/elite-dangerous/searches/travel", Travel("Colonia"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(job)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync($"{job}/itinerary", null)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Un_trajet_sans_arrivee_est_refuse()
+    {
+        using var client = NewUser(3953, "USER");
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/searches/travel", Travel(null))).StatusCode);
+    }
 }

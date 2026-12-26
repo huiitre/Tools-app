@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
-import type { ItineraryStepLocation, ItineraryTrackedNext, ItineraryTrackedSystem } from '../types/itinerary.types'
+import { formatLy } from '@/modules/EliteDangerous/fleetCarrier/utils/carrierRoute'
+import StarDots from '@/modules/EliteDangerous/system/components/StarDots.vue'
+import type { ItineraryStepLocation, ItineraryTrackedNext, ItineraryTrackedSystem, ItineraryTrackedTravel } from '../types/itinerary.types'
+import { starRisk, starWords } from '../utils/travelStar'
 import { bodyShortName } from '../utils/itineraryRoute'
 import { formatPrice } from '../utils/itineraryFormat'
 
@@ -12,7 +15,12 @@ const props = defineProps<{
   previous: string | null
   current: ItineraryTrackedSystem | null
   next: ItineraryTrackedNext | null
+  travel: ItineraryTrackedTravel | null
 }>()
+
+const dots = computed(() => (props.travel?.stars ?? []).map(star => (
+  { id64: star.id64, risk: starRisk(star), title: [star.name, ...starWords(star)].join(' · ') }
+)))
 
 const COPIED_FEEDBACK_MS = 1200
 
@@ -78,8 +86,11 @@ function formatDistance(ls: number): string {
       </label>
     </template>
 
-    <div v-if="current?.travel?.neutron" class="hint neutron">Étoile à neutrons : surcharge</div>
-    <div v-if="current?.travel?.refuel" class="hint refuel">Plein à faire</div>
+    <!-- Avant de sauter : le plein d'abord, la surcharge ensuite. -->
+    <template v-if="next">
+      <div v-if="current?.travel?.refuel" class="hint refuel">Plein à faire</div>
+      <div v-if="current?.travel?.neutron" class="hint neutron">Neutrons : surcharger</div>
+    </template>
 
     <template v-if="current?.trade">
       <div class="hint station">{{ current.trade.station }}</div>
@@ -104,11 +115,19 @@ function formatDistance(ls: number): string {
     <div class="system next">
       <button v-if="next" class="system-name" title="Copier le nom du système" @click="copyName(next.name)">{{ next.name }}</button>
       <span v-else class="finished">Fin de la route</span>
-      <span v-if="next?.travel?.neutron" class="neutron-mark" title="Étoile à neutrons">neutron</span>
       <span v-if="next" class="tag">{{ copiedName === next.name ? 'Copié' : 'Suivant' }}</span>
     </div>
 
-    <div class="progress">
+    <div v-if="next?.travel" class="hint">
+      <span v-for="word in starWords(next.travel)" :key="word" :class="{ neutron: word === 'Neutrons' }">{{ word }}</span>
+      <span v-if="next.distance" class="detail">{{ formatLy(Math.round(next.distance)) }}</span>
+    </div>
+
+    <div v-if="travel" class="progress travel">
+      <StarDots :dots="dots" />
+      <span>{{ Math.min(stepIndex, stepCount - 1) }} / {{ stepCount - 1 }} · reste {{ formatLy(Math.round(travel.remainingLy)) }}</span>
+    </div>
+    <div v-else class="progress">
       {{ Math.min(stepIndex, stepCount) }} / {{ stepCount }}<template v-if="next?.jumps"> · {{ next.jumps }} saut{{ next.jumps > 1 ? 's' : '' }}</template>
     </div>
   </div>
@@ -230,13 +249,20 @@ function formatDistance(ls: number): string {
   .sell   { color: #3ecf8e; }
   .buy    { color: #6cc0ee; }
 
-  &.neutron { color: #6cc0ee; }
-  &.refuel  { color: #e8a04c; }
+  .neutron, &.neutron { color: #6cc0ee; }
+  &.refuel  { color: #ff9f2e; font-size: 14px; font-weight: 700; }
   &.station { font-weight: 600; }
   &.task    { padding-left: 24px; }
 }
 
-.neutron-mark { color: #6cc0ee; font-size: 11px; }
-
 .progress { color: #777; font-size: 11px; }
+
+.travel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 3px;
+  color: #999;
+}
 </style>
