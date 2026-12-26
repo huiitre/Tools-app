@@ -10,6 +10,8 @@ defineProps<{
   titleColor?: string
   // Remplit la fenêtre (taille choisie à la main) ; le contenu défile.
   filled?: boolean
+  // Collé à un autre overlay : prend la largeur donnée, défile au-delà de cette hauteur.
+  maxHeight?: string
 }>()
 
 const emit = defineEmits<{
@@ -25,8 +27,8 @@ const appIcon = `${useEnv().isElectron ? '.' : ''}/pwa-192x192.png`
 <template>
   <div
     class="overlay-frame"
-    :class="{ bordered: !!borderColor, filled, bare: !title }"
-    :style="{ '--overlay-accent': borderColor || undefined, '--overlay-title-color': titleColor || undefined }"
+    :class="{ bordered: !!borderColor, filled, docked: !!maxHeight, bare: !title }"
+    :style="{ '--overlay-accent': borderColor || undefined, '--overlay-title-color': titleColor || undefined, maxHeight }"
   >
     <!-- Sans titre : bandeau transparent, icône à gauche et boutons à droite. -->
     <button class="overlay-app" title="Afficher Tools" @click="emit('show-tools')">
@@ -66,6 +68,18 @@ const appIcon = `${useEnv().isElectron ? '.' : ''}/pwa-192x192.png`
   overflow: hidden;
 
   &.bordered { border: 2px solid var(--overlay-accent); }
+
+  // Sans contour, le bandeau reste sur le fond sombre de l'overlay.
+  &:not(.bordered) .overlay-header { background: none; color: inherit; }
+
+  &.docked {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+
+    .overlay-header { flex: none; }
+    .overlay-content { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+  }
 
   &.filled {
     display: flex;

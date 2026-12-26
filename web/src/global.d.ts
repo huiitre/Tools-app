@@ -1,5 +1,5 @@
 import type { CaptureStatus, CapturePriceList, CaptureItemOffers } from '@/modules/Dofus/capture/capture.types'
-import type { OverlayClosed, OverlayEvent, OverlayOpenOptions, OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
+import type { OverlayClosed, OverlayEvent, OverlayLayout, OverlayOpenOptions, OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
 import type { McpReply, McpRequest, McpSettings, McpState } from '@/modules/Core/AiTools/aiTools.types'
 import type { GameStateFile, JournalBatch, JournalFolderResult, JournalStatus } from '@/modules/EliteDangerous/journal/journal.types'
 
@@ -19,6 +19,8 @@ declare global {
     overlay?: {
       getState: () => Promise<OverlayState | null>
       onState: (callback: (state: OverlayState) => void) => void
+      getLayout: () => Promise<OverlayLayout | null>
+      onLayout: (callback: (layout: OverlayLayout | null) => void) => void
       resize: (width: number, height: number) => void
       getLocked: () => Promise<boolean>
       setLocked: (locked: boolean) => void

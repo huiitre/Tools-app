@@ -190,6 +190,8 @@ Critères d'acceptation :
 - [x] Le bouton « Overlay » du suivi d'un itinéraire l'ouvre ; sur l'itinéraire affiché, il le ferme. Un seul overlay à la fois : un autre itinéraire remplace son contenu.
 - [x] L'overlay reste ouvert en changeant de page ; la page reflète les cases cochées dans l'overlay, et inversement.
 - [x] Titre « ◈ <nom de l'itinéraire> », croix pour fermer, cadenas (ouvert par défaut) qui fige sa position.
+- [ ] Même apparence que l'overlay « Système courant » et collé à lui, en haut au départ ; approché d'un autre bord, il s'y colle, tiré plus loin, il est libre. Déplacer le « Système courant » emmène les deux. Côté retenu (codé le 26/12/2026, essayé sur écran virtuel).
+- [ ] Place comptée à l'écran : seule la liste des planètes défile, le système suivant reste visible.
 - [ ] Il affiche l'étape précédente (barrée), l'étape en cours avec ses planètes à cocher, et l'étape suivante ; un clic sur un nom le copie.
 - [ ] Il ne montre jamais la position réelle : l'étape en cours porte « Actuel » si j'y suis, « Hors itinéraire » sinon.
 - [ ] En haut, le statut du suivi : point vert « Suivi actif », point rouge « Suivi inactif ».

@@ -5,7 +5,7 @@ const logger = require('../logger/LoggerService.cjs')
 
 const SVC = 'OverlayPrefs'
 
-// Position, taille choisie à la main et verrou de chaque overlay, retrouvés à sa prochaine ouverture (fichier, comme les préférences du switcher).
+// Position, taille choisie à la main, verrou et côté de collage de chaque overlay, retrouvés à sa prochaine ouverture (fichier, comme les préférences du switcher).
 class OverlayPrefs {
   constructor() {
     this.prefs = null
@@ -23,7 +23,7 @@ class OverlayPrefs {
     } catch {
       // Pas encore de fichier : préférences vides.
     }
-    this.prefs = { positions: saved.positions ?? {}, sizes: saved.sizes ?? {}, locked: saved.locked ?? {} }
+    this.prefs = { positions: saved.positions ?? {}, sizes: saved.sizes ?? {}, locked: saved.locked ?? {}, docks: saved.docks ?? {} }
     this._renameLegacyIds()
     return this.prefs
   }
@@ -64,6 +64,16 @@ class OverlayPrefs {
   setSize(id, size) {
     if (size) this._load().sizes[id] = size
     else delete this._load().sizes[id]
+    this._save()
+  }
+
+  // Côté de collage ('top', 'bottom', 'left', 'right'), 'free' si décollé, null si jamais choisi.
+  getDock(id) {
+    return this._load().docks[id] ?? null
+  }
+
+  setDock(id, side) {
+    this._load().docks[id] = side
     this._save()
   }
 

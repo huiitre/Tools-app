@@ -4,6 +4,8 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('overlay', {
   getState: () => ipcRenderer.invoke('overlay:get-state'),
   onState: (callback) => ipcRenderer.on('overlay:state', (_, state) => callback(state)),
+  getLayout: () => ipcRenderer.invoke('overlay:get-layout'),
+  onLayout: (callback) => ipcRenderer.on('overlay:layout', (_, layout) => callback(layout)),
   resize: (width, height) => ipcRenderer.send('overlay:resize', { width, height }),
   getLocked: () => ipcRenderer.invoke('overlay:get-locked'),
   setLocked: (locked) => ipcRenderer.send('overlay:set-locked', locked),

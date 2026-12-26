@@ -10,6 +10,8 @@ import { onPicoThemeLoaded, readPicoAccent } from '@/ui/picoTheme'
 // Ouvrir ou fermer l'overlay ne change jamais le suivi de la route.
 
 const OVERLAY_ID = 'elite-itinerary'
+// Overlay principal, auquel celui-ci se colle.
+const CURRENT_SYSTEM_OVERLAY_ID = 'elite-current-system'
 let started = false
 
 // Démarré une seule fois, hors du composant appelant : l'overlay reste à jour en changeant de page.
@@ -50,9 +52,8 @@ function connectOverlay(): void {
       title: `◈ ${itinerary.displayedItinerary.name}`,
       closable: true,
       lockable: true,
-      borderColor: accent.value.background,
-      titleColor: accent.value.text,
-      props: { ...itinerary.displayedTracking },
+      dockTo: CURRENT_SYSTEM_OVERLAY_ID,
+      props: { ...itinerary.displayedTracking, accent: accent.value.background },
     }
   })
 

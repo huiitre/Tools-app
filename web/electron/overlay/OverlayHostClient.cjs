@@ -25,8 +25,9 @@ class OverlayHostClient {
     const position = this.prefs.getPosition(id)
     const size = this.prefs.getSize(id)
     const locked = this.prefs.isLocked(id)
+    const dock = this.prefs.getDock(id)
     this.openIds.add(id)
-    this._send({ type: 'open', id, state, position, size, locked })
+    this._send({ type: 'open', id, state, position, size, locked, dock })
   }
 
   update(id, state) {
@@ -110,6 +111,8 @@ class OverlayHostClient {
       this.prefs.setSize(message.id, message.size)
     } else if (message.type === 'locked') {
       this.prefs.setLocked(message.id, message.locked)
+    } else if (message.type === 'docked') {
+      this.prefs.setDock(message.id, message.side)
     } else if (message.type === 'event') {
       this.listener.onEvent({ id: message.id, name: message.name, payload: message.payload })
     } else if (message.type === 'show-tools') {
