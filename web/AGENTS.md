@@ -966,6 +966,10 @@ Todolist/
   `meta.requireModule` et ouvre `ModuleTodoPanel`, qui réutilise `TodolistPanel` (`hide-module`). Dernière liste ouverte
   gardée par module (`todolist.module.<code>`). À la fermeture, le champ en cours est quitté, donc enregistré. Le lien se
   choisit sur la page To-do ; `null` y part en chaîne vide (`updateTodolist`).
+  Ajout de liste en haut du panneau, sous son titre (27/12/2026, demande de l'utilisateur). Les blocs du panneau gardent
+  leur hauteur naturelle (`flex: none`) : écrasée, une longue liste recouvrait ce qui la suivait. Largeur réglable en
+  tirant le bord gauche, 24 rem à 90 % de la fenêtre (100 % jusqu'à 1024 px), gardée pour tous les modules
+  (`todolist.module.width`) ; jusqu'à 768 px, toujours tout l'écran.
 - **Assistant IA** (26/12/2026) : 9 outils `todolist_*`, lire, créer, modifier, cocher, réordonner et supprimer listes et
   tâches. Une écriture relit d'abord le store, puis reconnaît tout avant de changer quoi que ce soit ; créer une liste ne
   change pas celle affichée. Noms identiques : id « #12 ».
