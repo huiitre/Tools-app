@@ -34,10 +34,10 @@ const isStandalone = computed(() => route.meta.standalone === true)
 </template>
 
 <style lang="scss" scoped>
+// Accrochée aux bords de l'écran : après un rafraîchissement, la PWA Android peut annoncer un `100dvh` trop grand.
 .page {
-  height: 100dvh;
-  min-height: 0;
-  width: 100%;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;

@@ -663,6 +663,9 @@ le monde**.
     planifiés Elite).
   `meta.pageFit: true` : la page tient dans la hauteur de l'écran, avec les marges communes (Traduction, Marchands,
   Élevage). Pour une page unique, ces deux réglages se posent sur la route du module. Écran étroit : marges de 1rem.
+- **Cadre de l'application** (`src/router/Page.vue`, 27/12/2026) : accroché aux bords de l'écran (`absolute`, `inset: 0`), pas de
+  `100dvh` : après un rafraîchissement, la PWA du téléphone peut l'annoncer trop grand, et le footer passait sous l'écran.
+  Pas `fixed` non plus : il créerait une couche qui change l'ordre des fenêtres.
 
 ## Key Configuration
 
