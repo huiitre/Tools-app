@@ -51,6 +51,37 @@ export function moduleLabel(module: FleetModule): string {
   return `${module.nameFr ?? module.name ?? module.item}${size}`
 }
 
+// Noms français des types de module relevés dans le jeu, « Blindage » mis à part ; un type jamais vu en jeu garde son nom anglais.
+const MODULE_TYPES: Record<string, string> = {
+  'Armour': 'Blindage',
+  'Auto Field-Maintenance Unit': 'Unité MAE',
+  'Chaff Launcher': 'Paillettes',
+  'Collector Limpet Controller': 'Collecteur',
+  'Fragment Cannon': 'Canon à frag.',
+  'Frame Shift Drive': 'FSD',
+  'Fuel Scoop': 'Récupérateur de carburant',
+  'Heat Sink Launcher': 'Dissipateur thermique',
+  'Hull Reinforcement Package': 'Renforcement de coque',
+  'Kill Warrant Scanner': 'Détecteur ADR',
+  'Life Support': 'Systèmes de survie',
+  'Multi-cannon': 'Multi-canon',
+  'Point Defence': 'Tourelle de défense ponctuelle',
+  'Power Distributor': 'Répartiteur de puissance',
+  'Power Plant': 'Générateur',
+  'Prospector Limpet Controller': 'Prospecteur',
+  'Pulse Laser': 'Laser à impuls.',
+  'Refinery': 'Raffinerie',
+  'Sensors': 'Capteurs',
+  'Shield Booster': 'Survolteur de bouclier',
+  'Shield Cell Bank': 'Réserve de cellules d\'énergie',
+  'Shield Generator': 'Générateur de bouclier',
+  'Surface Scanner': 'Détecteur de surface',
+  'Thrusters': 'Propulseurs',
+  'Wake Scanner': 'Détecteur sillage',
+}
+
+export const moduleTypeLabel = (target: string): string => MODULE_TYPES[target] ?? target
+
 // Valeur du journal pour un ingénieur débloqué.
 const UNLOCKED = 'Unlocked'
 
@@ -105,7 +136,7 @@ export const CRAFT_KINDS = [
 ]
 
 const SYNTHESIS_GRADES = ['Basique', 'Standard', 'Premium']
-const CRAFT_TARGETS: Record<string, string> = { Suit: 'Combinaison', Weapon: 'Arme', Guardian: 'Gardiens', Human: 'Humain' }
+export const CRAFT_TARGETS: Record<string, string> = { Suit: 'Combinaison', Weapon: 'Arme', Guardian: 'Gardiens', Human: 'Humain' }
 
 export function craftGradeLabel(craft: CraftKey): string {
   if (craft.grade === null) return ''

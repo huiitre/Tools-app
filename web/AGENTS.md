@@ -230,6 +230,9 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     « Comparer » (27/12/2026) : `CompareBlock.vue`, deux ou trois vaisseaux possédés, projets ou vaisseaux d'usine ; choix en mémoire
     (`store/shipComparison.store.ts`), calcul `comparisonGroups` (écarts avec le premier) et `comparedSlots`, modules seulement pour un même
     modèle. Une statistique s'ajoute à un seul endroit, `MEASURE_GROUPS` (`utils/shipStatistics.ts`) : bandeau, écarts et comparaison la lisent.
+    Améliorations d'un ingénieur (27/12/2026) : `EngineerWorks.vue` et `engineerWorks` (`utils/engineerWorks.ts`), tirées des plans et des
+    recettes déjà chargés, sans route de plus. Noms français des types de module : `moduleTypeLabel`, seulement ceux relevés dans le jeu.
+    Recherche (`searchEngineers`) : les deux listes d'ingénieurs, pas l'ordre de passage ni les déblocages ; tri par état de déblocage, puis grade.
     Vaisseau ou projet d'une ligne : `lineShipLabel` (`utils/shipBuild.ts`). « Manquants seulement » est en local storage, vue et liste ouvertes
     en mémoire (Pinia).
   - `search/` (25/12/2026, US-10 de `api/Modules/EliteDangerous/README.md`) : page Recherche. Un sous-onglet = une route enfant dans
