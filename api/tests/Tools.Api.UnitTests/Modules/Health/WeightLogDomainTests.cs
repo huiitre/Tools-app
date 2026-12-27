@@ -15,7 +15,7 @@ public sealed class WeightLogDomainTests
     {
         var before = DateTimeOffset.UtcNow;
 
-        var weightLog = WeightLog.Create(80m, null, null);
+        var weightLog = WeightLog.Create(80m, null, null, null);
 
         Assert.Null(weightLog.Id);
         Assert.InRange(weightLog.LogDate, before, DateTimeOffset.UtcNow);
@@ -24,7 +24,7 @@ public sealed class WeightLogDomainTests
     [Fact]
     public void Une_pesee_sans_poids_est_refusee()
     {
-        Assert.Equal("WEIGHT_REQUIRED", CodeOf(() => WeightLog.Create(null, SomeDate, null)));
+        Assert.Equal("WEIGHT_REQUIRED", CodeOf(() => WeightLog.Create(null, SomeDate, null, null)));
     }
 
     [Theory]
@@ -32,19 +32,32 @@ public sealed class WeightLogDomainTests
     [InlineData(-1)]
     public void Un_poids_nul_ou_negatif_est_refuse(int weight)
     {
-        Assert.Equal("WEIGHT_MUST_BE_POSITIVE", CodeOf(() => WeightLog.Create(weight, SomeDate, null)));
-        Assert.Equal("WEIGHT_MUST_BE_POSITIVE", CodeOf(() => WeightLog.Create(80m, SomeDate, null).Update(weight, null, null)));
+        Assert.Equal("WEIGHT_MUST_BE_POSITIVE", CodeOf(() => WeightLog.Create(weight, SomeDate, null, null)));
+        Assert.Equal("WEIGHT_MUST_BE_POSITIVE", CodeOf(() => WeightLog.Create(80m, SomeDate, null, null).Update(weight, null, null, null, false)));
     }
 
     [Fact]
     public void La_modification_laisse_les_champs_null_inchanges()
     {
-        var weightLog = WeightLog.Rehydrate(1, 80m, SomeDate, "matin");
+        var weightLog = WeightLog.Rehydrate(1, 80m, SomeDate, "matin", 95.5m);
 
-        weightLog.Update(79.5m, null, null);
+        weightLog.Update(79.5m, null, null, null, false);
 
         Assert.Equal(79.5m, weightLog.Weight);
         Assert.Equal(SomeDate, weightLog.LogDate);
         Assert.Equal("matin", weightLog.Notes);
+        Assert.Equal(95.5m, weightLog.WaistCm);
+    }
+
+    [Fact]
+    public void Le_tour_de_taille_est_facultatif_positif_et_effacable()
+    {
+        Assert.Equal("WAIST_MUST_BE_POSITIVE", CodeOf(() => WeightLog.Create(80m, SomeDate, null, 0)));
+        var weightLog = WeightLog.Create(80m, SomeDate, null, 95.5m);
+
+        weightLog.Update(null, null, null, null, true);
+
+        Assert.Null(weightLog.WaistCm);
+        Assert.Equal(80m, weightLog.Weight);
     }
 }

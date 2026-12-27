@@ -6,11 +6,13 @@ public sealed record WeightLogView(
     long Id,
     decimal Weight,
     DateTimeOffset LogDate,
-    string? Notes)
+    string? Notes,
+    decimal? WaistCm)
 {
     public static WeightLogView From(WeightLog weightLog) => new(
         weightLog.Id!.Value,
         weightLog.Weight,
         weightLog.LogDate,
-        weightLog.Notes);
+        weightLog.Notes,
+        weightLog.WaistCm);
 }

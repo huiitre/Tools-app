@@ -448,7 +448,7 @@ Trajet d'un appel : `api/docs/ARCHITECTURE.md` (« Serveur MCP »).
 - `src/modules/Core/AiTools/` : `useAiToolServer` (monté dans `App.vue`, avec la liste des modules) répond aux demandes
   d'Electron ; `AiToolDispatcher` lance l'outil si le module est ouvert à l'utilisateur.
 - `src/modules/<Module>/aiTools/` : outils du module, un fichier par sujet. Elite : `eliteAiTools.ts` ; Dofus : `dofusAiTools.ts` ;
-  Todolist : `todolistAiTools.ts`.
+  Todolist : `todolistAiTools.ts` ; Health : `healthAiTools.ts`.
 - Dofus : `dofusTool` (`dofusGame.ts`) entoure chaque outil. Il charge le jeu et le serveur choisis en haut de Tools (pas le
   jeu qui tourne) et les rappelle dans la réponse ou l'erreur. Un outil ne change jamais de jeu ni de serveur.
 - Dofus, coûts et ressources d'un atelier : `summarizeWorkshop` (`workshop/utils/workshopSummary.ts`), commun à la page et aux
@@ -518,8 +518,8 @@ Deux APIs coexistent, et la frontière est **la capacité, pas la technologie** 
 
 | Client | Sert | Contenu |
 |---|---|---|
-| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier : Elite Dangerous, Riot, Temtem, Traduction, Todolist, Palworld, Dofus (`clientCoreDofus`, migré le 11/12/2026) |
-| `clientV3` (et v1/v2) | API Java | plus aucun écran ne l'appelle (l'API Java ne sert plus que Health) |
+| `clientCore` | API Core | identité, profil, administration, notifications (liste/lu/suppression), realtime (SignalR, `/hub`), et les modules métier : Elite Dangerous, Riot, Temtem, Traduction, Todolist, Health, Palworld, Dofus (`clientCoreDofus`, migré le 11/12/2026) |
+| `clientV3` (et v1/v2) | API Java | plus aucun écran ne l'appelle (l'API Java ne sert plus que l'ancienne route Health) |
 
 `auth.fetch.ts` et les trois `fetch` du module Admin (`adminUsers`, `adminModules`,
 `adminStats`) passent par `clientCore`. Aucune vue, aucun store n'a bougé : ils ne connaissent
@@ -608,7 +608,7 @@ qu'au premier `/auth/refresh`. L'event ne fait qu'écourter l'attente.
 Une route de module déclare `meta: { requireModule: '<code>' }`, avec le code de
 `tools_core.module.code`. La meta se pose sur la route **parente** : vue-router fusionne les meta
 de tous les records d'une navigation, une déclaration couvre donc tous les enfants. Tous les
-modules la portent (`dofus`, `riot`, `elite_dangerous`, `palworld`, `temtem`, `translation`, `todolist`, `bourse`).
+modules la portent (`dofus`, `riot`, `elite_dangerous`, `palworld`, `temtem`, `translation`, `todolist`, `bourse`, `health`).
 
 - **Le routeur prévient.** `router.beforeEach` appelle `isModuleAllowed(to)`
   (`src/router/moduleAccess.ts`), qui délègue à `auth.hasModuleAccess(code, READ_ONLY)` : refus →
@@ -937,6 +937,27 @@ décisions : `api/Modules/Bourse/README.md`. Store vidé à la déconnexion (`re
 Pièges : un `input type="number"` avec `min` et `step` refuse en silence toute valeur hors du pas (mettre
 `step="any"`) ; dans un tableau, le reset global met padding et interligne à zéro (à remettre dans le style scopé du composant ;
 pas de `.scss` partagé : un style commun se factorise en composant, sinon il reste répété et scopé).
+
+## Module Health (`src/modules/Health/`, 27/12/2026)
+
+Route racine `health` (`requireModule: 'health'`), client `clientCore`. API et règles : `api/Modules/Health/README.md`.
+
+- Trois pages : `/health/poids` (par défaut), `/health/repas`, pensées pour le téléphone, et `/health/suivi` (graphique,
+  calendrier, pesées). En local storage : `health.trackingView`, `health.chartPeriod`, `health.calendarHidden`.
+- **Un store par métier, seul propriétaire de ses données** : `weightLogs/store/weightLogs.store.ts` et `meals/store/meals.store.ts`.
+  Dernière pesée, écarts, moyennes, suggestions et calendrier s'en déduisent (`utils/`, testés). Vidés à la déconnexion.
+- `tracking/` croise les deux sans rien garder : `HealthCalendar` (repas, poids, moyenne par semaine et écart avec la précédente ;
+  un clic sur un jour en montre le détail ; sur téléphone, un trait par repas). `shared/` : dates, `useEntryAction`, `EditEntryModal`.
+- Un seul formulaire pour créer et modifier (`WeightLogForm`, `MealForm`), une seule fenêtre de modification par métier.
+- Repas : après un enregistrement, le formulaire passe au suivant (midi, soir, lendemain midi, sans dépasser aujourd'hui).
+  Suggestions : repas déjà notés, les plus fréquents puis les plus récents.
+- Sans changement de date, `logDate` n'est pas envoyée : l'API date la pesée du moment de l'enregistrement.
+- Les bornes de saisie (20 à 400 kg, 30 à 300 cm) n'arrêtent que les fautes de frappe ; l'API ne refuse que zéro et moins.
+- Assistant IA : `health_weight_logs` et `health_meals` (lire), `health_add_weight_log` et `health_add_meals` (ajouter). Ni
+  modification ni suppression.
+- Piège : `.grid` et `role="group"` sont stylés par Pico (espacement, pleine largeur).
+
+Fenêtre commune : `src/components/ui/BaseModal.vue` (croix, Échap, clic sur le fond), partagée avec la Bourse.
 
 ## Module Traduction (`src/modules/Translation/`, 11/11/2026)
 

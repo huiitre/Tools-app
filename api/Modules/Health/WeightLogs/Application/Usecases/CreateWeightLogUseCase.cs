@@ -19,7 +19,7 @@ public sealed class CreateWeightLogUseCase(
 
     public async Task<long> Execute(CreateWeightLogCommand command)
     {
-        var weightLog = WeightLog.Create(command.Weight, command.LogDate, command.Notes);
+        var weightLog = WeightLog.Create(command.Weight, command.LogDate, command.Notes, command.WaistCm);
 
         await using var transaction = await transactionManager.BeginAsync();
         var weightLogId = await weightLogRepository.Create(CurrentUser.UserId, weightLog);

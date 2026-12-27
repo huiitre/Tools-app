@@ -1,0 +1,33 @@
+info:
+  name: Modifier un repas
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{apiUrl}}/meals/1"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "eatenOn": "2026-12-27",
+        "moment": "SOIR",
+        "description": "Riz, poulet, légumes"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Modifie le repas. `204` sans corps. Un champ absent ou `null` est laissé tel quel.
+
+  - `404 MEAL_NOT_FOUND` — repas inexistant ou appartenant à un autre.
+  - `400 MEAL_MOMENT_INVALID` — moment autre que `MIDI`, `SOIR` ou `AUTRE`.
+  - `400 MEAL_DESCRIPTION_REQUIRED` ou `MEAL_DESCRIPTION_TOO_LONG` — texte vide, ou plus de 500 caractères.

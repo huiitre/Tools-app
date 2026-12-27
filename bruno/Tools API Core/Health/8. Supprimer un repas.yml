@@ -1,0 +1,20 @@
+info:
+  name: Supprimer un repas
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: "{{apiUrl}}/meals/1"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Supprime le repas. `204` sans corps.
+
+  `404 MEAL_NOT_FOUND` — repas inexistant ou appartenant à un autre.

@@ -1,0 +1,33 @@
+info:
+  name: Créer un repas
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{apiUrl}}/meals"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "eatenOn": "2026-12-27",
+        "moment": "SOIR",
+        "description": "Riz, poulet, légumes"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Crée un repas. `201` sans corps. Les trois champs sont obligatoires.
+
+  - `400 MEAL_DATE_REQUIRED`, `400 MEAL_MOMENT_REQUIRED` — jour ou moment absent.
+  - `400 MEAL_MOMENT_INVALID` — moment autre que `MIDI`, `SOIR` ou `AUTRE`.
+  - `400 MEAL_DESCRIPTION_REQUIRED` ou `MEAL_DESCRIPTION_TOO_LONG` — texte vide, ou plus de 500 caractères.

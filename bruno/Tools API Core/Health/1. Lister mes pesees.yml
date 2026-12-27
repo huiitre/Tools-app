@@ -17,4 +17,4 @@ settings:
 docs: |-
   Les pesées de l'appelant, de la plus récente à la plus ancienne.
 
-  Champs : `id`, `weight`, `notes`, `logDate`.
+  Champs : `id`, `weight`, `notes`, `logDate`, `waistCm` (tour de taille en cm, ou `null`).

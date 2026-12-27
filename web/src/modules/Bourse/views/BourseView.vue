@@ -7,7 +7,7 @@ import ProjectionPanel from '../components/ProjectionPanel.vue'
 import PlanPanel from '../components/PlanPanel.vue'
 import CreateAccountModal from '../components/CreateAccountModal.vue'
 import ImportModal from '../components/ImportModal.vue'
-import BourseModal from '../components/BourseModal.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import { formatDate } from '../utils/bourseFormat'
 import toast from '@/services/toast'
 import ModuleLayout from '@/components/ui/ModuleLayout.vue'
@@ -92,7 +92,7 @@ async function confirmDelete() {
 
       <CreateAccountModal v-if="showCreate" @close="showCreate = false" />
       <ImportModal v-if="showImport && store.selectedAccount" :account="store.selectedAccount" @close="showImport = false" />
-      <BourseModal v-if="showDelete && store.selectedAccount" title="Supprimer le compte" :locked="deleting" @close="showDelete = false">
+      <BaseModal v-if="showDelete && store.selectedAccount" title="Supprimer le compte" :locked="deleting" @close="showDelete = false">
         <p>
           Supprimer <strong>{{ store.selectedAccount.label }}</strong> et toutes ses opérations importées ? Cette action est définitive.
         </p>
@@ -100,7 +100,7 @@ async function confirmDelete() {
           <button type="button" class="secondary" :disabled="deleting" @click="showDelete = false">Annuler</button>
           <button type="button" class="danger" :aria-busy="deleting" :disabled="deleting" @click="confirmDelete">Supprimer</button>
         </template>
-      </BourseModal>
+      </BaseModal>
     </div>
   </ModuleLayout>
 </template>

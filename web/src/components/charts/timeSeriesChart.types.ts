@@ -1,7 +1,7 @@
 // Graphique temporel générique (TimeSeriesChart.vue) : panneaux superposés qui partagent l'axe du temps et le zoom.
 
-// step : courbe en escalier (cumul) ; points : nuage de points ; bars : barres (une par tranche de temps).
-export type ChartSeriesKind = 'step' | 'points' | 'bars'
+// line : courbe reliant les points ; step : courbe en escalier (cumul) ; points : nuage de points ; bars : barres (une par tranche de temps).
+export type ChartSeriesKind = 'line' | 'step' | 'points' | 'bars'
 
 // Couleur d'une série : rang dans la palette (0 = bleu, 1 = orange…) ou ton neutre.
 export type ChartSeriesColor = 0 | 1 | 2 | 3 | 'muted'

@@ -37,7 +37,7 @@ public sealed class InMemoryWeightLogRepository : IWeightLogRepository
         lock (gate)
         {
             var id = nextId++;
-            weightLogs.Add((userId, WeightLog.Rehydrate(id, weightLog.Weight, weightLog.LogDate, weightLog.Notes)));
+            weightLogs.Add((userId, WeightLog.Rehydrate(id, weightLog.Weight, weightLog.LogDate, weightLog.Notes, weightLog.WaistCm)));
             return Task.FromResult(id);
         }
     }
@@ -63,5 +63,5 @@ public sealed class InMemoryWeightLogRepository : IWeightLogRepository
     }
 
     private static WeightLog Copy(WeightLog weightLog) =>
-        WeightLog.Rehydrate(weightLog.Id!.Value, weightLog.Weight, weightLog.LogDate, weightLog.Notes);
+        WeightLog.Rehydrate(weightLog.Id!.Value, weightLog.Weight, weightLog.LogDate, weightLog.Notes, weightLog.WaistCm);
 }

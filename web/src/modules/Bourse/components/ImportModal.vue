@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import BourseModal from './BourseModal.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import { useBourseStore } from '../store/bourse.store'
 import { importStatement, mapLabel, previewImport } from '../fetch/bourse.fetch'
 import type { Account, ImportPreview } from '../types/bourse.types'
@@ -65,7 +65,7 @@ function submit() {
 </script>
 
 <template>
-  <BourseModal title="Importer un relevé" wide :locked="busy" @close="emit('close')">
+  <BaseModal title="Importer un relevé" wide :locked="busy" @close="emit('close')">
     <p class="hint">
       Fortuneo : PEA → « Historique des opérations » → télécharger. Le zip ou le CSV qu'il contient sont acceptés.
       Les lignes déjà importées sont ignorées.
@@ -116,7 +116,7 @@ function submit() {
         Importer{{ preview?.linesToAdd ? ` ${preview.linesToAdd} ligne(s)` : '' }}
       </button>
     </template>
-  </BourseModal>
+  </BaseModal>
 </template>
 
 <style lang="scss" scoped>

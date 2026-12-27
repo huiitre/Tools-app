@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import BourseModal from './BourseModal.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
 import { useBourseStore } from '../store/bourse.store'
 import type { AccountKind } from '../types/bourse.types'
 import toast from '@/services/toast'
@@ -35,7 +35,7 @@ async function save() {
 </script>
 
 <template>
-  <BourseModal title="Nouveau compte titres" @close="emit('close')">
+  <BaseModal title="Nouveau compte titres" @close="emit('close')">
     <label>
       Courtier
       <select v-model="broker">
@@ -64,7 +64,7 @@ async function save() {
       <button class="secondary" type="button" :disabled="saving" @click="emit('close')">Annuler</button>
       <button type="button" :aria-busy="saving" :disabled="!canSave" @click="save">Créer</button>
     </template>
-  </BourseModal>
+  </BaseModal>
 </template>
 
 <style lang="scss" scoped>

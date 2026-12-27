@@ -12,6 +12,8 @@ import { useEngineeringViewStore } from "@/modules/EliteDangerous/engineering/st
 import { useShipBuildsStore } from "@/modules/EliteDangerous/engineering/store/shipBuilds.store";
 import { useShipComparisonStore } from "@/modules/EliteDangerous/engineering/store/shipComparison.store";
 import { useShoppingListStore } from "@/modules/EliteDangerous/engineering/store/shoppingList.store";
+import { useMealsStore } from "@/modules/Health/meals/store/meals.store";
+import { useWeightLogsStore } from "@/modules/Health/weightLogs/store/weightLogs.store";
 import { useBourseStore } from "@/modules/Bourse/store/bourse.store";
 
 export const resetSessionStores = () => {
@@ -24,6 +26,8 @@ export const resetSessionStores = () => {
   // Données personnelles : le compte suivant ne doit jamais voir les listes du précédent.
   useTodolistStore().$reset();
   useBourseStore().clearAll();
+  useWeightLogsStore().$reset();
+  useMealsStore().$reset();
   // La route suivie et celle de l'overlay appartiennent au compte qui se déconnecte.
   const itinerary = useItineraryStore();
   itinerary.stopTracking();

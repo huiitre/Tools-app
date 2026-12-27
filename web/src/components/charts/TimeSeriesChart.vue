@@ -136,6 +136,9 @@ function buildOption() {
       if (series.kind === 'step') {
         return { ...common, type: 'line', step: 'end', showSymbol: !!series.symbolSize, lineStyle: { width: 2 } }
       }
+      if (series.kind === 'line') {
+        return { ...common, type: 'line', showSymbol: !!series.symbolSize, lineStyle: { width: 2 } }
+      }
       if (series.kind === 'bars') {
         return { ...common, type: 'bar', barMaxWidth: 18, itemStyle: { ...common.itemStyle, borderRadius: [3, 3, 0, 0] } }
       }
