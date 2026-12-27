@@ -3,15 +3,22 @@ import { computed, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { useTodolistStore } from '../todolist.store'
 import { useAuthStore } from '@/modules/Auth/auth.store'
-import { groupByModule, groupTodolists, nextListColor } from '../utils/todolist.utils'
+import { groupByModule, groupTodolists } from '../utils/todolist.utils'
 import type { TodolistModuleGroup } from '../utils/todolist.utils'
 import toast from '@/services/toast'
+import TodolistCreateForm from './TodolistCreateForm.vue'
+import { useScreen } from '@/composables/useScreen'
+
+// Une liste vient d'être choisie ou créée.
+const emit = defineEmits<{ opened: [] }>()
 
 const store = useTodolistStore()
 const auth = useAuthStore()
+const { isCompact } = useScreen()
 
-const newName = ref('')
-const creating = ref(false)
+// Au doigt, une liste ne se déplace qu'après un appui long : un glissement simple fait défiler.
+const LONG_PRESS_MS = 400
+
 const showArchived = ref(false)
 
 const archived = computed(() => groupTodolists(store.todolists).archived)
@@ -27,18 +34,9 @@ function reason(error: any, fallback: string) {
   return error?.response?.data?.message || error?.message || fallback
 }
 
-async function create() {
-  const name = newName.value.trim()
-  if (!name) return
-  creating.value = true
-  try {
-    await store.createList(name, nextListColor(store.todolists))
-    newName.value = ''
-  } catch (error) {
-    toast.error(reason(error, 'Impossible de créer la liste.'))
-  } finally {
-    creating.value = false
-  }
+function open(todolistId: number) {
+  store.select(todolistId)
+  emit('opened')
 }
 
 async function persistOrder() {
@@ -55,30 +53,28 @@ async function persistOrder() {
 
 <template>
   <aside class="sidebar">
-    <form class="create" @submit.prevent="create">
-      <input
-        v-model="newName"
-        type="text"
-        maxlength="255"
-        placeholder="Nouvelle liste…"
-        :disabled="creating"
-      >
-      <button type="submit" class="create-btn" title="Créer la liste" :disabled="creating || !newName.trim()">
-        <i class="mdi mdi-plus" />
-      </button>
-    </form>
+    <TodolistCreateForm placeholder="Nouvelle liste…" @created="open" />
 
     <!-- Pas de <nav> : Pico y met ses listes en ligne (flex, marges négatives). -->
     <div class="lists">
       <template v-for="group in moduleGroups" :key="group.moduleCode ?? ''">
         <p class="section-title">{{ group.name }}</p>
-        <VueDraggable v-model="group.lists" tag="ul" :animation="150" @end="persistOrder">
+        <VueDraggable
+          v-model="group.lists"
+          tag="ul"
+          :animation="150"
+          :delay="LONG_PRESS_MS"
+          :delay-on-touch-only="true"
+          :touch-start-threshold="5"
+          :force-fallback="isCompact"
+          @end="persistOrder"
+        >
           <li v-for="list in group.lists" :key="list.id">
             <button
               type="button"
               class="list-entry"
               :class="{ active: list.id === store.selectedId }"
-              @click="store.select(list.id)"
+              @click="open(list.id)"
             >
               <span class="dot" :style="{ background: list.colorHex }" />
               <span class="list-name">{{ list.name }}</span>
@@ -101,7 +97,7 @@ async function persistOrder() {
               type="button"
               class="list-entry archived"
               :class="{ active: list.id === store.selectedId }"
-              @click="store.select(list.id)"
+              @click="open(list.id)"
             >
               <span class="dot" :style="{ background: list.colorHex }" />
               <span class="list-name">{{ list.name }}</span>
@@ -119,36 +115,6 @@ async function persistOrder() {
   flex-direction: column;
   gap: 0.75rem;
   min-height: 0;
-}
-
-.create {
-  display: flex;
-  gap: 0.4rem;
-  margin: 0;
-
-  input {
-    margin: 0;
-    height: 2.1rem;
-    font-size: 0.8rem;
-    padding: 0 0.6rem;
-  }
-}
-
-.create-btn {
-  flex: none;
-  margin: 0;
-  width: 2.1rem;
-  height: 2.1rem;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  background: transparent;
-  border-color: var(--pico-card-border-color);
-  color: var(--pico-primary);
-
-  &:hover:not(:disabled) { border-color: var(--pico-primary); background: transparent; }
 }
 
 .lists {
@@ -245,35 +211,10 @@ async function persistOrder() {
 
 .archived-count { margin-left: auto; font-weight: 500; }
 
-// Mobile : les listes deviennent une rangée de pastilles qui défile, les tâches restent en haut d'écran.
-@media (max-width: 768px) {
-  .lists {
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 0.4rem;
-    padding-bottom: 0.25rem;
+@media (pointer: coarse) {
+  .list-entry { padding: 0.65rem 0.6rem; user-select: none; -webkit-touch-callout: none; }
 
-    ul { flex: none; flex-direction: row; gap: 0.4rem; }
-  }
-
-  .section-title { flex: none; margin: 0; white-space: nowrap; }
-
-  .list-entry {
-    width: auto;
-    white-space: nowrap;
-    border: 1px solid var(--pico-card-border-color);
-    border-radius: 999px;
-    padding: 0.35rem 0.75rem;
-  }
-
-  .list-name { overflow: visible; }
-
-  .section-toggle {
-    width: auto;
-    margin: 0;
-    white-space: nowrap;
-  }
+  // Fin de l'appui long : la liste est prise, elle peut être déplacée.
+  .sortable-chosen .list-entry { background: var(--pico-card-background-color); box-shadow: 0 0 0 2px var(--pico-primary); }
 }
 </style>

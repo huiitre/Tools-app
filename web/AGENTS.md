@@ -1002,7 +1002,8 @@ Todolist/
 │                              (recherche : normalizeSearchText de @/utils/searchNormalize)
 ├── aiTools/                   outils pour assistant IA : listes (list.aiTools.ts), tâches (task.aiTools.ts)
 ├── views/TodolistView.vue     colonne des listes + panneau
-└── components/                TodolistSidebar, TodolistPanel, TodoItem ; ModuleTodoButton et ModuleTodoPanel (autres modules)
+└── components/                TodolistSidebar, TodolistPanel, TodoItem ; ModuleTodoButton et ModuleTodoPanel (autres modules) ;
+                               TodoSidePanel (panneau latéral) et TodolistCreateForm (nouvelle liste), communs aux deux
 ```
 
 - **Listes** (colonne de gauche) : rangées sous le nom de leur module (`groupByModule`, ordre alphabétique, « Sans
@@ -1036,7 +1037,10 @@ Todolist/
 - **Assistant IA** (26/12/2026) : 9 outils `todolist_*`, lire, créer, modifier, cocher, réordonner et supprimer listes et
   tâches. Une écriture relit d'abord le store, puis reconnaît tout avant de changer quoi que ce soit ; créer une liste ne
   change pas celle affichée. Noms identiques : id « #12 ».
-- **Mobile** : la colonne devient une rangée de pastilles qui défile horizontalement.
+- **Mobile et tablette** (27/12/2026, demande de l'utilisateur) : pas de colonne, un bouton « Mes listes » l'ouvre en panneau à
+  droite (`TodoSidePanel`, celui des autres modules ; critère : `isCompact` de
+  `useScreen`) ; choisir ou créer une liste le referme. Au doigt, une liste se déplace après un appui long (400 ms, la liste
+  s'encadre) ; un glissement simple fait défiler. Sur PC, colonne et déplacement direct à la souris.
 
 **Pièges rencontrés** :
 - Pas de `<nav>` autour des listes : Pico met `nav ul`/`nav li` en ligne avec des marges négatives.
