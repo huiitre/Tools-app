@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { EngineeringFleet, FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
-import type { BuildModule, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
+import type { BuildModule, BuildSheet, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
 import { slotLabel } from './engineeringLabels'
-import { lineShipLabel, moduleFamilies, sameModules, shipSlotRows, sourceShipOf, withSlot } from './shipBuild'
+import { comparedSlots, lineShipLabel, moduleFamilies, sameModules, shipSlotRows, sourceShipOf, withSlot } from './shipBuild'
 import { formatDuration } from './shipStatistics'
 
 const fitted = (name: string, nameFr: string | null, size: number, rating: string): FittedModule => ({
@@ -35,6 +35,22 @@ describe('emplacements d\'un vaisseau possédé', () => {
 
   it('garde les modules du journal quand les emplacements sont inconnus', () => {
     expect(shipSlotRows([rack], [], 'internal')).toEqual([{ slot: 'Slot05_Size5', module: rack }])
+  })
+})
+
+describe('emplacements comparés', () => {
+  const sheet = (grade: number | null) => ({
+    slots: [
+      { slot: 'Radar', category: 'standard', size: 4, module: { key: 'radar', engineering: grade && { blueprint: 'Light Weight', grade, experimental: null, modifiers: null } } },
+      { slot: 'Slot01_Size5', category: 'internal', size: 5, module: null },
+    ],
+  }) as unknown as BuildSheet
+
+  it('voit un module amélioré autrement', () => {
+    expect(comparedSlots([sheet(3), sheet(3)], 'standard')[0].same).toBe(true)
+    expect(comparedSlots([sheet(3), sheet(5)], 'standard')[0].same).toBe(false)
+    expect(comparedSlots([sheet(null), sheet(5)], 'standard')[0].same).toBe(false)
+    expect(comparedSlots([sheet(null), sheet(5)], 'internal')).toMatchObject([{ slot: 'Slot01_Size5', same: true, modules: [null, null] }])
   })
 })
 

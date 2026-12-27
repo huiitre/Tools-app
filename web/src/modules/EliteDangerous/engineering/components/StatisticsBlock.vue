@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { useStatisticDetails } from '../composables/useStatisticDetails'
 import type { ShipStatistics } from '../types/outfitting.types'
 import { statisticGroups } from '../utils/shipStatistics'
 
@@ -7,10 +8,8 @@ import { statisticGroups } from '../utils/shipStatistics'
 // statistics null : en cours de chargement, le bandeau garde sa place.
 const props = defineProps<{ statistics: ShipStatistics | null; baseline?: ShipStatistics | null; baselineLabel?: string; busy?: boolean }>()
 
-const DETAILS_KEY = 'elite.engineering.statisticDetails'
-
 const allGroups = computed(() => props.statistics ? statisticGroups(props.statistics, props.baseline ?? null) : [])
-const open = ref(localStorage.getItem(DETAILS_KEY) === 'true')
+const { open, toggle } = useStatisticDetails()
 const hiddenChanges = computed(() => open.value ? 0 : allGroups.value.flatMap(group => group.rows).filter(row => row.detail && row.change).length)
 
 // Sans les détails, la coque tient sous le bouclier : tout reste sur une ligne, même avec des armes.
@@ -21,11 +20,6 @@ const columns = computed(() => {
   if (!hull || !groups.some(group => group.title === 'Bouclier')) return groups.map(group => [group])
   return groups.filter(group => group !== hull).map(group => group.title === 'Bouclier' ? [group, hull] : [group])
 })
-
-function toggle() {
-  open.value = !open.value
-  localStorage.setItem(DETAILS_KEY, String(open.value))
-}
 </script>
 
 <template>

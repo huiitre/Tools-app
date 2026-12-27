@@ -24,7 +24,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <button type="button" class="icon-button" title="Fermer" @click="emit('close')"><i class="mdi mdi-close" aria-hidden="true" /></button>
         </header>
         <slot />
-        <footer><slot name="footer" /></footer>
+        <footer v-if="$slots.footer"><slot name="footer" /></footer>
       </section>
     </div>
   </Teleport>

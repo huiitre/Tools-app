@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ShipStatistics } from '../types/outfitting.types'
-import { statisticGroups } from './shipStatistics'
+import { comparisonGroups, statisticGroups } from './shipStatistics'
 
 const none = { kinetic: 0, thermal: 0, explosive: 0 }
 const ship: ShipStatistics = {
@@ -39,5 +39,29 @@ describe('écart avec le vaisseau comparé', () => {
     const bare = { ...ship, shield: { ...ship.shield, strength: 0, recover: null, recharge: null } }
     expect(row(bare, 'Bouclier', 'Puissance')).toMatchObject({ value: '0 MJ', change: { text: '−300', better: false } })
     expect(statisticGroups(bare).some(group => group.title === 'Bouclier')).toBe(false)
+  })
+})
+
+describe('comparaison de plusieurs vaisseaux', () => {
+  const compared = (ships: ShipStatistics[], title: string, label: string) =>
+    comparisonGroups(ships).find(group => group.title === title)?.rows.find(candidate => candidate.label === label)
+
+  it('compare au premier et désigne le meilleur', () => {
+    const light = { ...ship, mass: { ...ship.mass, unladen: 150 } }
+    const row = compared([ship, light, ship], 'Masse et prix', 'À vide')
+    expect(row?.values.map(value => value.best)).toEqual([false, true, false])
+    expect(row?.values.map(value => value.change)).toEqual([null, { text: '−50,0', better: true }, null])
+    expect(compared([ship, light], 'Saut', 'Maximum')).toMatchObject({ same: true, values: [{ best: false }, { best: false }] })
+  })
+
+  it('garde un groupe que le premier n\'a pas', () => {
+    const bare = { ...ship, shield: { ...ship.shield, strength: 0, recover: null, recharge: null } }
+    expect(compared([bare, ship], 'Bouclier', 'Remise en ligne')?.values).toMatchObject([{ value: '—', best: false }, { value: '45 s', best: true }])
+  })
+
+  it('compte un tir sans limite comme le meilleur', () => {
+    const armed = (capacitorSeconds: number | null): ShipStatistics =>
+      ({ ...ship, weapons: { ...ship.weapons, capacitorSeconds, lines: [{ slot: 'a', damage: 1, sustainedDamage: 1, piercing: 1, range: 1, falloff: 1, energy: 1, heat: 1 }] } })
+    expect(compared([armed(24), armed(null)], 'Armes', 'Tir continu')?.values.map(value => value.best)).toEqual([false, true])
   })
 })

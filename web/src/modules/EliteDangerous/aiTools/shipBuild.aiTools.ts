@@ -76,14 +76,18 @@ export const SHIP_BUILD_AI_TOOLS: AiTool[] = [
   },
   {
     name: 'elite_compare_ships',
-    title: 'Comparer deux vaisseaux',
-    description: 'Fiches chiffrées de deux vaisseaux côte à côte : projets, vaisseaux possédés ou vaisseaux neufs du jeu.',
+    title: 'Comparer deux ou trois vaisseaux',
+    description: 'Fiches chiffrées de deux ou trois vaisseaux côte à côte : projets, vaisseaux possédés ou vaisseaux neufs du jeu.',
     readOnly: true,
-    inputSchema: { type: 'object', properties: { first: ANY_SHIP, second: ANY_SHIP }, required: ['first', 'second'], additionalProperties: false },
-    run: async (args: { first: string; second: string }) => {
+    inputSchema: { type: 'object', properties: { first: ANY_SHIP, second: ANY_SHIP, third: ANY_SHIP }, required: ['first', 'second'], additionalProperties: false },
+    run: async (args: { first: string; second: string; third?: string }) => {
       const ships = await readShips()
-      const [first, second] = await Promise.all([findSheet(ships, args.first), findSheet(ships, args.second)])
-      return { first: sheetView(first), second: sheetView(second) }
+      const [first, second, third] = await Promise.all([
+        findSheet(ships, args.first),
+        findSheet(ships, args.second),
+        args.third ? findSheet(ships, args.third) : null,
+      ])
+      return { first: sheetView(first), second: sheetView(second), third: third ? sheetView(third) : undefined }
     },
   },
   {

@@ -227,6 +227,9 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Disposition (27/12/2026, demande de l'utilisateur) : statistiques en bandeau au-dessus de la liste et des modules
     (`StatisticsBlock.vue`), sous les modules sur téléphone. Lignes `detail` (résistances, dégâts par type) derrière « Détails », choix en local
     storage. Modules sur deux colonnes s'il y a la place (`.module-groups` de `engineering.scss`), une seule à côté de la wishlist.
+    « Comparer » (27/12/2026) : `CompareBlock.vue`, deux ou trois vaisseaux possédés, projets ou vaisseaux d'usine ; choix en mémoire
+    (`store/shipComparison.store.ts`), calcul `comparisonGroups` (écarts avec le premier) et `comparedSlots`, modules seulement pour un même
+    modèle. Une statistique s'ajoute à un seul endroit, `MEASURE_GROUPS` (`utils/shipStatistics.ts`) : bandeau, écarts et comparaison la lisent.
     Vaisseau ou projet d'une ligne : `lineShipLabel` (`utils/shipBuild.ts`). « Manquants seulement » est en local storage, vue et liste ouvertes
     en mémoire (Pinia).
   - `search/` (25/12/2026, US-10 de `api/Modules/EliteDangerous/README.md`) : page Recherche. Un sous-onglet = une route enfant dans

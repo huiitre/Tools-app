@@ -17,7 +17,7 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
 
   // Choix d'affichage gardés en passant d'une page à l'autre.
   const view = ref<'ships' | 'crafts' | 'shopping' | 'engineers'>('ships')
-  const shipSource = ref<'fleet' | 'builds' | 'game'>('fleet')
+  const shipSource = ref<'fleet' | 'builds' | 'game' | 'compare'>('fleet')
   const craftKind = ref(CRAFT_KINDS[0].kind)
 
   // Le commandant le plus récemment mis à jour (l'API les rend dans cet ordre).

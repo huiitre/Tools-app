@@ -4,6 +4,7 @@ import toast from '@/services/toast'
 import * as outfittingFetch from '../fetch/outfitting.fetch'
 import type { BuildModule, NewShipBuild, ShipBuild, ShipOffer } from '../types/outfitting.types'
 import { useEngineeringPlanStore } from './engineeringPlan.store'
+import { useShipComparisonStore } from './shipComparison.store'
 
 // Vaisseaux du jeu et projets du commandant.
 export const useShipBuildsStore = defineStore('eliteShipBuilds', () => {
@@ -45,6 +46,7 @@ export const useShipBuildsStore = defineStore('eliteShipBuilds', () => {
   async function remove(buildId: number) {
     await outfittingFetch.deleteShipBuild(buildId)
     builds.value = builds.value.filter(build => build.id !== buildId)
+    useShipComparisonStore().remove({ kind: 'builds', id: String(buildId) })
     await reloadWishlist()
   }
 

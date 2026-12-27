@@ -49,6 +49,23 @@ export function moduleFamilies(modules: FittedModule[], search: string): ModuleF
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 
+// Emplacement de plusieurs vaisseaux du même modèle ; same : même module et même amélioration partout.
+export interface ComparedSlot {
+  slot: string
+  same: boolean
+  modules: (FittedModule | null)[]
+}
+
+const fittedKey = (module: FittedModule | null) => module
+  && [module.key, module.engineering?.blueprint, module.engineering?.blueprint && module.engineering.grade, module.engineering?.experimental].join('|')
+
+export function comparedSlots(sheets: BuildSheet[], category: string): ComparedSlot[] {
+  return sheets[0].slots.filter(slot => slot.category === category).map(({ slot }) => {
+    const modules = sheets.map(sheet => sheet.slots.find(candidate => candidate.slot === slot)?.module ?? null)
+    return { slot, modules, same: modules.every(module => fittedKey(module) === fittedKey(modules[0])) }
+  })
+}
+
 // module null : emplacement vide.
 export interface ShipSlotRow {
   slot: string

@@ -8,6 +8,7 @@ import { RoleCode } from '@/modules/Auth/types/auth.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
 import EngineersBlock from './components/EngineersBlock.vue'
+import CompareBlock from './components/CompareBlock.vue'
 import CraftsBlock from './components/CraftsBlock.vue'
 import BlueprintDialog from './components/BlueprintDialog.vue'
 import BuildEditor from './components/BuildEditor.vue'
@@ -19,6 +20,7 @@ import WishlistBlock from './components/WishlistBlock.vue'
 import { fetchFleetShip } from './fetch/outfitting.fetch'
 import { useEngineeringPlanStore } from './store/engineeringPlan.store'
 import { useShipBuildsStore } from './store/shipBuilds.store'
+import { useShipComparisonStore, type ComparedShip } from './store/shipComparison.store'
 import type { FleetModule, FleetShip, WishlistLine } from './types/engineering.types'
 import type { BuildSheet, ShipBuild } from './types/outfitting.types'
 import { modulesOf, sourceShipOf } from './utils/shipBuild'
@@ -113,6 +115,21 @@ function openBuild(build: ShipBuild) {
   selectedBuildId.value = build.id
 }
 
+// Vaisseau ou projet ouvert, à envoyer dans « Comparer » ; un projet y va tel qu'il est enregistré.
+const comparable = computed<ComparedShip | null>(() => {
+  if (source.value === 'fleet' && ownedSheet.value && ship.value) return { kind: 'fleet', id: String(ship.value.shipId) }
+  if (source.value === 'builds' && selectedBuild.value) return { kind: 'builds', id: String(selectedBuild.value.id) }
+  if (source.value === 'game' && selectedOffer.value) return { kind: 'game', id: selectedOffer.value }
+  return null
+})
+const comparison = useShipComparisonStore()
+
+function compareShip() {
+  if (!comparable.value) return
+  comparison.add(comparable.value)
+  source.value = 'compare'
+}
+
 async function copyShip() {
   if (!ownedSheet.value || !fleet.value || !ship.value) return
   copying.value = true
@@ -194,10 +211,17 @@ onMounted(async () => {
           <button type="button" class="option" :class="{ active: source === 'fleet' }" @click="source = 'fleet'">Mes vaisseaux</button>
           <button type="button" class="option" :class="{ active: source === 'builds' }" @click="source = 'builds'">Mes projets</button>
           <button type="button" class="option" :class="{ active: source === 'game' }" @click="source = 'game'">Tous les vaisseaux</button>
-          <button v-if="source === 'fleet' && canEdit && ownedSheet" type="button" class="option copy" :disabled="copying" @click="copyShip">
+          <button type="button" class="option" :class="{ active: source === 'compare' }" @click="source = 'compare'">Comparer</button>
+          <span class="spacer" />
+          <button v-if="comparable" type="button" class="option" title="L'ajouter à la comparaison" @click="compareShip">
+            <i class="mdi mdi-compare-horizontal" aria-hidden="true" /> Comparer ce vaisseau
+          </button>
+          <button v-if="source === 'fleet' && canEdit && ownedSheet" type="button" class="option" :disabled="copying" @click="copyShip">
             <i class="mdi mdi-content-copy" aria-hidden="true" /> Copier en projet
           </button>
         </div>
+
+        <CompareBlock v-if="source === 'compare'" :fleet="fleet" />
 
         <nav v-if="source === 'builds'" class="card ship-list" aria-label="Mes projets">
           <ShipButton
@@ -391,7 +415,7 @@ onMounted(async () => {
 }
 
 .sources { grid-column: 1 / -1; }
-.copy { margin-left: auto; }
+.spacer { flex: 1; }
 .hint { display: block; padding: 0.35rem 0.6rem; color: var(--pico-muted-color); font-size: 0.75rem; }
 
 .engineering-page .ship-list {
