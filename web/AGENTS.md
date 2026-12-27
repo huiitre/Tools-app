@@ -387,6 +387,10 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   Paramètres générale (20/12/2026).
 - Tests : `tests/electron/` (hors de `electron/`, qui est embarqué dans l'application) et les `*.spec.ts` du module.
 
+**Écran de démarrage (27/12/2026)** : `src/components/ui/StartupScreen.vue`, monté dans `App.vue`, fenêtre principale de l'application seulement
+(`useEnv().isMainWindow`). Logo et spinner, pendant la vérification de la session au lancement ou au rafraîchissement, puis 2 s fixes après
+chaque connexion (demande de l'utilisateur). Il n'attend aucun traitement ; il pourra plus tard couvrir une liste de tâches de démarrage.
+
 ### IPC Pattern
 
 All IPC goes through the preload context bridge. The renderer calls `window.electron.<method>()`, which maps to `ipcRenderer.invoke()` or `ipcRenderer.on()`. Handlers in `electron/ipc/*.ipc.cjs` register with `ipcMain.handle()`.

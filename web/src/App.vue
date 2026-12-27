@@ -5,7 +5,9 @@ import { useRoute, useRouter } from 'vue-router'
 import toast from '@/services/toast'
 import { clientInit } from './services/axiosInstance'
 import FullPageLoader from './components/ui/FullPageLoader.vue'
+import StartupScreen from './components/ui/StartupScreen.vue'
 import { useUIStore } from '@/stores/ui.store'
+import { useEnv } from '@/composables/useEnv'
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal.vue'
 import ValorantSkinDetailModal from '@/modules/Riot/valorant/components/ValorantSkinDetailModal.vue'
 import { useAuthStore } from '@/modules/Auth/auth.store'
@@ -23,6 +25,8 @@ const authStore = useAuthStore()
 useDofusBackgroundSession()
 useEliteBackgroundSession()
 useAiToolServer([ELITE_AI_TOOLS, DOFUS_AI_TOOLS, TODOLIST_AI_TOOLS])
+
+const { isMainWindow } = useEnv()
 
 const route = useRoute()
 const router = useRouter()
@@ -137,6 +141,7 @@ onBeforeUnmount(() => {
   </router-view>
 
   <FullPageLoader :visible="uiStore.isLoading" />
+  <StartupScreen v-if="isMainWindow" />
   <ImagePreviewModal />
   <ValorantSkinDetailModal />
 </template>
