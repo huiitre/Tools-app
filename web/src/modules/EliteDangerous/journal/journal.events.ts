@@ -37,6 +37,7 @@ export interface LoadoutEvent extends JournalEvent {
   Rebuy: number
   MaxJumpRange: number
   FuelCapacity: { Main: number; Reserve: number }
+  CargoCapacity: number
   Modules?: LoadoutModule[]
 }
 
@@ -357,11 +358,11 @@ export interface CargoEvent extends JournalEvent {
   Vessel: string
   // Tonnes à bord.
   Count: number
-  // Absent des anciens journaux : le contenu n'était que dans Cargo.json.
+  // Souvent absent du journal ; toujours présent dans Cargo.json, qui a la même forme.
   Inventory?: NamedCount[]
 }
 
-// Contenu absent des anciens journaux : il n'était que dans ShipLocker.json.
+// Contenu souvent absent du journal ; toujours présent dans ShipLocker.json, qui a la même forme.
 export interface ShipLockerEvent extends JournalEvent {
   Items?: NamedCount[]
   Components?: NamedCount[]

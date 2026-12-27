@@ -67,6 +67,12 @@ public class EngineeringController : ControllerBase
         return listCraftRecipesUseCase.Execute();
     }
 
+    [HttpGet("items")]
+    public Task<List<StoredItem>> Items([FromServices] ListStoredItemsUseCase listStoredItemsUseCase)
+    {
+        return listStoredItemsUseCase.Execute();
+    }
+
     [HttpGet("craft-wishes")]
     public Task<List<CraftWish>> CraftWishes([FromServices] ListCraftWishesUseCase listCraftWishesUseCase)
     {

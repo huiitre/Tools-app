@@ -10,6 +10,15 @@ export interface MaterialStock {
   at: string
 }
 
+// Matériau ou marchandise du jeu ; grade null pour une marchandise.
+export interface StoredItem {
+  symbol: string
+  name: string
+  nameFr: string | null
+  family: string
+  grade: number | null
+}
+
 export interface ShipLockerStock {
   items: StockLine[]
   components: StockLine[]

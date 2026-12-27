@@ -1,6 +1,6 @@
 import { clientCore } from '@/services/axiosInstance'
 import type {
-  Blueprint, CommanderEngineering, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, EngineeringObservation, NearestTrader, NewWishlistLine, ShoppingList,
+  Blueprint, CommanderEngineering, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, EngineeringObservation, NearestTrader, NewWishlistLine, ShoppingList, StoredItem,
   WishlistChange, WishlistLine,
 } from '../types/engineering.types'
 
@@ -26,6 +26,9 @@ export const updateWishlistLine = (lineId: number, change: WishlistChange) =>
 
 export const fetchCrafts = () =>
   clientCore.get<CraftRecipe[]>(`${BASE}/crafts`)
+
+export const fetchStoredItems = () =>
+  clientCore.get<StoredItem[]>(`${BASE}/items`)
 
 export const fetchCraftWishes = () =>
   clientCore.get<CraftWish[]>(`${BASE}/craft-wishes`)

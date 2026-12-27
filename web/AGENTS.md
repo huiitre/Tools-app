@@ -220,6 +220,12 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `journal/engineering.journal.ts` traduit le journal en relevés,
     `store/engineering.store.ts` les envoie (2 s après le dernier) ; `store/engineeringPlan.store.ts` porte la page (plans, wishlist, liste de
     courses, vue ouverte), `store/shipBuilds.store.ts` les projets : l'API met la wishlist à jour avec le projet, le store la relit ensuite.
+    Soute et casier (27/12/2026) : le journal donne souvent `Cargo` et `ShipLocker` sans contenu ; il est alors lu dans `Cargo.json` et
+    `ShipLocker.json` (même forme), le relevé le plus récent gagne. Soute à bord (détail, tonnes, capacité) : `ship/store/ship.store.ts` seulement ;
+    l'ingénierie envoie le détail à l'API pour la liste de courses. Les drones sont une marchandise (`drones`).
+    Bloc « À bord » (27/12/2026, `ship/components/OnBoardBlock.vue`, dernier du tableau de bord, jamais replié, pas dans les overlays) : matériaux
+    en trois colonnes, sous une ligne pour la soute, drones compris. Quantités en direct du journal (`engineering.store` `materials`, `ship.store` `cargo`) ; noms, types et
+    grades par `GET engineering/items` (`storedItems.store.ts`).
     Liste de courses (27/12/2026) : `store/shoppingList.store.ts` garde l'onglet choisi et la relit tant que la page ou l'overlay est affiché.
     Overlay `elite-shopping-list` (`overlay/`, contenu calculé par `utils/shoppingOverlay.ts`, testé) : courtiers utiles, échanges et ce qu'il
     restera à trouver, pour l'onglet choisi ; libre au départ, peut se coller à « Système courant ».

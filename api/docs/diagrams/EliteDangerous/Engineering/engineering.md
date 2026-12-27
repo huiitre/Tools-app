@@ -26,6 +26,7 @@ flowchart LR
   ListNearestTradersUseCase["ListNearestTradersUseCase"]
   ListShipBlueprintsUseCase["ListShipBlueprintsUseCase"]
   ListShoppingListsUseCase["ListShoppingListsUseCase"]
+  ListStoredItemsUseCase["ListStoredItemsUseCase"]
   ListWishlistUseCase["ListWishlistUseCase"]
   NearestTraderFinder["NearestTraderFinder"]
   RecordEngineeringStateUseCase["RecordEngineeringStateUseCase"]
@@ -78,6 +79,7 @@ flowchart LR
   ShoppingReferences["ShoppingReferences"]
   SoldShip["SoldShip"]
   StockLine["StockLine"]
+  StoredItem["StoredItem"]
   TradeSide["TradeSide"]
   TraderMaterial["TraderMaterial"]
   UnlockItem["UnlockItem"]
@@ -148,6 +150,7 @@ flowchart LR
   EngineeringController --> ListNearestTradersUseCase
   EngineeringController --> ListShipBlueprintsUseCase
   EngineeringController --> ListShoppingListsUseCase
+  EngineeringController --> ListStoredItemsUseCase
   EngineeringController --> ListWishlistUseCase
   EngineeringController --> RecordEngineeringStateUseCase
   EngineeringController --> RemoveWishlistLineUseCase
@@ -162,6 +165,7 @@ flowchart LR
   EngineeringController --> GalacticPosition
   EngineeringController --> NearestTrader
   EngineeringController --> ShoppingList
+  EngineeringController --> StoredItem
   EngineeringController --> WishlistLine
   EngineeringFleet --> BlueprintIndex
   EngineeringFleet --> CommanderEngineering
@@ -194,6 +198,7 @@ flowchart LR
   IEngineeringCatalogue --> CraftRecipe
   IEngineeringCatalogue --> Engineer
   IEngineeringCatalogue --> ModuleInfo
+  IEngineeringCatalogue --> StoredItem
   IEngineeringCatalogue --> TraderMaterial
   IEngineeringWishlistRepository --> NewWishlistLine
   IEngineeringWishlistRepository --> WishlistLine
@@ -224,6 +229,8 @@ flowchart LR
   ListShipBlueprintsUseCase --> Blueprint
   ListShoppingListsUseCase --> ShoppingListReader
   ListShoppingListsUseCase --> ShoppingList
+  ListStoredItemsUseCase --> IEngineeringCatalogue
+  ListStoredItemsUseCase --> StoredItem
   ListWishlistUseCase --> IEngineeringWishlistRepository
   ListWishlistUseCase --> WishlistLine
   MaterialStock --> StockLine
@@ -258,6 +265,7 @@ flowchart LR
   PostgresEngineeringCatalogue --> Engineer
   PostgresEngineeringCatalogue --> GalacticPosition
   PostgresEngineeringCatalogue --> ModuleInfo
+  PostgresEngineeringCatalogue --> StoredItem
   PostgresEngineeringCatalogue --> TraderMaterial
   PostgresEngineeringWishlistRepository -.-> IEngineeringWishlistRepository
   PostgresEngineeringWishlistRepository --> Blueprint

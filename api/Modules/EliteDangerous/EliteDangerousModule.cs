@@ -120,6 +120,7 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<ListShoppingListsUseCase>();
         builder.Services.AddScoped<ICraftWishRepository, PostgresCraftWishRepository>();
         builder.Services.AddScoped<ListCraftRecipesUseCase>();
+        builder.Services.AddScoped<ListStoredItemsUseCase>();
         builder.Services.AddScoped<ListCraftWishesUseCase>();
         builder.Services.AddScoped<SaveCraftWishUseCase>();
         builder.Services.AddScoped<ListEngineerPlansUseCase>();

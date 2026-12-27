@@ -7,6 +7,7 @@ import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/comm
 import CommanderPanel from '@/modules/EliteDangerous/commander/components/CommanderPanel.vue'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
+import OnBoardBlock from '@/modules/EliteDangerous/ship/components/OnBoardBlock.vue'
 import FuelGauge from './components/FuelGauge.vue'
 import NextJumpBand from './components/NextJumpBand.vue'
 import SamplingCompass from '@/modules/EliteDangerous/exobiology/components/SamplingCompass.vue'
@@ -127,6 +128,8 @@ const stats = computed(() => [
           <small>Fais un scan de découverte (klaxon) ou scanne les astres.</small>
         </div>
       </section>
+
+      <OnBoardBlock />
     </div>
   </div>
 </template>

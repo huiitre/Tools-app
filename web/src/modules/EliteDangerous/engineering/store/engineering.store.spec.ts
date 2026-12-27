@@ -27,4 +27,16 @@ describe('envoi de l’état d’ingénierie', () => {
 
     expect(record.mock.lastCall![2].ships).toEqual([ship(modules, '2026-12-21T18:00:00Z', 'HU-09T')])
   })
+
+  it('garde le relevé de soute le plus récent, même arrivé en premier', async () => {
+    const { useEngineeringStore } = await import('./engineering.store')
+    const store = useEngineeringStore()
+    const recent = { items: [], at: '2026-12-27T14:18:00Z' }
+
+    store.observe('F1', 'Test', { cargo: recent })
+    store.observe('F1', 'Test', { cargo: { items: [{ symbol: 'gold', count: 2 }], at: '2026-12-27T14:17:00Z' } })
+    await vi.runAllTimersAsync()
+
+    expect(record.mock.lastCall![2].cargo).toEqual(recent)
+  })
 })

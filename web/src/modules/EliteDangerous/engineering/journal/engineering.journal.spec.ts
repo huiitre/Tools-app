@@ -58,6 +58,18 @@ describe('ingénierie depuis le journal', () => {
     })
   })
 
+  it('prend la soute et le casier dans les fichiers du jeu quand le journal ne donne pas leur contenu', () => {
+    play([event('Cargo', 1, { Vessel: 'Ship', Count: 2 }), event('ShipLocker', 1, {})])
+    expect(observe).not.toHaveBeenCalled()
+
+    dispatcher.dispatchGameStateFile({ name: 'Cargo.json', content: event('Cargo', 1, { Vessel: 'Ship', Count: 2, Inventory: [{ Name: 'Gold', Count: 2 }] }) })
+    dispatcher.dispatchGameStateFile({ name: 'ShipLocker.json', content: event('ShipLocker', 1, { Items: [], Components: [], Consumables: [], Data: [{ Name: 'manuals', Count: 1 }] }) })
+    expect(seen()).toEqual([
+      { cargo: { items: [{ symbol: 'gold', count: 2 }], at: at(1) } },
+      { shipLocker: { items: [], components: [], consumables: [], data: [{ symbol: 'manuals', count: 1 }], at: at(1) } },
+    ])
+  })
+
   it('garde le rang d’un ingénieur quand seule sa progression change', () => {
     play([
       event('EngineerProgress', 1, { Engineers: [

@@ -16,13 +16,13 @@ import type {
   StoredShipsEvent,
 } from '@/modules/EliteDangerous/journal/journal.events'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
+import { stockLines } from '@/modules/EliteDangerous/journal/stockLines'
 import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
 import { useEngineeringStore } from '@/modules/EliteDangerous/engineering/store/engineering.store'
 import type {
   EngineerStanding,
   EngineeringObservation,
   ShipModule,
-  StockLine,
 } from '@/modules/EliteDangerous/engineering/types/engineering.types'
 
 // Traduit le journal en état d'ingénierie (stocks, ingénieurs, équipement) : seul fichier de ce domaine à connaître
@@ -35,12 +35,6 @@ interface CommanderJournal {
 }
 
 const symbol = (name: string) => name.toLowerCase()
-
-const lines = (items: NamedCount[] | undefined): StockLine[] => {
-  const counts = new Map<string, number>()
-  for (const item of items ?? []) counts.set(symbol(item.Name), (counts.get(symbol(item.Name)) ?? 0) + item.Count)
-  return [...counts].map(([key, count]) => ({ symbol: key, count }))
-}
 
 const standing = (entry: EngineerProgressEntry): EngineerStanding => ({
   engineerId: entry.EngineerID,
@@ -127,7 +121,7 @@ export function connectEngineeringToJournal(): void {
         const commander = current()
         if (!commander) return
         commander.journal.materials = new Map(
-          [...lines(materials.Raw), ...lines(materials.Manufactured), ...lines(materials.Encoded)].map(line => [line.symbol, line.count]))
+          [...stockLines(materials.Raw), ...stockLines(materials.Manufactured), ...stockLines(materials.Encoded)].map(line => [line.symbol, line.count]))
         sendMaterials(event.timestamp)
       },
       MaterialCollected: (event) => change(event, (event as MaterialChangeEvent).Name, (event as MaterialChangeEvent).Count),
@@ -168,23 +162,8 @@ export function connectEngineeringToJournal(): void {
         }
         send({ engineers: { engineers: [...commander.journal.engineers.values()], at: event.timestamp } })
       },
-      Cargo: (event) => {
-        const cargo = event as CargoEvent
-        if (cargo.Vessel === 'Ship' && cargo.Inventory) send({ cargo: { items: lines(cargo.Inventory), at: event.timestamp } })
-      },
-      ShipLocker: (event) => {
-        const locker = event as ShipLockerEvent
-        if (!locker.Items) return
-        send({
-          shipLocker: {
-            items: lines(locker.Items),
-            components: lines(locker.Components),
-            consumables: lines(locker.Consumables),
-            data: lines(locker.Data),
-            at: event.timestamp,
-          },
-        })
-      },
+      Cargo: sendCargo,
+      ShipLocker: sendShipLocker,
       Loadout: (event) => {
         const loadout = event as LoadoutEvent
         if (typeof loadout.Ship !== 'string' || !loadout.Modules) return
@@ -215,7 +194,31 @@ export function connectEngineeringToJournal(): void {
       ShipyardBuy: (event) => sold(event),
       SellShipOnRebuy: (event) => sold(event),
     },
+    // Le journal donne souvent le relevé sans son contenu, toujours présent dans ces fichiers.
+    stateFiles: {
+      'Cargo.json': sendCargo,
+      'ShipLocker.json': sendShipLocker,
+    },
   })
+
+  function sendCargo(event: JournalEvent) {
+    const cargo = event as CargoEvent
+    if (cargo.Vessel === 'Ship' && cargo.Inventory) send({ cargo: { items: stockLines(cargo.Inventory), at: event.timestamp } })
+  }
+
+  function sendShipLocker(event: JournalEvent) {
+    const locker = event as ShipLockerEvent
+    if (!locker.Items) return
+    send({
+      shipLocker: {
+        items: stockLines(locker.Items),
+        components: stockLines(locker.Components),
+        consumables: stockLines(locker.Consumables),
+        data: stockLines(locker.Data),
+        at: event.timestamp,
+      },
+    })
+  }
 
   function sold(event: JournalEvent) {
     const sale = event as ShipSoldEvent

@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
 import * as engineeringFetch from '../fetch/engineering.fetch'
-import type { CommanderEngineering, CommanderShip, EngineeringObservation, SoldShip } from '../types/engineering.types'
+import type { CommanderEngineering, CommanderShip, EngineeringObservation, MaterialStock, SoldShip } from '../types/engineering.types'
 
 const FLUSH_DELAY_MS = 2000
 
@@ -14,10 +14,18 @@ interface Pending {
   soldShips: Map<number, SoldShip>
 }
 
+// Journal et fichier du jeu sont lus à part : le plus ancien peut arriver en dernier.
+function newest<T extends { at: string }>(seen: T | null | undefined, known: T | null): T | null {
+  if (!seen) return known
+  return known && known.at > seen.at ? known : seen
+}
+
 // Ingénierie : ce qui est lu dans le jeu part à l'API, qui garde l'état du commandant. Les relevés s'accumulent
 // 2 s (un farm écrit un ramassage toutes les quelques secondes) : seul le dernier de chaque sorte est envoyé.
 export const useEngineeringStore = defineStore('eliteEngineering', () => {
   const states = ref<CommanderEngineering[]>([])
+  // Matériaux du commandant en jeu, affichés sans attendre l'API ; null tant que le journal n'en a rien dit.
+  const materials = ref<MaterialStock | null>(null)
 
   let pending = new Map<string, Pending>()
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -35,8 +43,8 @@ export const useEngineeringStore = defineStore('eliteEngineering', () => {
     current.observation = {
       ...current.observation,
       materials: seen.materials ?? current.observation.materials,
-      shipLocker: seen.shipLocker ?? current.observation.shipLocker,
-      cargo: seen.cargo ?? current.observation.cargo,
+      shipLocker: newest(seen.shipLocker, current.observation.shipLocker),
+      cargo: newest(seen.cargo, current.observation.cargo),
       engineers: seen.engineers ?? current.observation.engineers,
     }
     for (const ship of seen.ships ?? []) {
@@ -51,6 +59,7 @@ export const useEngineeringStore = defineStore('eliteEngineering', () => {
     }
     for (const sold of seen.soldShips ?? []) current.soldShips.set(sold.shipId, sold)
     pending.set(commanderFid, current)
+    if (seen.materials) materials.value = seen.materials
 
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => {
@@ -61,6 +70,7 @@ export const useEngineeringStore = defineStore('eliteEngineering', () => {
 
   function resetObservations() {
     pending = new Map()
+    materials.value = null
     if (timer) clearTimeout(timer)
     timer = null
   }
@@ -85,5 +95,5 @@ export const useEngineeringStore = defineStore('eliteEngineering', () => {
     states.value = [updated, ...states.value.filter(item => item.commanderFid !== updated.commanderFid)]
   }
 
-  return { states, observe, resetObservations }
+  return { states, materials, observe, resetObservations }
 })

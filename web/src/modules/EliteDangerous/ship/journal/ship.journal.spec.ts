@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 
 let dispatcher: typeof import('@/modules/EliteDangerous/journal/journal.dispatcher')
 let ship: ReturnType<typeof import('@/modules/EliteDangerous/ship/store/ship.store').useShipStore>
@@ -35,11 +36,23 @@ describe('vaisseau piloté', () => {
     expect(ship.info).toEqual({ id: 8, type: 'Mandalay', name: null, ident: 'HU-06M', rebuy: 3198551, maxJumpRangeLy: 96.853317 })
   })
 
-  it('lit la cargaison du vaisseau, pas celle du SRV', () => {
-    dispatcher.dispatchJournalBatch({ sessionStart: false, live: false, events: [
-      { timestamp: 't', event: 'Cargo', Vessel: 'Ship', Count: 12 },
-      { timestamp: 't', event: 'Cargo', Vessel: 'SRV', Count: 2 },
+  it('lit la soute du vaisseau, pas celle du SRV, et la suit dans Cargo.json quand le journal ne donne que le total', () => {
+    const inventory = (gold: number) => [{ Name: 'Gold', Count: gold, Stolen: 0 }, { Name: 'gold', Count: 1, Stolen: 1 }, { Name: 'drones', Count: 4, Stolen: 0 }]
+    dispatcher.dispatchJournalBatch({ sessionStart: false, live: true, events: [
+      { timestamp: '1', event: 'Loadout', Ship: 'mandalay', CargoCapacity: 96, FuelCapacity: { Main: 32, Reserve: 0.5 } },
+      { timestamp: '1', event: 'Cargo', Vessel: 'Ship', Count: 12, Inventory: inventory(7) },
+      { timestamp: '2', event: 'Cargo', Vessel: 'SRV', Count: 2, Inventory: inventory(0) },
+      { timestamp: '3', event: 'Cargo', Vessel: 'Ship', Count: 5 },
     ] })
     expect(ship.cargoTonnes).toBe(12)
+    expect(ship.cargoCapacity).toBe(96)
+
+    dispatcher.dispatchGameStateFile({ name: 'Cargo.json', content: { timestamp: '3', event: 'Cargo', Vessel: 'Ship', Count: 5, Inventory: inventory(0) } as JournalEvent })
+    expect(ship.cargo?.items).toEqual([{ symbol: 'gold', count: 1 }, { symbol: 'drones', count: 4 }])
+    expect(ship.cargoTonnes).toBe(5)
+
+    // Journal lu après le fichier : le relevé plus ancien ne revient pas.
+    dispatcher.dispatchJournalBatch({ sessionStart: false, live: true, events: [{ timestamp: '2', event: 'Cargo', Vessel: 'Ship', Count: 12, Inventory: inventory(7) } as JournalEvent] })
+    expect(ship.cargoTonnes).toBe(5)
   })
 })
