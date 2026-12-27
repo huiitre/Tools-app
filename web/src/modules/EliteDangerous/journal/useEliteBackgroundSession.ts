@@ -15,6 +15,7 @@ import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/
 import { connectEngineeringToJournal } from '@/modules/EliteDangerous/engineering/journal/engineering.journal'
 import { connectMaterialTradersToJournal } from '@/modules/EliteDangerous/engineering/journal/materialTraders.journal'
 import { restoreCurrentSystemOverlay } from '@/modules/EliteDangerous/system/overlay/currentSystemOverlay.bridge'
+import { restoreShoppingListOverlay } from '@/modules/EliteDangerous/engineering/overlay/shoppingListOverlay.bridge'
 import { restoreItineraryOverlay } from '@/modules/EliteDangerous/itinerary/overlay/itineraryOverlay.bridge'
 
 // Le journal est lu quelle que soit la page ouverte, tant que le compte connecté a le module Elite.
@@ -44,6 +45,7 @@ export function useEliteBackgroundSession() {
     onHistoryLoaded: () => {
       restoreCurrentSystemOverlay()
       restoreItineraryOverlay()
+      restoreShoppingListOverlay()
     },
   })
 

@@ -247,6 +247,13 @@ export interface MaterialTrade {
   receive: TradeSide
 }
 
+// Onglet de la liste de courses : un vaisseau ou un projet, jamais les deux ; aucun : toute la wishlist.
+export interface ShoppingFilter {
+  shipId: number | null
+  buildId: number | null
+  label: string
+}
+
 // distance : al depuis le commandant ; distanceToArrival : secondes-lumière depuis l'étoile.
 export interface NearestTrader {
   family: string

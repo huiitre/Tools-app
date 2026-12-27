@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as engineeringFetch from '../fetch/engineering.fetch'
-import type { Blueprint, CraftKey, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine } from '../types/engineering.types'
+import type { Blueprint, CraftKey, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, NewWishlistLine, WishlistChange, WishlistLine } from '../types/engineering.types'
 import { CRAFT_KINDS } from '../utils/engineeringLabels'
 
 // Page Ingénierie : vaisseaux du commandant, plans connus et wishlist, tels que l'API les rend.
@@ -12,8 +12,6 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
   const crafts = ref<CraftRecipe[]>([])
   const craftWishes = ref<CraftWish[]>([])
   const engineerPlans = ref<EngineerPlan[]>([])
-  const shoppingLists = ref<ShoppingList[]>([])
-  let shoppingRequest = 0
 
   // Choix d'affichage gardés en passant d'une page à l'autre.
   const view = ref<'ships' | 'crafts' | 'shopping' | 'engineers'>('ships')
@@ -85,20 +83,13 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
     if (request === latestPlan) engineerPlans.value = data
   }
 
-  // Relue à chaque ramassage en jeu : seule la réponse de la dernière demande compte.
-  async function loadShoppingLists(shipId: number | null, buildId: number | null) {
-    const request = ++shoppingRequest
-    const { data } = await engineeringFetch.fetchShoppingLists(shipId, buildId)
-    if (request === shoppingRequest) shoppingLists.value = data
-  }
-
   async function removeLine(lineId: number) {
     await engineeringFetch.removeWishlistLine(lineId)
     wishlist.value = wishlist.value.filter(line => line.id !== lineId)
   }
 
   return {
-    fleets, blueprints, wishlist, crafts, craftWishes, shoppingLists, engineerPlans, fleet, view, shipSource, craftKind, load, loadWishlist, blueprintsFor, addLine, updateLine, removeLine,
-    craftQuantity, saveCraftWish, loadShoppingLists, loadEngineerPlans,
+    fleets, blueprints, wishlist, crafts, craftWishes, engineerPlans, fleet, view, shipSource, craftKind, load, loadWishlist, blueprintsFor, addLine, updateLine, removeLine,
+    craftQuantity, saveCraftWish, loadEngineerPlans,
   }
 })

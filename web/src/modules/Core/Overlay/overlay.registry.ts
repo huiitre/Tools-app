@@ -4,5 +4,6 @@ import type { Component } from 'vue'
 export const overlayComponents: Record<string, () => Promise<Component>> = {
   'core-demo': () => import('./components/OverlayDemo.vue'),
   'elite-itinerary': () => import('@/modules/EliteDangerous/itinerary/overlay/ItineraryOverlay.vue'),
+  'elite-shopping-list': () => import('@/modules/EliteDangerous/engineering/overlay/ShoppingListOverlay.vue'),
   'elite-current-system': () => import('@/modules/EliteDangerous/system/overlay/CurrentSystemOverlay.vue'),
 }

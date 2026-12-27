@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dockLayout, dockPosition, sideNear, usableSide } from '../../electron/overlay/overlayDock.cjs'
+import { dockLayout, dockPosition, sideNear, startBeside, usableSide } from '../../electron/overlay/overlayDock.cjs'
 
 const screen = { x: 2560, y: 0, width: 2560, height: 1440 }
 const main = { x: 3500, y: 305, width: 494, height: 400 }
@@ -34,5 +34,13 @@ describe("collage d'un overlay contre un autre", () => {
     expect(sideNear(atTop, { ...size, x: 3550, y: -190 }, screen)).toBeNull()
     expect(usableSide({ ...main, x: 2600 }, 'left', size.width, screen)).toBe('right')
     expect(usableSide(main, 'top', size.width, screen)).toBe('top')
+  })
+
+  it("s'ouvre à côté de la cible sans s'y coller, à gauche si la droite manque de place", () => {
+    const start = startBeside(main, screen)
+    expect(start).toEqual({ x: 4034, y: 305 })
+    expect(sideNear(main, { ...size, ...start }, screen)).toBeNull()
+    expect(startBeside({ ...main, x: 4600 }, screen)).toEqual({ x: 3920, y: 305 })
+    expect(startBeside({ ...main, x: 2600, width: 2480 }, screen)).toBeNull()
   })
 })

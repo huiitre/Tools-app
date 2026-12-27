@@ -153,7 +153,8 @@ principale : la fenêtre d'overlay n'a ni session ni store. Composant de démons
 Collage (26/12/2026) : `dockTo` = identifiant d'un autre overlay auquel celui-ci se colle, à moins de 30 px d'un de ses quatre bords (calculs purs et testés :
 `electron/overlay/overlayDock.cjs`). Déplacer la cible emmène tout ; déplacer l'overlay collé le décolle ou le change de côté. Collé en haut ou en bas, il
 prend la largeur de la cible ; partout, il ne dépasse pas la place à l'écran (`overlay:layout`, le contenu défile). Côté qui ne tient pas à l'écran : l'opposé,
-le temps que la place revienne. Côté retenu dans `overlay-prefs.json` (`docks`, `free` = décollé, absent = en haut). Cible fermée : il reste où il est.
+le temps que la place revienne. Côté retenu dans `overlay-prefs.json` (`docks`, `free` = décollé, absent = en haut, ou libre à côté de la cible
+avec `startsFree`, 27/12/2026 : première position calculée par `startBeside` et retenue aussitôt). Cible fermée : il reste où il est.
 L'itinéraire se colle au « Système courant », sans bandeau de couleur ni bordure (choix de l'utilisateur).
 Icône de Tools (20/12/2026, V4, essai) : en haut à gauche de tout overlay (`OverlayFrame.vue`, `public/pwa-192x192.png`) ; clic → `overlay:show-tools` → hôte → `OverlayHostClient` (`show-tools`) → `raiseWindowWithoutFocus` (`electron/desktop/raiseWindow.cjs`). Sous KDE Wayland, `showInactive` + `moveTop` n'ont aucun effet (essayé le 20/12/2026) : un script KWin chargé par `qdbus6` (`workspace.raiseWindow`, fenêtre retrouvée par `process.pid`, sortie de la réduction) la monte sans l'activer, vérifié (Konsole a gardé le focus). Ailleurs, ou si KWin échoue : `showInactive` + `moveTop`. Sans bandeau, le contenu est décalé de 28 px à gauche pour l'icône.
 Cadenas facultatif (`lockable`) : fermé, l'overlay ne se déplace plus (refusé aussi par l'hôte) ; état
@@ -219,8 +220,11 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `journal/engineering.journal.ts` traduit le journal en relevés,
     `store/engineering.store.ts` les envoie (2 s après le dernier) ; `store/engineeringPlan.store.ts` porte la page (plans, wishlist, liste de
     courses, vue ouverte), `store/shipBuilds.store.ts` les projets : l'API met la wishlist à jour avec le projet, le store la relit ensuite.
+    Liste de courses (27/12/2026) : `store/shoppingList.store.ts` garde l'onglet choisi et la relit tant que la page ou l'overlay est affiché.
+    Overlay `elite-shopping-list` (`overlay/`, contenu calculé par `utils/shoppingOverlay.ts`, testé) : courtiers utiles, échanges et ce qu'il
+    restera à trouver, pour l'onglet choisi ; libre au départ, peut se coller à « Système courant ».
     Courtier le plus proche (27/12/2026) : `journal/materialTraders.journal.ts` le demande au lancement et à chaque arrivée en direct,
-    `ShoppingBlock.vue` quand les familles à échanger changent sur place ; l'API ne cherche que ces familles.
+    `store/shoppingList.store.ts` quand les familles à échanger changent sur place ; l'API ne cherche que ces familles.
     Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
     `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).

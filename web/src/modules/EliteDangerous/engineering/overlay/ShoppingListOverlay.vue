@@ -1,0 +1,132 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
+import type { TradeSide } from '../types/engineering.types'
+import type { ShoppingOverlayContent } from '../utils/shoppingOverlay'
+
+defineProps<{ content: ShoppingOverlayContent }>()
+
+const COPIED_FEEDBACK_MS = 1200
+// Une longue liste défile au lieu de dépasser de l'écran.
+const maxHeight = `${Math.round(window.screen.availHeight * 0.6)}px`
+
+const { copy } = useOverlayContent()
+const copiedSystem = ref<string | null>(null)
+let copiedTimer: ReturnType<typeof setTimeout> | null = null
+
+function copySystem(system: string) {
+  copy(system)
+  copiedSystem.value = system
+  if (copiedTimer) clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => { copiedSystem.value = null }, COPIED_FEEDBACK_MS)
+}
+
+const displayName = (item: { name: string; nameFr: string | null }) => item.nameFr ?? item.name
+const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: true }, { ...give, received: false }]
+</script>
+
+<template>
+  <div class="shopping-overlay" :style="{ maxHeight }">
+    <p v-if="content.message" class="message">{{ content.message }}</p>
+
+    <section v-for="entry in content.traders" :key="entry.family">
+      <h6>{{ entry.label }}</h6>
+      <div v-if="entry.trader" class="trader">
+        <button type="button" class="system" title="Copier le nom du système" @click="copySystem(entry.trader.system)">{{ entry.trader.system }}</button>
+        <span class="station">{{ entry.trader.station }}</span>
+        <span class="distance">{{ copiedSystem === entry.trader.system ? 'Copié' : `${Math.round(entry.trader.distance)} al · ${Math.round(entry.trader.distanceToArrival)} ls` }}</span>
+      </div>
+      <div class="trades">
+        <div v-for="trade in entry.trades" :key="`${trade.give.symbol}-${trade.receive.symbol}`" class="row">
+          <template v-for="side in sides(trade.receive, trade.give)" :key="side.symbol">
+            <span v-if="!side.received" class="arrow" aria-label="contre">←</span>
+            <span class="count" :class="{ ready: side.received }">{{ side.count }}</span>
+            <span class="grade" :class="`g${side.grade}`">G{{ side.grade }}</span>
+            <span class="name">{{ displayName(side) }}</span>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="content.toFind.length > 0">
+      <h6>Reste à trouver</h6>
+      <div class="to-find">
+        <div v-for="material in content.toFind" :key="material.symbol" class="row">
+          <span class="count lacking">{{ material.uncovered }}</span>
+          <span class="grade" :class="`g${material.grade}`"><template v-if="material.grade">G{{ material.grade }}</template></span>
+          <span class="name">{{ displayName(material) }}</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+@use '../components/engineering.scss';
+
+.shopping-overlay {
+  // Fond toujours sombre : les couleurs de la page se mélangent à du clair, quel que soit le thème.
+  --pico-color: #eee;
+  --pico-muted-color: #999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden auto;
+  // Place de la barre de défilement comptée dans la largeur, prise sur la marge du cadre.
+  margin-right: -8px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+
+  > * { flex-shrink: 0; }
+
+  // Largeur voulue quand l'overlay est libre ; collé à un plus étroit, il se resserre.
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    width: 460px;
+    max-width: 100%;
+    margin-bottom: -8px;
+  }
+}
+
+h6 { margin: 0 0 2px; color: #999; font-size: 11px; font-weight: 400; }
+.message { margin: 0; color: #999; font-size: 12px; }
+
+.trader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 2px;
+}
+
+.system {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: copy;
+
+  &:hover { text-decoration: underline; }
+}
+
+.station { min-width: 0; color: #bbb; font-size: 12px; white-space: normal; }
+.name { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.distance { margin-left: auto; color: #999; font-size: 12px; }
+
+// Un nom trop long passe à la ligne : jamais de défilement horizontal.
+.trades, .to-find { display: grid; align-items: baseline; gap: 0 5px; font-size: 12px; }
+.trades { grid-template-columns: 18px 18px minmax(0, 1fr) auto 18px 18px minmax(0, 1fr); }
+.to-find { grid-template-columns: 18px 18px minmax(0, 1fr); }
+.row { display: contents; }
+
+.count { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.arrow { margin: 0 4px; color: #777; }
+.grade { font-size: 11px; }
+</style>

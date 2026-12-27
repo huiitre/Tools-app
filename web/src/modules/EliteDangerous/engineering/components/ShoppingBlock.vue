@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import toast from '@/services/toast'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
-import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
-import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
-import { useEngineeringStore } from '../store/engineering.store'
-import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
-import { useMaterialTradersStore } from '../store/materialTraders.store'
+import { toggleShoppingListOverlay } from '../overlay/shoppingListOverlay.bridge'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
+import { useShoppingListStore } from '../store/shoppingList.store'
 import type { CraftWish, EngineeringFleet, WishlistLine } from '../types/engineering.types'
 import { SHOPPING_FAMILIES } from '../utils/engineeringLabels'
 import TradesBlock from './TradesBlock.vue'
@@ -17,16 +14,11 @@ import WishlistBlock from './WishlistBlock.vue'
 const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; fleet: EngineeringFleet; canEdit: boolean }>()
 const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 
-const store = useEngineeringPlanStore()
-const engineering = useEngineeringStore()
-const frenchNames = useFrenchNamesStore()
+const shopping = useShoppingListStore()
 const shipBuilds = useShipBuildsStore()
-const navigation = useNavigationStore()
-const traders = useMaterialTradersStore()
-// Filtre : un vaisseau ou un projet, jamais les deux.
-const shipId = ref<number | null>(null)
-const buildId = ref<number | null>(null)
-const unfiltered = computed(() => shipId.value === null && buildId.value === null)
+const overlaySupported = isOverlaySupported()
+const shipId = computed(() => shopping.filter.shipId)
+const buildId = computed(() => shopping.filter.buildId)
 const ONLY_MISSING_KEY = 'elite.engineering.onlyMissing'
 const onlyMissing = ref(localStorage.getItem(ONLY_MISSING_KEY) === 'true')
 watch(onlyMissing, value => localStorage.setItem(ONLY_MISSING_KEY, String(value)))
@@ -36,7 +28,7 @@ const builds = computed(() => shipBuilds.builds.filter(build => props.lines.some
 const shownLines = computed(() => props.lines.filter(line => buildId.value !== null
   ? line.buildId === buildId.value
   : shipId.value === null || line.shipId === shipId.value))
-const list = computed(() => store.shoppingLists.find(candidate => candidate.commanderFid === props.fleet.commanderFid) ?? null)
+const list = computed(() => shopping.lists.find(candidate => candidate.commanderFid === props.fleet.commanderFid) ?? null)
 const materials = computed(() => list.value?.materials ?? [])
 const ready = computed(() => materials.value.filter(material => material.missing === 0).length)
 const missingUnits = computed(() => materials.value.reduce((sum, material) => sum + material.missing, 0))
@@ -51,31 +43,9 @@ const families = computed(() => SHOPPING_FAMILIES
   })
   .filter(entry => entry.total > 0))
 
-function filter(ship: number | null, build: number | null) {
-  shipId.value = ship
-  buildId.value = build
-}
-
-// Dernière ligne d'un vaisseau ou d'un projet retirée : son filtre n'existe plus.
-watch(ships, (now) => {
-  if (shipId.value !== null && !now.some(ship => ship.shipId === shipId.value)) shipId.value = null
-})
-watch(builds, (now) => {
-  if (buildId.value !== null && !now.some(build => build.id === buildId.value)) buildId.value = null
-})
-
-// Wishlist changée, autre vaisseau choisi, stock et rangs relus en jeu, ou noms français appris.
-watch([() => props.lines, () => props.crafts, shipId, buildId, () => engineering.states, () => frenchNames.learned], async () => {
-  try {
-    await store.loadShoppingLists(shipId.value, buildId.value)
-  } catch {
-    toast.error('Erreur lors du calcul de la liste de courses')
-  }
-}, { immediate: true })
-// Échanges à faire changés sans avoir bougé ; un saut est suivi par le journal.
-watch(() => list.value?.trades.map(trade => trade.family).join(), (families) => {
-  if (families) void traders.load(navigation.currentSystem)
-}, { immediate: true })
+// Tenue à jour par le store, comme pour l'overlay.
+onMounted(() => { shopping.pageShown = true })
+onBeforeUnmount(() => { shopping.pageShown = false })
 </script>
 
 <template>
@@ -87,14 +57,14 @@ watch(() => list.value?.trades.map(trade => trade.family).join(), (families) => 
   <template v-else>
     <div class="toolbar">
       <div class="options">
-        <button type="button" class="option" :class="{ active: unfiltered }" @click="filter(null, null)">Tout</button>
+        <button type="button" class="option" :class="{ active: shopping.unfiltered }" @click="shopping.showEverything()">Tout</button>
         <button
           v-for="ship in ships"
           :key="ship.shipId"
           type="button"
           class="option"
           :class="{ active: shipId === ship.shipId }"
-          @click="filter(ship.shipId, null)"
+          @click="shopping.filter = { shipId: ship.shipId, buildId: null, label: shipTypeLabel(ship.type) }"
         >
           {{ shipTypeLabel(ship.type) }}
         </button>
@@ -104,12 +74,18 @@ watch(() => list.value?.trades.map(trade => trade.family).join(), (families) => 
           type="button"
           class="option"
           :class="{ active: buildId === build.id }"
-          @click="filter(null, build.id)"
+          @click="shopping.filter = { shipId: null, buildId: build.id, label: `Projet ${build.name}` }"
         >
           Projet {{ build.name }}
         </button>
       </div>
-      <label class="only-missing"><input v-model="onlyMissing" type="checkbox"> Manquants seulement</label>
+      <div class="display">
+        <label class="only-missing"><input v-model="onlyMissing" type="checkbox"> Manquants seulement</label>
+        <button v-if="overlaySupported" type="button" class="overlay-button" :class="{ outline: !shopping.overlayShown }" @click="toggleShoppingListOverlay">
+          <i class="mdi mdi-picture-in-picture-top-right" aria-hidden="true" />
+          {{ shopping.overlayShown ? "Fermer l'overlay" : 'Overlay' }}
+        </button>
+      </div>
     </div>
 
     <div class="shopping" :aria-busy="list === null">
@@ -146,7 +122,7 @@ watch(() => list.value?.trades.map(trade => trade.family).join(), (families) => 
 
       <WishlistBlock
         :lines="shownLines"
-        :crafts="unfiltered ? crafts : []"
+        :crafts="shopping.unfiltered ? crafts : []"
         :fleet="fleet"
         :can-edit="canEdit"
         :shopping="list"
@@ -160,6 +136,16 @@ watch(() => list.value?.trades.map(trade => trade.family).join(), (families) => 
 @use './engineering.scss';
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+
+.display { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.overlay-button {
+  width: auto;
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+
+  &:not(.outline) { color: var(--pico-primary-inverse); }
+}
 
 .only-missing {
   margin: 0;

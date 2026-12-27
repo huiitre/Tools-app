@@ -3,7 +3,7 @@ const path = require('path')
 const readline = require('readline')
 const { overlayWindowOptions } = require('./overlayWindowOptions.cjs')
 const { HOST_MESSAGE_PREFIX } = require('./overlayProtocol.cjs')
-const { dockLayout, dockPosition, sideNear, usableSide } = require('./overlayDock.cjs')
+const { dockLayout, dockPosition, sideNear, startBeside, usableSide } = require('./overlayDock.cjs')
 
 // Hôte des overlays, process lancé avec `--overlay-host` : seul en X11 sous Linux, ordres sur stdin, réponses sur stdout.
 
@@ -48,6 +48,16 @@ function resolvePosition(position) {
   return { x: workArea.x + DEFAULT_OFFSET, y: workArea.y + DEFAULT_OFFSET }
 }
 
+// Gardée dès la première ouverture : au lancement suivant, la cible n'a pas encore sa taille.
+function firstFreePosition(id, state) {
+  const target = state?.startsFree ? dockTarget({ state }) : null
+  if (!target) return null
+  const bounds = boundsOf(target)
+  const position = startBeside(bounds, screen.getDisplayMatching(bounds).bounds)
+  if (position) send({ type: 'moved', id, position })
+  return position
+}
+
 function open({ id, state, position, size, locked, dock }) {
   const existing = overlays.get(id)
   if (existing && !existing.win.isDestroyed()) {
@@ -56,14 +66,14 @@ function open({ id, state, position, size, locked, dock }) {
   }
 
   const preload = path.join(__dirname, '..', 'preloads', 'overlay.cjs')
-  const start = resolvePosition(position)
+  const start = resolvePosition(position ?? firstFreePosition(id, state))
   const win = new BrowserWindow(overlayWindowOptions(process.platform, preload, start))
   win.setAlwaysOnTop(true, 'screen-saver')
   // Taille retenue ignorée si l'overlay n'est pas (ou plus) redimensionnable.
   const kept = state?.resizable === true ? size ?? null : null
   if (kept) win.setContentSize(kept.width, kept.height)
-  // Collé en haut tant que l'utilisateur n'a rien choisi.
-  const side = !state?.dockTo || dock === 'free' ? null : dock ?? 'top'
+  // Tant que l'utilisateur n'a rien choisi : collé en haut, ou libre si l'overlay le demande.
+  const side = !state?.dockTo || dock === 'free' ? null : dock ?? (state.startsFree ? null : 'top')
   overlays.set(id, { win, state, position: start, drag: null, size: kept, fitted: null, locked: locked === true, dock: side, layout: null })
   placeDocked(id)
 
