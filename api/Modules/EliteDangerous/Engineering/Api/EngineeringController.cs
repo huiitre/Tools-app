@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
@@ -91,6 +92,18 @@ public class EngineeringController : ControllerBase
         double z = 0)
     {
         return listEngineerPlansUseCase.Execute(new GalacticPosition(x, y, z));
+    }
+
+    // Position du commandant, obligatoire : sans elle, « le plus proche » n'a pas de sens.
+    [HttpGet("nearest-traders")]
+    public Task<List<NearestTrader>> NearestTraders(
+        [FromServices] ListNearestTradersUseCase listNearestTradersUseCase,
+        [BindRequired] double x,
+        [BindRequired] double y,
+        [BindRequired] double z,
+        CancellationToken cancellationToken)
+    {
+        return listNearestTradersUseCase.Execute(new GalacticPosition(x, y, z), cancellationToken);
     }
 
     // shipId et buildId absents : toute la wishlist.

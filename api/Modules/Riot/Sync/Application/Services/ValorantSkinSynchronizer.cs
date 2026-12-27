@@ -1,15 +1,15 @@
 using Tools.Api.Modules.Riot.Sync.Application.Ports;
 
-namespace Tools.Api.Modules.Riot.Sync.Application.Usecases;
+namespace Tools.Api.Modules.Riot.Sync.Application.Services;
 
-public sealed class SyncValorantSkinsUseCase(
+public sealed class ValorantSkinSynchronizer(
     IValorantSkinDataProvider skinDataProvider,
     IValorantSkinSyncRepository skinSyncRepository,
     IValorantSkinLevelSyncRepository levelSyncRepository,
     IValorantSkinChromaSyncRepository chromaSyncRepository
 )
 {
-    public async Task<ValorantSyncReport> Execute(Dictionary<Guid, long> weaponAssetIdToDbId)
+    public async Task<ValorantSyncReport> Synchronize(Dictionary<Guid, long> weaponAssetIdToDbId)
     {
         var external = await skinDataProvider.FetchAll();
 

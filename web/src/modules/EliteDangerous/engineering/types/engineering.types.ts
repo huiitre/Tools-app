@@ -247,6 +247,15 @@ export interface MaterialTrade {
   receive: TradeSide
 }
 
+// distance : al depuis le commandant ; distanceToArrival : secondes-lumière depuis l'étoile.
+export interface NearestTrader {
+  family: string
+  station: string
+  system: string
+  distance: number
+  distanceToArrival: number
+}
+
 // progress null : ingénieur jamais croisé ; ready : débloqué, au rang du grade voulu.
 export interface LineEngineer {
   name: string

@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { copyText } from '@/modules/EliteDangerous/itinerary/utils/itineraryClipboard'
+import { useMaterialTradersStore } from '../store/materialTraders.store'
 import type { ShoppingList, TradeSide } from '../types/engineering.types'
 import { TRADER_FAMILIES } from '../utils/engineeringLabels'
 
 // Échanges conseillés par type de courtier, dans l'ordre de son interface : reçu, puis donné.
 const props = defineProps<{ list: ShoppingList }>()
 
+const store = useMaterialTradersStore()
+
 const families = computed(() => TRADER_FAMILIES
   .map(entry => ({
     ...entry,
     trades: props.list.trades.filter(trade => trade.family === entry.family),
     missing: props.list.materials.some(material => material.family === entry.family && material.missing > 0),
+    trader: store.traders.find(trader => trader.family === entry.family),
     uncovered: props.list.materials
       .filter(material => material.family === entry.family)
       .reduce((sum, material) => sum + material.uncovered, 0),
@@ -30,6 +35,13 @@ const sideName = (side: TradeSide) => side.nameFr ?? side.name
           <span v-if="family.uncovered === 0" class="ready">tout est couvert</span>
           <template v-else>il manquera encore <span class="lacking">{{ family.uncovered }}</span></template>
         </h5>
+        <p v-if="family.trader && family.trades.length > 0" class="trader">
+          <i class="mdi mdi-map-marker-outline" aria-hidden="true" />
+          {{ family.trader.station }} ·
+          <button type="button" class="system" title="Copier le nom du système" @click="copyText(family.trader.system)">{{ family.trader.system }}<i class="mdi mdi-content-copy" aria-hidden="true" /></button>
+          · {{ Math.round(family.trader.distance) }} al
+          <small>({{ Math.round(family.trader.distanceToArrival) }} ls de l'étoile)</small>
+        </p>
         <ul>
           <li v-for="trade in family.trades" :key="`${trade.give.symbol}-${trade.receive.symbol}`" class="trade">
             <span class="side" :title="trade.receive.name">
@@ -64,6 +76,24 @@ const sideName = (side: TradeSide) => side.nameFr ?? side.name
 
 h5 { margin-bottom: 0.2rem; }
 ul { margin: 0; padding: 0; }
+
+.trader { margin: 0 0 0.2rem; font-size: 0.82rem; }
+.trader small { color: var(--pico-muted-color); }
+
+.system {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  .mdi { margin-left: 0.25rem; color: var(--pico-muted-color); }
+  &:hover { color: var(--pico-primary); }
+}
 
 li {
   margin: 0;

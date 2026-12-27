@@ -1,0 +1,34 @@
+info:
+  name: Nearest traders
+  type: http
+  seq: 14
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/engineering/nearest-traders?x=0&y=0&z=0"
+  params:
+    - name: x
+      value: "0"
+      type: query
+    - name: y
+      value: "0"
+      type: query
+    - name: z
+      value: "0"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Courtier en matériaux le plus proche (grande plateforme) pour chaque famille qui a un échange à faire dans la wishlist :
+  `family`, `station`, `system`, `distance` (al), `distanceToArrival` (secondes-lumière depuis l'étoile). Aucun échange à
+  faire, ou Spansh en panne : liste vide. Réponse de Spansh gardée un jour par position.
+
+  `x`, `y`, `z` : position du commandant, obligatoires.
+
+  Rôle minimum : READ_ONLY.

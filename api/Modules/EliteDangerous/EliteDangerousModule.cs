@@ -6,8 +6,10 @@ using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdEngineer;
 using Tools.Api.Modules.EliteDangerous.Extraction.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.FdevIds;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Engineering.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Engineering.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Engineering.Infrastructure.Spansh;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Infrastructure;
@@ -114,12 +116,17 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<AddWishlistLineUseCase>();
         builder.Services.AddScoped<UpdateWishlistLineUseCase>();
         builder.Services.AddScoped<RemoveWishlistLineUseCase>();
+        builder.Services.AddScoped<ShoppingListReader>();
         builder.Services.AddScoped<ListShoppingListsUseCase>();
         builder.Services.AddScoped<ICraftWishRepository, PostgresCraftWishRepository>();
         builder.Services.AddScoped<ListCraftRecipesUseCase>();
         builder.Services.AddScoped<ListCraftWishesUseCase>();
         builder.Services.AddScoped<SaveCraftWishUseCase>();
         builder.Services.AddScoped<ListEngineerPlansUseCase>();
+        AddGalaxyClient<SpanshMaterialTraderSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<IMaterialTraderSource>(services => services.GetRequiredService<SpanshMaterialTraderSource>());
+        builder.Services.AddScoped<NearestTraderFinder>();
+        builder.Services.AddScoped<ListNearestTradersUseCase>();
 
         // Équipement : vaisseaux du jeu, modules, fiche chiffrée, projets du commandant.
         builder.Services.AddScoped<IOutfittingCatalogue, PostgresOutfittingCatalogue>();

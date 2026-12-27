@@ -4,6 +4,7 @@ import {
   fetchCrafts, fetchEngineerPlans, fetchShipBlueprints, fetchShoppingLists, fetchWishlist,
 } from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
 import { useEngineeringPlanStore } from '@/modules/EliteDangerous/engineering/store/engineeringPlan.store'
+import { useMaterialTradersStore } from '@/modules/EliteDangerous/engineering/store/materialTraders.store'
 import type { CraftKey, FleetModule, FleetShip, ShoppingList, TradeSide, WishlistLine } from '@/modules/EliteDangerous/engineering/types/engineering.types'
 import { remainingSteps } from '@/modules/EliteDangerous/engineering/utils/engineerSteps'
 import { engineerWorks } from '@/modules/EliteDangerous/engineering/utils/engineerWorks'
@@ -130,7 +131,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_material_trades',
     title: 'Échanges chez les courtiers',
-    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist, avec le seul surplus du commandant. Un courtier par famille.',
+    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist, avec le seul surplus du commandant. Un courtier par famille ; nearestTraders : le plus proche du commandant, distances en al et en secondes-lumière depuis l’étoile.',
     readOnly: true,
     inputSchema: NO_ARGUMENTS,
     run: async () => {
@@ -139,6 +140,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
       return {
         stockAt: shopping.stockAt,
         trades: shopping.trades.map(trade => ({ family: trade.family, give: tradeSide(trade.give), receive: tradeSide(trade.receive) })),
+        nearestTraders: useMaterialTradersStore().traders,
         stillMissing: shopping.materials.filter(material => material.uncovered > 0).map(material => ({
           name: displayName(material), family: material.family, grade: material.grade, missing: material.uncovered,
         })),

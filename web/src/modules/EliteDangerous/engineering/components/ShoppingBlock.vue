@@ -2,9 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import toast from '@/services/toast'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
+import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
 import { useEngineeringStore } from '../store/engineering.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
+import { useMaterialTradersStore } from '../store/materialTraders.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineeringFleet, WishlistLine } from '../types/engineering.types'
 import { SHOPPING_FAMILIES } from '../utils/engineeringLabels'
@@ -19,6 +21,8 @@ const store = useEngineeringPlanStore()
 const engineering = useEngineeringStore()
 const frenchNames = useFrenchNamesStore()
 const shipBuilds = useShipBuildsStore()
+const navigation = useNavigationStore()
+const traders = useMaterialTradersStore()
 // Filtre : un vaisseau ou un projet, jamais les deux.
 const shipId = ref<number | null>(null)
 const buildId = ref<number | null>(null)
@@ -67,6 +71,10 @@ watch([() => props.lines, () => props.crafts, shipId, buildId, () => engineering
   } catch {
     toast.error('Erreur lors du calcul de la liste de courses')
   }
+}, { immediate: true })
+// Échanges à faire changés sans avoir bougé ; un saut est suivi par le journal.
+watch(() => list.value?.trades.map(trade => trade.family).join(), (families) => {
+  if (families) void traders.load(navigation.currentSystem)
 }, { immediate: true })
 </script>
 

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Tools.Api.Modules.Core.Common.Infrastructure;
 using Tools.Api.Modules.Riot.Common.Infrastructure;
 using Tools.Api.Modules.Riot.Sync.Application.Ports;
+using Tools.Api.Modules.Riot.Sync.Application.Services;
 using Tools.Api.Modules.Riot.Sync.Application.Usecases;
 using Tools.Api.Modules.Riot.Sync.Infrastructure;
 using Tools.Api.Modules.Riot.Valorant.Application.Catalog.Ports;
@@ -130,10 +131,10 @@ public static class RiotModule
 
     private static void AddSyncUseCases(IServiceCollection services)
     {
-        services.AddScoped<SyncValorantContentTiersUseCase>();
-        services.AddScoped<SyncValorantWeaponsUseCase>();
-        services.AddScoped<SyncValorantSkinsUseCase>();
-        services.AddScoped<SyncValorantBundlesUseCase>();
+        services.AddScoped<ValorantContentTierSynchronizer>();
+        services.AddScoped<ValorantWeaponSynchronizer>();
+        services.AddScoped<ValorantSkinSynchronizer>();
+        services.AddScoped<ValorantBundleSynchronizer>();
         services.AddScoped<SyncValorantUseCase>();
     }
 }

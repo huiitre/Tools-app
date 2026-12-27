@@ -13,6 +13,7 @@ import { connectFleetCarrierToJournal } from '@/modules/EliteDangerous/fleetCarr
 import { connectFrenchNamesToJournal } from '@/modules/EliteDangerous/frenchNames/journal/frenchNames.journal'
 import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/visits.journal'
 import { connectEngineeringToJournal } from '@/modules/EliteDangerous/engineering/journal/engineering.journal'
+import { connectMaterialTradersToJournal } from '@/modules/EliteDangerous/engineering/journal/materialTraders.journal'
 import { restoreCurrentSystemOverlay } from '@/modules/EliteDangerous/system/overlay/currentSystemOverlay.bridge'
 import { restoreItineraryOverlay } from '@/modules/EliteDangerous/itinerary/overlay/itineraryOverlay.bridge'
 
@@ -33,6 +34,7 @@ export function useEliteBackgroundSession() {
   connectExplorationToJournal()
   connectFleetCarrierToJournal()
   connectEngineeringToJournal()
+  connectMaterialTradersToJournal()
   connectFrenchNamesToJournal()
   connectVisitsToJournal()
   // Abonné en dernier : les overlays se rouvrent avec toutes les données relues.

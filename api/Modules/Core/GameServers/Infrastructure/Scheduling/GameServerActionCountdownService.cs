@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Tools.Api.Modules.Core.GameServers.Application.Dto.Games;
 using Tools.Api.Modules.Core.GameServers.Application.Ports.Games;
-using Tools.Api.Modules.Core.GameServers.Application.Usecases;
+using Tools.Api.Modules.Core.GameServers.Application.Services;
 
 namespace Tools.Api.Modules.Core.GameServers.Infrastructure.Scheduling;
 
@@ -138,8 +138,8 @@ public sealed class GameServerActionCountdownService(
 
             await actionable.ExecuteAsync(scheduled.Target, scheduled.ActionCode, scheduled.Parameters, token);
 
-            var pollGameServersUseCase = scope.ServiceProvider.GetRequiredService<PollGameServersUseCase>();
-            await pollGameServersUseCase.RefreshOneAsync(scheduled.Target, token);
+            var gameServerPoller = scope.ServiceProvider.GetRequiredService<GameServerPoller>();
+            await gameServerPoller.RefreshOneAsync(scheduled.Target, token);
         }
         catch (OperationCanceledException)
         {

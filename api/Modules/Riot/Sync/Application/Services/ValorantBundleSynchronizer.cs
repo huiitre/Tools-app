@@ -1,13 +1,13 @@
 using Tools.Api.Modules.Riot.Sync.Application.Ports;
 
-namespace Tools.Api.Modules.Riot.Sync.Application.Usecases;
+namespace Tools.Api.Modules.Riot.Sync.Application.Services;
 
-public sealed class SyncValorantBundlesUseCase(
+public sealed class ValorantBundleSynchronizer(
     IValorantBundleDataProvider bundleDataProvider,
     IValorantBundleSyncRepository bundleSyncRepository
 )
 {
-    public async Task<ValorantSyncReport> Execute()
+    public async Task<ValorantSyncReport> Synchronize()
     {
         var currentByAssetId = (await bundleSyncRepository.FindAll())
             .ToDictionary(bundle => bundle.AssetId);
