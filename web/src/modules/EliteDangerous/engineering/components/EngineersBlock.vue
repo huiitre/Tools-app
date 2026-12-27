@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import toast from '@/services/toast'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useEngineeringStore } from '../store/engineering.store'
@@ -8,7 +8,9 @@ import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineerCard, EngineeringFleet, ShoppingCraft, WishlistLine } from '../types/engineering.types'
 import { craftName, standingLabel } from '../utils/engineeringLabels'
 import { distanceLabel, ENGINEER_STEPS, remainingSteps } from '../utils/engineerSteps'
+import { engineerWorks, searchEngineers } from '../utils/engineerWorks'
 import { lineShipLabel } from '../utils/shipBuild'
+import EngineerWorks from './EngineerWorks.vue'
 
 // Ordre de passage pour la wishlist, déblocages qu'elle demande, et où en est le commandant avec chaque ingénieur.
 const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; fleet: EngineeringFleet }>()
@@ -20,10 +22,13 @@ const navigation = useNavigationStore()
 
 const plan = computed(() => store.engineerPlans.find(candidate => candidate.commanderFid === props.fleet.commanderFid) ?? null)
 const cards = computed(() => plan.value?.engineers ?? [])
+const search = ref('')
+const entries = computed(() => cards.value.map(card => ({ card, works: engineerWorks(card.name, store.blueprints, store.crafts) })))
+const found = computed(() => searchEngineers(entries.value, search.value))
 const groups = computed(() => [
-  { label: 'Ingénieurs de vaisseau', icon: 'mdi-rocket-launch-outline', cards: cards.value.filter(card => !card.odyssey) },
-  { label: 'Ingénieurs à pied', icon: 'mdi-account-hard-hat', cards: cards.value.filter(card => card.odyssey) },
-])
+  { label: 'Ingénieurs de vaisseau', icon: 'mdi-rocket-launch-outline', entries: found.value.filter(({ card }) => !card.odyssey) },
+  { label: 'Ingénieurs à pied', icon: 'mdi-account-hard-hat', entries: found.value.filter(({ card }) => card.odyssey) },
+].filter(group => group.entries.length > 0))
 const visits = computed(() => (plan.value?.visits ?? []).flatMap((visit) => {
   const card = cardOf(visit.engineer)
   return card ? [{ ...visit, card }] : []
@@ -32,6 +37,9 @@ const unlocks = computed(() => (plan.value?.unlocks ?? []).flatMap((unlock) => {
   const card = cardOf(unlock.engineer)
   return card ? [{ ...unlock, card }] : []
 }))
+
+// Ingénieur dont les plans sont dépliés, un seul à la fois.
+const opened = ref<string | null>(null)
 
 const cardOf = (name: string) => cards.value.find(card => card.name === name)
 
@@ -105,15 +113,23 @@ watch([() => props.lines, () => props.crafts, () => engineering.states, () => na
         </ol>
       </section>
 
+      <input v-model="search" type="search" placeholder="Module, ingénieur, système…" aria-label="Rechercher un ingénieur">
+      <p v-if="groups.length === 0" class="muted">Aucun ingénieur trouvé.</p>
+
       <section v-for="group in groups" :key="group.label" class="card">
         <h4><i class="mdi" :class="group.icon" aria-hidden="true" />{{ group.label }}</h4>
         <ul>
-          <li v-for="card in group.cards" :key="card.name">
+          <li v-for="{ card, works } in group.entries" :key="card.name">
             <div class="who">
-              <span>{{ card.name }}</span>
+              <button type="button" class="toggle" :aria-expanded="opened === card.name" title="Plans et effets expérimentaux" @click="opened = opened === card.name ? null : card.name">
+                {{ card.name }}<i class="mdi" :class="opened === card.name ? 'mdi-chevron-up' : 'mdi-chevron-down'" aria-hidden="true" />
+              </button>
               <small>{{ place(card) }} · {{ distanceLabel(card.distance) }}<template v-if="card.permitRequired"> · permis</template></small>
             </div>
-            <div class="what"><small>{{ remainingSteps(card, cards)[0] }}</small></div>
+            <div class="what">
+              <EngineerWorks :works="works" :open="opened === card.name" />
+              <small v-if="card.step !== ENGINEER_STEPS.done">{{ remainingSteps(card, cards)[0] }}</small>
+            </div>
             <small :class="{ ready: card.step === ENGINEER_STEPS.done, lacking: card.step === ENGINEER_STEPS.barred }">{{ standing(card) }}</small>
           </li>
         </ul>
@@ -126,6 +142,16 @@ watch([() => props.lines, () => props.crafts, () => engineering.states, () => na
 @use './engineering.scss';
 
 .column { display: grid; gap: 0.75rem; min-width: 0; }
+
+input[type='search'] {
+  width: 16rem;
+  max-width: 100%;
+  height: 2rem;
+  margin: 0;
+  padding-block: 0;
+  font-size: 0.8rem;
+}
+
 ol, ul { margin: 0; padding: 0; counter-reset: stop; }
 
 li {
@@ -145,6 +171,24 @@ li {
 ol li { counter-increment: stop; }
 ol .who > span::before { content: counter(stop) '. '; color: var(--pico-primary); }
 .who, .what { display: flex; flex-direction: column; min-width: 0; }
+
+.toggle {
+  align-self: flex-start;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  i { margin-left: 0.25rem; color: var(--pico-muted-color); }
+}
+
 small { font-size: 0.75rem; }
 small:not(.ready, .lacking) { color: var(--pico-muted-color); }
 </style>

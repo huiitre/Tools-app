@@ -6,6 +6,7 @@ import {
 import { useEngineeringPlanStore } from '@/modules/EliteDangerous/engineering/store/engineeringPlan.store'
 import type { CraftKey, FleetModule, FleetShip, ShoppingList, TradeSide, WishlistLine } from '@/modules/EliteDangerous/engineering/types/engineering.types'
 import { remainingSteps } from '@/modules/EliteDangerous/engineering/utils/engineerSteps'
+import { engineerWorks } from '@/modules/EliteDangerous/engineering/utils/engineerWorks'
 import { craftGroup, craftName } from '@/modules/EliteDangerous/engineering/utils/engineeringLabels'
 import { lineShipLabel } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
 import { defaultRolls } from '@/modules/EliteDangerous/engineering/utils/wishlistDraft'
@@ -179,6 +180,36 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
             opens: works(unlock.lineIds, unlock.crafts),
           }
         }),
+      }
+    },
+  },
+  {
+    name: 'elite_engineer_works',
+    title: "Ce qu'améliorent les ingénieurs",
+    description: "Sans nom : modules améliorés par chaque ingénieur et grade maximum. Avec un nom : ses plans, ses effets expérimentaux, et ce qu'il reste à faire pour le débloquer.",
+    readOnly: true,
+    inputSchema: {
+      type: 'object',
+      properties: { engineer: { type: 'string', minLength: 1, description: "Nom de l'ingénieur." } },
+      additionalProperties: false,
+    },
+    run: async (args: { engineer?: string }) => {
+      const [ships, blueprints, crafts, plans] = await Promise.all([
+        readShips(), fetchShipBlueprints(), fetchCrafts(), fetchEngineerPlans(useNavigationStore().currentSystem),
+      ])
+      const cards = plans.data.find(candidate => candidate.commanderFid === ships.fleet.commanderFid)?.engineers
+      if (!cards) throw new Error('Ingénieurs inconnus : laisse Tools lire le journal du jeu.')
+      const worksOf = (name: string) => engineerWorks(name, blueprints.data, crafts.data)
+      if (!args.engineer) {
+        return cards.map(card => ({
+          engineer: card.name, onFoot: card.odyssey,
+          improves: worksOf(card.name).map(work => work.topGrade === null ? `${work.label} : ${work.plans.map(plan => plan.name).join(', ')}` : `${work.label} G${work.topGrade}`),
+        }))
+      }
+      const card = findByName(cards, args.engineer, 'Ingénieur', candidate => [candidate.name])
+      return {
+        engineer: card.name, system: card.system, base: card.base, distanceLy: Math.round(card.distance), progress: card.progress, rank: card.rank,
+        stepsToUnlock: remainingSteps(card, cards), improves: worksOf(card.name),
       }
     },
   },

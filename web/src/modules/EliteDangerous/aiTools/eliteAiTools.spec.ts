@@ -106,6 +106,18 @@ describe('outils IA Elite', () => {
       expect(engineeringFetch.addWishlistLine).toHaveBeenCalledOnce()
     })
 
+    it('dit ce que chaque ingénieur améliore, et le détail de celui demandé', async () => {
+      const hera = { name: 'Hera Tani', system: 'Kuwemaki', base: 'The Jet\'s Hole', odyssey: false, distance: 292.6, progress: null, rank: null, step: 'DONE', referrers: [], unlockItems: [] }
+      const plant = { target: 'Power Plant', name: 'Armoured', experimental: false, journalCodes: [], grades: [{ grade: 5, ingredients: [], engineers: ['Hera Tani'], effects: [] }] }
+      vi.mocked(engineeringFetch.fetchShipBlueprints).mockResolvedValue({ data: [plant] } as never)
+      vi.mocked(engineeringFetch.fetchCrafts).mockResolvedValue({ data: [] } as never)
+      vi.mocked(engineeringFetch.fetchEngineerPlans).mockResolvedValue({ data: [{ commanderFid: 'F1', visits: [], unlocks: [], engineers: [hera] }] } as never)
+
+      expect(await call('elite_engineer_works')).toEqual([{ engineer: 'Hera Tani', onFoot: false, improves: ['Générateur G5'] }])
+      expect(await call('elite_engineer_works', { engineer: 'hera' })).toMatchObject({ system: 'Kuwemaki', improves: [{ plans: [{ name: 'Armoured', topGrade: 5 }] }] })
+      await expect(call('elite_engineer_works', { engineer: 'zzz' })).rejects.toThrow('Hera Tani')
+    })
+
     it('retrouve un projet ou un vaisseau à montrer, sur des pages qui existent', async () => {
       const page = (name: string) => ELITE_AI_TOOLS.pages.find(candidate => candidate.name === name)!
       expect((await page('elite_ships').findItem!('explo')).query).toEqual({ build: '4' })

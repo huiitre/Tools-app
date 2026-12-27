@@ -51,7 +51,7 @@ Tout est dans l'application (`web/src/modules/EliteDangerous/aiTools/`) ; l'API 
 - Itinéraires : `elite_routes`, `elite_current_route`, `elite_follow_route`, `elite_rename_route`.
 - Recherche : `elite_search_bodies`, `elite_check_first_footfall`, `elite_create_route`, `elite_save_search`.
 - Trajet : `elite_plan_travel`, `elite_create_travel_route`.
-- Ingénierie : `elite_wishlist`, `elite_material_trades`, `elite_engineers_plan`, `elite_update_wishlist`.
+- Ingénierie : `elite_wishlist`, `elite_material_trades`, `elite_engineers_plan`, `elite_engineer_works`, `elite_update_wishlist`.
 - Vaisseaux : `elite_ship_builds`, `elite_compare_ships`, `elite_slot_modules`, `elite_save_ship_build`.
 - Fleet carrier : `elite_fleet_carrier`, `elite_carrier_route`.
 - Exobiologie : `elite_unsold_samples`, `elite_current_system_biology`.
@@ -370,6 +370,7 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - *24/12/2026* — Projets (`ship_build`) : équipement en JSONB, remplacé en entier. Enregistrer un projet met sa wishlist à jour dans la même transaction (choix de l'utilisateur, plus de bouton d'envoi) : lignes avec `build_id`, supprimées avec le projet ; seuls les emplacements dont l'amélioration à faire a changé sont touchés, pour garder les essais réglés à la main et ne pas faire revenir une ligne faite. Les améliorations déjà posées sur un vaisseau copié n'y vont pas ; une amélioration rehaussée repart du grade 1.
 - *27/12/2026* — Point de départ d'un projet (`ship_build.source_ship_id`, demande de l'utilisateur) : `ShipID` du vaisseau copié, NULL pour un vaisseau neuf. Pas de copie de l'équipement d'origine : le projet se compare au vaisseau tel qu'il est en jeu, l'écart disparaît donc une fois les modules montés. Vaisseau vendu, ou projet copié avant cette date : comparé au vaisseau d'usine. Un projet créé à partir d'un autre projet garde le même point de départ. Sans clé étrangère, les vaisseaux étant en JSONB.
 - *27/12/2026* — Comparer deux ou trois vaisseaux (possédés, projets, d'usine, mélangés ; demande de l'utilisateur) : tout est dans le web, avec les fiches déjà rendues par l'API. Le premier sert de référence. Modules comparés emplacement par emplacement pour un même modèle seulement. L'outil IA `elite_compare_ships` en accepte trois aussi.
+- *27/12/2026* — Ce que chaque ingénieur améliore (demande de l'utilisateur) : lu dans `recipe_engineer`, déjà rendu par les plans et les recettes ; aucune donnée ajoutée. Baltanos, Eleanor Bresa, Rosa Dayette et Yi Shen (à pied, Colonia) n'ont aucune recette dans les sources : la page le dit.
 - *24/12/2026* — Plans retrouvés par leur nom ou leur code du journal : `BlueprintIndex` (domaine d'`Engineering`), seul endroit qui le fait, utilisé aussi par `Outfitting`. Total de ce que possède le commandant : `CommanderEngineering.Stock()`. Étapes et relations avec un ingénieur : constantes `EngineerStep` et `EngineerProgress`.
 
 - *25/12/2026* — Recherches enregistrées : une table, `user_id` nul pour une recherche système. Routes et use cases séparés (`/searches`, rôle User ; `/searches/system`, rôle Moderator), sans test de rôle dans le contrôleur ni use case qui en appelle un autre ; les règles communes sont dans `SavedSearch`. Le code d'une recherche système vient de son premier nom et ne change plus ; elle ne garde ni départ ni arrivée.
