@@ -5,6 +5,10 @@ import { useRoute, useRouter } from 'vue-router'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
+import { useCommanderSyncStore } from '@/modules/EliteDangerous/commander/store/commanderSync.store'
+import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
+import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
 import EngineersBlock from './components/EngineersBlock.vue'
@@ -19,21 +23,25 @@ import StatisticsBlock from './components/StatisticsBlock.vue'
 import WishlistBlock from './components/WishlistBlock.vue'
 import { fetchFleetShip } from './fetch/outfitting.fetch'
 import { useEngineeringPlanStore } from './store/engineeringPlan.store'
+import { useEngineeringViewStore } from './store/engineeringView.store'
 import { useShipBuildsStore } from './store/shipBuilds.store'
 import { useShipComparisonStore, type ComparedShip } from './store/shipComparison.store'
-import type { FleetModule, FleetShip, WishlistLine } from './types/engineering.types'
+import type { WishlistLine } from './types/engineering.types'
 import type { BuildSheet, ShipBuild } from './types/outfitting.types'
 import { modulesOf, sourceShipOf } from './utils/shipBuild'
 import { formatNumber } from './utils/shipStatistics'
 import { moduleOfLine } from './utils/wishlistDraft'
 
 const store = useEngineeringPlanStore()
+const commander = useCommanderStore()
+const commanderSync = useCommanderSyncStore()
+const fleetStore = useFleetStore()
 const canEdit = computed(() => useAuthStore().hasModuleAccess('elite_dangerous', RoleCode.USER))
 const loading = ref(true)
 const selectedShipId = ref<number | null>(null)
 const selectedModule = ref<FleetModule | null>(null)
 const editedLine = ref<WishlistLine | null>(null)
-const { view, shipSource: source } = storeToRefs(store)
+const { view, shipSource: source } = storeToRefs(useEngineeringViewStore())
 
 // Liste de vaisseaux montrée à gauche, et ce qui y est choisi.
 const shipBuilds = useShipBuildsStore()
@@ -50,13 +58,12 @@ const offers = computed(() => shipBuilds.offers
   .filter(offer => offer.label.toLowerCase().includes(offerSearch.value.trim().toLowerCase()))
   .sort((a, b) => a.label.localeCompare(b.label, 'fr')))
 
-const fleet = computed(() => store.fleet)
 // Vaisseaux à l'équipement connu d'abord, puis par type.
-const ships = computed(() => [...(fleet.value?.ships ?? [])].sort((a, b) =>
+const ships = computed(() => [...fleetStore.ships].sort((a, b) =>
   Number(b.modules !== null) - Number(a.modules !== null) || shipTypeLabel(a.type).localeCompare(shipTypeLabel(b.type), 'fr')))
 const ship = computed(() => ships.value.find(candidate => candidate.shipId === selectedShipId.value) ?? null)
-const wishlist = computed(() => store.wishlist.filter(line => line.commanderFid === fleet.value?.commanderFid))
-const craftWishes = computed(() => store.craftWishes.filter(wish => wish.commanderFid === fleet.value?.commanderFid))
+const wishlist = computed(() => store.wishlist.filter(line => line.commanderFid === commander.shownFid))
+const craftWishes = computed(() => store.craftWishes.filter(wish => wish.commanderFid === commander.shownFid))
 const shipWishlist = computed(() => wishlist.value.filter(line => line.shipId === selectedShipId.value))
 
 function editLine(line: WishlistLine) {
@@ -70,13 +77,14 @@ function closeDialog() {
 }
 
 // Fiche du vaisseau possédé ; absente si ses données ne sont pas encore publiées, le reste de la page marche sans elle.
-watch(ship, async (current) => {
+watch(() => ship.value && `${commander.shownFid}-${ship.value.shipId}-${ship.value.at}`, async () => {
+  const current = ship.value
   ownedSheet.value = null
   sheetLoading.value = false
-  if (!current?.modules || !fleet.value) return
+  if (!current?.modules || !commander.shownFid) return
   sheetLoading.value = true
   try {
-    const { data } = await fetchFleetShip(fleet.value.commanderFid, current.shipId)
+    const { data } = await fetchFleetShip(commander.shownFid, current.shipId)
     if (ship.value?.shipId === current.shipId) ownedSheet.value = data
   } catch (e) {
     console.warn('[EliteEngineering] Fiche du vaisseau indisponible', e)
@@ -131,11 +139,11 @@ function compareShip() {
 }
 
 async function copyShip() {
-  if (!ownedSheet.value || !fleet.value || !ship.value) return
+  if (!ownedSheet.value || !commander.shownFid || !ship.value) return
   copying.value = true
   try {
     openBuild(await shipBuilds.add({
-      commanderFid: fleet.value.commanderFid,
+      commanderFid: commander.shownFid,
       name: `${shipTypeLabel(ownedSheet.value.ship)}, copie`,
       ship: ownedSheet.value.ship,
       sourceShipId: ship.value.shipId,
@@ -162,20 +170,26 @@ watch([() => frenchNames.learned, selectedModule], async () => {
   if (selectedModule.value || shownNames === frenchNames.learned) return
   shownNames = frenchNames.learned
   try {
-    await store.load()
+    await loadAll()
   } catch (e) {
     console.warn('[EliteEngineering] Noms français relus à la prochaine ouverture', e)
   }
 })
 
+const loadAll = () => Promise.all([store.load(), commanderSync.loadProfiles()])
+
+// Aucun vaisseau choisi, vendu, ou autre commandant : le dernier dont l'équipement a été lu.
+watch(ships, (owned) => {
+  if (owned.some(candidate => candidate.shipId === selectedShipId.value)) return
+  const latest = owned.filter(candidate => candidate.modules).sort((a, b) => b.at.localeCompare(a.at))[0]
+  selectedShipId.value = latest?.shipId ?? owned[0]?.shipId ?? null
+}, { immediate: true })
+
 onMounted(async () => {
   try {
     // Sans les projets ni les vaisseaux du jeu, le reste de la page marche.
     void shipBuilds.load().catch(() => toast.error('Erreur lors du chargement des projets'))
-    await store.load()
-    // Par défaut, le dernier vaisseau dont l'équipement a été lu.
-    const latest = [...ships.value].filter(candidate => candidate.modules).sort((a, b) => b.at.localeCompare(a.at))[0]
-    selectedShipId.value = latest?.shipId ?? ships.value[0]?.shipId ?? null
+    await loadAll()
     await openRequested()
   } catch {
     toast.error('Erreur lors du chargement de l\'ingénierie')
@@ -187,7 +201,7 @@ onMounted(async () => {
 
 <template>
   <div class="engineering-page">
-    <template v-if="fleet">
+    <template v-if="fleetStore.fleet">
       <div class="views" role="tablist" aria-label="Vue">
         <button type="button" role="tab" :aria-selected="view === 'ships'" :class="{ active: view === 'ships' }" @click="view = 'ships'">
           <i class="mdi mdi-rocket-launch" aria-hidden="true" /> Vaisseaux
@@ -203,7 +217,7 @@ onMounted(async () => {
         </button>
       </div>
 
-      <ShoppingBlock v-if="view === 'shopping'" :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+      <ShoppingBlock v-if="view === 'shopping'" :lines="wishlist" :crafts="craftWishes" :can-edit="canEdit" @edit="editLine" />
 
       <!-- Gardée en mémoire : un équipement en cours survit au changement de vue. -->
       <div v-show="view === 'ships'" class="ships-view" :class="{ 'with-wishlist': source === 'fleet' }">
@@ -221,7 +235,7 @@ onMounted(async () => {
           </button>
         </div>
 
-        <CompareBlock v-if="source === 'compare'" :fleet="fleet" />
+        <CompareBlock v-if="source === 'compare'" />
 
         <nav v-if="source === 'builds'" class="card ship-list" aria-label="Mes projets">
           <ShipButton
@@ -258,7 +272,7 @@ onMounted(async () => {
             :ship="selectedBuild.ship"
             :build="selectedBuild"
             :source="sourceShipOf(selectedBuild, ships)"
-            :commander-fid="fleet.commanderFid"
+            :commander-fid="fleetStore.fleet.commanderFid"
             :can-edit="canEdit"
             @removed="selectedBuildId = null"
           />
@@ -268,7 +282,7 @@ onMounted(async () => {
             :ship="selectedOffer"
             :build="null"
             :source="null"
-            :commander-fid="fleet.commanderFid"
+            :commander-fid="fleetStore.fleet.commanderFid"
             :can-edit="canEdit"
             @created="openBuild"
           />
@@ -291,22 +305,21 @@ onMounted(async () => {
         </nav>
         <StatisticsBlock v-if="source === 'fleet' && (ownedSheet || sheetLoading)" class="summary" :statistics="ownedSheet?.statistics ?? null" />
         <ShipModulesBlock v-if="source === 'fleet' && ship" :ship="ship" :slots="ownedSheet?.slots ?? []" :wishlist="shipWishlist" :can-edit="canEdit" @select="selectedModule = $event" />
-        <WishlistBlock v-if="source === 'fleet'" :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+        <WishlistBlock v-if="source === 'fleet'" :lines="wishlist" :crafts="craftWishes" :can-edit="canEdit" @edit="editLine" />
       </div>
 
-      <EngineersBlock v-if="view === 'engineers'" :lines="wishlist" :crafts="craftWishes" :fleet="fleet" />
+      <EngineersBlock v-if="view === 'engineers'" :lines="wishlist" :crafts="craftWishes" />
 
       <div v-if="view === 'crafts'" class="crafts-view">
-        <CraftsBlock :commander-fid="fleet.commanderFid" :engineers="fleet.engineers?.engineers ?? []" :can-edit="canEdit" />
-        <WishlistBlock :lines="wishlist" :crafts="craftWishes" :fleet="fleet" :can-edit="canEdit" @edit="editLine" />
+        <CraftsBlock :commander-fid="fleetStore.fleet.commanderFid" :can-edit="canEdit" />
+        <WishlistBlock :lines="wishlist" :crafts="craftWishes" :can-edit="canEdit" @edit="editLine" />
       </div>
 
       <BlueprintDialog
         v-if="selectedModule"
         :module="selectedModule"
         :ship-id="selectedShipId"
-        :commander-fid="fleet.commanderFid"
-        :engineers="fleet.engineers?.engineers ?? []"
+        :commander-fid="fleetStore.fleet.commanderFid"
         :line="editedLine"
         @close="closeDialog"
       />

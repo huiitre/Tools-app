@@ -25,9 +25,18 @@ vi.mock('../fetch/engineering.fetch', () => ({
   fetchNearestTraders: async () => ({ data: [] }),
 }))
 
-const caspian = { shipId: 13, buildId: null, label: 'Caspian Explorer' }
-const list = (lineCount: number) => ({
-  commanderFid: 'F1', stockAt: 't', trades: [], crafts: [], lines: Array(lineCount).fill({}), materials: [{ symbol: 'fer', missing: 1, uncovered: 1 }],
+vi.mock('@/modules/EliteDangerous/commander/fetch/commander.fetch', () => ({
+  fetchCommanderProfiles: async () => ({ data: [{ commanderFid: 'F1', commanderName: '', engineers: null, ships: [{ shipId: 13, type: 'explorer_nx' }] }] }),
+}))
+let buildName = 'Minage'
+vi.mock('../fetch/outfitting.fetch', () => ({
+  fetchShipOffers: async () => ({ data: [] }),
+  fetchShipBuilds: async () => ({ data: [{ id: 7, name: buildName }] }),
+}))
+
+const caspian = { shipId: 13, buildId: null }
+const list = (lineCount: number, commanderFid = 'F1') => ({
+  commanderFid, stockAt: 't', trades: [], crafts: [], lines: Array(lineCount).fill({}), materials: [{ symbol: 'fer', missing: 1, uncovered: 1 }],
 })
 
 // Recharge les modules : même effet qu'un lancement de Tools ou qu'un rafraîchissement.
@@ -35,8 +44,9 @@ async function launch() {
   vi.resetModules()
   setActivePinia(createPinia())
   const bridge = await import('./shoppingListOverlay.bridge')
+  const { useEngineeringViewStore } = await import('../store/engineeringView.store')
   const { useShoppingListStore } = await import('../store/shoppingList.store')
-  return { bridge, shopping: useShoppingListStore() }
+  return { bridge, view: useEngineeringViewStore(), shopping: useShoppingListStore() }
 }
 
 beforeEach(() => {
@@ -49,29 +59,46 @@ it("suit l'onglet choisi hors de la page, et rouvre sur lui au lancement suivant
   const before = await launch()
   before.bridge.toggleShoppingListOverlay()
   await vi.waitFor(() => expect(shown.at(-1)?.title).toBe('Courses · Tout'))
-  before.shopping.filter = caspian
+  before.view.shoppingFilter = caspian
   await vi.waitFor(() => expect(shown.at(-1)?.title).toBe('Courses · Caspian Explorer'))
-  expect(fetchShoppingLists).toHaveBeenLastCalledWith(13, null)
+  await vi.waitFor(() => expect(fetchShoppingLists).toHaveBeenLastCalledWith(13, null))
   overlay.onClosed(false)
 
   const after = await launch()
   after.bridge.restoreShoppingListOverlay()
-  expect(after.shopping.filter).toEqual(caspian)
+  expect(after.view.shoppingFilter).toEqual(caspian)
   await vi.waitFor(() => expect(fetchShoppingLists).toHaveBeenCalledTimes(3))
 
   // Croix de l'overlay : il ne reviendra pas.
   await vi.waitFor(() => expect(shown).not.toHaveLength(0))
   overlay.onClosed(true)
   expect(storage.has(KEY)).toBe(false)
-  expect(after.shopping.overlayShown).toBe(false)
+  expect(after.view.shoppingOverlayShown).toBe(false)
 })
 
 it("revient à « Tout » quand l'onglet n'a plus aucune ligne", async () => {
   fetchShoppingLists.mockResolvedValueOnce({ data: [list(0)] })
-  const { bridge, shopping } = await launch()
-  shopping.filter = caspian
+  const { bridge, view, shopping } = await launch()
+  view.shoppingFilter = caspian
   bridge.toggleShoppingListOverlay()
-  await vi.waitFor(() => expect(shopping.unfiltered).toBe(true))
-  await vi.waitFor(() => expect(shopping.lists).toHaveLength(1))
+  await vi.waitFor(() => expect(view.unfiltered).toBe(true))
+  await vi.waitFor(() => expect(shopping.list).not.toBeNull())
   expect(fetchShoppingLists).toHaveBeenLastCalledWith(null, null)
+})
+
+it('nomme le projet comme il s’appelle maintenant, même retenu sous un ancien nom', async () => {
+  storage.set(KEY, JSON.stringify({ shipId: null, buildId: 7, label: 'Projet Ancien nom' }))
+  buildName = 'Minage laser'
+  const { bridge } = await launch()
+  bridge.restoreShoppingListOverlay()
+  await vi.waitFor(() => expect(shown.at(-1)?.title).toBe('Courses · Projet Minage laser'))
+})
+
+it('montre la liste du commandant en jeu, pas celle du dernier enregistré', async () => {
+  fetchShoppingLists.mockResolvedValue({ data: [list(1, 'F2'), list(2)] })
+  const { bridge, shopping } = await launch()
+  const { useCommanderStore } = await import('@/modules/EliteDangerous/commander/store/commander.store')
+  useCommanderStore().setCommander('F1', 'Test', 't')
+  bridge.toggleShoppingListOverlay()
+  await vi.waitFor(() => expect(shopping.list?.lines).toHaveLength(2))
 })

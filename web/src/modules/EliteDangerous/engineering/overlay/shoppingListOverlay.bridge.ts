@@ -3,6 +3,7 @@ import type { OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
 import { closeOverlay, openOverlay, subscribeOverlay, updateOverlay } from '@/modules/Core/Overlay/services/overlay.service'
 import { forgetOverlay, rememberOverlay, rememberedOverlay } from '@/modules/Core/Overlay/utils/overlayMemory'
 import { useMaterialTradersStore } from '../store/materialTraders.store'
+import { useEngineeringViewStore } from '../store/engineeringView.store'
 import { useShoppingListStore } from '../store/shoppingList.store'
 import type { ShoppingFilter } from '../types/engineering.types'
 import { shoppingOverlayContent } from '../utils/shoppingOverlay'
@@ -16,18 +17,19 @@ let started = false
 
 export function toggleShoppingListOverlay(): void {
   startShoppingListOverlay()
-  const shopping = useShoppingListStore()
-  shopping.overlayShown = !shopping.overlayShown
+  const view = useEngineeringViewStore()
+  view.shoppingOverlayShown = !view.shoppingOverlayShown
 }
 
 // Rouvert, sur le même onglet, s'il était affiché à la fermeture de Tools ou avant un rafraîchissement.
 export function restoreShoppingListOverlay(): void {
   const remembered = rememberedOverlay(OVERLAY_ID)
-  const shopping = useShoppingListStore()
-  if (!remembered || shopping.overlayShown) return
+  const view = useEngineeringViewStore()
+  if (!remembered || view.shoppingOverlayShown) return
   startShoppingListOverlay()
-  shopping.filter = JSON.parse(remembered) as ShoppingFilter
-  shopping.overlayShown = true
+  const { shipId, buildId } = JSON.parse(remembered) as ShoppingFilter
+  view.shoppingFilter = { shipId, buildId }
+  view.shoppingOverlayShown = true
 }
 
 // Démarré une seule fois, hors du composant appelant : l'overlay reste à jour en changeant de page.
@@ -38,21 +40,21 @@ function startShoppingListOverlay(): void {
 }
 
 function connectOverlay(): void {
+  const view = useEngineeringViewStore()
   const shopping = useShoppingListStore()
   const traders = useMaterialTradersStore()
   let isOpen = false
 
   const state = computed<OverlayState | null>(() => {
-    if (!shopping.overlayShown) return null
+    if (!view.shoppingOverlayShown) return null
     return {
       component: 'elite-shopping-list',
-      title: `Courses · ${shopping.filter.label}`,
+      title: ['Courses', shopping.filterLabel].filter(Boolean).join(' · '),
       closable: true,
       lockable: true,
       dockTo: CURRENT_SYSTEM_OVERLAY_ID,
       startsFree: true,
-      // L'API rend d'abord le commandant le plus récemment mis à jour.
-      props: { content: shoppingOverlayContent(shopping.lists[0] ?? null, traders.traders) },
+      props: { content: shoppingOverlayContent(shopping.list, traders.traders) },
     }
   })
 
@@ -71,7 +73,7 @@ function connectOverlay(): void {
     await openOverlay({ id: OVERLAY_ID, ...next })
   })
 
-  watch([() => shopping.overlayShown, () => shopping.filter], ([shown, filter]) => {
+  watch([() => view.shoppingOverlayShown, () => view.shoppingFilter], ([shown, filter]) => {
     if (shown) rememberOverlay(OVERLAY_ID, JSON.stringify(filter))
     else forgetOverlay(OVERLAY_ID)
   }, { flush: 'sync' })
@@ -83,7 +85,7 @@ function connectOverlay(): void {
       if (!isOpen) return
       isOpen = false
       const remembered = rememberedOverlay(OVERLAY_ID)
-      shopping.overlayShown = false
+      view.shoppingOverlayShown = false
       // Fermé avec Tools : il reviendra au prochain lancement.
       if (remembered && !byUser) rememberOverlay(OVERLAY_ID, remembered)
     },

@@ -1,28 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { copyText } from '@/modules/EliteDangerous/itinerary/utils/itineraryClipboard'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import { useMaterialTradersStore } from '../store/materialTraders.store'
-import type { ShoppingList, TradeSide } from '../types/engineering.types'
-import { TRADER_FAMILIES } from '../utils/engineeringLabels'
+import type { ShoppingList } from '../types/engineering.types'
+import { traderFamilies } from '../utils/traderFamilies'
 
 // Échanges conseillés par type de courtier, dans l'ordre de son interface : reçu, puis donné.
 const props = defineProps<{ list: ShoppingList }>()
 
 const store = useMaterialTradersStore()
 
-const families = computed(() => TRADER_FAMILIES
-  .map(entry => ({
-    ...entry,
-    trades: props.list.trades.filter(trade => trade.family === entry.family),
-    missing: props.list.materials.some(material => material.family === entry.family && material.missing > 0),
-    trader: store.traders.find(trader => trader.family === entry.family),
-    uncovered: props.list.materials
-      .filter(material => material.family === entry.family)
-      .reduce((sum, material) => sum + material.uncovered, 0),
-  }))
-  .filter(entry => entry.missing))
-
-const sideName = (side: TradeSide) => side.nameFr ?? side.name
+const families = computed(() => traderFamilies(props.list, store.traders).filter(entry => entry.missing > 0))
 </script>
 
 <template>
@@ -47,13 +36,13 @@ const sideName = (side: TradeSide) => side.nameFr ?? side.name
             <span class="side" :title="trade.receive.name">
               <b class="ready">{{ trade.receive.count }}</b>
               <span class="grade" :class="`g${trade.receive.grade}`">G{{ trade.receive.grade }}</span>
-              <span class="name">{{ sideName(trade.receive) }}</span>
+              <span class="name">{{ displayName(trade.receive) }}</span>
             </span>
             <i class="mdi mdi-arrow-left" aria-label="contre" />
             <span class="side" :title="trade.give.name">
               <b>{{ trade.give.count }}</b>
               <span class="grade" :class="`g${trade.give.grade}`">G{{ trade.give.grade }}</span>
-              <span class="name">{{ sideName(trade.give) }}</span>
+              <span class="name">{{ displayName(trade.give) }}</span>
             </span>
           </li>
         </ul>

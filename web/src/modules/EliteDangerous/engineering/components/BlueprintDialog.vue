@@ -2,8 +2,11 @@
 import { computed, ref } from 'vue'
 import toast from '@/services/toast'
 import { ApiException } from '@/services/ApiException'
+import { useEngineersStore } from '@/modules/EliteDangerous/commander/store/engineers.store'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
+import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
-import type { Blueprint, EngineerStanding, FleetModule, WishlistLine } from '../types/engineering.types'
+import type { Blueprint, WishlistLine } from '../types/engineering.types'
 import { isUnlocked, moduleLabel, slotLabel, standingLabel } from '../utils/engineeringLabels'
 import { defaultRolls, draftIngredients } from '../utils/wishlistDraft'
 import BlueprintOptions from './BlueprintOptions.vue'
@@ -15,7 +18,6 @@ const props = defineProps<{
   module: FleetModule
   shipId: number | null
   commanderFid: string
-  engineers: EngineerStanding[]
   line: WishlistLine | null
 }>()
 const emit = defineEmits<{ close: [] }>()
@@ -65,7 +67,7 @@ const topGrade = computed(() =>
   [...(blueprint.value?.grades ?? [])].reverse().find(entry => entry.grade !== null && rolls.value[entry.grade - 1] > 0) ?? null)
 const ingredients = computed(() => draftIngredients(blueprint.value, rolls.value, experimental.value))
 const totalRolls = computed(() => rolls.value.reduce((sum, count) => sum + count, 0))
-const standings = computed(() => new Map(props.engineers.map(standing => [standing.name, standing])))
+const standings = computed(() => new Map(useEngineersStore().engineers.map(standing => [standing.name, standing])))
 const engineers = computed(() => [...(topGrade.value?.engineers ?? [])].sort((a, b) =>
   Number(isUnlocked(standings.value.get(b))) - Number(isUnlocked(standings.value.get(a)))))
 const withBlueprint = computed(() => blueprint.value !== null && totalRolls.value > 0)
@@ -171,7 +173,7 @@ async function save() {
             <li v-for="ingredient in ingredients" :key="ingredient.symbol">
               <span v-if="ingredient.grade" class="grade" :class="`g${ingredient.grade}`">G{{ ingredient.grade }}</span>
               <span class="material-name">
-                {{ ingredient.nameFr ?? ingredient.name }}
+                {{ displayName(ingredient) }}
                 <small v-if="ingredient.nameFr">{{ ingredient.name }}</small>
               </span>
               <span>{{ ingredient.count }}</span>

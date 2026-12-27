@@ -1,18 +1,10 @@
-import type { MaterialTrade, NearestTrader, ShoppingList, ShoppingMaterial } from '../types/engineering.types'
-import { TRADER_FAMILIES } from './engineeringLabels'
-
-export interface ShoppingOverlayTrader {
-  family: string
-  label: string
-  // null : pas encore trouvé.
-  trader: NearestTrader | null
-  trades: MaterialTrade[]
-}
+import type { NearestTrader, ShoppingList, ShoppingMaterial } from '../types/engineering.types'
+import { traderFamilies, type TraderFamily } from './traderFamilies'
 
 export interface ShoppingOverlayContent {
   // Affiché à la place du reste quand il n'y a rien à échanger ni à trouver.
   message: string | null
-  traders: ShoppingOverlayTrader[]
+  traders: TraderFamily[]
   // Ce qui manquera encore une fois les échanges faits, plus hauts grades d'abord.
   toFind: ShoppingMaterial[]
 }
@@ -23,14 +15,7 @@ export function shoppingOverlayContent(list: ShoppingList | null, traders: Neare
   if (list.materials.length === 0) return { message: 'Wishlist vide', traders: [], toFind: [] }
   if (list.stockAt === null) return { message: 'Stock jamais lu : lance le jeu avec Tools ouvert', traders: [], toFind: [] }
 
-  const toTrade = TRADER_FAMILIES
-    .map(({ family, label }) => ({
-      family,
-      label,
-      trader: traders.find(trader => trader.family === family) ?? null,
-      trades: list.trades.filter(trade => trade.family === family),
-    }))
-    .filter(entry => entry.trades.length > 0)
+  const toTrade = traderFamilies(list, traders).filter(entry => entry.trades.length > 0)
   const toFind = list.materials
     .filter(material => material.uncovered > 0)
     .sort((a, b) => (b.grade ?? 0) - (a.grade ?? 0))

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { EngineeringFleet, FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
+import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
+import type { WishlistLine } from '../types/engineering.types'
 import type { BuildModule, BuildSheet, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
 import { slotLabel } from './engineeringLabels'
 import { comparedSlots, lineShipLabel, moduleFamilies, sameModules, shipSlotRows, sourceShipOf, withSlot } from './shipBuild'
@@ -86,8 +87,8 @@ describe('choix d\'un module', () => {
 describe('libellés', () => {
   it('nomme le projet d\'une ligne de wishlist', () => {
     const line = { buildId: 7, shipId: null } as WishlistLine
-    expect(lineShipLabel(line, { ships: [] } as unknown as EngineeringFleet, [{ id: 7, name: 'Minage' } as ShipBuild])).toBe('Projet Minage')
-    expect(lineShipLabel({ ...line, buildId: null }, { ships: [] } as unknown as EngineeringFleet, [])).toBe('Hors vaisseau')
+    expect(lineShipLabel(line, [], [{ id: 7, name: 'Minage' } as ShipBuild])).toBe('Projet Minage')
+    expect(lineShipLabel({ ...line, buildId: null }, [], [])).toBe('Hors vaisseau')
   })
 
   it('lit les emplacements réservés et les durées', () => {

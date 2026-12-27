@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
+import * as commanderFetch from '@/modules/EliteDangerous/commander/fetch/commander.fetch'
 import * as engineeringFetch from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
 import * as outfittingFetch from '@/modules/EliteDangerous/engineering/fetch/outfitting.fetch'
 import * as itineraryFetch from '@/modules/EliteDangerous/itinerary/fetch/itinerary.fetch'
@@ -12,6 +13,7 @@ import { fetchFootfall } from '@/modules/EliteDangerous/system/fetch/galaxy.fetc
 import { routes } from '@/modules/EliteDangerous/elitedangerous.routes'
 import { ELITE_AI_TOOLS } from './eliteAiTools'
 
+vi.mock('@/modules/EliteDangerous/commander/fetch/commander.fetch')
 vi.mock('@/modules/EliteDangerous/engineering/fetch/engineering.fetch')
 vi.mock('@/modules/EliteDangerous/engineering/fetch/outfitting.fetch')
 vi.mock('@/modules/EliteDangerous/itinerary/fetch/itinerary.fetch')
@@ -85,7 +87,7 @@ describe('outils IA Elite', () => {
     const fitted = { key: 'a5', class: 5, rating: 'A', name: FSD, nameFr: null, mount: null, preEngineered: false, target: FSD }
 
     beforeEach(() => {
-      vi.mocked(engineeringFetch.fetchEngineeringFleet).mockResolvedValue({ data: [fleet] } as never)
+      vi.mocked(commanderFetch.fetchCommanderProfiles).mockResolvedValue({ data: [fleet] } as never)
       vi.mocked(engineeringFetch.fetchShipBlueprints).mockResolvedValue({ data: recipes } as never)
       vi.mocked(engineeringFetch.fetchWishlist).mockResolvedValue({ data: [] } as never)
       vi.mocked(engineeringFetch.addWishlistLine).mockImplementation(async line => ({ data: { ...line, id: 12, buildId: null } }) as never)

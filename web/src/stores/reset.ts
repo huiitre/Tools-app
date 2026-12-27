@@ -6,6 +6,12 @@ import { useRiotStore } from "@/modules/Riot/riot.store";
 import { useGameServersStore } from "@/modules/Core/GameServers/store/gameServers.store";
 import { useTodolistStore } from "@/modules/Todolist/todolist.store";
 import { useItineraryStore } from "@/modules/EliteDangerous/itinerary/store/itinerary.store";
+import { useCommanderSyncStore } from "@/modules/EliteDangerous/commander/store/commanderSync.store";
+import { useEngineeringPlanStore } from "@/modules/EliteDangerous/engineering/store/engineeringPlan.store";
+import { useEngineeringViewStore } from "@/modules/EliteDangerous/engineering/store/engineeringView.store";
+import { useShipBuildsStore } from "@/modules/EliteDangerous/engineering/store/shipBuilds.store";
+import { useShipComparisonStore } from "@/modules/EliteDangerous/engineering/store/shipComparison.store";
+import { useShoppingListStore } from "@/modules/EliteDangerous/engineering/store/shoppingList.store";
 import { useBourseStore } from "@/modules/Bourse/store/bourse.store";
 
 export const resetSessionStores = () => {
@@ -22,6 +28,13 @@ export const resetSessionStores = () => {
   const itinerary = useItineraryStore();
   itinerary.stopTracking();
   itinerary.hideItinerary();
+  // Commandant, vaisseaux, wishlist et projets aussi. L'affichage d'abord : la liste de courses n'est plus relue.
+  useEngineeringViewStore().clear();
+  useCommanderSyncStore().clear();
+  useEngineeringPlanStore().clear();
+  useShipBuildsStore().clear();
+  useShipComparisonStore().clear();
+  useShoppingListStore().clear();
 
   // unsubscribeLive() avant $reset() : l'abonnement au hub vit hors du state Pinia, $reset()
   // seul ne le couperait pas et en perdrait la référence.

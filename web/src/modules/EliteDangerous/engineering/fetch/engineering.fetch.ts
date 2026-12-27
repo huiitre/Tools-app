@@ -1,16 +1,9 @@
 import { clientCore } from '@/services/axiosInstance'
 import type {
-  Blueprint, CommanderEngineering, CraftRecipe, CraftWish, EngineerPlan, EngineeringFleet, EngineeringObservation, NearestTrader, NewWishlistLine, ShoppingList, StoredItem,
-  WishlistChange, WishlistLine,
+  Blueprint, CraftRecipe, CraftWish, EngineerPlan, NearestTrader, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine,
 } from '../types/engineering.types'
 
 const BASE = '/elite-dangerous/engineering'
-
-export const recordEngineeringState = (commanderFid: string, commanderName: string, observation: EngineeringObservation) =>
-  clientCore.put<CommanderEngineering>(`${BASE}/state`, { commanderFid, commanderName, ...observation })
-
-export const fetchEngineeringFleet = () =>
-  clientCore.get<EngineeringFleet[]>(`${BASE}/fleet`)
 
 export const fetchShipBlueprints = () =>
   clientCore.get<Blueprint[]>(`${BASE}/blueprints`)
@@ -26,9 +19,6 @@ export const updateWishlistLine = (lineId: number, change: WishlistChange) =>
 
 export const fetchCrafts = () =>
   clientCore.get<CraftRecipe[]>(`${BASE}/crafts`)
-
-export const fetchStoredItems = () =>
-  clientCore.get<StoredItem[]>(`${BASE}/items`)
 
 export const fetchCraftWishes = () =>
   clientCore.get<CraftWish[]>(`${BASE}/craft-wishes`)

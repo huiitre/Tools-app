@@ -2,16 +2,20 @@
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import toast from '@/services/toast'
+import { useEngineersStore } from '@/modules/EliteDangerous/commander/store/engineers.store'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
-import type { CraftRecipe, EngineerStanding } from '../types/engineering.types'
+import { useEngineeringViewStore } from '../store/engineeringView.store'
+import type { CraftRecipe } from '../types/engineering.types'
 import { CRAFT_KINDS, craftGradeLabel, craftGroup, craftName, isUnlocked, standingLabel } from '../utils/engineeringLabels'
 
 // Recettes hors modules de vaisseau, par catégorie : la quantité voulue de chacune va dans la wishlist.
-const props = defineProps<{ commanderFid: string; engineers: EngineerStanding[]; canEdit: boolean }>()
+const props = defineProps<{ commanderFid: string; canEdit: boolean }>()
 
 const MAX_QUANTITY = 999
 const store = useEngineeringPlanStore()
-const { craftKind: kind } = storeToRefs(store)
+const { craftKind: kind } = storeToRefs(useEngineeringViewStore())
+const engineers = useEngineersStore()
 const search = ref('')
 const saving = ref(false)
 
@@ -36,7 +40,7 @@ const quantityOf = (recipe: CraftRecipe) => store.craftQuantity(props.commanderF
 const wishedIn = (candidate: string) =>
   store.craftWishes.filter(wish => wish.commanderFid === props.commanderFid && wish.kind === candidate).length
 
-const standingOf = (name: string) => props.engineers.find(engineer => engineer.name === name)
+const standingOf = (name: string) => engineers.engineers.find(engineer => engineer.name === name)
 
 async function setQuantity(recipe: CraftRecipe, quantity: number) {
   saving.value = true
@@ -81,7 +85,7 @@ async function setQuantity(recipe: CraftRecipe, quantity: number) {
               </span>
               <small>
                 <span v-for="item in recipe.ingredients" :key="item.symbol" class="ingredient" :title="item.name">
-                  <b>{{ item.count }}</b> {{ item.nameFr ?? item.name }}
+                  <b>{{ item.count }}</b> {{ displayName(item) }}
                 </span>
               </small>
               <small v-if="recipe.effects.length > 0" class="effects">

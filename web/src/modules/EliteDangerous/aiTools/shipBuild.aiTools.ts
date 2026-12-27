@@ -5,6 +5,7 @@ import { evaluateBuild, fetchSlotModules } from '@/modules/EliteDangerous/engine
 import { useShipBuildsStore } from '@/modules/EliteDangerous/engineering/store/shipBuilds.store'
 import type { BuildEngineering, BuildModule } from '@/modules/EliteDangerous/engineering/types/outfitting.types'
 import { moduleVariant, modulesOf, sourceShipOf, withSlot } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { findSheet, fittedLabel, readShips, sheetView, shipLabel, slotsView } from './ships'
 
@@ -42,7 +43,7 @@ async function applyChange(change: SlotChange, ship: string, modules: BuildModul
   if (change.empty) return withSlot(modules, change.slot, null, null)
   const current = modules.find(entry => entry.slot === change.slot)
   const key = change.module
-    ? findByName(choices, change.module, `Module pour ${change.slot}`, module => [fittedLabel(module), `${module.nameFr ?? module.name} ${moduleVariant(module)}`]).key
+    ? findByName(choices, change.module, `Module pour ${change.slot}`, module => [fittedLabel(module), `${displayName(module)} ${moduleVariant(module)}`]).key
     : current?.module
   if (!key) throw new Error(`L'emplacement ${change.slot} est vide : indique un module.`)
   const kept = key === current?.module ? current.engineering : null

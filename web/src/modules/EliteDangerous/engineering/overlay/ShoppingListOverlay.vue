@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { TradeSide } from '../types/engineering.types'
 import type { ShoppingOverlayContent } from '../utils/shoppingOverlay'
 
@@ -21,7 +22,6 @@ function copySystem(system: string) {
   copiedTimer = setTimeout(() => { copiedSystem.value = null }, COPIED_FEEDBACK_MS)
 }
 
-const displayName = (item: { name: string; nameFr: string | null }) => item.nameFr ?? item.name
 const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: true }, { ...give, received: false }]
 </script>
 

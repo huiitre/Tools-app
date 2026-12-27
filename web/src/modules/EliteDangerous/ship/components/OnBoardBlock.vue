@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useEngineeringStore } from '@/modules/EliteDangerous/engineering/store/engineering.store'
-import { useStoredItemsStore } from '@/modules/EliteDangerous/engineering/store/storedItems.store'
+import { useInventoryStore } from '@/modules/EliteDangerous/commander/store/inventory.store'
 import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
+import { useGameItemsStore } from '@/modules/EliteDangerous/shared/store/gameItems.store'
 import { useShipStore } from '../store/ship.store'
 import { cargoGroup, materialGroups } from '../utils/onBoard'
 
 // Tout ce que le commandant a sur lui, en direct : soute et drones, puis matériaux par type.
-const engineering = useEngineeringStore()
+const inventory = useInventoryStore()
 const ship = useShipStore()
-const catalogue = useStoredItemsStore()
+const catalogue = useGameItemsStore()
 
 // Relu quand la base a appris des noms français.
 watch(() => useFrenchNamesStore().learned, () => void catalogue.load(), { immediate: true })
@@ -17,7 +17,7 @@ watch(() => useFrenchNamesStore().learned, () => void catalogue.load(), { immedi
 // Noms pas encore reçus : rien, plutôt que des symboles.
 const named = computed(() => catalogue.items.size > 0)
 const hold = computed(() => named.value && ship.cargo ? cargoGroup(ship.cargo.items, catalogue.items) : null)
-const materials = computed(() => named.value && engineering.materials ? materialGroups(engineering.materials.items, catalogue.items) : [])
+const materials = computed(() => named.value && inventory.materials ? materialGroups(inventory.materials.items, catalogue.items) : [])
 </script>
 
 <template>

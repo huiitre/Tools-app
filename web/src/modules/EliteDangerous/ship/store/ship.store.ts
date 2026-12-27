@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { CargoStock } from '@/modules/EliteDangerous/engineering/types/engineering.types'
+import type { Stock } from '@/modules/EliteDangerous/shared/types/stock.types'
 import type { FuelLevel, ShipInfo } from '@/modules/EliteDangerous/ship/types/ship.types'
 
 // État du vaisseau piloté. Ne connaît ni la source de ces données, ni les pages qui les lisent.
@@ -9,7 +9,7 @@ export const useShipStore = defineStore('eliteShip', () => {
   const fuelCapacity = ref<number | null>(null)
   const info = ref<ShipInfo | null>(null)
   // Contenu de la soute, drones compris ; null tant que le jeu ne l'a pas donné.
-  const cargo = ref<CargoStock | null>(null)
+  const cargo = ref<Stock | null>(null)
   const cargoCapacity = ref<number | null>(null)
   // Une unité pèse une tonne.
   const cargoTonnes = computed(() => (cargo.value?.items ?? []).reduce((sum, line) => sum + line.count, 0))
@@ -29,7 +29,7 @@ export const useShipStore = defineStore('eliteShip', () => {
   }
 
   // Journal et Cargo.json sont lus à part : un relevé plus ancien peut arriver en dernier.
-  function setCargo(stock: CargoStock) {
+  function setCargo(stock: Stock) {
     if (cargo.value && cargo.value.at > stock.at) return
     cargo.value = stock
   }

@@ -9,10 +9,11 @@ import { connectCurrentSystemToJournal } from '@/modules/EliteDangerous/system/j
 import { connectSamplingToJournal } from '@/modules/EliteDangerous/exobiology/journal/sampling.journal'
 import { connectExplorationToJournal } from '@/modules/EliteDangerous/exploration/journal/exploration.journal'
 import { connectCommanderToJournal } from '@/modules/EliteDangerous/commander/journal/commander.journal'
+import { connectInventoryToJournal } from '@/modules/EliteDangerous/commander/journal/inventory.journal'
+import { connectEngineersToJournal } from '@/modules/EliteDangerous/commander/journal/engineers.journal'
 import { connectFleetCarrierToJournal } from '@/modules/EliteDangerous/fleetCarrier/journal/fleetCarrier.journal'
 import { connectFrenchNamesToJournal } from '@/modules/EliteDangerous/frenchNames/journal/frenchNames.journal'
 import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/visits.journal'
-import { connectEngineeringToJournal } from '@/modules/EliteDangerous/engineering/journal/engineering.journal'
 import { connectMaterialTradersToJournal } from '@/modules/EliteDangerous/engineering/journal/materialTraders.journal'
 import { restoreCurrentSystemOverlay } from '@/modules/EliteDangerous/system/overlay/currentSystemOverlay.bridge'
 import { restoreShoppingListOverlay } from '@/modules/EliteDangerous/engineering/overlay/shoppingListOverlay.bridge'
@@ -28,13 +29,14 @@ export function useEliteBackgroundSession() {
 
   // Chaque domaine Elite branche ici son adaptateur ; le commandant d'abord, les autres le lisent.
   connectCommanderToJournal()
+  connectInventoryToJournal()
+  connectEngineersToJournal()
   connectNavigationToJournal()
   connectShipToJournal()
   connectCurrentSystemToJournal()
   connectSamplingToJournal()
   connectExplorationToJournal()
   connectFleetCarrierToJournal()
-  connectEngineeringToJournal()
   connectMaterialTradersToJournal()
   connectFrenchNamesToJournal()
   connectVisitsToJournal()

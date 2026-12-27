@@ -1,35 +1,39 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
+import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { toggleShoppingListOverlay } from '../overlay/shoppingListOverlay.bridge'
+import { useEngineeringViewStore } from '../store/engineeringView.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import { useShoppingListStore } from '../store/shoppingList.store'
-import type { CraftWish, EngineeringFleet, WishlistLine } from '../types/engineering.types'
+import type { CraftWish, WishlistLine } from '../types/engineering.types'
 import { SHOPPING_FAMILIES } from '../utils/engineeringLabels'
 import TradesBlock from './TradesBlock.vue'
 import WishlistBlock from './WishlistBlock.vue'
 
 // Liste de courses : matériaux de la wishlist comparés au stock, et ingénieurs de chaque ligne.
-const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; fleet: EngineeringFleet; canEdit: boolean }>()
+const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; canEdit: boolean }>()
 const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 
+const view = useEngineeringViewStore()
 const shopping = useShoppingListStore()
+const fleet = useFleetStore()
 const shipBuilds = useShipBuildsStore()
 const overlaySupported = isOverlaySupported()
-const shipId = computed(() => shopping.filter.shipId)
-const buildId = computed(() => shopping.filter.buildId)
+const shipId = computed(() => view.shoppingFilter.shipId)
+const buildId = computed(() => view.shoppingFilter.buildId)
 const ONLY_MISSING_KEY = 'elite.engineering.onlyMissing'
 const onlyMissing = ref(localStorage.getItem(ONLY_MISSING_KEY) === 'true')
 watch(onlyMissing, value => localStorage.setItem(ONLY_MISSING_KEY, String(value)))
 
-const ships = computed(() => props.fleet.ships.filter(ship => props.lines.some(line => line.shipId === ship.shipId)))
+const ships = computed(() => fleet.ships.filter(ship => props.lines.some(line => line.shipId === ship.shipId)))
 const builds = computed(() => shipBuilds.builds.filter(build => props.lines.some(line => line.buildId === build.id)))
 const shownLines = computed(() => props.lines.filter(line => buildId.value !== null
   ? line.buildId === buildId.value
   : shipId.value === null || line.shipId === shipId.value))
-const list = computed(() => shopping.lists.find(candidate => candidate.commanderFid === props.fleet.commanderFid) ?? null)
-const materials = computed(() => list.value?.materials ?? [])
+const materials = computed(() => shopping.list?.materials ?? [])
 const ready = computed(() => materials.value.filter(material => material.missing === 0).length)
 const missingUnits = computed(() => materials.value.reduce((sum, material) => sum + material.missing, 0))
 const families = computed(() => SHOPPING_FAMILIES
@@ -44,8 +48,8 @@ const families = computed(() => SHOPPING_FAMILIES
   .filter(entry => entry.total > 0))
 
 // Tenue à jour par le store, comme pour l'overlay.
-onMounted(() => { shopping.pageShown = true })
-onBeforeUnmount(() => { shopping.pageShown = false })
+onMounted(() => { view.shoppingPageShown = true })
+onBeforeUnmount(() => { view.shoppingPageShown = false })
 </script>
 
 <template>
@@ -57,14 +61,14 @@ onBeforeUnmount(() => { shopping.pageShown = false })
   <template v-else>
     <div class="toolbar">
       <div class="options">
-        <button type="button" class="option" :class="{ active: shopping.unfiltered }" @click="shopping.showEverything()">Tout</button>
+        <button type="button" class="option" :class="{ active: view.unfiltered }" @click="view.showEverything()">Tout</button>
         <button
           v-for="ship in ships"
           :key="ship.shipId"
           type="button"
           class="option"
           :class="{ active: shipId === ship.shipId }"
-          @click="shopping.filter = { shipId: ship.shipId, buildId: null, label: shipTypeLabel(ship.type) }"
+          @click="view.shoppingFilter = { shipId: ship.shipId, buildId: null }"
         >
           {{ shipTypeLabel(ship.type) }}
         </button>
@@ -74,25 +78,25 @@ onBeforeUnmount(() => { shopping.pageShown = false })
           type="button"
           class="option"
           :class="{ active: buildId === build.id }"
-          @click="shopping.filter = { shipId: null, buildId: build.id, label: `Projet ${build.name}` }"
+          @click="view.shoppingFilter = { shipId: null, buildId: build.id }"
         >
           Projet {{ build.name }}
         </button>
       </div>
       <div class="display">
         <label class="only-missing"><input v-model="onlyMissing" type="checkbox"> Manquants seulement</label>
-        <button v-if="overlaySupported" type="button" class="overlay-button" :class="{ outline: !shopping.overlayShown }" @click="toggleShoppingListOverlay">
+        <button v-if="overlaySupported" type="button" class="overlay-button" :class="{ outline: !view.shoppingOverlayShown }" @click="toggleShoppingListOverlay">
           <i class="mdi mdi-picture-in-picture-top-right" aria-hidden="true" />
-          {{ shopping.overlayShown ? "Fermer l'overlay" : 'Overlay' }}
+          {{ view.shoppingOverlayShown ? "Fermer l'overlay" : 'Overlay' }}
         </button>
       </div>
     </div>
 
-    <div class="shopping" :aria-busy="list === null">
-      <div v-if="list" class="column">
+    <div class="shopping" :aria-busy="shopping.list === null">
+      <div v-if="shopping.list" class="column">
         <section class="card">
           <p class="summary">
-            <span v-if="list.stockAt === null" class="warning">Stock jamais lu : lance le jeu avec Tools ouvert.</span>
+            <span v-if="shopping.list.stockAt === null" class="warning">Stock jamais lu : lance le jeu avec Tools ouvert.</span>
             <span v-else-if="missingUnits === 0" class="ready">Tout est réuni.</span>
             <template v-else><span class="ready">{{ ready }}</span> matériaux réunis sur {{ materials.length }}, il manque <span class="lacking">{{ missingUnits }}</span> unité{{ missingUnits > 1 ? 's' : '' }}.</template>
           </p>
@@ -106,7 +110,7 @@ onBeforeUnmount(() => { shopping.pageShown = false })
                 <tr v-if="family.materials.length === 0"><td colspan="5">Rien ne manque.</td></tr>
                 <tr v-for="material in family.materials" :key="material.symbol" :class="{ met: material.missing === 0 }">
                   <td class="grade" :class="`g${material.grade}`"><template v-if="material.grade">G{{ material.grade }}</template></td>
-                  <td class="name" :title="material.name">{{ material.nameFr ?? material.name }}</td>
+                  <td class="name" :title="material.name">{{ displayName(material) }}</td>
                   <td>{{ material.owned }}</td>
                   <td>{{ material.needed }}</td>
                   <td v-if="material.missing" class="missing lacking">{{ material.missing }}</td>
@@ -117,15 +121,14 @@ onBeforeUnmount(() => { shopping.pageShown = false })
           </div>
         </section>
 
-        <TradesBlock v-if="list.stockAt !== null" :list="list" />
+        <TradesBlock v-if="shopping.list.stockAt !== null" :list="shopping.list" />
       </div>
 
       <WishlistBlock
         :lines="shownLines"
-        :crafts="shopping.unfiltered ? crafts : []"
-        :fleet="fleet"
+        :crafts="view.unfiltered ? crafts : []"
         :can-edit="canEdit"
-        :shopping="list"
+        :shopping="shopping.list"
         @edit="emit('edit', $event)"
       />
     </div>

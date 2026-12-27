@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
+import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { useStatisticDetails } from '../composables/useStatisticDetails'
 import { evaluateBuild, fetchFleetShip, fetchStockShip } from '../fetch/outfitting.fetch'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import { MAX_COMPARED, sameShip, useShipComparisonStore, type ComparedShip } from '../store/shipComparison.store'
-import type { EngineeringFleet } from '../types/engineering.types'
 import type { BuildSheet } from '../types/outfitting.types'
 import { MODULE_GROUPS, slotLabel } from '../utils/engineeringLabels'
 import { comparedSlots, moduleVariant, ownedShipLabel } from '../utils/shipBuild'
@@ -14,7 +16,6 @@ import ComparePicker, { type CompareChoice } from './ComparePicker.vue'
 import GradeLevel from './GradeLevel.vue'
 
 // Vaisseaux possédés, projets et vaisseaux d'usine côte à côte ; le premier sert de référence aux écarts.
-const props = defineProps<{ fleet: EngineeringFleet }>()
 
 // version : change quand l'équipement change, la fiche est alors relue.
 interface Candidate extends CompareChoice {
@@ -25,18 +26,20 @@ interface Candidate extends CompareChoice {
 const DIFFERENCES_KEY = 'elite.engineering.differencesOnly'
 
 const comparison = useShipComparisonStore()
+const commander = useCommanderStore()
+const fleet = useFleetStore()
 const shipBuilds = useShipBuildsStore()
 const { open, toggle } = useStatisticDetails()
 const differencesOnly = ref(localStorage.getItem(DIFFERENCES_KEY) === 'true')
 watch(differencesOnly, value => localStorage.setItem(DIFFERENCES_KEY, String(value)))
 
 const candidates = computed<Candidate[]>(() => [
-  ...props.fleet.ships.filter(ship => ship.modules !== null).map((ship): Candidate => ({
+  ...fleet.ships.filter(ship => ship.modules !== null).map((ship): Candidate => ({
     ship: { kind: 'fleet', id: String(ship.shipId) },
     label: ownedShipLabel(ship),
     detail: ship.name ? `Mon vaisseau · ${ship.name}` : 'Mon vaisseau',
     version: ship.at,
-    read: () => fetchFleetShip(props.fleet.commanderFid, ship.shipId),
+    read: () => fetchFleetShip(commander.shownFid!, ship.shipId),
   })),
   ...shipBuilds.builds.map((build): Candidate => ({
     ship: { kind: 'builds', id: String(build.id) },
@@ -165,7 +168,7 @@ function pick(ship: ComparedShip) {
             <td v-for="candidate in chosen" :key="keyOf(candidate)">
               <template v-for="module in [row.modules[ready.indexOf(candidate)]]">
                 <template v-if="module">
-                  <span :title="module.name">{{ module.nameFr ?? module.name }} <small>{{ moduleVariant(module) }}</small></span>
+                  <span :title="module.name">{{ displayName(module) }} <small>{{ moduleVariant(module) }}</small></span>
                   <div v-if="module.engineering?.blueprint || module.engineering?.experimental" class="engineering">
                     {{ module.engineering.blueprint }}
                     <GradeLevel v-if="module.engineering.blueprint" :level="module.engineering.grade" :quality="1" />

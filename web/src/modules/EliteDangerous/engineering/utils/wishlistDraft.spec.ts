@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Blueprint, BlueprintIngredient, FleetModule, WishlistLine } from '../types/engineering.types'
+import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types'
+import type { Blueprint, BlueprintIngredient, WishlistLine } from '../types/engineering.types'
 import { defaultRolls, draftIngredients, moduleOfLine } from './wishlistDraft'
 
 const ingredient = (symbol: string, grade: number, count = 1): BlueprintIngredient =>

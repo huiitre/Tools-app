@@ -1,4 +1,7 @@
-import type { CraftKey, EngineerStanding, FleetModule, LineEngineer } from '../types/engineering.types'
+import type { EngineerStanding } from '@/modules/EliteDangerous/commander/types/commander.types'
+import { MATERIAL_FAMILIES } from '@/modules/EliteDangerous/shared/utils/materialFamilies'
+import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types'
+import type { CraftKey, LineEngineer } from '../types/engineering.types'
 
 const SLOTS: Record<string, string> = {
   Armour: 'Blindage',
@@ -112,16 +115,9 @@ export function lineEngineerLabel(engineer: LineEngineer, topGrade: number | nul
   return `${engineer.name} · ${engineer.progress === null ? 'inconnu' : progressLabel(engineer.progress).toLowerCase()}`
 }
 
-// Familles échangées par les courtiers en matériaux, dans l'ordre de l'inventaire du jeu.
-export const TRADER_FAMILIES = [
-  { family: 'RAW_MATERIAL', label: 'Bruts', icon: 'mdi-diamond-stone' },
-  { family: 'MANUFACTURED_MATERIAL', label: 'Fabriqués', icon: 'mdi-cog' },
-  { family: 'ENCODED_MATERIAL', label: 'Encodés', icon: 'mdi-database' },
-]
-
 // Tout ce qu'une recette peut demander.
 export const SHOPPING_FAMILIES = [
-  ...TRADER_FAMILIES,
+  ...MATERIAL_FAMILIES,
   { family: 'MICRO_RESOURCE', label: 'À pied', icon: 'mdi-account-hard-hat' },
   { family: 'COMMODITY', label: 'Marchandises', icon: 'mdi-package-variant-closed' },
   { family: 'RARE_COMMODITY', label: 'Marchandises rares', icon: 'mdi-package-variant-closed' },

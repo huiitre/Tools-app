@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { StoredItem } from '@/modules/EliteDangerous/engineering/types/engineering.types'
+import type { GameItem } from '@/modules/EliteDangerous/shared/types/stock.types'
 import { cargoGroup, materialGroups } from './onBoard'
 
-const item = (symbol: string, family: string, grade: number | null, nameFr: string | null = null): [string, StoredItem] =>
+const item = (symbol: string, family: string, grade: number | null, nameFr: string | null = null): [string, GameItem] =>
   [symbol, { symbol, name: `${symbol} (en)`, nameFr, family, grade }]
 const items = new Map([
   item('iron', 'RAW_MATERIAL', 1, 'Fer'), item('zinc', 'RAW_MATERIAL', 2, 'Zinc'), item('arsenic', 'RAW_MATERIAL', 2),
