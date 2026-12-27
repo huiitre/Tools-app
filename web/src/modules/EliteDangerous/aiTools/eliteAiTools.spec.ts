@@ -81,7 +81,7 @@ describe('outils IA Elite', () => {
     const drive = { slot: 'FrameShiftDrive', item: 'fsd', name: FSD, nameFr: null, target: FSD, engineering: { level: 2, quality: 1 }, blueprint: 'Increased FSD Range' }
     const fleet = { commanderFid: 'F1', commanderName: 'Test', engineers: null, ships: [{ shipId: 7, type: 'mandalay', name: 'Flèche', ident: 'HU-1', at: '', modules: [drive] }] }
     const range = { blueprint: 'Increased FSD Range', grade: 2, experimental: 'Mass Manager', modifiers: [] }
-    const build = { id: 4, commanderFid: 'F1', name: 'Explo', ship: 'mandalay', modules: [{ slot: 'FrameShiftDrive', module: 'a5', engineering: range }, { slot: 'Radar', module: 'r1', engineering: null }] }
+    const build = { id: 4, commanderFid: 'F1', name: 'Explo', ship: 'mandalay', sourceShipId: null, modules: [{ slot: 'FrameShiftDrive', module: 'a5', engineering: range }, { slot: 'Radar', module: 'r1', engineering: null }] }
     const fitted = { key: 'a5', class: 5, rating: 'A', name: FSD, nameFr: null, mount: null, preEngineered: false, target: FSD }
 
     beforeEach(() => {

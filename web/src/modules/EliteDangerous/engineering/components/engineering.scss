@@ -1,5 +1,5 @@
 // Style commun de la page Ingénierie. La couleur porte une information et ne touche que le texte et les icônes, jamais un
-// fond : grade, manque, prêt, expérimental. L'accent du thème marque ce qui est choisi.
+// fond : grade, manque, prêt, écart, expérimental. L'accent du thème marque ce qui est choisi.
 
 // Mélangées à la couleur du texte : lisibles en thème clair comme en sombre.
 .g1 { --grade-color: color-mix(in srgb, #8b98a9 85%, var(--pico-color)); }
@@ -10,6 +10,8 @@
 
 .ready { color: color-mix(in srgb, #3fb950 85%, var(--pico-color)); }
 .lacking { color: color-mix(in srgb, #f0883e 85%, var(--pico-color)); }
+// Valeur moins bonne que celle du vaisseau comparé.
+.worse { color: color-mix(in srgb, #f85149 85%, var(--pico-color)); }
 .experimental { color: color-mix(in srgb, #e86bd8 80%, var(--pico-color)); }
 
 .grade {
@@ -37,6 +39,20 @@
 
   &:hover { color: var(--pico-color); }
   &.active { color: var(--pico-color); border-color: var(--pico-primary); }
+}
+
+// Équipement d'un vaisseau : sur deux colonnes s'il y a la place, les emplacements optionnels à droite.
+.module-groups {
+  container-type: inline-size;
+
+  .columns { display: grid; gap: 0.8rem 1.5rem; }
+  .group { min-width: 0; container: module-group / inline-size; }
+
+  @container (min-width: 56rem) {
+    .columns { grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+    .group { grid-column: 1; }
+    .group.internal { grid-row: 1 / span 4; grid-column: 2; }
+  }
 }
 
 // Titre d'une partie de bloc ou de fenêtre.

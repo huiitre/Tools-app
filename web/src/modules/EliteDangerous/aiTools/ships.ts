@@ -11,9 +11,11 @@ export interface CommanderShips {
   builds: ShipBuild[]
 }
 
+// shipId : vaisseau possédé dont vient l'équipement, null s'il n'y en a pas.
 export interface NamedSheet {
   label: string
   sheet: BuildSheet
+  shipId: number | null
 }
 
 export async function readShips(): Promise<CommanderShips> {
@@ -35,15 +37,15 @@ export const buildNames = (build: ShipBuild): string[] => [build.name]
 export async function findSheet({ fleet, builds }: CommanderShips, query: string): Promise<NamedSheet> {
   if (matchByName(builds, query, buildNames).length > 0) {
     const build = findByName(builds, query, 'Projet', buildNames)
-    return { label: `Projet « ${build.name} »`, sheet: (await evaluateBuild(build.ship, build.modules)).data }
+    return { label: `Projet « ${build.name} »`, sheet: (await evaluateBuild(build.ship, build.modules)).data, shipId: build.sourceShipId }
   }
   if (matchByName(fleet.ships, query, shipNames).length > 0) {
     const ship = findByName(fleet.ships, query, 'Vaisseau', shipNames)
-    return { label: shipLabel(ship), sheet: (await fetchFleetShip(fleet.commanderFid, ship.shipId)).data }
+    return { label: shipLabel(ship), sheet: (await fetchFleetShip(fleet.commanderFid, ship.shipId)).data, shipId: ship.shipId }
   }
   const offers = (await fetchShipOffers()).data.filter(offer => offer.known)
   const offer = findByName(offers, query, 'Projet ou vaisseau', (candidate: ShipOffer) => [candidate.name])
-  return { label: `${offer.name} neuf`, sheet: (await fetchStockShip(offer.symbol)).data }
+  return { label: `${offer.name} neuf`, sheet: (await fetchStockShip(offer.symbol)).data, shipId: null }
 }
 
 export function fittedLabel(module: FittedModule): string {

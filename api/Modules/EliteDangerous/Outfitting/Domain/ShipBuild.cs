@@ -2,12 +2,13 @@ using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Outfitting.Domain;
 
-// Projet de vaisseau enregistré.
+// Projet de vaisseau enregistré. SourceShipId : vaisseau possédé dont il est la copie, null s'il part d'un vaisseau neuf.
 public sealed record ShipBuild(
     long Id,
     string CommanderFid,
     string Name,
     string Ship,
+    int? SourceShipId,
     List<BuildModule> Modules,
     DateTime CreatedAt,
     DateTime UpdatedAt)
@@ -62,7 +63,7 @@ public sealed record ShipBuild(
     }
 }
 
-public sealed record NewShipBuild(string CommanderFid, string Name, string Ship, List<BuildModule> Modules);
+public sealed record NewShipBuild(string CommanderFid, string Name, string Ship, int? SourceShipId, List<BuildModule> Modules);
 
 // Module d'un emplacement, par sa clé (OutfittingModule.Key).
 public sealed record BuildModule(string Slot, string Module, BuildEngineering? Engineering);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { EngineeringFleet, WishlistLine } from '../types/engineering.types'
-import type { BuildModule, FittedModule, ShipBuild } from '../types/outfitting.types'
+import type { EngineeringFleet, FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
+import type { BuildModule, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
 import { slotLabel } from './engineeringLabels'
-import { lineShipLabel, moduleFamilies, sameModules, withSlot } from './shipBuild'
+import { lineShipLabel, moduleFamilies, sameModules, shipSlotRows, sourceShipOf, withSlot } from './shipBuild'
 import { formatDuration } from './shipStatistics'
 
 const fitted = (name: string, nameFr: string | null, size: number, rating: string): FittedModule => ({
@@ -21,6 +21,33 @@ describe('équipement d\'un projet', () => {
   it('compare sans tenir compte de l\'ordre', () => {
     expect(sameModules([cargo, drive], [drive, cargo])).toBe(true)
     expect(sameModules([cargo], [drive])).toBe(false)
+  })
+})
+
+describe('emplacements d\'un vaisseau possédé', () => {
+  const rack = { slot: 'Slot05_Size5', category: 'internal' } as FleetModule
+  const slots: BuildSlot[] = ['Slot05_Size5', 'Slot06_Size5'].map(slot => ({ slot, category: 'internal', size: 5, module: null }))
+
+  it('montre aussi ceux qui sont vides', () => {
+    expect(shipSlotRows([rack], slots, 'internal')).toEqual([{ slot: 'Slot05_Size5', module: rack }, { slot: 'Slot06_Size5', module: null }])
+    expect(shipSlotRows([rack], slots, 'hardpoint')).toEqual([])
+  })
+
+  it('garde les modules du journal quand les emplacements sont inconnus', () => {
+    expect(shipSlotRows([rack], [], 'internal')).toEqual([{ slot: 'Slot05_Size5', module: rack }])
+  })
+})
+
+describe('vaisseau copié par un projet', () => {
+  // Le premier vaisseau d'un commandant porte le numéro 0.
+  const ship = { shipId: 0, type: 'Explorer_NX', modules: [] as FleetModule[] } as FleetShip
+  const build = { ship: 'explorer_nx', sourceShipId: 0 } as ShipBuild
+
+  it('le retrouve par son numéro et son modèle', () => {
+    expect(sourceShipOf(build, [ship])).toBe(ship)
+    expect(sourceShipOf({ ...build, sourceShipId: null }, [ship])).toBeNull()
+    expect(sourceShipOf({ ...build, ship: 'mandalay' }, [ship])).toBeNull()
+    expect(sourceShipOf(build, [])).toBeNull()
   })
 })
 

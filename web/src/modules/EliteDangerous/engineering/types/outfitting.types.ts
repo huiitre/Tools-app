@@ -23,11 +23,13 @@ export interface BuildModule {
   engineering: BuildEngineering | null
 }
 
+// sourceShipId : vaisseau possédé dont le projet est la copie, null s'il part d'un vaisseau neuf.
 export interface ShipBuild {
   id: number
   commanderFid: string
   name: string
   ship: string
+  sourceShipId: number | null
   modules: BuildModule[]
   createdAt: string
   updatedAt: string
@@ -37,6 +39,7 @@ export interface NewShipBuild {
   commanderFid: string
   name: string
   ship: string
+  sourceShipId: number | null
   modules: BuildModule[]
 }
 
