@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
-import type { EngineeringObservation } from '../types/engineering.types'
+import type { CommanderObservation } from '../types/commander.types'
 
 // Événements du journal réel du 21/12/2026, réduits aux champs utiles.
 const at = (minute: number) => `2026-12-21T19:${String(minute).padStart(2, '0')}:00Z`
@@ -9,10 +9,12 @@ const event = (name: string, minute: number, extra: object): JournalEvent => ({ 
 const loadGame: JournalEvent = { timestamp: at(0), event: 'LoadGame', FID: 'F1', Commander: 'Test', Credits: 1 }
 
 let dispatcher: typeof import('@/modules/EliteDangerous/journal/journal.dispatcher')
+let inventory: ReturnType<typeof import('../store/inventory.store').useInventoryStore>
+let engineers: ReturnType<typeof import('../store/engineers.store').useEngineersStore>
 const observe = vi.fn()
 
 const play = (events: JournalEvent[]) => dispatcher.dispatchJournalBatch({ sessionStart: false, live: true, events })
-const seen = (): Partial<EngineeringObservation>[] => observe.mock.calls.map(call => call[2])
+const seen = (): Partial<CommanderObservation>[] => observe.mock.calls.map(call => call[0])
 const lastMaterials = () => seen().filter(item => item.materials).at(-1)!.materials!
 
 beforeEach(async () => {
@@ -20,16 +22,20 @@ beforeEach(async () => {
   observe.mockClear()
   setActivePinia(createPinia())
   dispatcher = await import('@/modules/EliteDangerous/journal/journal.dispatcher')
-  const { useEngineeringStore } = await import('../store/engineering.store')
-  vi.spyOn(useEngineeringStore(), 'observe').mockImplementation(observe)
-  const { connectCommanderToJournal } = await import('@/modules/EliteDangerous/commander/journal/commander.journal')
+  const { useCommanderSyncStore } = await import('../store/commanderSync.store')
+  vi.spyOn(useCommanderSyncStore(), 'observe').mockImplementation(observe)
+  inventory = (await import('../store/inventory.store')).useInventoryStore()
+  engineers = (await import('../store/engineers.store')).useEngineersStore()
+  const { connectCommanderToJournal } = await import('./commander.journal')
   connectCommanderToJournal()
-  const { connectEngineeringToJournal } = await import('./engineering.journal')
-  connectEngineeringToJournal()
+  const { connectInventoryToJournal } = await import('./inventory.journal')
+  connectInventoryToJournal()
+  const { connectEngineersToJournal } = await import('./engineers.journal')
+  connectEngineersToJournal()
   play([loadGame])
 })
 
-describe('ingénierie depuis le journal', () => {
+describe('inventaire et ingénieurs du commandant depuis le journal', () => {
   it('suit le stock de matériaux : relevé complet, ramassage, échange, craft', () => {
     play([
       event('Materials', 1, {
@@ -45,7 +51,7 @@ describe('ingénierie depuis le journal', () => {
       event('EngineerCraft', 4, { Ingredients: [{ Name: 'disruptedwakeechoes', Count: 1 }, { Name: 'soontillrelics', Count: 3 }] }),
     ])
 
-    expect(observe.mock.lastCall!.slice(0, 2)).toEqual(['F1', 'Test'])
+    expect(inventory.materials).toEqual(lastMaterials())
     expect(lastMaterials()).toEqual({
       items: [
         { symbol: 'carbon', count: 60 },
@@ -56,6 +62,16 @@ describe('ingénierie depuis le journal', () => {
       ],
       at: at(4),
     })
+  })
+
+  it('prend le casier dans ShipLocker.json quand le journal ne donne pas son contenu, et garde le relevé le plus récent', () => {
+    const locker = (count: number) => ({ Items: [], Components: [], Consumables: [], Data: [{ Name: 'manuals', Count: count }] })
+    play([event('ShipLocker', 2, {})])
+    expect(observe).not.toHaveBeenCalled()
+
+    dispatcher.dispatchGameStateFile({ name: 'ShipLocker.json', content: event('ShipLocker', 2, locker(1)) })
+    play([event('ShipLocker', 1, locker(9))])
+    expect(seen().at(-1)).toEqual({ shipLocker: { items: [], components: [], consumables: [], data: [{ symbol: 'manuals', count: 1 }], at: at(2) } })
   })
 
   it('garde le rang d’un ingénieur quand seule sa progression change', () => {
@@ -76,34 +92,23 @@ describe('ingénierie depuis le journal', () => {
     })
   })
 
-  it('lit l’équipement d’un vaisseau, les vaisseaux au hangar et les ventes', () => {
+  it('ne mélange pas les matériaux de deux commandants', () => {
     play([
-      event('Loadout', 1, {
-        Ship: 'explorer_nx', ShipID: 13, ShipName: '', ShipIdent: 'HU-20E', Rebuy: 1, MaxJumpRange: 93, FuelCapacity: { Main: 128, Reserve: 1 },
-        Modules: [
-          { Slot: 'MainEngines', Item: 'int_engine_size7_class2', Engineering: {
-            Engineer: 'Professor Palin', EngineerID: 300220, BlueprintID: 128673659, BlueprintName: 'Engine_Dirty', Level: 5, Quality: 1,
-            Modifiers: [{ Label: 'PowerDraw', Value: 7.66, OriginalValue: 6.84, LessIsGood: 1 }, { Label: 'WeaponMode', ValueStr: 'x' }],
-          } },
-          { Slot: 'Armour', Item: 'Explorer_NX_Armour_Grade1' },
-        ],
-      }),
-      event('StoredShips', 2, { MarketID: 1, ShipsHere: [], ShipsRemote: [{ ShipID: 6, ShipType: 'CobraMkIII', Name: '' }] }),
-      event('ShipyardSell', 3, { ShipType: 'cobramkiii', SellShipID: 6 }),
+      event('Materials', 1, { Raw: [{ Name: 'carbon', Count: 60 }], Manufactured: [], Encoded: [] }),
+      { ...loadGame, FID: 'F2', timestamp: at(2) },
+      event('MaterialCollected', 3, { Category: 'Raw', Name: 'iron', Count: 3 }),
     ])
+    expect(inventory.materials).toBeNull()
+    expect(observe).toHaveBeenCalledTimes(1)
+  })
 
-    const [loadout, stored, sold] = seen()
-    expect(loadout.ships).toEqual([{
-      shipId: 13, type: 'explorer_nx', name: null, ident: 'HU-20E', at: at(1),
-      modules: [
-        { slot: 'MainEngines', item: 'int_engine_size7_class2', engineering: {
-          blueprintId: 128673659, blueprintName: 'Engine_Dirty', level: 5, quality: 1, engineer: 'Professor Palin', engineerId: 300220,
-          experimentalEffect: null, modifiers: [{ label: 'PowerDraw', value: 7.66, originalValue: 6.84, lessIsGood: true }],
-        } },
-        { slot: 'Armour', item: 'explorer_nx_armour_grade1', engineering: null },
-      ],
-    }])
-    expect(stored.ships).toEqual([{ shipId: 6, type: 'cobramkiii', name: null, ident: null, modules: null, at: at(2) }])
-    expect(sold.soldShips).toEqual([{ shipId: 6, at: at(3) }])
+  it('garde l’état des ingénieurs déjà enregistré s’il est plus récent que le journal relu', () => {
+    const rank5 = { engineerId: 300100, name: 'Felicity Farseer', progress: 'Unlocked', rank: 5, rankProgress: 0 }
+    engineers.setEngineers({ commanderFid: 'F1', engineers: [rank5], at: at(30) })
+    play([event('EngineerProgress', 1, { Engineer: 'Felicity Farseer', EngineerID: 300100, Progress: 'Unlocked', Rank: 2 })])
+    expect(engineers.engineers).toEqual([rank5])
+
+    play([event('EngineerProgress', 40, { Engineer: 'Felicity Farseer', EngineerID: 300100, Progress: 'Unlocked', Rank: 4 })])
+    expect(engineers.engineers[0].rank).toBe(4)
   })
 })

@@ -1,6 +1,7 @@
 using Tools.Api.Modules.Core.Common.Application.Exceptions;
 using Tools.Api.Modules.Core.GameServers.Application.Dto.Games;
 using Tools.Api.Modules.Core.GameServers.Application.Ports.Games;
+using Tools.Api.Modules.Core.GameServers.Application.Services;
 using Tools.Api.Modules.Core.Security.Application.Services;
 using Tools.Api.Modules.Core.Security.Domain;
 using Tools.Api.Modules.Core.Security.Application.Usecases;
@@ -13,7 +14,7 @@ public sealed class GetGameServerDashboardUseCase(
     UseCaseAuthorizer authorizer,
     IGameServerTargetRepository gameServerTargetRepository,
     IGameServerRawCommandHistoryRepository rawCommandHistoryRepository,
-    PollGameServersUseCase pollGameServersUseCase,
+    GameServerPoller gameServerPoller,
     IGameServerActionCountdownService actionCountdownService,
     IEnumerable<IGameServerProvider> providers) : SecuredUseCase(authorizer)
 {
@@ -118,7 +119,7 @@ public sealed class GetGameServerDashboardUseCase(
 
         // Une commande libre peut changer n'importe quoi (op, kick, gamerule…) : on ne sait pas
         // quoi, donc on rafraîchit toujours, plutôt que d'attendre jusqu'à 10s le prochain tick.
-        await pollGameServersUseCase.RefreshOneAsync(target, cancellationToken);
+        await gameServerPoller.RefreshOneAsync(target, cancellationToken);
 
         return answer;
     }
@@ -220,7 +221,7 @@ public sealed class GetGameServerDashboardUseCase(
 
         // Sans ça, l'effet d'un kick/ban/annonce ne serait visible qu'au prochain tick du
         // scheduler partagé (jusqu'à 10s) — trop lent pour une action que l'admin vient de lancer.
-        await pollGameServersUseCase.RefreshOneAsync(target, cancellationToken);
+        await gameServerPoller.RefreshOneAsync(target, cancellationToken);
     }
 
 }

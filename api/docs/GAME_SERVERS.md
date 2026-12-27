@@ -181,7 +181,7 @@ un client qui vient de se connecter et ne doit pas attendre le prochain tick).
 
 Une action d'administration (kick/ban/annonce, commande de la console libre) déclenche en plus un
 rafraîchissement ciblé immédiat sur le seul serveur concerné
-(`PollGameServersUseCase.RefreshOneAsync`) puis republie tout de suite — sans ça, l'effet d'une
+(`GameServerPoller.RefreshOneAsync`) puis republie tout de suite — sans ça, l'effet d'une
 action resterait invisible jusqu'à 10 s, perçu comme une régression par rapport à l'ancien
 rafraîchissement à la demande du dashboard.
 

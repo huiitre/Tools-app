@@ -1,4 +1,6 @@
-import type { EngineeringFleet, FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
+import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
+import type { WishlistLine } from '../types/engineering.types'
 import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 
@@ -39,7 +41,7 @@ export function moduleFamilies(modules: FittedModule[], search: string): ModuleF
     if (wanted && !`${module.nameFr ?? ''} ${module.name}`.toLowerCase().includes(wanted)) continue
     const known = families.get(module.name)
     if (known) known.modules.push(module)
-    else families.set(module.name, { name: module.nameFr ?? module.name, english: module.nameFr ? module.name : null, modules: [module] })
+    else families.set(module.name, { name: displayName(module), english: module.nameFr ? module.name : null, modules: [module] })
   }
   return [...families.values()]
     .map(family => ({
@@ -89,9 +91,9 @@ export function sourceShipOf(build: ShipBuild, ships: FleetShip[]): FleetShip | 
 }
 
 // Vaisseau ou projet d'une ligne de wishlist.
-export function lineShipLabel(line: WishlistLine, fleet: EngineeringFleet, builds: ShipBuild[]): string {
+export function lineShipLabel(line: WishlistLine, ships: FleetShip[], builds: ShipBuild[]): string {
   if (line.buildId !== null) return `Projet ${builds.find(build => build.id === line.buildId)?.name ?? ''}`.trim()
   if (line.shipId === null) return 'Hors vaisseau'
-  const ship = fleet.ships.find(candidate => candidate.shipId === line.shipId)
+  const ship = ships.find(candidate => candidate.shipId === line.shipId)
   return ship ? ownedShipLabel(ship) : 'Vaisseau vendu'
 }

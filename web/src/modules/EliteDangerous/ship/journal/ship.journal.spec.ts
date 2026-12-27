@@ -1,12 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 
 let dispatcher: typeof import('@/modules/EliteDangerous/journal/journal.dispatcher')
 let ship: ReturnType<typeof import('@/modules/EliteDangerous/ship/store/ship.store').useShipStore>
 
+const at = (minute: number) => `2026-12-21T19:${String(minute).padStart(2, '0')}:00Z`
+const event = (name: string, minute: number, extra: object): JournalEvent => ({ timestamp: at(minute), event: name, ...extra })
+const observe = vi.fn()
+const play = (events: JournalEvent[]) => dispatcher.dispatchJournalBatch({ sessionStart: false, live: true, events })
+
 beforeEach(async () => {
   vi.resetModules()
+  observe.mockClear()
   setActivePinia(createPinia())
+  const { useCommanderSyncStore } = await import('@/modules/EliteDangerous/commander/store/commanderSync.store')
+  vi.spyOn(useCommanderSyncStore(), 'observe').mockImplementation(observe)
   dispatcher = await import('@/modules/EliteDangerous/journal/journal.dispatcher')
   const { connectShipToJournal } = await import('./ship.journal')
   connectShipToJournal()
@@ -35,11 +44,58 @@ describe('vaisseau piloté', () => {
     expect(ship.info).toEqual({ id: 8, type: 'Mandalay', name: null, ident: 'HU-06M', rebuy: 3198551, maxJumpRangeLy: 96.853317 })
   })
 
-  it('lit la cargaison du vaisseau, pas celle du SRV', () => {
-    dispatcher.dispatchJournalBatch({ sessionStart: false, live: false, events: [
-      { timestamp: 't', event: 'Cargo', Vessel: 'Ship', Count: 12 },
-      { timestamp: 't', event: 'Cargo', Vessel: 'SRV', Count: 2 },
+  it('lit la soute du vaisseau, pas celle du SRV, et la suit dans Cargo.json quand le journal ne donne que le total', () => {
+    const inventory = (gold: number) => [{ Name: 'Gold', Count: gold, Stolen: 0 }, { Name: 'gold', Count: 1, Stolen: 1 }, { Name: 'drones', Count: 4, Stolen: 0 }]
+    dispatcher.dispatchJournalBatch({ sessionStart: false, live: true, events: [
+      { timestamp: '1', event: 'Loadout', Ship: 'mandalay', CargoCapacity: 96, FuelCapacity: { Main: 32, Reserve: 0.5 } },
+      { timestamp: '1', event: 'Cargo', Vessel: 'Ship', Count: 12, Inventory: inventory(7) },
+      { timestamp: '2', event: 'Cargo', Vessel: 'SRV', Count: 2, Inventory: inventory(0) },
+      { timestamp: '3', event: 'Cargo', Vessel: 'Ship', Count: 5 },
     ] })
     expect(ship.cargoTonnes).toBe(12)
+    expect(ship.cargoCapacity).toBe(96)
+
+    dispatcher.dispatchGameStateFile({ name: 'Cargo.json', content: { timestamp: '3', event: 'Cargo', Vessel: 'Ship', Count: 5, Inventory: inventory(0) } as JournalEvent })
+    expect(ship.cargo?.items).toEqual([{ symbol: 'gold', count: 1 }, { symbol: 'drones', count: 4 }])
+    expect(ship.cargoTonnes).toBe(5)
+
+    // Journal lu après le fichier : le relevé plus ancien ne revient pas.
+    dispatcher.dispatchJournalBatch({ sessionStart: false, live: true, events: [{ timestamp: '2', event: 'Cargo', Vessel: 'Ship', Count: 12, Inventory: inventory(7) } as JournalEvent] })
+    expect(ship.cargoTonnes).toBe(5)
+    // L'API reçoit la même soute que l'écran.
+    expect(observe.mock.lastCall![0].cargo).toEqual(ship.cargo)
+  })
+})
+
+describe('flotte envoyée à l’API', () => {
+  it('lit l’équipement d’un vaisseau, les vaisseaux au hangar et les ventes', () => {
+    play([
+      event('Loadout', 1, {
+        Ship: 'explorer_nx', ShipID: 13, ShipName: '', ShipIdent: 'HU-20E', Rebuy: 1, MaxJumpRange: 93, FuelCapacity: { Main: 128, Reserve: 1 },
+        Modules: [
+          { Slot: 'MainEngines', Item: 'int_engine_size7_class2', Engineering: {
+            Engineer: 'Professor Palin', EngineerID: 300220, BlueprintID: 128673659, BlueprintName: 'Engine_Dirty', Level: 5, Quality: 1,
+            Modifiers: [{ Label: 'PowerDraw', Value: 7.66, OriginalValue: 6.84, LessIsGood: 1 }, { Label: 'WeaponMode', ValueStr: 'x' }],
+          } },
+          { Slot: 'Armour', Item: 'Explorer_NX_Armour_Grade1' },
+        ],
+      }),
+      event('StoredShips', 2, { MarketID: 1, ShipsHere: [], ShipsRemote: [{ ShipID: 6, ShipType: 'CobraMkIII', Name: '' }] }),
+      event('ShipyardSell', 3, { ShipType: 'cobramkiii', SellShipID: 6 }),
+    ])
+
+    const [loadout, stored, sold] = observe.mock.calls.map(call => call[0])
+    expect(loadout.ships).toEqual([{
+      shipId: 13, type: 'explorer_nx', name: null, ident: 'HU-20E', at: at(1),
+      modules: [
+        { slot: 'MainEngines', item: 'int_engine_size7_class2', engineering: {
+          blueprintId: 128673659, blueprintName: 'Engine_Dirty', level: 5, quality: 1, engineer: 'Professor Palin', engineerId: 300220,
+          experimentalEffect: null, modifiers: [{ label: 'PowerDraw', value: 7.66, originalValue: 6.84, lessIsGood: true }],
+        } },
+        { slot: 'Armour', item: 'explorer_nx_armour_grade1', engineering: null },
+      ],
+    }])
+    expect(stored.ships).toEqual([{ shipId: 6, type: 'cobramkiii', name: null, ident: null, modules: null, at: at(2) }])
+    expect(sold.soldShips).toEqual([{ shipId: 6, at: at(3) }])
   })
 })

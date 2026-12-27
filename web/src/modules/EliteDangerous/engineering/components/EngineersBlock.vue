@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import toast from '@/services/toast'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
+import { useCommanderSyncStore } from '@/modules/EliteDangerous/commander/store/commanderSync.store'
+import { useEngineersStore } from '@/modules/EliteDangerous/commander/store/engineers.store'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
-import { useEngineeringStore } from '../store/engineering.store'
+import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
-import type { CraftWish, EngineerCard, EngineeringFleet, ShoppingCraft, WishlistLine } from '../types/engineering.types'
+import type { CraftWish, EngineerCard, ShoppingCraft, WishlistLine } from '../types/engineering.types'
 import { craftName, standingLabel } from '../utils/engineeringLabels'
 import { distanceLabel, ENGINEER_STEPS, remainingSteps } from '../utils/engineerSteps'
 import { engineerWorks, searchEngineers } from '../utils/engineerWorks'
@@ -13,14 +16,17 @@ import { lineShipLabel } from '../utils/shipBuild'
 import EngineerWorks from './EngineerWorks.vue'
 
 // Ordre de passage pour la wishlist, déblocages qu'elle demande, et où en est le commandant avec chaque ingénieur.
-const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; fleet: EngineeringFleet }>()
+const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[] }>()
 
 const store = useEngineeringPlanStore()
 const shipBuilds = useShipBuildsStore()
-const engineering = useEngineeringStore()
+const commander = useCommanderStore()
+const sync = useCommanderSyncStore()
+const engineers = useEngineersStore()
+const fleet = useFleetStore()
 const navigation = useNavigationStore()
 
-const plan = computed(() => store.engineerPlans.find(candidate => candidate.commanderFid === props.fleet.commanderFid) ?? null)
+const plan = computed(() => store.engineerPlans.find(candidate => candidate.commanderFid === commander.shownFid) ?? null)
 const cards = computed(() => plan.value?.engineers ?? [])
 const search = ref('')
 const entries = computed(() => cards.value.map(card => ({ card, works: engineerWorks(card.name, store.blueprints, store.crafts) })))
@@ -44,7 +50,7 @@ const opened = ref<string | null>(null)
 const cardOf = (name: string) => cards.value.find(card => card.name === name)
 
 const standing = (card: EngineerCard) =>
-  standingLabel(props.fleet.engineers?.engineers.find(engineer => engineer.name === card.name))
+  standingLabel(engineers.engineers.find(engineer => engineer.name === card.name))
 
 const place = (card: EngineerCard) => [card.system, card.base].filter(Boolean).join(' · ')
 
@@ -52,13 +58,13 @@ const place = (card: EngineerCard) => [card.system, card.base].filter(Boolean).j
 function jobLabels(lineIds: number[], crafts: ShoppingCraft[]): string[] {
   const lines = lineIds.flatMap((id) => {
     const line = props.lines.find(candidate => candidate.id === id)
-    return line ? [`${lineShipLabel(line, props.fleet, shipBuilds.builds)} : ${line.blueprint ?? line.experimental}`] : []
+    return line ? [`${lineShipLabel(line, fleet.ships, shipBuilds.builds)} : ${line.blueprint ?? line.experimental}`] : []
   })
   return [...lines, ...crafts.map(craftName)]
 }
 
-// Wishlist changée, stock et rangs relus en jeu, ou nouveau système.
-watch([() => props.lines, () => props.crafts, () => engineering.states, () => navigation.currentSystem], async () => {
+// Wishlist changée, stock et rangs enregistrés, ou nouveau système.
+watch([() => props.lines, () => props.crafts, () => sync.saved, () => navigation.currentSystem], async () => {
   try {
     await store.loadEngineerPlans(navigation.currentSystem)
   } catch {

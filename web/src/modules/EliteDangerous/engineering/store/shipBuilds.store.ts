@@ -50,5 +50,10 @@ export const useShipBuildsStore = defineStore('eliteShipBuilds', () => {
     await reloadWishlist()
   }
 
-  return { offers, builds, load, add, update, remove }
+  // Compte déconnecté.
+  function clear() {
+    builds.value = []
+  }
+
+  return { offers, builds, load, add, update, remove, clear }
 })

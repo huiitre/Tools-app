@@ -1,13 +1,13 @@
 using Tools.Api.Modules.Riot.Sync.Application.Ports;
 
-namespace Tools.Api.Modules.Riot.Sync.Application.Usecases;
+namespace Tools.Api.Modules.Riot.Sync.Application.Services;
 
-public sealed class SyncValorantContentTiersUseCase(
+public sealed class ValorantContentTierSynchronizer(
     IValorantContentTierDataProvider contentTierDataProvider,
     IValorantContentTierSyncRepository contentTierSyncRepository
 )
 {
-    public async Task<ValorantSyncReport> Execute()
+    public async Task<ValorantSyncReport> Synchronize()
     {
         var currentByAssetId = (await contentTierSyncRepository.FindAll())
             .ToDictionary(tier => tier.AssetId);

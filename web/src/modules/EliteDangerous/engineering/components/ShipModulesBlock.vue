@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
+import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
+import type { WishlistLine } from '../types/engineering.types'
 import type { BuildSlot } from '../types/outfitting.types'
 import { MODULE_GROUPS } from '../utils/engineeringLabels'
 import { shipSlotRows } from '../utils/shipBuild'

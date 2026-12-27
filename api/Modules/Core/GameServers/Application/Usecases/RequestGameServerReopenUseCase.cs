@@ -1,6 +1,7 @@
 using Tools.Api.Modules.Core.Common.Application.Exceptions;
 using Tools.Api.Modules.Core.GameServers.Application.Dto.Games;
 using Tools.Api.Modules.Core.GameServers.Application.Ports.Games;
+using Tools.Api.Modules.Core.GameServers.Application.Services;
 using Tools.Api.Modules.Core.Notifications.Application;
 using Tools.Api.Modules.Core.Notifications.Application.Services;
 using Tools.Api.Modules.Core.Realtime.Application.Ports;
@@ -62,7 +63,7 @@ public sealed class RequestGameServerReopenUseCase(
 
         // Tous les écrans voient le bouton passer en « demandée » sans attendre le prochain poll.
         liveStateStore.Set(snapshot with { ReopenRequestedAt = requestedAt });
-        await realtimePublisher.PublishToAllAsync(PollGameServersUseCase.LiveUpdatedEvent, liveStateStore.GetAll());
+        await realtimePublisher.PublishToAllAsync(GameServerPoller.LiveUpdatedEvent, liveStateStore.GetAll());
 
         return new GameServerReopenRequestView(requestedAt, requestedAt + Cooldown);
     }

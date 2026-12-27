@@ -1,4 +1,4 @@
-import type { ModuleModifier } from './engineering.types'
+import type { ModuleModifier } from '@/modules/EliteDangerous/ship/types/ship.types'
 
 // Vaisseau du jeu. known faux : trop récent, ses caractéristiques ne sont pas encore publiées.
 export interface ShipOffer {

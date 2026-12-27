@@ -29,5 +29,9 @@ export const useShipComparisonStore = defineStore('eliteShipComparison', () => {
     ships.value = ships.value.filter(candidate => !sameShip(candidate, ship))
   }
 
-  return { ships, add, replace, remove }
+  function clear() {
+    ships.value = []
+  }
+
+  return { ships, add, replace, remove, clear }
 })

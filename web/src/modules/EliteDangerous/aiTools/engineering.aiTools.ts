@@ -4,20 +4,21 @@ import {
   fetchCrafts, fetchEngineerPlans, fetchShipBlueprints, fetchShoppingLists, fetchWishlist,
 } from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
 import { useEngineeringPlanStore } from '@/modules/EliteDangerous/engineering/store/engineeringPlan.store'
-import type { CraftKey, FleetModule, FleetShip, ShoppingList, TradeSide, WishlistLine } from '@/modules/EliteDangerous/engineering/types/engineering.types'
+import { useMaterialTradersStore } from '@/modules/EliteDangerous/engineering/store/materialTraders.store'
+import type { CraftKey, ShoppingList, TradeSide, WishlistLine } from '@/modules/EliteDangerous/engineering/types/engineering.types'
 import { remainingSteps } from '@/modules/EliteDangerous/engineering/utils/engineerSteps'
 import { engineerWorks } from '@/modules/EliteDangerous/engineering/utils/engineerWorks'
 import { craftGroup, craftName } from '@/modules/EliteDangerous/engineering/utils/engineeringLabels'
 import { lineShipLabel } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
 import { defaultRolls } from '@/modules/EliteDangerous/engineering/utils/wishlistDraft'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
+import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { buildNames, readShips, shipNames } from './ships'
 import type { CommanderShips } from './ships'
 
 const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false }
 const NO_ROLLS = [0, 0, 0, 0, 0]
-
-const displayName = (item: { name: string; nameFr: string | null }) => item.nameFr ?? item.name
 
 async function readShoppingList(commanderFid: string, shipId: number | null, buildId: number | null): Promise<ShoppingList> {
   const list = (await fetchShoppingLists(shipId, buildId)).data.find(candidate => candidate.commanderFid === commanderFid)
@@ -26,7 +27,7 @@ async function readShoppingList(commanderFid: string, shipId: number | null, bui
 }
 
 function lineView(line: WishlistLine, { fleet, builds }: CommanderShips) {
-  return { lineId: line.id, ship: lineShipLabel(line, fleet, builds), module: line.target, slot: line.slot, blueprint: line.blueprint, experimental: line.experimental }
+  return { lineId: line.id, ship: lineShipLabel(line, fleet.ships, builds), module: line.target, slot: line.slot, blueprint: line.blueprint, experimental: line.experimental }
 }
 
 const craftLabel = (craft: CraftKey) => `${craft.target} ${craft.name}${craft.grade === null ? '' : ` grade ${craft.grade}`}`
@@ -130,7 +131,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_material_trades',
     title: 'Échanges chez les courtiers',
-    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist, avec le seul surplus du commandant. Un courtier par famille.',
+    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist, avec le seul surplus du commandant. Un courtier par famille ; nearestTraders : le plus proche du commandant, distances en al et en secondes-lumière depuis l’étoile.',
     readOnly: true,
     inputSchema: NO_ARGUMENTS,
     run: async () => {
@@ -139,6 +140,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
       return {
         stockAt: shopping.stockAt,
         trades: shopping.trades.map(trade => ({ family: trade.family, give: tradeSide(trade.give), receive: tradeSide(trade.receive) })),
+        nearestTraders: useMaterialTradersStore().traders,
         stillMissing: shopping.materials.filter(material => material.uncovered > 0).map(material => ({
           name: displayName(material), family: material.family, grade: material.grade, missing: material.uncovered,
         })),
@@ -158,7 +160,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
       if (!plan) throw new Error('Ingénieurs inconnus : laisse Tools lire le journal du jeu.')
       const works = (lineIds: number[], crafts: CraftKey[]) => [
         ...wishlist.data.filter(line => lineIds.includes(line.id))
-          .map(line => `${lineShipLabel(line, ships.fleet, ships.builds)} : ${line.target}, ${[line.blueprint, line.experimental].filter(Boolean).join(' + ')}`),
+          .map(line => `${lineShipLabel(line, ships.fleet.ships, ships.builds)} : ${line.target}, ${[line.blueprint, line.experimental].filter(Boolean).join(' + ')}`),
         ...crafts.map(craftLabel),
       ]
       const place = (name: string) => {

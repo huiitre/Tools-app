@@ -2,6 +2,7 @@ using Tools.Api.Modules.Core.Common.Application.Ports;
 using Tools.Api.Modules.Core.Security.Application.Services;
 using Tools.Api.Modules.Core.Security.Application.Usecases;
 using Tools.Api.Modules.Core.Security.Domain;
+using Tools.Api.Modules.Riot.Sync.Application.Services;
 
 namespace Tools.Api.Modules.Riot.Sync.Application.Usecases;
 
@@ -13,10 +14,10 @@ namespace Tools.Api.Modules.Riot.Sync.Application.Usecases;
 // TECH, ou une clé d'API portant riot.valorant:sync (l'extracteur du NAS).
 public sealed class SyncValorantUseCase(
     UseCaseAuthorizer authorizer,
-    SyncValorantContentTiersUseCase syncContentTiersUseCase,
-    SyncValorantWeaponsUseCase syncWeaponsUseCase,
-    SyncValorantSkinsUseCase syncSkinsUseCase,
-    SyncValorantBundlesUseCase syncBundlesUseCase,
+    ValorantContentTierSynchronizer contentTierSynchronizer,
+    ValorantWeaponSynchronizer weaponSynchronizer,
+    ValorantSkinSynchronizer skinSynchronizer,
+    ValorantBundleSynchronizer bundleSynchronizer,
     ITransactionManager transactionManager
 ) : SecuredUseCase(authorizer)
 {
@@ -27,10 +28,10 @@ public sealed class SyncValorantUseCase(
     {
         await using var transaction = await transactionManager.BeginAsync();
 
-        var contentTiers = await syncContentTiersUseCase.Execute();
-        var weapons = await syncWeaponsUseCase.Execute();
-        var skins = await syncSkinsUseCase.Execute(weapons.WeaponAssetIdToDbId);
-        var bundles = await syncBundlesUseCase.Execute();
+        var contentTiers = await contentTierSynchronizer.Synchronize();
+        var weapons = await weaponSynchronizer.Synchronize();
+        var skins = await skinSynchronizer.Synchronize(weapons.WeaponAssetIdToDbId);
+        var bundles = await bundleSynchronizer.Synchronize();
 
         await transaction.CommitAsync();
 

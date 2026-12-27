@@ -1,13 +1,13 @@
 using Tools.Api.Modules.Riot.Sync.Application.Ports;
 
-namespace Tools.Api.Modules.Riot.Sync.Application.Usecases;
+namespace Tools.Api.Modules.Riot.Sync.Application.Services;
 
-public sealed class SyncValorantWeaponsUseCase(
+public sealed class ValorantWeaponSynchronizer(
     IValorantWeaponDataProvider weaponDataProvider,
     IValorantWeaponSyncRepository weaponSyncRepository
 )
 {
-    public async Task<ValorantWeaponSyncResult> Execute()
+    public async Task<ValorantWeaponSyncResult> Synchronize()
     {
         var external = await weaponDataProvider.FetchAll();
 

@@ -4,6 +4,9 @@ const SIDES = ['top', 'bottom', 'left', 'right']
 const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 const SNAP_DISTANCE = 30
 const MIN_ROOM_HEIGHT = 120
+const START_GAP = SNAP_DISTANCE + 10
+// Largeur supposée d'un overlay pas encore affiché.
+const START_WIDTH = 640
 
 const right = (rect) => rect.x + rect.width
 const bottom = (rect) => rect.y + rect.height
@@ -49,4 +52,12 @@ function sideNear(target, rect, screenArea) {
   return gaps[0]?.side ?? null
 }
 
-module.exports = { SIDES, usableSide, dockLayout, dockPosition, sideNear }
+// Première position d'un overlay libre : à côté de la cible, trop loin pour s'y coller ; null s'il n'y a pas la place.
+function startBeside(target, screenArea) {
+  const needed = START_WIDTH + START_GAP
+  if (hasRoom(target, 'right', needed, screenArea)) return { x: right(target) + START_GAP, y: target.y }
+  if (hasRoom(target, 'left', needed, screenArea)) return { x: target.x - needed, y: target.y }
+  return null
+}
+
+module.exports = { SIDES, startBeside, usableSide, dockLayout, dockPosition, sideNear }

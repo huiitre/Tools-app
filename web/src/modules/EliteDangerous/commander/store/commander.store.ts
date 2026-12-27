@@ -1,11 +1,15 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { CommanderState, GameMode, RankKind } from '@/modules/EliteDangerous/commander/types/commander.types'
 import { RANK_KINDS } from '@/modules/EliteDangerous/commander/utils/ranks'
 
 // Commandant en jeu. Ne connaît ni la source de ces données, ni les pages qui les lisent.
 export const useCommanderStore = defineStore('eliteCommander', () => {
   const commander = ref<CommanderState | null>(null)
+  // Dernier commandant enregistré par l'API, pour les pages ouvertes sans le jeu.
+  const lastKnownFid = ref<string | null>(null)
+  // Commandant dont les pages montrent les données : celui en jeu, sinon le dernier connu.
+  const shownFid = computed(() => commander.value?.fid ?? lastKnownFid.value)
 
   // Nouveau commandant (ou le même relancé) : ce qui venait de la session précédente ne vaut plus.
   function setCommander(fid: string, name: string, at: string) {
@@ -53,9 +57,13 @@ export const useCommanderStore = defineStore('eliteCommander', () => {
     }
   }
 
+  function setLastKnown(fid: string | null) {
+    lastKnownFid.value = fid
+  }
+
   function reset() {
     commander.value = null
   }
 
-  return { commander, setCommander, startGame, updateBalance, setRanks, setProgress, promote, reset }
+  return { commander, shownFid, setLastKnown, setCommander, startGame, updateBalance, setRanks, setProgress, promote, reset }
 })

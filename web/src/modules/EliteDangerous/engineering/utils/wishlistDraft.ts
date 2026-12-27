@@ -1,4 +1,5 @@
-import type { Blueprint, BlueprintIngredient, FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
+import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
+import type { Blueprint, BlueprintIngredient, WishlistLine } from '../types/engineering.types'
 
 // Essais proposés pour un plan : autant que le grade (1 au grade 1, 5 au grade 5), pour chaque grade restant à faire
 // jusqu'à maxGrade. Même plan déjà posé au grade L : les grades inférieurs

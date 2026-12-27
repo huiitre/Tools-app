@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { fetchSlotModules } from '../fetch/outfitting.fetch'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import type { Blueprint } from '../types/engineering.types'
 import type { BuildEngineering, BuildSlot, FittedModule } from '../types/outfitting.types'
@@ -19,7 +20,7 @@ const modules = ref<FittedModule[] | null>(null)
 const failed = ref(false)
 const search = ref('')
 const module = ref<FittedModule | null>(props.slotInfo.module)
-const openFamily = ref<string | null>(props.slotInfo.module?.nameFr ?? props.slotInfo.module?.name ?? null)
+const openFamily = ref<string | null>(props.slotInfo.module ? displayName(props.slotInfo.module) : null)
 const engineering = ref<BuildEngineering | null>(props.slotInfo.module?.engineering ?? null)
 
 const families = computed(() => moduleFamilies(modules.value ?? [], search.value))
@@ -71,7 +72,7 @@ onMounted(load)
   <DialogFrame
     :label="`Équiper ${slotLabel(slotInfo.slot)}`"
     :eyebrow="`${slotLabel(slotInfo.slot)} · taille ${slotInfo.size}`"
-    :title="module ? `${module.nameFr ?? module.name} ${moduleVariant(module)}` : 'Vide'"
+    :title="module ? `${displayName(module)} ${moduleVariant(module)}` : 'Vide'"
     fixed-height
     @close="emit('close')"
   >

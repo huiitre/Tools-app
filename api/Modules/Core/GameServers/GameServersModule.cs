@@ -11,6 +11,7 @@ using Tools.Api.Modules.Core.GameServers.Infrastructure.Scheduling;
 using Tools.Api.Modules.Core.GameServers.Infrastructure.Clients;
 using Tools.Api.Modules.Core.GameServers.Infrastructure.Sync;
 using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.Core.GameServers.Application.Services;
 using Microsoft.Extensions.Options;
 
 namespace Tools.Api.Modules.Core.GameServers;
@@ -112,6 +113,7 @@ public static class GameServersModule
             services => services.GetRequiredService<GameServerActionCountdownService>());
         builder.Services.AddHostedService(services => services.GetRequiredService<GameServerActionCountdownService>());
 
+        builder.Services.AddScoped<GameServerPoller>();
         builder.Services.AddScoped<PollGameServersUseCase>();
         builder.Services.AddScoped<GetGameServersUseCase>();
         builder.Services.AddScoped<GetGameServersLiveStateUseCase>();

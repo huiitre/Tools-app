@@ -1,102 +1,4 @@
-// État d'ingénierie du commandant, tel que l'API le reçoit et le rend. Dates en ISO, comme le journal.
-
-export interface StockLine {
-  symbol: string
-  count: number
-}
-
-export interface MaterialStock {
-  items: StockLine[]
-  at: string
-}
-
-export interface ShipLockerStock {
-  items: StockLine[]
-  components: StockLine[]
-  consumables: StockLine[]
-  data: StockLine[]
-  at: string
-}
-
-export interface CargoStock {
-  items: StockLine[]
-  at: string
-}
-
-// progress : Known, Invited, Acquainted, Unlocked ou Barred.
-export interface EngineerStanding {
-  engineerId: number
-  name: string
-  progress: string
-  rank: number | null
-  rankProgress: number | null
-}
-
-export interface EngineerStandings {
-  engineers: EngineerStanding[]
-  at: string
-}
-
-export interface ModuleModifier {
-  label: string
-  value: number
-  originalValue: number
-  lessIsGood: boolean
-}
-
-export interface ModuleEngineering {
-  blueprintId: number | null
-  blueprintName: string
-  level: number
-  quality: number
-  engineer: string | null
-  engineerId: number | null
-  experimentalEffect: string | null
-  modifiers: ModuleModifier[]
-}
-
-export interface ShipModule {
-  slot: string
-  item: string
-  engineering: ModuleEngineering | null
-}
-
-// modules null : vaisseau seulement vu au hangar.
-export interface CommanderShip {
-  shipId: number
-  type: string
-  name: string | null
-  ident: string | null
-  modules: ShipModule[] | null
-  at: string
-}
-
-export interface SoldShip {
-  shipId: number
-  at: string
-}
-
-// Ce que le journal vient de changer : un relevé absent ne change rien.
-export interface EngineeringObservation {
-  materials: MaterialStock | null
-  shipLocker: ShipLockerStock | null
-  cargo: CargoStock | null
-  engineers: EngineerStandings | null
-  ships: CommanderShip[]
-  soldShips: SoldShip[]
-}
-
-export interface CommanderEngineering {
-  commanderFid: string
-  commanderName: string
-  materials: MaterialStock | null
-  shipLocker: ShipLockerStock | null
-  cargo: CargoStock | null
-  engineers: EngineerStandings | null
-  ships: CommanderShip[]
-}
-
-// --- Planification (page Ingénierie) ---
+// Plans, wishlist, liste de courses et ordre de passage, tels que l'API les rend.
 
 // nameFr : nom appris du journal, absent tant que l'objet n'a jamais été vu en jeu.
 export interface BlueprintIngredient {
@@ -129,39 +31,6 @@ export interface Blueprint {
   experimental: boolean
   journalCodes: string[]
   grades: BlueprintGrade[]
-}
-
-// category : hardpoint, utility, standard, internal ; target null : module sans plan.
-// blueprint, experimental : noms des recettes de l'amélioration actuelle, null si inconnue.
-export interface FleetModule {
-  slot: string
-  item: string
-  name: string | null
-  nameFr: string | null
-  category: string | null
-  class: number | null
-  rating: string | null
-  mount: string | null
-  target: string | null
-  engineering: ModuleEngineering | null
-  blueprint: string | null
-  experimental: string | null
-}
-
-export interface FleetShip {
-  shipId: number
-  type: string
-  name: string | null
-  ident: string | null
-  at: string
-  modules: FleetModule[] | null
-}
-
-export interface EngineeringFleet {
-  commanderFid: string
-  commanderName: string
-  engineers: EngineerStandings | null
-  ships: FleetShip[]
 }
 
 // rolls : essais voulus pour les grades 1 à 5, 0 pour un grade non voulu.
@@ -245,6 +114,21 @@ export interface MaterialTrade {
   family: string
   give: TradeSide
   receive: TradeSide
+}
+
+// Onglet de la liste de courses : un vaisseau ou un projet, jamais les deux ; aucun : toute la wishlist.
+export interface ShoppingFilter {
+  shipId: number | null
+  buildId: number | null
+}
+
+// distance : al depuis le commandant ; distanceToArrival : secondes-lumière depuis l'étoile.
+export interface NearestTrader {
+  family: string
+  station: string
+  system: string
+  distance: number
+  distanceToArrival: number
 }
 
 // progress null : ingénieur jamais croisé ; ready : débloqué, au rang du grade voulu.

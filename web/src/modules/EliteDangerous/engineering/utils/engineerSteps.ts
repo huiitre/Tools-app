@@ -1,3 +1,4 @@
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { EngineerCard } from '../types/engineering.types'
 
 // Prochaine étape avec un ingénieur, telle que l'API la donne.
@@ -62,7 +63,7 @@ function unlockText(card: EngineerCard): string {
   if (text) return text
   if (card.unlockItems.length === 0) return card.unlock ?? 'Condition inconnue'
   return card.unlockItems
-    .map(item => `Fournir ${numberFormat.format(item.needed)} ${item.nameFr ?? item.name} (${numberFormat.format(item.owned)} à bord)`)
+    .map(item => `Fournir ${numberFormat.format(item.needed)} ${displayName(item)} (${numberFormat.format(item.owned)} à bord)`)
     .join(', ')
 }
 

@@ -22,7 +22,7 @@ beforeEach(() => {
 function pilot() {
   useCommanderStore().commander = { fid: 'F1' } as never
   useShipStore().setInfo({ id: 13, type: 'Caspian', name: null, ident: null, rebuy: 0, maxJumpRangeLy: 93 })
-  useShipStore().setCargo(4)
+  useShipStore().setCargo({ items: [{ symbol: 'drones', count: 4 }], at: 't' })
   useNavigationStore().arriveInSystem({ system: { id64: 1, name: 'Ici', x: 0, y: 0, z: 0 }, arrivedAt: '', live: false })
 }
 

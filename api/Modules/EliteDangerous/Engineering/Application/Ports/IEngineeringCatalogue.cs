@@ -13,6 +13,9 @@ public interface IEngineeringCatalogue
     // Matériaux de vaisseau gradés, avec leur catégorie chez le courtier.
     Task<List<TraderMaterial>> FindTraderMaterials();
 
+    // Matériaux et marchandises ; les objets à pied n'y sont pas.
+    Task<List<StoredItem>> FindStoredItems();
+
     // Ingénieurs du jeu, avec leur position et leurs conditions.
     Task<List<Engineer>> FindEngineers();
 

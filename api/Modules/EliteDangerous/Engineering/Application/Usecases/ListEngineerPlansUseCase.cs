@@ -2,6 +2,7 @@ using Tools.Api.Modules.Core.Security.Application.Services;
 using Tools.Api.Modules.Core.Security.Application.Usecases;
 using Tools.Api.Modules.Core.Security.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Engineering.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
@@ -9,7 +10,7 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
 // Ordre de passage chez les ingénieurs et déblocages utiles à la wishlist, pour chaque commandant de l'utilisateur.
 public sealed class ListEngineerPlansUseCase(
     UseCaseAuthorizer authorizer,
-    ListShoppingListsUseCase listShoppingListsUseCase,
+    ShoppingListReader shoppingListReader,
     ICommanderEngineeringRepository repository,
     IEngineeringCatalogue catalogue
 ) : SecuredUseCase(authorizer)
@@ -21,7 +22,7 @@ public sealed class ListEngineerPlansUseCase(
     {
         var states = (await repository.FindAllByUserId(CurrentUser.UserId)).ToDictionary(state => state.CommanderFid);
         var engineers = await catalogue.FindEngineers();
-        return [.. (await listShoppingListsUseCase.Execute(null, null))
+        return [.. (await shoppingListReader.Read(CurrentUser.UserId))
             .Where(shopping => states.ContainsKey(shopping.CommanderFid))
             .Select(shopping => EngineerPlan.Of(states[shopping.CommanderFid], shopping, engineers, from))];
     }

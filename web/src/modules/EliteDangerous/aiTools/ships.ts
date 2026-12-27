@@ -1,13 +1,15 @@
 import { findByName, matchByName } from '@/modules/Core/AiTools/aiToolNames'
-import { fetchEngineeringFleet } from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
+import { fetchCommanderProfiles } from '@/modules/EliteDangerous/commander/fetch/commander.fetch'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
+import type { CommanderProfile } from '@/modules/EliteDangerous/commander/types/commander.types'
 import { evaluateBuild, fetchFleetShip, fetchShipBuilds, fetchShipOffers, fetchStockShip } from '@/modules/EliteDangerous/engineering/fetch/outfitting.fetch'
-import type { EngineeringFleet, FleetShip } from '@/modules/EliteDangerous/engineering/types/engineering.types'
 import type { BuildSheet, FittedModule, ShipBuild, ShipOffer } from '@/modules/EliteDangerous/engineering/types/outfitting.types'
+import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 
 // Vaisseaux et projets du commandant, lus sans toucher à la page Ingénierie ouverte.
 export interface CommanderShips {
-  fleet: EngineeringFleet
+  fleet: CommanderProfile
   builds: ShipBuild[]
 }
 
@@ -19,9 +21,10 @@ export interface NamedSheet {
 }
 
 export async function readShips(): Promise<CommanderShips> {
-  const [fleets, builds] = await Promise.all([fetchEngineeringFleet(), fetchShipBuilds()])
-  // Le commandant mis à jour le plus récemment, comme la page Ingénierie.
-  const fleet = fleets.data[0]
+  const [fleets, builds] = await Promise.all([fetchCommanderProfiles(), fetchShipBuilds()])
+  // Le commandant en jeu, sinon le dernier mis à jour, comme la page Ingénierie.
+  const fid = useCommanderStore().commander?.fid ?? fleets.data[0]?.commanderFid
+  const fleet = fleets.data.find(candidate => candidate.commanderFid === fid)
   if (!fleet) throw new Error('Commandant inconnu : laisse Tools lire le journal du jeu.')
   return { fleet, builds: builds.data.filter(build => build.commanderFid === fleet.commanderFid) }
 }

@@ -27,6 +27,7 @@ flowchart LR
   GameServerModSyncDto["GameServerModSyncDto"]
   GameServerModView["GameServerModView"]
   GameServerModsView["GameServerModsView"]
+  GameServerPoller["GameServerPoller"]
   GameServerRawCommandHistoryEntry["GameServerRawCommandHistoryEntry"]
   GameServerRawCommandRequest["GameServerRawCommandRequest"]
   GameServerRawCommandResult["GameServerRawCommandResult"]
@@ -114,6 +115,10 @@ flowchart LR
   GameServerLiveView --> GameServerLivePlayer
   GameServerLiveView --> GameServerLiveStructure
   GameServerModsView --> GameServerModView
+  GameServerPoller --> IGameServerLiveStateStore
+  GameServerPoller --> IGameServerPollingRepository
+  GameServerPoller --> IGameServerProvider
+  GameServerPoller --> IGameServerReopenRequestStore
   GameServerSyncEntry --> GameServerModEntry
   GameServersController --> GetGameServerModsUseCase
   GameServersController --> GetGameServersLiveStateUseCase
@@ -126,11 +131,11 @@ flowchart LR
   GameServersSyncUseCase --> IGameServersManifestProvider
   GameServersSyncUseCase --> IModIconResolver
   GameServersSyncUseCase --> ISteamAppDetailsProvider
+  GetGameServerDashboardUseCase --> GameServerPoller
   GetGameServerDashboardUseCase --> IGameServerActionCountdownService
   GetGameServerDashboardUseCase --> IGameServerProvider
   GetGameServerDashboardUseCase --> IGameServerRawCommandHistoryRepository
   GetGameServerDashboardUseCase --> IGameServerTargetRepository
-  GetGameServerDashboardUseCase --> PollGameServersUseCase
   GetGameServerModsUseCase --> IGameServerDashboardRepository
   GetGameServersLiveStateUseCase --> IGameServerLiveStateStore
   GetGameServersUseCase --> IGameServerDashboardRepository
@@ -145,10 +150,9 @@ flowchart LR
   PalworldProvider -.-> IGameServerProvider
   PalworldProvider -.-> IGameServerDashboard
   PalworldProvider -.-> IGameServerActions
+  PollGameServersUseCase --> GameServerPoller
   PollGameServersUseCase --> IGameServerLiveStateStore
   PollGameServersUseCase --> IGameServerPollingRepository
-  PollGameServersUseCase --> IGameServerProvider
-  PollGameServersUseCase --> IGameServerReopenRequestStore
   PostgresGameServerRepository -.-> IGameServerRepository
   PostgresGameServerRepository -.-> IGameServerPollingRepository
   PostgresGameServerRepository -.-> IGameServerDashboardRepository

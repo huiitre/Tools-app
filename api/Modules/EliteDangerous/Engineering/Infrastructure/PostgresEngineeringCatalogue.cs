@@ -113,6 +113,18 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
         return [.. rows.Select(row => new TraderMaterial(row.Symbol, row.Name, row.NameFr, row.Family, row.Category, row.Grade))];
     }
 
+    public async Task<List<StoredItem>> FindStoredItems()
+    {
+        await using var connection = await dataSource.OpenConnectionAsync();
+        var rows = await connection.QueryAsync<StoredItemRow>("""
+            SELECT symbol AS Symbol, name_en AS Name, name_fr AS NameFr, family AS Family, grade AS Grade
+            FROM tools_elite_dangerous.item
+            WHERE family <> 'MICRO_RESOURCE'
+            ORDER BY symbol
+            """);
+        return [.. rows.Select(row => new StoredItem(row.Symbol, row.Name, row.NameFr, row.Family, row.Grade))];
+    }
+
     private sealed record Recipe(
         RecipeRow Row, List<BlueprintIngredient> Ingredients, List<string> Engineers, List<BlueprintEffect> Effects);
 
@@ -125,6 +137,15 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
         public string Name { get; init; } = "";
         public int? Grade { get; init; }
         public string[] JournalCodes { get; init; } = [];
+    }
+
+    private sealed class StoredItemRow
+    {
+        public string Symbol { get; init; } = "";
+        public string Name { get; init; } = "";
+        public string? NameFr { get; init; }
+        public string Family { get; init; } = "";
+        public int? Grade { get; init; }
     }
 
     private sealed class IngredientRow

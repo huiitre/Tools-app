@@ -153,7 +153,8 @@ principale : la fenêtre d'overlay n'a ni session ni store. Composant de démons
 Collage (26/12/2026) : `dockTo` = identifiant d'un autre overlay auquel celui-ci se colle, à moins de 30 px d'un de ses quatre bords (calculs purs et testés :
 `electron/overlay/overlayDock.cjs`). Déplacer la cible emmène tout ; déplacer l'overlay collé le décolle ou le change de côté. Collé en haut ou en bas, il
 prend la largeur de la cible ; partout, il ne dépasse pas la place à l'écran (`overlay:layout`, le contenu défile). Côté qui ne tient pas à l'écran : l'opposé,
-le temps que la place revienne. Côté retenu dans `overlay-prefs.json` (`docks`, `free` = décollé, absent = en haut). Cible fermée : il reste où il est.
+le temps que la place revienne. Côté retenu dans `overlay-prefs.json` (`docks`, `free` = décollé, absent = en haut, ou libre à côté de la cible
+avec `startsFree`, 27/12/2026 : première position calculée par `startBeside` et retenue aussitôt). Cible fermée : il reste où il est.
 L'itinéraire se colle au « Système courant », sans bandeau de couleur ni bordure (choix de l'utilisateur).
 Icône de Tools (20/12/2026, V4, essai) : en haut à gauche de tout overlay (`OverlayFrame.vue`, `public/pwa-192x192.png`) ; clic → `overlay:show-tools` → hôte → `OverlayHostClient` (`show-tools`) → `raiseWindowWithoutFocus` (`electron/desktop/raiseWindow.cjs`). Sous KDE Wayland, `showInactive` + `moveTop` n'ont aucun effet (essayé le 20/12/2026) : un script KWin chargé par `qdbus6` (`workspace.raiseWindow`, fenêtre retrouvée par `process.pid`, sortie de la réduction) la monte sans l'activer, vérifié (Konsole a gardé le focus). Ailleurs, ou si KWin échoue : `showInactive` + `moveTop`. Sans bandeau, le contenu est décalé de 28 px à gauche pour l'icône.
 Cadenas facultatif (`lockable`) : fermé, l'overlay ne se déplace plus (refusé aussi par l'hôte) ; état
@@ -200,7 +201,20 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     autres sous-modules lisent `commander.store` (l'exobiologie y prend le FID). Le commandant est branché en premier.
     Un même événement lu par deux adaptateurs pour des usages différents reste permis (`Scan` : système courant et
     découvertes non vendues).
-  - `shared/` : ce qui sert à plusieurs sous-modules (`shared/utils/formatCredits.ts`), comme `shared/` de Temtem.
+  - **Une donnée, un propriétaire (27/12/2026, décision de l'utilisateur)** : un store porte un métier ou un état d'interface, jamais une
+    page. La donnée est rangée chez celui à qui elle appartient en jeu ; une page la lit là, sans copie ni second lecteur.
+    - Commandant (`commander/store/`) : `commander.store` (identité, crédits, rangs), `inventory.store` (matériaux et casier à pied, qui le
+      suivent d'un vaisseau à l'autre), `engineers.store` (sa progression chez les ingénieurs).
+    - Vaisseau (`ship/store/`) : `ship.store` (vaisseau piloté, carburant, soute, drones compris), `fleet.store` (vaisseaux possédés et modules).
+    - Ingénierie : seulement plans, recettes, wishlist, projets, liste de courses, ordre de passage. Son affichage (vue, onglet, overlay
+      ouvert) est à part, dans `engineeringView.store`.
+    - `commander.store.shownFid` : le commandant dont les pages montrent les données, celui en jeu, sinon le dernier connu de l'API.
+    - `commander/store/commanderSync.store.ts` : seul échange de cet état avec l'API. Les adaptateurs lui passent ce que leur store vient de
+      garder (`observe`, envoi 2 s après le dernier relevé) ; il relit ensuite flotte et ingénieurs, et `saved` change : ce que l'API calcule
+      du stock se relit à ce signal. Les routes de l'API restent sous `engineering/`.
+    - Déconnexion : `resetSessionStores()` vide tout ce qui appartient au compte ; un nouveau store de ce genre s'y ajoute.
+  - `shared/` : ce qui sert à plusieurs sous-modules (`shared/utils/formatCredits.ts`), comme `shared/` de Temtem. Objets du jeu, les mêmes
+    pour tous : `gameItems.store` (nom, famille, grade), `materialFamilies.ts`, `displayName` (nom français, sinon anglais).
   - `navigation/`, `ship/`, `system/` : chacun `store/`, `types/`, `utils/` (règles pures, testées) et `journal/`
     (adaptateur : événements et fichiers d'état → types du sous-module). `navigation/` et `ship/` n'ont pas de page.
   - `system/` porte aussi la page « Système courant », ses composants et son overlay. L'overlay affichera plus tard
@@ -216,9 +230,19 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Calcul d'une route (25/12/2026) : sous-onglet « Fleet carrier » de la Recherche, `CarrierPlannerPage.vue` et `store/carrierPlanner.store.ts`
     (départ, étapes ajoutées une à une, arrivée) ; aperçu `PlannedRouteSummary.vue`, puis « Suivre cet itinéraire ».
   - `engineering/` (24/12/2026, règles métier dans `api/Modules/EliteDangerous/README.md`) : page Ingénierie, quatre vues (vaisseaux,
-    autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `journal/engineering.journal.ts` traduit le journal en relevés,
-    `store/engineering.store.ts` les envoie (2 s après le dernier) ; `store/engineeringPlan.store.ts` porte la page (plans, wishlist, liste de
-    courses, vue ouverte), `store/shipBuilds.store.ts` les projets : l'API met la wishlist à jour avec le projet, le store la relit ensuite.
+    autres recettes, liste de courses, ingénieurs). Tout le calcul est dans l'API. `store/engineeringPlan.store.ts` porte plans, recettes et
+    wishlist, `store/shipBuilds.store.ts` les projets : l'API met la wishlist à jour avec le projet, le store la relit ensuite.
+    Soute et casier (27/12/2026) : le journal donne souvent `Cargo` et `ShipLocker` sans contenu ; il est alors lu dans `Cargo.json` et
+    `ShipLocker.json` (même forme), le relevé le plus récent gagne. Soute lue par `ship/journal/`, casier par
+    `commander/journal/inventory.journal.ts`. Les drones sont une marchandise (`drones`).
+    Bloc « À bord » (27/12/2026, `ship/components/OnBoardBlock.vue`, dernier du tableau de bord, jamais replié, pas dans les overlays) : matériaux
+    en trois colonnes, sous une ligne pour la soute, drones compris. Quantités en direct du journal (`inventory.store` `materials`, `ship.store` `cargo`) ; noms, types et
+    grades par `GET engineering/items` (`shared/store/gameItems.store.ts`).
+    Liste de courses (27/12/2026) : `store/shoppingList.store.ts` relit celle de l'onglet choisi tant que la page ou l'overlay est affiché.
+    Overlay `elite-shopping-list` (`overlay/`, contenu calculé par `utils/shoppingOverlay.ts`, testé ; échanges par courtier communs à la page : `utils/traderFamilies.ts`) : courtiers utiles, échanges et ce qu'il
+    restera à trouver, pour l'onglet choisi ; libre au départ, peut se coller à « Système courant ».
+    Courtier le plus proche (27/12/2026) : `journal/materialTraders.journal.ts` le demande au lancement et à chaque arrivée en direct,
+    `store/shoppingList.store.ts` quand les familles à échanger changent sur place ; l'API ne cherche que ces familles.
     Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
     `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).

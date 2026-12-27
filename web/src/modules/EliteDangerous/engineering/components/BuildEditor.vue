@@ -6,7 +6,8 @@ import { ApiException } from '@/services/ApiException'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { evaluateBuild, fetchFleetShip, fetchStockShip } from '../fetch/outfitting.fetch'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
-import type { FleetShip } from '../types/engineering.types'
+import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
+import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, ShipBuild, ShipStatistics } from '../types/outfitting.types'
 import { MODULE_GROUPS, slotLabel } from '../utils/engineeringLabels'
 import { modulesOf, moduleVariant, ownedShipLabel, sameModules, withSlot } from '../utils/shipBuild'
@@ -191,7 +192,7 @@ onMounted(load)
             v-for="slot in group.slots"
             :key="slot.slot"
             :slot-name="slot.slot"
-            :name="slot.module ? slot.module.nameFr ?? slot.module.name : null"
+            :name="slot.module ? displayName(slot.module) : null"
             :english-name="slot.module?.name ?? null"
             :size="slot.module ? moduleVariant(slot.module) : null"
             :blueprint="slot.module?.engineering?.blueprint ?? null"
