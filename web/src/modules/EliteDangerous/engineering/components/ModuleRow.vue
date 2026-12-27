@@ -43,7 +43,7 @@ defineProps<{
   gap: 0.75rem;
   width: 100%;
   margin: 0;
-  padding: 0.35rem 0.4rem;
+  padding: 0.25rem 0.4rem;
   color: var(--pico-color);
   font-size: 0.82rem;
   font-weight: 400;
@@ -65,6 +65,15 @@ defineProps<{
 
     .slot { grid-column: 1 / -1; }
     .engineering { grid-row: 3; grid-column: 1 / -1; }
+  }
+}
+
+// Colonne étroite : l'amélioration passe sous le module.
+@media (min-width: 761px) {
+  @container module-group (max-width: 38rem) {
+    .module { grid-template-columns: 8.5rem minmax(0, 1fr) auto 1rem; gap: 0 0.6rem; }
+    .engineering { grid-row: 2; grid-column: 2 / -1; font-size: 0.75rem; }
+    .name:has(+ .engineering:empty) { grid-column: auto; }
   }
 }
 

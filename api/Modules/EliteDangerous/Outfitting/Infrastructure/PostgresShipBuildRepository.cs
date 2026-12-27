@@ -13,8 +13,8 @@ public sealed class PostgresShipBuildRepository(NpgsqlDataSource dataSource, Pos
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private const string Columns = """
-        b.id AS Id, c.fid AS CommanderFid, b.name AS Name, b.ship AS Ship, b.modules::text AS Modules,
-        b.created_at AS CreatedAt, b.updated_at AS UpdatedAt
+        b.id AS Id, c.fid AS CommanderFid, b.name AS Name, b.ship AS Ship,
+        b.source_ship_id AS SourceShipId, b.modules::text AS Modules, b.created_at AS CreatedAt, b.updated_at AS UpdatedAt
         """;
 
     public async Task<List<ShipBuild>> FindAllByUserId(long userId)
@@ -46,15 +46,19 @@ public sealed class PostgresShipBuildRepository(NpgsqlDataSource dataSource, Pos
         SaveOne(
             $"""
             WITH b AS (
-                INSERT INTO tools_elite_dangerous.ship_build (commander_id, name, ship, modules)
-                SELECT id, @Name, @Ship, @Modules::jsonb
+                INSERT INTO tools_elite_dangerous.ship_build (commander_id, name, ship, source_ship_id, modules)
+                SELECT id, @Name, @Ship, @SourceShipId, @Modules::jsonb
                 FROM tools_elite_dangerous.commander
                 WHERE user_id = @UserId AND fid = @CommanderFid
                 RETURNING *
             )
             SELECT {Columns} FROM b JOIN tools_elite_dangerous.commander c ON c.id = b.commander_id
             """,
-            new { UserId = userId, build.CommanderFid, build.Name, build.Ship, Modules = JsonSerializer.Serialize(build.Modules, Json) });
+            new
+            {
+                UserId = userId, build.CommanderFid, build.Name, build.Ship, build.SourceShipId,
+                Modules = JsonSerializer.Serialize(build.Modules, Json)
+            });
 
     public Task<ShipBuild?> Update(long userId, long buildId, string name, List<BuildModule> modules) =>
         SaveOne(
@@ -93,9 +97,10 @@ public sealed class PostgresShipBuildRepository(NpgsqlDataSource dataSource, Pos
         return row is null ? null : ToBuild(row);
     }
 
-    private static ShipBuild ToBuild(Row row) => new(row.Id, row.CommanderFid, row.Name, row.Ship,
+    private static ShipBuild ToBuild(Row row) => new(row.Id, row.CommanderFid, row.Name, row.Ship, row.SourceShipId,
         JsonSerializer.Deserialize<List<BuildModule>>(row.Modules, Json) ?? [],
         DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc), DateTime.SpecifyKind(row.UpdatedAt, DateTimeKind.Utc));
 
-    private sealed record Row(long Id, string CommanderFid, string Name, string Ship, string Modules, DateTime CreatedAt, DateTime UpdatedAt);
+    private sealed record Row(
+        long Id, string CommanderFid, string Name, string Ship, int? SourceShipId, string Modules, DateTime CreatedAt, DateTime UpdatedAt);
 }

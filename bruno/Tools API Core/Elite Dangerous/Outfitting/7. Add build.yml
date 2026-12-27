@@ -16,6 +16,7 @@ http:
         "commanderFid": "F1234567",
         "name": "Type-9 minage",
         "ship": "type9",
+        "sourceShipId": 11,
         "modules": [
           {
             "slot": "FrameShiftDrive",
@@ -35,6 +36,8 @@ settings:
 docs: |-
   Enregistre un projet, aussi pour copier un vaisseau possédé. Ses améliorations à faire vont dans la wishlist,
   pas celles déjà posées sur le vaisseau copié.
+
+  `sourceShipId` : vaisseau possédé dont le projet est la copie, `null` pour un projet parti d'un vaisseau neuf.
 
   400 `ENGINEERING_WISHLIST_INVALID` : plan ou grade inconnu, rien n'est enregistré.
 

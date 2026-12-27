@@ -6,7 +6,7 @@ namespace Tools.Api.UnitTests.Modules.EliteDangerous.Outfitting;
 
 public sealed class ShipBuildTests
 {
-    private static ShipBuild Build(params BuildModule[] modules) => new(7, "F1", "Essai", "type9", [.. modules], default, default);
+    private static ShipBuild Build(params BuildModule[] modules) => new(7, "F1", "Essai", "type9", null, [.. modules], default, default);
 
     [Fact]
     public void Only_the_improvements_still_to_do_go_to_the_wishlist()

@@ -222,6 +222,14 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
     `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).
+    Emplacements vides d'un vaisseau possédé (27/12/2026) : le journal ne les cite pas, `shipSlotRows` les prend dans la fiche de l'API.
+    Écarts d'un projet : `statisticGroups(statistics, baseline)`, comparé au vaisseau copié (`sourceShipOf`), sinon à celui d'usine.
+    Disposition (27/12/2026, demande de l'utilisateur) : statistiques en bandeau au-dessus de la liste et des modules
+    (`StatisticsBlock.vue`), sous les modules sur téléphone. Lignes `detail` (résistances, dégâts par type) derrière « Détails », choix en local
+    storage. Modules sur deux colonnes s'il y a la place (`.module-groups` de `engineering.scss`), une seule à côté de la wishlist.
+    « Comparer » (27/12/2026) : `CompareBlock.vue`, deux ou trois vaisseaux possédés, projets ou vaisseaux d'usine ; choix en mémoire
+    (`store/shipComparison.store.ts`), calcul `comparisonGroups` (écarts avec le premier) et `comparedSlots`, modules seulement pour un même
+    modèle. Une statistique s'ajoute à un seul endroit, `MEASURE_GROUPS` (`utils/shipStatistics.ts`) : bandeau, écarts et comparaison la lisent.
     Vaisseau ou projet d'une ligne : `lineShipLabel` (`utils/shipBuild.ts`). « Manquants seulement » est en local storage, vue et liste ouvertes
     en mémoire (Pinia).
   - `search/` (25/12/2026, US-10 de `api/Modules/EliteDangerous/README.md`) : page Recherche. Un sous-onglet = une route enfant dans

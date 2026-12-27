@@ -50,7 +50,7 @@ public sealed class OutfittingController : ControllerBase
     [HttpPost("builds")]
     public Task<ShipBuild> AddBuild([FromServices] AddShipBuildUseCase addShipBuildUseCase, [Required] NewShipBuildRequest request)
     {
-        return addShipBuildUseCase.Execute(new NewShipBuild(request.CommanderFid, request.Name, request.Ship, request.Modules));
+        return addShipBuildUseCase.Execute(new NewShipBuild(request.CommanderFid, request.Name, request.Ship, request.SourceShipId, request.Modules));
     }
 
     [HttpPut("builds/{buildId:long}")]
@@ -74,6 +74,7 @@ public sealed record NewShipBuildRequest(
     [Required, MaxLength(32)] string CommanderFid,
     [Required, MaxLength(100)] string Name,
     [Required, MaxLength(50)] string Ship,
+    int? SourceShipId,
     [Required, MaxLength(100)] List<BuildModule> Modules);
 
 public sealed record ShipBuildChangeRequest([Required, MaxLength(100)] string Name, [Required, MaxLength(100)] List<BuildModule> Modules);

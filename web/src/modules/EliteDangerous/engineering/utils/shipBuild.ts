@@ -1,5 +1,5 @@
-import type { EngineeringFleet, WishlistLine } from '../types/engineering.types'
-import type { BuildEngineering, BuildModule, BuildSheet, FittedModule, ShipBuild } from '../types/outfitting.types'
+import type { EngineeringFleet, FleetModule, FleetShip, WishlistLine } from '../types/engineering.types'
+import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 
 export function modulesOf(sheet: BuildSheet): BuildModule[] {
@@ -49,11 +49,49 @@ export function moduleFamilies(modules: FittedModule[], search: string): ModuleF
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 }
 
+// Emplacement de plusieurs vaisseaux du même modèle ; same : même module et même amélioration partout.
+export interface ComparedSlot {
+  slot: string
+  same: boolean
+  modules: (FittedModule | null)[]
+}
+
+const fittedKey = (module: FittedModule | null) => module
+  && [module.key, module.engineering?.blueprint, module.engineering?.blueprint && module.engineering.grade, module.engineering?.experimental].join('|')
+
+export function comparedSlots(sheets: BuildSheet[], category: string): ComparedSlot[] {
+  return sheets[0].slots.filter(slot => slot.category === category).map(({ slot }) => {
+    const modules = sheets.map(sheet => sheet.slots.find(candidate => candidate.slot === slot)?.module ?? null)
+    return { slot, modules, same: modules.every(module => fittedKey(module) === fittedKey(modules[0])) }
+  })
+}
+
+// module null : emplacement vide.
+export interface ShipSlotRow {
+  slot: string
+  module: FleetModule | null
+}
+
+// Emplacements d'une catégorie avec leur module : le journal ne cite que les emplacements occupés, slots les donne tous.
+// slots vide (vaisseau trop récent) : les modules du journal seuls.
+export function shipSlotRows(modules: FleetModule[], slots: BuildSlot[], category: string): ShipSlotRow[] {
+  const rows: ShipSlotRow[] = slots.filter(slot => slot.category === category)
+    .map(slot => ({ slot: slot.slot, module: modules.find(module => module.slot === slot.slot) ?? null }))
+  const others = modules.filter(module => module.category === category && !slots.some(slot => slot.slot === module.slot))
+  return [...rows, ...others.map(module => ({ slot: module.slot, module }))]
+}
+
+export const ownedShipLabel = (ship: FleetShip): string => `${shipTypeLabel(ship.type)}${ship.ident ? ` ${ship.ident}` : ''}`
+
+// Vaisseau possédé auquel un projet se compare ; null : vaisseau neuf, ou copié puis vendu.
+export function sourceShipOf(build: ShipBuild, ships: FleetShip[]): FleetShip | null {
+  return ships.find(ship => ship.shipId === build.sourceShipId && ship.modules !== null && ship.type.toLowerCase() === build.ship) ?? null
+}
+
 // Vaisseau ou projet d'une ligne de wishlist.
 export function lineShipLabel(line: WishlistLine, fleet: EngineeringFleet, builds: ShipBuild[]): string {
   if (line.buildId !== null) return `Projet ${builds.find(build => build.id === line.buildId)?.name ?? ''}`.trim()
   if (line.shipId === null) return 'Hors vaisseau'
   const ship = fleet.ships.find(candidate => candidate.shipId === line.shipId)
-  if (!ship) return 'Vaisseau vendu'
-  return `${shipTypeLabel(ship.type)}${ship.ident ? ` ${ship.ident}` : ''}`
+  return ship ? ownedShipLabel(ship) : 'Vaisseau vendu'
 }

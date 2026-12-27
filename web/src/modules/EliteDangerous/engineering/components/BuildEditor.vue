@@ -4,18 +4,19 @@ import toast from '@/services/toast'
 import { useUnsavedWork } from '@/modules/Core/AiTools/unsavedWork'
 import { ApiException } from '@/services/ApiException'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
-import { evaluateBuild, fetchStockShip } from '../fetch/outfitting.fetch'
+import { evaluateBuild, fetchFleetShip, fetchStockShip } from '../fetch/outfitting.fetch'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
-import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, ShipBuild } from '../types/outfitting.types'
+import type { FleetShip } from '../types/engineering.types'
+import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, ShipBuild, ShipStatistics } from '../types/outfitting.types'
 import { MODULE_GROUPS, slotLabel } from '../utils/engineeringLabels'
-import { modulesOf, moduleVariant, sameModules, withSlot } from '../utils/shipBuild'
+import { modulesOf, moduleVariant, ownedShipLabel, sameModules, withSlot } from '../utils/shipBuild'
 import BuildSlotDialog from './BuildSlotDialog.vue'
 import ModuleRow from './ModuleRow.vue'
 import StatisticsBlock from './StatisticsBlock.vue'
 
 // Compose un vaisseau : chaque changement de module ou d'amélioration refait la fiche.
-// build null : vaisseau neuf, à enregistrer en projet.
-const props = defineProps<{ ship: string; build: ShipBuild | null; commanderFid: string; canEdit: boolean }>()
+// build null : vaisseau neuf, à enregistrer en projet. source : vaisseau possédé dont le projet est la copie.
+const props = defineProps<{ ship: string; build: ShipBuild | null; source: FleetShip | null; commanderFid: string; canEdit: boolean }>()
 const emit = defineEmits<{ created: [build: ShipBuild]; removed: [] }>()
 
 const store = useShipBuildsStore()
@@ -28,6 +29,9 @@ const selected = ref<BuildSlot | null>(null)
 const name = ref(props.build?.name ?? shipTypeLabel(props.ship))
 // Équipement enregistré, ou d'origine pour un vaisseau neuf : ce à quoi « Annuler » revient.
 const reference = ref<BuildModule[]>([])
+// Vaisseau auquel la fiche se compare : celui qui a été copié, tel qu'il est en jeu, sinon celui d'usine.
+const baseline = ref<ShipStatistics | null>(null)
+const baselineLabel = computed(() => props.source ? `Comparé à ton ${ownedShipLabel(props.source)}` : 'Comparé au vaisseau d\'usine')
 
 const groups = computed(() => MODULE_GROUPS
   .map(group => ({ ...group, slots: (sheet.value?.slots ?? []).filter(slot => slot.category === group.category) }))
@@ -76,6 +80,23 @@ async function load() {
   }
 }
 
+// Sans elle, la fiche s'affiche sans écart. Une réponse dépassée est ignorée.
+let latestBaseline = 0
+
+async function loadBaseline() {
+  const request = ++latestBaseline
+  try {
+    const { data } = props.source ? await fetchFleetShip(props.commanderFid, props.source.shipId) : await fetchStockShip(props.ship)
+    if (request === latestBaseline) baseline.value = data.statistics
+  } catch (e) {
+    if (request === latestBaseline) baseline.value = null
+    console.warn('[EliteEngineering] Vaisseau de comparaison indisponible', e)
+  }
+}
+
+// Module changé en jeu sur le vaisseau copié : les écarts suivent.
+watch(() => `${props.source?.shipId} ${props.source?.at}`, loadBaseline, { immediate: true })
+
 function apply(module: string | null, engineering: BuildEngineering | null) {
   if (!sheet.value || !selected.value) return
   const modules = withSlot(modulesOf(sheet.value), selected.value.slot, module, engineering)
@@ -110,7 +131,7 @@ async function save() {
       toast.success('Projet et wishlist enregistrés')
       return
     }
-    const created = await store.add({ commanderFid: props.commanderFid, name: name.value.trim(), ship: props.ship, modules })
+    const created = await store.add({ commanderFid: props.commanderFid, name: name.value.trim(), ship: props.ship, sourceShipId: null, modules })
     toast.success('Projet créé')
     emit('created', created)
     // Le vaisseau neuf redevient d'origine pour la prochaine fois.
@@ -130,7 +151,9 @@ onMounted(load)
 </script>
 
 <template>
-  <section v-if="!sheet" class="card empty wide" :aria-busy="!failed">
+  <StatisticsBlock v-if="sheet || !failed" class="summary" :statistics="sheet?.statistics ?? null" :baseline="baseline" :baseline-label="baselineLabel" :busy="computing" />
+
+  <section v-if="!sheet" class="card empty" :aria-busy="!failed">
     <template v-if="failed">
       <strong>Vaisseau impossible à charger</strong>
       <small><button type="button" class="option" @click="load">Réessayer</button></small>
@@ -138,7 +161,7 @@ onMounted(load)
   </section>
 
   <template v-else>
-    <section class="card">
+    <section class="card module-groups">
       <form class="bar" @submit.prevent="save">
         <input v-if="canEdit" v-model="name" type="text" maxlength="100" aria-label="Nom du projet" required>
         <strong v-else>{{ name }}</strong>
@@ -161,26 +184,26 @@ onMounted(load)
       </form>
       <p v-for="problem in problems" :key="problem" class="problem warning"><i class="mdi mdi-alert-outline" aria-hidden="true" /> {{ problem }}</p>
 
-      <div v-for="group in groups" :key="group.category" class="group">
-        <h4><i class="mdi" :class="group.icon" aria-hidden="true" />{{ group.label }}</h4>
-        <ModuleRow
-          v-for="slot in group.slots"
-          :key="slot.slot"
-          :slot-name="slot.slot"
-          :name="slot.module ? slot.module.nameFr ?? slot.module.name : null"
-          :english-name="slot.module?.name ?? null"
-          :size="slot.module ? moduleVariant(slot.module) : null"
-          :blueprint="slot.module?.engineering?.blueprint ?? null"
-          :experimental="slot.module?.engineering?.experimental ?? null"
-          :grade="slot.module?.engineering?.blueprint ? slot.module.engineering.grade : null"
-          :quality="1"
-          :disabled="!canEdit"
-          @click="selected = slot"
-        />
+      <div class="columns">
+        <div v-for="group in groups" :key="group.category" class="group" :class="group.category">
+          <h4><i class="mdi" :class="group.icon" aria-hidden="true" />{{ group.label }}</h4>
+          <ModuleRow
+            v-for="slot in group.slots"
+            :key="slot.slot"
+            :slot-name="slot.slot"
+            :name="slot.module ? slot.module.nameFr ?? slot.module.name : null"
+            :english-name="slot.module?.name ?? null"
+            :size="slot.module ? moduleVariant(slot.module) : null"
+            :blueprint="slot.module?.engineering?.blueprint ?? null"
+            :experimental="slot.module?.engineering?.experimental ?? null"
+            :grade="slot.module?.engineering?.blueprint ? slot.module.engineering.grade : null"
+            :quality="1"
+            :disabled="!canEdit"
+            @click="selected = slot"
+          />
+        </div>
       </div>
     </section>
-
-    <StatisticsBlock :statistics="sheet.statistics" :busy="computing" />
 
     <BuildSlotDialog v-if="selected" :ship="ship" :slot-info="selected" @apply="apply" @close="selected = null" />
   </template>
@@ -188,8 +211,6 @@ onMounted(load)
 
 <style lang="scss" scoped>
 @use './engineering.scss';
-
-.wide { grid-column: span 2; }
 
 .bar {
   display: flex;
@@ -210,5 +231,4 @@ onMounted(load)
 
 .ship-name { color: var(--pico-muted-color); font-size: 0.75rem; }
 .problem { margin: 0 0 0.3rem; font-size: 0.78rem; }
-.group + .group { margin-top: 1rem; }
 </style>

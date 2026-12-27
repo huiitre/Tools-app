@@ -4,7 +4,7 @@ import { fetchShipBlueprints } from '@/modules/EliteDangerous/engineering/fetch/
 import { evaluateBuild, fetchSlotModules } from '@/modules/EliteDangerous/engineering/fetch/outfitting.fetch'
 import { useShipBuildsStore } from '@/modules/EliteDangerous/engineering/store/shipBuilds.store'
 import type { BuildEngineering, BuildModule } from '@/modules/EliteDangerous/engineering/types/outfitting.types'
-import { moduleVariant, modulesOf, withSlot } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
+import { moduleVariant, modulesOf, sourceShipOf, withSlot } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { findSheet, fittedLabel, readShips, sheetView, shipLabel, slotsView } from './ships'
 
@@ -65,7 +65,10 @@ export const SHIP_BUILD_AI_TOOLS: AiTool[] = [
         return { ...sheetView(found), slots: slotsView(found.sheet) }
       }
       return {
-        projects: ships.builds.map(build => ({ name: build.name, ship: shipTypeLabel(build.ship), updatedAt: build.updatedAt })),
+        projects: ships.builds.map((build) => {
+          const source = sourceShipOf(build, ships.fleet.ships)
+          return { name: build.name, ship: shipTypeLabel(build.ship), copyOf: source ? shipLabel(source) : undefined, updatedAt: build.updatedAt }
+        }),
         // equipmentKnown faux : vaisseau vu au hangar mais jamais piloté avec Tools lancé.
         ownedShips: ships.fleet.ships.map(ship => ({ name: shipLabel(ship), equipmentKnown: ship.modules !== null })),
       }
@@ -73,14 +76,18 @@ export const SHIP_BUILD_AI_TOOLS: AiTool[] = [
   },
   {
     name: 'elite_compare_ships',
-    title: 'Comparer deux vaisseaux',
-    description: 'Fiches chiffrées de deux vaisseaux côte à côte : projets, vaisseaux possédés ou vaisseaux neufs du jeu.',
+    title: 'Comparer deux ou trois vaisseaux',
+    description: 'Fiches chiffrées de deux ou trois vaisseaux côte à côte : projets, vaisseaux possédés ou vaisseaux neufs du jeu.',
     readOnly: true,
-    inputSchema: { type: 'object', properties: { first: ANY_SHIP, second: ANY_SHIP }, required: ['first', 'second'], additionalProperties: false },
-    run: async (args: { first: string; second: string }) => {
+    inputSchema: { type: 'object', properties: { first: ANY_SHIP, second: ANY_SHIP, third: ANY_SHIP }, required: ['first', 'second'], additionalProperties: false },
+    run: async (args: { first: string; second: string; third?: string }) => {
       const ships = await readShips()
-      const [first, second] = await Promise.all([findSheet(ships, args.first), findSheet(ships, args.second)])
-      return { first: sheetView(first), second: sheetView(second) }
+      const [first, second, third] = await Promise.all([
+        findSheet(ships, args.first),
+        findSheet(ships, args.second),
+        args.third ? findSheet(ships, args.third) : null,
+      ])
+      return { first: sheetView(first), second: sheetView(second), third: third ? sheetView(third) : undefined }
     },
   },
   {
@@ -156,17 +163,17 @@ export const SHIP_BUILD_AI_TOOLS: AiTool[] = [
       if (existing && args.basedOn) throw new Error(`Le projet « ${existing.name} » existe déjà : choisis un autre nom, ou retire basedOn pour le modifier.`)
       if (!existing && !args.basedOn) throw new Error(`Aucun projet « ${name} » : indique basedOn pour le créer.`)
 
-      const base = existing ? null : (await findSheet(ships, args.basedOn ?? '')).sheet
-      const ship = existing?.ship ?? base?.ship ?? ''
-      let modules = existing?.modules ?? (base ? modulesOf(base) : [])
+      const base = existing ? null : await findSheet(ships, args.basedOn ?? '')
+      const ship = existing?.ship ?? base?.sheet.ship ?? ''
+      let modules = existing?.modules ?? (base ? modulesOf(base.sheet) : [])
       for (const change of args.changes ?? []) modules = await applyChange(change, ship, modules)
 
       const store = useShipBuildsStore()
       const saved = existing
         ? await store.update(existing.id, existing.name, modules)
-        : await store.add({ commanderFid: ships.fleet.commanderFid, name, ship, modules })
+        : await store.add({ commanderFid: ships.fleet.commanderFid, name, ship, sourceShipId: base?.shipId ?? null, modules })
       const { data: sheet } = await evaluateBuild(saved.ship, saved.modules)
-      return { done: existing ? 'Projet modifié' : 'Projet créé', ...sheetView({ label: saved.name, sheet }), slots: slotsView(sheet) }
+      return { done: existing ? 'Projet modifié' : 'Projet créé', ...sheetView({ label: saved.name, sheet, shipId: saved.sourceShipId }), slots: slotsView(sheet) }
     },
   },
 ]
