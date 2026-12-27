@@ -6,6 +6,9 @@ import { useTodolistStore } from '../todolist.store'
 import { nextListColor } from '../utils/todolist.utils'
 import TodolistPanel from './TodolistPanel.vue'
 
+const WIDTH_KEY = 'todolist.module.width'
+const KEYBOARD_STEP_PX = 24
+
 const props = defineProps<{
   open: boolean
   moduleCode: string
@@ -24,6 +27,10 @@ const creating = ref(false)
 
 const storageKey = `todolist.module.${props.moduleCode}`
 const openedId = ref(Number(localStorage.getItem(storageKey)) || null)
+
+// Largeur choisie, la même pour tous les modules ; sans choix, celle du style. Les limites sont dans le style.
+const width = ref(Number(localStorage.getItem(WIDTH_KEY)) || null)
+const resizing = ref(false)
 
 const moduleName = computed(() => auth.user?.modules.find(module => module.code === props.moduleCode)?.name ?? props.moduleCode)
 const lists = computed(() => store.listsOf(props.moduleCode))
@@ -55,6 +62,37 @@ function close() {
   const focused = document.activeElement
   if (focused instanceof HTMLElement && panel.value?.contains(focused)) focused.blur()
   emit('close')
+}
+
+function startResize(event: PointerEvent) {
+  const handle = event.currentTarget as HTMLElement
+  handle.setPointerCapture(event.pointerId)
+  resizing.value = true
+}
+
+function resize(event: PointerEvent) {
+  if (!resizing.value || !panel.value) return
+  width.value = Math.round(panel.value.getBoundingClientRect().right - event.clientX)
+}
+
+function stopResize() {
+  if (!resizing.value) return
+  resizing.value = false
+  saveWidth()
+}
+
+async function resizeBy(delta: number) {
+  if (!panel.value) return
+  width.value = panel.value.offsetWidth + delta
+  await saveWidth()
+}
+
+// La largeur affichée, une fois les limites appliquées.
+async function saveWidth() {
+  await nextTick()
+  if (!panel.value) return
+  width.value = panel.value.offsetWidth
+  localStorage.setItem(WIDTH_KEY, String(width.value))
 }
 
 function onMouseDown(event: MouseEvent) {
@@ -90,50 +128,75 @@ onBeforeUnmount(stopListening)
 <template>
   <Teleport to="body">
     <Transition name="slide">
-      <aside v-if="open" ref="panel" class="module-todo" role="dialog" :aria-label="`To-do ${moduleName}`" tabindex="-1">
-        <header class="module-todo-header">
-          <strong>To-do · {{ moduleName }}</strong>
-          <button type="button" class="close" aria-label="Fermer" title="Fermer" @click="close">
-            <i class="mdi mdi-close" aria-hidden="true" />
-          </button>
-        </header>
+      <aside
+        v-if="open"
+        ref="panel"
+        class="module-todo"
+        :style="width ? { '--panel-width': `${width}px` } : undefined"
+        role="dialog"
+        :aria-label="`To-do ${moduleName}`"
+        tabindex="-1"
+      >
+        <div
+          class="resizer"
+          :class="{ active: resizing }"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Largeur du panneau"
+          title="Tirer pour changer la largeur"
+          tabindex="0"
+          @pointerdown.left="startResize"
+          @pointermove="resize"
+          @lostpointercapture="stopResize"
+          @keydown.left.prevent="resizeBy(KEYBOARD_STEP_PX)"
+          @keydown.right.prevent="resizeBy(-KEYBOARD_STEP_PX)"
+        />
 
-        <p v-if="store.error" class="message">
-          {{ store.error }}
-          <button type="button" class="retry" @click="store.reload()">Réessayer</button>
-        </p>
-        <p v-else-if="!store.loaded" class="message" aria-busy="true">Chargement de vos listes…</p>
-
-        <template v-else>
-          <div v-if="lists.length > 1" class="lists">
-            <button
-              v-for="list in lists"
-              :key="list.id"
-              type="button"
-              class="list"
-              :class="{ active: list.id === selected?.id }"
-              :aria-pressed="list.id === selected?.id"
-              @click="select(list.id)"
-            >
-              <span class="dot" :style="{ background: list.colorHex }" />
-              {{ list.name }}
-              <span v-if="store.remainingOf(list.id)" class="remaining">{{ store.remainingOf(list.id) }}</span>
+        <div class="module-todo-body">
+          <header class="module-todo-header">
+            <strong>To-do · {{ moduleName }}</strong>
+            <button type="button" class="close" aria-label="Fermer" title="Fermer" @click="close">
+              <i class="mdi mdi-close" aria-hidden="true" />
             </button>
-          </div>
+          </header>
 
-          <TodolistPanel v-if="selected" :key="selected.id" :todolist="selected" hide-module />
-          <p v-else class="message">
-            Aucune liste liée à ce module. Créez-en une ci-dessous, ou liez une liste existante depuis la
-            <RouterLink to="/todolist">page To-do</RouterLink>.
+          <p v-if="store.error" class="message">
+            {{ store.error }}
+            <button type="button" class="retry" @click="store.reload()">Réessayer</button>
           </p>
+          <p v-else-if="!store.loaded" class="message" aria-busy="true">Chargement de vos listes…</p>
 
-          <form class="create" @submit.prevent="create">
-            <input v-model="newName" type="text" maxlength="255" placeholder="Nouvelle liste pour ce module…" aria-label="Nouvelle liste" :disabled="creating">
-            <button type="submit" title="Créer la liste" aria-label="Créer la liste" :disabled="creating || !newName.trim()">
-              <i class="mdi mdi-plus" aria-hidden="true" />
-            </button>
-          </form>
-        </template>
+          <template v-else>
+            <form class="create" @submit.prevent="create">
+              <input v-model="newName" type="text" maxlength="255" placeholder="Ajouter une liste à ce module…" aria-label="Ajouter une liste" :disabled="creating">
+              <button type="submit" title="Ajouter la liste" aria-label="Ajouter la liste" :disabled="creating || !newName.trim()">
+                <i class="mdi mdi-plus" aria-hidden="true" />
+              </button>
+            </form>
+
+            <div v-if="lists.length > 1" class="lists">
+              <button
+                v-for="list in lists"
+                :key="list.id"
+                type="button"
+                class="list"
+                :class="{ active: list.id === selected?.id }"
+                :aria-pressed="list.id === selected?.id"
+                @click="select(list.id)"
+              >
+                <span class="dot" :style="{ background: list.colorHex }" />
+                {{ list.name }}
+                <span v-if="store.remainingOf(list.id)" class="remaining">{{ store.remainingOf(list.id) }}</span>
+              </button>
+            </div>
+
+            <TodolistPanel v-if="selected" :key="selected.id" :todolist="selected" hide-module />
+            <p v-else class="message">
+              Aucune liste liée à ce module. Ajoutez-en une ci-dessus, ou liez une liste existante depuis la
+              <RouterLink to="/todolist">page To-do</RouterLink>.
+            </p>
+          </template>
+        </div>
       </aside>
     </Transition>
   </Teleport>
@@ -147,16 +210,46 @@ onBeforeUnmount(stopListening)
   right: 0;
   bottom: 0;
   z-index: 990;
-  width: min(34rem, 100vw);
+  width: clamp(24rem, var(--panel-width, 34rem), 90vw);
+  background: var(--pico-background-color);
+  border-left: 1px solid var(--pico-muted-border-color);
+  box-shadow: -8px 0 24px rgb(0 0 0 / 25%);
+  outline: none;
+
+  // Tablette : le panneau peut prendre tout l'écran.
+  @media (max-width: 1024px) { width: clamp(24rem, var(--panel-width, 34rem), 100vw); }
+  // Téléphone : toujours tout l'écran.
+  @media (max-width: 768px) { width: 100vw; }
+}
+
+.module-todo-body {
+  height: 100%;
   padding: 0.9rem 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
   overflow-y: auto;
-  background: var(--pico-background-color);
-  border-left: 1px solid var(--pico-muted-border-color);
-  box-shadow: -8px 0 24px rgb(0 0 0 / 25%);
+
+  // Hauteur naturelle : une longue liste défile avec le panneau, au lieu d'être écrasée et de déborder.
+  > * { flex: none; }
+}
+
+// Bord gauche à tirer, un peu plus large que le trait pour s'attraper facilement.
+.resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  z-index: 1;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
   outline: none;
+
+  &:hover, &:focus-visible, &.active { background: color-mix(in srgb, var(--pico-primary) 55%, transparent); }
+
+  @media (max-width: 768px) { display: none; }
 }
 
 .module-todo-header {
@@ -231,7 +324,7 @@ onBeforeUnmount(stopListening)
 .create {
   display: flex;
   gap: 0.4rem;
-  margin: auto 0 0;
+  margin: 0;
 
   input {
     margin: 0;
