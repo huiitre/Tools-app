@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import ModuleLayout from '@/components/ui/ModuleLayout.vue'
 import ModuleTabs from '@/components/ui/ModuleTabs.vue'
+import { useScreen } from '@/composables/useScreen'
 import { useTodolistStore } from '../todolist.store'
 import TodolistSidebar from '../components/TodolistSidebar.vue'
 import TodolistPanel from '../components/TodolistPanel.vue'
+import TodoSidePanel from '../components/TodoSidePanel.vue'
 
 const store = useTodolistStore()
+const { isCompact } = useScreen()
+
+const listsOpen = ref(false)
+const listsButton = ref<HTMLButtonElement | null>(null)
 
 onMounted(() => store.ensureLoaded())
 </script>
@@ -27,15 +33,24 @@ onMounted(() => store.ensureLoaded())
         Chargement de vos listes…
       </div>
 
-      <div v-else class="layout">
-        <TodolistSidebar class="layout-sidebar" />
+      <div v-else class="layout" :class="{ compact: isCompact }">
+        <template v-if="isCompact">
+          <button ref="listsButton" type="button" class="lists-button" :aria-expanded="listsOpen" @click="listsOpen = !listsOpen">
+            <i class="mdi mdi-format-list-bulleted" aria-hidden="true" />
+            Mes listes
+          </button>
+          <TodoSidePanel :open="listsOpen" title="Mes listes" :opener="listsButton" @close="listsOpen = false">
+            <TodolistSidebar @opened="listsOpen = false" />
+          </TodoSidePanel>
+        </template>
+        <TodolistSidebar v-else class="layout-sidebar" />
 
         <TodolistPanel v-if="store.selected" :todolist="store.selected" class="layout-panel" />
 
         <div v-else class="layout-panel welcome">
           <i class="mdi mdi-format-list-checks" />
           <h2>{{ store.todolists.length ? 'Choisissez une liste' : 'Créez votre première liste' }}</h2>
-          <p>Courses, travail, projets… une liste par sujet, à gauche.</p>
+          <p>Courses, travail, projets… une liste par sujet.</p>
         </div>
       </div>
     </div>
@@ -49,6 +64,9 @@ onMounted(() => store.ensureLoaded())
   align-items: start;
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 2rem;
+
+  // minmax(0, …) : sans lui, une tâche longue impose sa largeur et la page déborde.
+  &.compact { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
 
 .layout-sidebar {
@@ -71,16 +89,19 @@ onMounted(() => store.ensureLoaded())
   p { margin: 0; font-size: 0.85rem; }
 }
 
-// Sur mobile, la colonne passe au-dessus et la page défile en entier.
-@media (max-width: 768px) {
-  // minmax(0, …) : sans lui, la rangée de listes impose sa largeur et la page déborde.
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-
-  .layout-sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--pico-muted-border-color);
-    padding: 0 0 1rem;
-  }
+.lists-button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  width: auto;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--pico-card-border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
 }
 
 .status {
