@@ -15,7 +15,9 @@ http:
       {
         "weight": 83,
         "notes": "soir",
-        "logDate": "2026-12-10T20:30:00"
+        "logDate": "2026-12-10T20:30:00",
+        "waistCm": 95,
+        "clearWaist": false
       }
   auth: inherit
 
@@ -29,7 +31,8 @@ docs: |-
   Modifie la pesée. `204` sans corps.
 
   Mise à jour partielle : un champ absent ou `null` est laissé tel quel (une note ne peut donc pas
-  être effacée).
+  être effacée). `clearWaist` à `true` efface le tour de taille.
 
   - `404 WEIGHT_LOG_NOT_FOUND` — pesée inexistante ou appartenant à un autre.
   - `400 WEIGHT_MUST_BE_POSITIVE` — poids nul ou négatif.
+  - `400 WAIST_MUST_BE_POSITIVE` — tour de taille nul ou négatif.

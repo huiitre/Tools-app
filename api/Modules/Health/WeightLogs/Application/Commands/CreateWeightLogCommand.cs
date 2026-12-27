@@ -4,4 +4,5 @@ namespace Tools.Api.Modules.Health.WeightLogs.Application.Commands;
 public sealed record CreateWeightLogCommand(
     decimal? Weight,
     DateTimeOffset? LogDate,
-    string? Notes);
+    string? Notes,
+    decimal? WaistCm);

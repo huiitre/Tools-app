@@ -1,3 +1,6 @@
+using Tools.Api.Modules.Health.Meals.Application.Ports;
+using Tools.Api.Modules.Health.Meals.Application.Usecases;
+using Tools.Api.Modules.Health.Meals.Infrastructure;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Usecases;
 using Tools.Api.Modules.Health.WeightLogs.Infrastructure;
@@ -15,6 +18,13 @@ public static class HealthTrackingModule
         builder.Services.AddScoped<CreateWeightLogUseCase>();
         builder.Services.AddScoped<UpdateWeightLogUseCase>();
         builder.Services.AddScoped<DeleteWeightLogUseCase>();
+
+        builder.Services.AddScoped<IMealRepository, PostgresMealRepository>();
+
+        builder.Services.AddScoped<ListMyMealsUseCase>();
+        builder.Services.AddScoped<CreateMealUseCase>();
+        builder.Services.AddScoped<UpdateMealUseCase>();
+        builder.Services.AddScoped<DeleteMealUseCase>();
 
         return builder;
     }

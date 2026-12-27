@@ -81,6 +81,7 @@ public sealed class WeightLogsTests : IClassFixture<ApiWebApplicationFactory>
     [InlineData("{}", "WEIGHT_REQUIRED")]
     [InlineData("""{"weight":0}""", "WEIGHT_MUST_BE_POSITIVE")]
     [InlineData("""{"weight":-2}""", "WEIGHT_MUST_BE_POSITIVE")]
+    [InlineData("""{"weight":80,"waistCm":0}""", "WAIST_MUST_BE_POSITIVE")]
     public async Task Une_pesee_invalide_est_refusee_avec_son_code(string body, string code)
     {
         using var client = NewUser();
@@ -103,6 +104,22 @@ public sealed class WeightLogsTests : IClassFixture<ApiWebApplicationFactory>
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(weightLog with { Weight = 82.4m }, Assert.Single(await List(client)));
+    }
+
+    [Fact]
+    public async Task Le_tour_de_taille_se_saisit_se_garde_et_s_efface()
+    {
+        using var client = NewUser();
+        await client.PostAsJsonAsync("/weight-logs", new { weight = 83, waistCm = 95.5m });
+        var weightLog = Assert.Single(await List(client));
+        Assert.Equal(95.5m, weightLog.WaistCm);
+
+        await client.PatchAsJsonAsync($"/weight-logs/{weightLog.Id}", new { weight = 82 });
+        Assert.Equal(95.5m, Assert.Single(await List(client)).WaistCm);
+
+        using var cleared = await client.PatchAsJsonAsync($"/weight-logs/{weightLog.Id}", new { clearWaist = true });
+        Assert.Equal(HttpStatusCode.NoContent, cleared.StatusCode);
+        Assert.Null(Assert.Single(await List(client)).WaistCm);
     }
 
     [Fact]

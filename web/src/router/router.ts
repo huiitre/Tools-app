@@ -23,6 +23,7 @@ import { routes as palworldRoutes } from '@/modules/Palworld/palworld.routes';
 import { routes as temtemRoutes } from '@/modules/Temtem/temtem.routes';
 import { routes as translationRoutes } from '@/modules/Translation/translation.routes';
 import { routes as bourseRoutes } from '@/modules/Bourse/bourse.routes';
+import { routes as healthRoutes } from '@/modules/Health/health.routes';
 import { routes as todolistRoutes } from '@/modules/Todolist/todolist.routes';
 import { routes as overlayRoutes } from '@/modules/Core/Overlay/overlay.routes';
 
@@ -40,6 +41,7 @@ export const routes = [
   ...translationRoutes,
   ...bourseRoutes,
   ...todolistRoutes,
+  ...healthRoutes,
   ...overlayRoutes,
   {
     name: 'home',

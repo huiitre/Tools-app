@@ -17,6 +17,7 @@ import { useEliteBackgroundSession } from '@/modules/EliteDangerous/journal/useE
 import { useAiToolServer } from '@/modules/Core/AiTools/useAiToolServer'
 import { DOFUS_AI_TOOLS } from '@/modules/Dofus/aiTools/dofusAiTools'
 import { ELITE_AI_TOOLS } from '@/modules/EliteDangerous/aiTools/eliteAiTools'
+import { HEALTH_AI_TOOLS } from '@/modules/Health/aiTools/healthAiTools'
 import { TODOLIST_AI_TOOLS } from '@/modules/Todolist/aiTools/todolistAiTools'
 
 const uiStore = useUIStore()
@@ -24,7 +25,7 @@ const authStore = useAuthStore()
 
 useDofusBackgroundSession()
 useEliteBackgroundSession()
-useAiToolServer([ELITE_AI_TOOLS, DOFUS_AI_TOOLS, TODOLIST_AI_TOOLS])
+useAiToolServer([ELITE_AI_TOOLS, DOFUS_AI_TOOLS, TODOLIST_AI_TOOLS, HEALTH_AI_TOOLS])
 
 const { isMainWindow } = useEnv()
 

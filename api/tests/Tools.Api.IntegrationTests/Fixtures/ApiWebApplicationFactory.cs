@@ -44,6 +44,7 @@ using Tools.Api.Modules.Dofus.ItemTypes.Application.Ports;
 using Tools.Api.Modules.Dofus.Jobs.Application.Ports;
 using Tools.Api.Modules.Dofus.Almanax.Application.Ports;
 using Tools.Api.Modules.Dofus.Workshops.Application.Ports;
+using Tools.Api.Modules.Health.Meals.Application.Ports;
 using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Ports;
@@ -210,6 +211,8 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<ITodolistRepository>(provider => provider.GetRequiredService<InMemoryTodolistRepository>());
             services.AddSingleton<ITodoRepository>(provider => provider.GetRequiredService<InMemoryTodolistRepository>());
 
+            services.RemoveAll<IMealRepository>();
+            services.AddSingleton<IMealRepository, InMemoryMealRepository>();
             services.RemoveAll<IWeightLogRepository>();
             services.AddSingleton<IWeightLogRepository, InMemoryWeightLogRepository>();
 

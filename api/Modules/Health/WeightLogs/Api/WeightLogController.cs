@@ -25,7 +25,7 @@ public class WeightLogController : ControllerBase
     )
     {
         await createWeightLogUseCase.Execute(new CreateWeightLogCommand(
-            request.Weight, request.LogDate, request.Notes));
+            request.Weight, request.LogDate, request.Notes, request.WaistCm));
 
         return StatusCode(StatusCodes.Status201Created);
     }
@@ -34,11 +34,11 @@ public class WeightLogController : ControllerBase
     public async Task<IActionResult> Update(
         [FromServices] UpdateWeightLogUseCase updateWeightLogUseCase,
         [FromRoute] long weightLogId,
-        WeightLogRequest request
+        UpdateWeightLogRequest request
     )
     {
         await updateWeightLogUseCase.Execute(new UpdateWeightLogCommand(
-            weightLogId, request.Weight, request.LogDate, request.Notes));
+            weightLogId, request.Weight, request.LogDate, request.Notes, request.WaistCm, request.ClearWaist));
 
         return NoContent();
     }
@@ -55,5 +55,8 @@ public class WeightLogController : ControllerBase
     }
 
     // Une date sans fuseau est lue dans le fuseau du serveur, comme l'ancienne API Java.
-    public sealed record WeightLogRequest(decimal? Weight, DateTimeOffset? LogDate, string? Notes);
+    public sealed record WeightLogRequest(decimal? Weight, DateTimeOffset? LogDate, string? Notes, decimal? WaistCm);
+
+    public sealed record UpdateWeightLogRequest(
+        decimal? Weight, DateTimeOffset? LogDate, string? Notes, decimal? WaistCm, bool ClearWaist = false);
 }

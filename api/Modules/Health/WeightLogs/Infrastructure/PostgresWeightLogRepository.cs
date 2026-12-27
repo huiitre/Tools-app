@@ -12,7 +12,7 @@ public sealed class PostgresWeightLogRepository(
     PostgresSession session) : IWeightLogRepository
 {
     private const string SelectColumns = """
-        SELECT id, weight, logged_at AS LoggedAt, notes
+        SELECT id, weight, logged_at AS LoggedAt, notes, waist_cm AS WaistCm
         FROM tools_health.weight_log
         """;
 
@@ -42,8 +42,8 @@ public sealed class PostgresWeightLogRepository(
     public Task<long> Create(long userId, WeightLog weightLog) =>
         Connection().ExecuteScalarAsync<long>(new CommandDefinition(
             """
-            INSERT INTO tools_health.weight_log (user_id, weight, logged_at, notes)
-            VALUES (@UserId, @Weight, @LoggedAt, @Notes)
+            INSERT INTO tools_health.weight_log (user_id, weight, logged_at, notes, waist_cm)
+            VALUES (@UserId, @Weight, @LoggedAt, @Notes, @WaistCm)
             RETURNING id
             """,
             new
@@ -51,7 +51,8 @@ public sealed class PostgresWeightLogRepository(
                 UserId = userId,
                 weightLog.Weight,
                 LoggedAt = weightLog.LogDate.ToUniversalTime(),
-                weightLog.Notes
+                weightLog.Notes,
+                weightLog.WaistCm
             },
             session.Transaction));
 
@@ -62,6 +63,7 @@ public sealed class PostgresWeightLogRepository(
             SET weight = @Weight,
                 logged_at = @LoggedAt,
                 notes = @Notes,
+                waist_cm = @WaistCm,
                 updated_at = now()
             WHERE id = @Id AND user_id = @UserId
             """,
@@ -71,7 +73,8 @@ public sealed class PostgresWeightLogRepository(
                 UserId = userId,
                 weightLog.Weight,
                 LoggedAt = weightLog.LogDate.ToUniversalTime(),
-                weightLog.Notes
+                weightLog.Notes,
+                weightLog.WaistCm
             },
             session.Transaction)) > 0;
 
@@ -87,10 +90,11 @@ public sealed class PostgresWeightLogRepository(
             row.Id,
             row.Weight,
             new DateTimeOffset(DateTime.SpecifyKind(row.LoggedAt, DateTimeKind.Utc)),
-            row.Notes);
+            row.Notes,
+            row.WaistCm);
 
     private NpgsqlConnection Connection() => session.Connection
         ?? throw new InvalidOperationException("Aucune transaction ouverte : cette écriture doit être encadrée.");
 
-    private sealed record WeightLogRow(long Id, decimal Weight, DateTime LoggedAt, string? Notes);
+    private sealed record WeightLogRow(long Id, decimal Weight, DateTime LoggedAt, string? Notes, decimal? WaistCm);
 }

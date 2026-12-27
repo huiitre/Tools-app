@@ -44,6 +44,7 @@ flowchart LR
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>18 types"]
+  Meals["Meals<br/>14 types"]
   Notifications["Notifications<br/>17 types"]
   Outfitting["Outfitting<br/>55 types"]
   Realtime["Realtime<br/>11 types"]
@@ -154,6 +155,8 @@ flowchart LR
   Jobs --> Security
   Llm --> Security
   Mail --> Security
+  Meals --> Common
+  Meals --> Security
   Notifications --> Realtime
   Notifications --> Security
   Outfitting --> Common

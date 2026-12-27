@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
 
-// Fenêtre modale du module : fermeture par la croix, Échap ou un clic sur le fond.
+// Fenêtre modale commune : fermeture par la croix, Échap ou un clic sur le fond.
 const props = defineProps<{ title: string; wide?: boolean; locked?: boolean }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
