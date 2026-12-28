@@ -1,18 +1,13 @@
 import type { AiTool } from '@/modules/Core/AiTools/aiTools.types'
-import { useEliteJournalStore } from '@/modules/EliteDangerous/journal/journal.store'
 import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
 import { payout } from '@/modules/EliteDangerous/exobiology/utils/bioPredict'
 import { bodyFacts, systemExobiology } from '@/modules/EliteDangerous/exobiology/utils/bodyExobiology'
 import { unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
 import { useBodyFilterStore } from '@/modules/EliteDangerous/system/store/bodyFilter.store'
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
+import { requireJournal } from './requireJournal'
 
 const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false }
-
-// Sans journal lu, une liste vide voudrait dire « rien » alors que Tools ne sait pas.
-function requireJournal() {
-  if (useEliteJournalStore().status.state !== 'reading') throw new Error("Le journal du jeu n'est pas lu : vérifie son dossier dans Tools, réglages d'Elite Dangerous.")
-}
 
 export const EXOBIOLOGY_AI_TOOLS: AiTool[] = [
   {

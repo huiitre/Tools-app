@@ -20,7 +20,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Ingénierie, lot 3 : liste de courses | codé le 24/12/2026 : matériaux de la wishlist comparés au stock, ingénieurs de chaque ligne, filtre par vaisseau, modification d'une ligne ; tests, vraies données de la base locale et captures Chrome ; pas encore essayé dans l'app |
 | Ingénierie, lot 4 : échanges de matériaux | codé le 24/12/2026 : échanges conseillés par type de courtier avec le seul surplus, recalculés à chaque ramassage ; tests, vraies données de la base locale et captures Chrome ; pas encore essayé dans l'app |
 | Ingénierie : courtier le plus proche | codé le 27/12/2026 : services `ShoppingListReader` (liste de courses, commun à trois use cases) et `NearestTraderFinder` (cache, panne de Spansh) ; `GET engineering/nearest-traders`, une demande à Spansh par famille qui a un échange à faire (aucun échange : aucune demande), au lancement et à chaque changement de système, page ouverte ou non ; grande plateforme exigée, réponse gardée un jour par position, Spansh en panne : ligne absente ; Bruno, sans migration ; tests, vrai Spansh et captures Chrome ; pas encore essayé dans l'app |
-| Ingénierie : overlay de la liste de courses (front) | codé le 27/12/2026 : bouton sur la liste de courses, dans l'application seulement ; courtiers, échanges et reste à trouver de l'onglet choisi ; tests, captures Chrome et hôte des overlays sur écran virtuel ; pas encore essayé en jeu |
+| Ingénierie : overlay de la liste de courses (front) | codé le 27/12/2026 : bouton sur la liste de courses, dans l'application seulement ; courtiers, échanges et reste à trouver de l'onglet choisi ; tests, captures Chrome et hôte des overlays sur écran virtuel ; pas encore essayé en jeu. 28/12/2026 : bouton pour masquer les échanges (mémorisé, affichés par défaut) et manque par famille à côté de son titre, même sans échange possible ; tests et captures Chrome |
 | Tableau de bord : bloc « À bord » | codé le 27/12/2026 : matériaux possédés par type et soute (drones compris), en direct du journal ; `GET engineering/items` (noms, familles, grades), Bruno, sans migration ; tests et captures Chrome avec le vrai journal ; pas encore essayé en jeu |
 | Ingénierie, lot 5 : à pied, synthèse, courtiers en technologie | codé le 24/12/2026 : onglet « Autres recettes » (206 recettes, recherche, quantité), même wishlist et même liste de courses, casier Odyssey et soute comptés, `V2.96.0` appliquée en local, Bruno ; tests, vraies données de la base locale et captures Chrome ; pas encore essayé dans l'app |
 | Ingénierie, lot 6 : ordre de passage et déblocages | codé le 24/12/2026 : onglet « Ingénieurs » (visites ordonnées depuis la position du commandant, déblocages utiles à la wishlist, état des 38 ingénieurs), Bruno ; tests, vraies données de la base locale et captures Chrome ; pas encore essayé dans l'app |
@@ -29,8 +29,21 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Trajet d'un système à un autre (US-12) | codé le 26/12/2026 : API (`Searches`), Bruno, sous-onglet « Trajet » de la Recherche, overlay propre aux trajets, outils IA, sans migration ; tests API et web, vrai Spansh et base locale (Caspian, 7 550 al : 20 sauts, 63 s), page et overlay vus dans Chrome ; pas encore essayé dans l'app |
 | Noms français des objets et modules | codé le 24/12/2026 : sous-module `FrenchNames`, Bruno, capture dans le journal ; tests et essai sur les 110 journaux réels et la base locale ; pas encore vu en jeu |
 | Tous les types d'itinéraires Spansh (US-8) | codé le 23/12/2026 : API, `V2.90.0` appliquée en local, Bruno, front, overlay ; tests API et web, SQL vérifié sur la base locale, rendu vu en capture (Chrome sans écran, vrais exports) ; suivi vérifié en rejouant le journal réel sur la route exact plotter ; validé par l'utilisateur dans l'app le 23/12/2026 |
+| Missions en cours (US-13 : tableau de bord et overlay) | codé le 28/12/2026 : front seul, sans API ni migration ; tests, vraies missions du journal rejouées (cibles comptées justes sur les 4 missions de massacre finies), captures Chrome ; pas encore vu en jeu |
 
 ## User stories
+
+### US-13 — Suivre mes missions en cours (codée le 28/12/2026)
+
+**En tant que** commandant, **je veux** voir mes missions en cours au-dessus du jeu et choisir lesquelles **afin de** ne pas ouvrir le panneau du jeu, sans encombrer l'overlay quand je fais autre chose.
+
+- Tableau de bord, au-dessus des astres : toutes les missions, une case chacune, et un bouton « Overlay ». Bloc absent sans mission, replié par défaut.
+- Overlay à part, qui peut se coller à l'overlay principal : les missions cochées. Sans aucune, il disparaît et revient avec la prochaine. Rouvert au lancement s'il était affiché.
+- Par mission : titre, temps restant (orange sous 2 h), destination à copier, avancement (« 12 / 20 », « À rendre »). Donneur et récompense sur la page seulement.
+- Tri : à rendre d'abord, puis la première à expirer.
+- Une nouvelle mission est cochée d'office. Seules les missions décochées sont retenues, par commandant ; fermer l'overlay garde les cases.
+- Une mission finie, échouée ou abandonnée est oubliée du stockage local, une fois l'historique relu ou en direct.
+- Outil IA `elite_missions`, en lecture.
 
 ### US-12 — Calculer un trajet (codée le 26/12/2026)
 
@@ -58,6 +71,7 @@ Tout est dans l'application (`web/src/modules/EliteDangerous/aiTools/`) ; l'API 
 - Vaisseaux : `elite_ship_builds`, `elite_compare_ships`, `elite_slot_modules`, `elite_save_ship_build`.
 - Fleet carrier : `elite_fleet_carrier`, `elite_carrier_route`.
 - Exobiologie : `elite_unsold_samples`, `elite_current_system_biology`.
+- Missions : `elite_missions` (US-13).
 - Affichage (« montre-moi… ») : outil commun `tools_show_page`, pages d'Elite dans `elitePages.ts`.
 
 Écarté par l'utilisateur : cocher une planète.
@@ -323,6 +337,11 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - `itinerary.type` (base) : `exploration`, `exobiology`, `travel`, `trade` ou `engineers`.
 
 ## Décisions
+
+- *28/12/2026* — Missions : overlay à part. D'abord codées en bloc dans l'overlay principal, retirées après essai : trop chargé, tout défilait.
+- *28/12/2026* — Tableau de bord : « Missions en cours », « Astres du système » et « À bord » se replient, état retenu sur le poste. Seules les missions sont repliées par défaut.
+- *28/12/2026* — Fin de mission : la liste `Missions` écrite à chaque connexion fait foi, certaines missions n'ont aucun événement de fin. `MissionRedirected` = objectif rempli, à rendre à la nouvelle destination.
+- *28/12/2026* — Cibles abattues déduites des primes (`Bounty`, `FactionKillBond`) contre la faction visée : une par donneur, sur sa plus ancienne mission inachevée. Drones de surface : aucune prime, seul le total est affiché. `FactionKillBond` (zones de conflit) absent des journaux relevés, non vérifié.
 
 - *12/12/2026* — Une seule source « Spansh » : `SpanshJsonRouteImporter` reconnaît le format (`result` tableau = Road to Riches, `result.system_jumps` = touristique) plutôt qu'une source « spansh-tourist » à choisir, jugée inutile pour l'utilisateur.
 - *12/12/2026* — L'itinéraire touristique est converti au format Road to Riches à l'import (`SpanshTouristRouteConverter`), parce que le front, l'affichage et le comptage SQL (`jsonb_array_length(route_data->'result')`) lisent ce format : rien d'autre n'a bougé.

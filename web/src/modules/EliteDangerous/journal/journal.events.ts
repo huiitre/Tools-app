@@ -376,6 +376,50 @@ export interface ShipSoldEvent extends JournalEvent {
   SellShipId?: number
 }
 
+// --- Missions ---
+
+// MissionCompleted, MissionFailed et MissionAbandoned ; les autres événements de mission en ajoutent.
+export interface MissionEvent extends JournalEvent {
+  MissionID: number
+  Name: string
+}
+
+// Les champs facultatifs dépendent du type de mission.
+export interface MissionAcceptedEvent extends MissionEvent {
+  LocalisedName?: string
+  Faction: string
+  DestinationSystem?: string
+  DestinationStation?: string
+  DestinationSettlement?: string
+  Expiry?: string
+  Reward?: number
+  TargetFaction?: string
+  KillCount?: number
+}
+
+export interface MissionRedirectedEvent extends MissionEvent {
+  NewDestinationSystem?: string
+  NewDestinationStation?: string
+}
+
+export interface ListedMission {
+  MissionID: number
+  Name: string
+  // Secondes restantes.
+  Expires: number
+}
+
+// À chaque connexion : les missions du commandant, sans leur détail.
+export interface MissionsEvent extends JournalEvent {
+  Active: ListedMission[]
+  Complete: ListedMission[]
+}
+
+// Bounty et FactionKillBond : une cible abattue.
+export interface KillRewardEvent extends JournalEvent {
+  VictimFaction?: string
+}
+
 // --- Fichiers d'état ---
 
 // Status.json : chaque champ n'est présent que dans la situation qui le concerne.

@@ -166,7 +166,7 @@ et le contenu défile. Double-clic sur le coin : retour à la taille du contenu.
 (`sizes` dans `overlay-prefs.json`, absente = ajustée au contenu). Événements : un seul écouteur IPC, `subscribeOverlay(id, { onEvent, onClosed })` ;
 `onClosed(byUser)` distingue la croix de l'overlay d'une fermeture par Tools (ou avec lui).
 Réouverture (25/12/2026) : l'overlay laissé ouvert est retenu en local storage (`Core/Overlay/utils/overlayMemory.ts`) et rouvert par
-`restore…Overlay()`, une fois le journal relu (`useEliteBackgroundSession`) ; fermé par l'utilisateur, il est oublié. Page rechargée
+`restore…Overlay()`, une fois le journal relu (`useEliteBackgroundSession`) ; fermé par l'utilisateur, il est oublié. `Core/Overlay/services/overlayWindow.ts` (`bindOverlayWindow`, 28/12/2026) porte ouverture, mise à jour, fermeture et mémoire ; seul l'overlay des missions l'utilise pour l'instant. Page rechargée
 (`did-navigate`) : l'application ferme tous les overlays, la page rouvre les siens.
 **Presse-papiers** : `window.electron.writeClipboard(text)` (IPC `clipboard:write-text`). Sous Wayland, une
 fenêtre sans focus ne peut pas écrire le presse-papiers (échec muet, vérifié le 12/12/2026 avec `wl-paste`) :
@@ -235,7 +235,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Soute et casier (27/12/2026) : le journal donne souvent `Cargo` et `ShipLocker` sans contenu ; il est alors lu dans `Cargo.json` et
     `ShipLocker.json` (même forme), le relevé le plus récent gagne. Soute lue par `ship/journal/`, casier par
     `commander/journal/inventory.journal.ts`. Les drones sont une marchandise (`drones`).
-    Bloc « À bord » (27/12/2026, `ship/components/OnBoardBlock.vue`, dernier du tableau de bord, jamais replié, pas dans les overlays) : matériaux
+    Bloc « À bord » (27/12/2026, `ship/components/OnBoardBlock.vue`, dernier du tableau de bord, repliable, pas dans les overlays) : matériaux
     en trois colonnes, sous une ligne pour la soute, drones compris. Quantités en direct du journal (`inventory.store` `materials`, `ship.store` `cargo`) ; noms, types et
     grades par `GET engineering/items` (`shared/store/gameItems.store.ts`).
     Liste de courses (27/12/2026) : `store/shoppingList.store.ts` relit celle de l'onglet choisi tant que la page ou l'overlay est affiché.
@@ -270,6 +270,11 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Ouvrir une recherche système depuis le site : `?search=<code>` ; ouvrir un itinéraire tout juste créé : `itineraries?open=<id>`.
   - `frenchNames/` (24/12/2026) : `journal/` relève au passage les noms français des objets, `store/` les envoie ; `learned` change quand la
     base en a gagné, les pages affichées se relisent.
+  - `missions/` (28/12/2026, US-13 de `api/Modules/EliteDangerous/README.md`, sans API) : `journal/missions.journal.ts` traduit les événements de mission
+    et les primes ; règles pures `utils/missionLog.ts` (suivi, cibles abattues) et `utils/missionView.ts` (tri, temps restant, avancement), testées.
+    `store/missions.store.ts` porte les missions de chaque commandant, `store/missionFilter.store.ts` les décochées (`localStorage`
+    `elite.hiddenMissions`). `MissionLines.vue`, props seules, est commun à `MissionsBlock.vue` (tableau de bord) et à l'overlay `elite-missions` (`overlay/`).
+  - `shared/components/CollapsibleCard.vue` (28/12/2026) : carte repliable du tableau de bord (missions, astres, à bord), état en `localStorage` (`elite.dashboard.*`).
 - **Message d'erreur de l'API** : `axiosInstance` rejette une `ApiException` ; afficher `error instanceof ApiException ? error.message : 'texte de
   repli'`, jamais `error.response.data.message` (toujours vide).
 - **Page d'onglet : une seule racine (23/12/2026)**, sans commentaire HTML avant elle : en développement Vue le compte comme
@@ -389,8 +394,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   20/12/2026 (jugé inutile par l'utilisateur) ; le ×5 est affiché à côté de chaque espèce concernée. Overlay refait le 20/12/2026
   (largeur fixe 470 px, une ligne par astre sans retour, plus de défilement interne : l'utilisateur veut tout voir). Dépôt passé en GPL-3.0-or-later (`LICENSE` à la racine, `license` de `package.json`),
   condition de la reprise de ce code.
-- Page « Tableau de bord » (ex-« Système courant », renommée le 20/12/2026 ; `system/`, route `elite_dangerous_current_system`). En tête, deux
-  petits blocs toujours visibles : prélèvements à vendre et découvertes à vendre (montant, nombre) et overlay
+- Page « Tableau de bord » (ex-« Système courant », renommée le 20/12/2026 ; `system/`, route `elite_dangerous_current_system`). En haut de la colonne
+  de gauche, au-dessus du commandant (28/12/2026), deux petits blocs toujours visibles : prélèvements à vendre et découvertes à vendre (montant, nombre) et overlay
   `elite-current-system` (prochain saut, carburant, astres), ouvert depuis la page. Prochain saut (20/12/2026, modelé sur Elite Nexus) :
   étoile dessinée à sa couleur (`StarGlyph.vue`, règles `system/utils/starLook.ts`), écopable ou non, carburant en barre (`FuelGauge.vue` : vert, orange sous 50 %, rouge sous 25 %),
   étapes suivantes, destination et distance en petit. Barre d'écopage (20/12/2026, modelée sur Elite Intel, demande de l'utilisateur) : `RouteScoopStrip.vue`, les 10 prochaines étoiles de `nextJump.ahead` (prop `max`, 10 par défaut ; 7 au départ, passé à 10 par l’utilisateur) en points reliés par un trait, vert = écopable, cercle rouge = non, bleu = étoile à neutrons (`starWord`), nom au survol ; à droite de « Prochain saut » dans l'overlay, après le nom dans `NextJumpBand` ; la liste des 2 étapes est gardée. Dans l'overlay, affiché en permanence dès qu'un système est

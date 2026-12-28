@@ -8,6 +8,8 @@ import CommanderPanel from '@/modules/EliteDangerous/commander/components/Comman
 import { useCurrentSystemStore } from '@/modules/EliteDangerous/system/store/currentSystem.store'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 import OnBoardBlock from '@/modules/EliteDangerous/ship/components/OnBoardBlock.vue'
+import MissionsBlock from '@/modules/EliteDangerous/missions/components/MissionsBlock.vue'
+import CollapsibleCard from '@/modules/EliteDangerous/shared/components/CollapsibleCard.vue'
 import FuelGauge from './components/FuelGauge.vue'
 import NextJumpBand from './components/NextJumpBand.vue'
 import SamplingCompass from '@/modules/EliteDangerous/exobiology/components/SamplingCompass.vue'
@@ -63,19 +65,20 @@ const stats = computed(() => [
 </script>
 
 <template>
-  <div class="current-system-page" :class="{ 'with-commander': commander.commander }">
-    <aside v-if="commander.commander" class="card commander-column">
-      <CommanderPanel :commander="commander.commander" :ship="ship.info" />
-    </aside>
-
-    <div class="main-column">
+  <div class="current-system-page">
+    <aside class="side-column">
       <div class="to-sell">
         <section v-for="item in toSell" :key="item.label" class="card">
           <span class="stat-label"><i :class="['mdi', item.icon]" aria-hidden="true" /> {{ item.label }}</span>
           <span class="value"><strong class="amount">{{ formatCredits(item.total) }}</strong><span class="count">{{ item.count }}</span></span>
         </section>
       </div>
+      <section v-if="commander.commander" class="card">
+        <CommanderPanel :commander="commander.commander" :ship="ship.info" />
+      </section>
+    </aside>
 
+    <div class="main-column">
       <section class="hero card">
         <StarGlyph v-if="starClass" :star-class="starClass" :size="56" />
         <span v-else class="no-star"><i class="mdi mdi-help" aria-hidden="true" /></span>
@@ -119,15 +122,16 @@ const stats = computed(() => [
         <NextJumpBand :next-jump="navigation.nextJump" :jumping="navigation.jumpStartedAt !== null" />
       </section>
 
-      <section class="card">
-        <h4>Astres du système</h4>
+      <MissionsBlock />
+
+      <CollapsibleCard title="Astres du système" storage-key="elite.dashboard.bodies" open-by-default>
         <SystemBodiesTable v-if="bodies.length" :bodies="bodies" :exobiology="exobiology" :all-exobiology="allExobiology" :nearby-body-id="navigation.nearbyBody?.bodyId ?? null" />
         <div v-else class="empty">
           <i class="mdi mdi-radar" aria-hidden="true" />
           <strong>Aucun astre connu</strong>
           <small>Fais un scan de découverte (klaxon) ou scanne les astres.</small>
         </div>
-      </section>
+      </CollapsibleCard>
 
       <OnBoardBlock />
     </div>
@@ -137,15 +141,13 @@ const stats = computed(() => [
 <style lang="scss" scoped>
 .current-system-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  // Ventes et commandant en colonne à gauche : le reste de la page commence en haut.
+  grid-template-columns: 15rem minmax(0, 1fr);
   align-items: start;
   gap: 0.75rem;
-
-  // Commandant en colonne à gauche : le reste de la page commence en haut.
-  &.with-commander { grid-template-columns: 15rem minmax(0, 1fr); }
 }
 
-.main-column {
+.side-column, .main-column {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -153,15 +155,15 @@ const stats = computed(() => [
 }
 
 // Reste visible quand la liste des astres défile.
-.commander-column {
+.side-column {
   position: sticky;
   top: 1rem;
 }
 
-// Écran étroit : le commandant repasse au-dessus.
+// Écran étroit : la colonne repasse au-dessus.
 @media (max-width: 900px) {
-  .current-system-page.with-commander { grid-template-columns: minmax(0, 1fr); }
-  .commander-column { position: static; }
+  .current-system-page { grid-template-columns: minmax(0, 1fr); }
+  .side-column { position: static; }
 }
 
 .card {
@@ -169,8 +171,6 @@ const stats = computed(() => [
   background: var(--pico-card-background-color);
   border: 1px solid var(--pico-card-border-color);
   border-radius: var(--pico-border-radius);
-
-  h4 { margin: 0 0 0.75rem; font-size: 0.95rem; }
 }
 
 .to-sell {
@@ -182,7 +182,7 @@ const stats = computed(() => [
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
-    min-width: 13rem;
+    flex: 1 1 13rem;
     padding: 0.6rem 1.1rem;
   }
 

@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 import { useInventoryStore } from '@/modules/EliteDangerous/commander/store/inventory.store'
 import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
 import { useGameItemsStore } from '@/modules/EliteDangerous/shared/store/gameItems.store'
+import CollapsibleCard from '@/modules/EliteDangerous/shared/components/CollapsibleCard.vue'
 import { useShipStore } from '../store/ship.store'
 import { cargoGroup, materialGroups } from '../utils/onBoard'
 
@@ -21,8 +22,7 @@ const materials = computed(() => named.value && inventory.materials ? materialGr
 </script>
 
 <template>
-  <section v-if="hold || materials.length > 0" class="card">
-    <h4>À bord</h4>
+  <CollapsibleCard v-if="hold || materials.length > 0" title="À bord" storage-key="elite.dashboard.onBoard" open-by-default>
     <div v-if="hold" class="hold">
       <strong><i class="mdi" :class="hold.icon" aria-hidden="true" /> {{ hold.label }}</strong>
       <strong>{{ hold.total }}<template v-if="ship.cargoCapacity !== null"> / {{ ship.cargoCapacity }}</template> t</strong>
@@ -46,18 +46,11 @@ const materials = computed(() => named.value && inventory.materials ? materialGr
         </tbody>
       </table>
     </div>
-  </section>
+  </CollapsibleCard>
 </template>
 
 <style lang="scss" scoped>
 @use '@/modules/EliteDangerous/engineering/components/engineering.scss';
-
-// Même carte que les autres blocs du tableau de bord.
-.card {
-  padding: 1rem 1.1rem;
-
-  h4 { margin: 0 0 0.75rem; font-size: 0.95rem; }
-}
 
 .hold {
   display: flex;
