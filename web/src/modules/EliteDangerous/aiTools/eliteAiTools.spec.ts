@@ -8,6 +8,10 @@ import * as itineraryFetch from '@/modules/EliteDangerous/itinerary/fetch/itiner
 import { useItineraryStore } from '@/modules/EliteDangerous/itinerary/store/itinerary.store'
 import * as searchFetch from '@/modules/EliteDangerous/search/fetch/search.fetch'
 import { useBodySearchStore } from '@/modules/EliteDangerous/search/store/bodySearch.store'
+import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
+import { useEliteJournalStore } from '@/modules/EliteDangerous/journal/journal.store'
+import { useMissionFilterStore } from '@/modules/EliteDangerous/missions/store/missionFilter.store'
+import { useMissionsStore } from '@/modules/EliteDangerous/missions/store/missions.store'
 import { emptyCriteria } from '@/modules/EliteDangerous/search/utils/bodySearchCriteria'
 import { fetchFootfall } from '@/modules/EliteDangerous/system/fetch/galaxy.fetch'
 import { routes } from '@/modules/EliteDangerous/elitedangerous.routes'
@@ -71,6 +75,18 @@ describe('outils IA Elite', () => {
     await call('elite_create_route', { name: 'Essai', jumpRange: 60 })
     expect(searchFetch.createBodyItinerary).toHaveBeenCalledWith(expect.objectContaining({ name: 'Essai', range: 60, systems: [found[1]] }))
     expect(useBodySearchStore().result?.systems).toHaveLength(2)
+  })
+
+  it("liste les missions, à rendre d'abord, et dit lesquelles l'overlay montre", async () => {
+    await expect(call('elite_missions')).rejects.toThrow('journal')
+    useEliteJournalStore().status.state = 'reading'
+    useCommanderStore().setCommander('F1', 'Test', 't')
+    const mission = { title: 'A', faction: 'F', destination: null, expiresAt: null, reward: null, targets: null, readyToTurnIn: false }
+    useMissionsStore().accept({ ...mission, id: 1 })
+    useMissionsStore().accept({ ...mission, id: 2, title: 'B', readyToTurnIn: true })
+    useMissionFilterStore().toggle(1)
+    useMissionFilterStore().overlayShown = true
+    expect(await call('elite_missions')).toMatchObject({ missions: [{ title: 'B', shownInOverlay: true }, { title: 'A', shownInOverlay: false }] })
   })
 
   describe('ingénierie et vaisseaux', () => {
