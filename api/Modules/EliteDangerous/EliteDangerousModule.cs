@@ -1,4 +1,7 @@
 using Tools.Api.Modules.Core.Extractors.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Commanders.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.Coriolis;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdDiscovery;
@@ -104,12 +107,14 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<CarrierBalanceNotifier>();
         builder.Services.AddHostedService<CarrierBalanceSchedulerService>();
 
-        // Ingénierie : état du commandant (stocks, ingénieurs, équipement des vaisseaux), plans, wishlist.
-        builder.Services.AddScoped<ICommanderEngineeringRepository, PostgresCommanderEngineeringRepository>();
+        // État du commandant lu dans le journal : stocks, ingénieurs, équipement des vaisseaux.
+        builder.Services.AddScoped<ICommanderStateRepository, PostgresCommanderStateRepository>();
+        builder.Services.AddScoped<ListCommanderStatesUseCase>();
+        builder.Services.AddScoped<RecordCommanderStateUseCase>();
+
+        // Ingénierie : plans, wishlist, liste de courses, ingénieurs, courtiers.
         builder.Services.AddScoped<IEngineeringCatalogue, PostgresEngineeringCatalogue>();
         builder.Services.AddScoped<IEngineeringWishlistRepository, PostgresEngineeringWishlistRepository>();
-        builder.Services.AddScoped<ListEngineeringStatesUseCase>();
-        builder.Services.AddScoped<RecordEngineeringStateUseCase>();
         builder.Services.AddScoped<ListEngineeringFleetUseCase>();
         builder.Services.AddScoped<ListShipBlueprintsUseCase>();
         builder.Services.AddScoped<ListWishlistUseCase>();

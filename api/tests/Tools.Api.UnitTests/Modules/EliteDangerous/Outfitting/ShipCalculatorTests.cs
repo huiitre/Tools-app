@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Domain;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure;

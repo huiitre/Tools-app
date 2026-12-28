@@ -1,3 +1,4 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Outfitting.Domain;

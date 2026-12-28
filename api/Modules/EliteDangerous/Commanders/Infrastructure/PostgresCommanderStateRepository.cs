@@ -3,13 +3,13 @@ using System.Text.Json;
 using Dapper;
 using Npgsql;
 using Tools.Api.Modules.EliteDangerous.Common.Infrastructure;
-using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
-using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 
-namespace Tools.Api.Modules.EliteDangerous.Engineering.Infrastructure;
+namespace Tools.Api.Modules.EliteDangerous.Commanders.Infrastructure;
 
 // Adaptateur PostgreSQL/Dapper : un relevé par colonne JSONB, une ligne par vaisseau.
-public sealed class PostgresCommanderEngineeringRepository(NpgsqlDataSource dataSource) : ICommanderEngineeringRepository
+public sealed class PostgresCommanderStateRepository(NpgsqlDataSource dataSource) : ICommanderStateRepository
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -29,7 +29,7 @@ public sealed class PostgresCommanderEngineeringRepository(NpgsqlDataSource data
         ORDER BY ship_id
         """;
 
-    public async Task<List<CommanderEngineering>> FindAllByUserId(long userId)
+    public async Task<List<CommanderState>> FindAllByUserId(long userId)
     {
         await using var connection = await dataSource.OpenConnectionAsync();
         var rows = (await connection.QueryAsync<Row>(new CommandDefinition(
@@ -39,8 +39,8 @@ public sealed class PostgresCommanderEngineeringRepository(NpgsqlDataSource data
         return rows.Select(row => ToState(row, ships)).ToList();
     }
 
-    public async Task<CommanderEngineering> Update(
-        long userId, string commanderFid, string commanderName, Func<CommanderEngineering, CommanderEngineering> change)
+    public async Task<CommanderState> Update(
+        long userId, string commanderFid, string commanderName, Func<CommanderState, CommanderState> change)
     {
         await using var connection = await dataSource.OpenConnectionAsync();
         await using var transaction = await connection.BeginTransactionAsync();
@@ -60,7 +60,7 @@ public sealed class PostgresCommanderEngineeringRepository(NpgsqlDataSource data
         return updated;
     }
 
-    private static async Task Write(IDbConnection connection, IDbTransaction transaction, long commanderId, CommanderEngineering state)
+    private static async Task Write(IDbConnection connection, IDbTransaction transaction, long commanderId, CommanderState state)
     {
         await connection.ExecuteAsync(new CommandDefinition(
             """
@@ -107,7 +107,7 @@ public sealed class PostgresCommanderEngineeringRepository(NpgsqlDataSource data
             transaction));
     }
 
-    private static CommanderEngineering ToState(Row row, List<ShipRow> ships) => new(
+    private static CommanderState ToState(Row row, List<ShipRow> ships) => new(
         row.CommanderFid,
         row.CommanderName,
         FromJson<MaterialStock>(row.Materials),

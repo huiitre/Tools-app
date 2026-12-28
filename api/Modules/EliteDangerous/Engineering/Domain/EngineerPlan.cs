@@ -1,10 +1,12 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
+
 namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 // Où aller pour faire la wishlist : visites possibles dans l'ordre de passage, puis déblocages, prérequis d'abord.
 public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visits, List<EngineerUnlock> Unlocks, List<EngineerCard> Engineers)
 {
     public static EngineerPlan Of(
-        CommanderEngineering state, ShoppingList shopping, IReadOnlyList<Engineer> engineers, GalacticPosition from)
+        CommanderState state, ShoppingList shopping, IReadOnlyList<Engineer> engineers, GalacticPosition from)
     {
         var stock = state.Stock();
         var standings = (state.Engineers?.Engineers ?? []).ToLookup(standing => standing.Name);

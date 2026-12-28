@@ -1,3 +1,4 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Xunit;
 
@@ -21,7 +22,7 @@ public sealed class ShoppingListTests
 
     private static readonly ShoppingReferences References = new(new BlueprintIndex(Blueprints), [], []);
 
-    private static readonly CommanderEngineering State = new("F1", "Test",
+    private static readonly CommanderState State = new("F1", "Test",
         new MaterialStock([new StockLine("iron", 100), new StockLine("arsenic", 4)], DateTime.UnixEpoch), null, null,
         new EngineerStandings(
         [

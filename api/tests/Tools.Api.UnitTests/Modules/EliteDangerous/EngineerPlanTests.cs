@@ -1,3 +1,4 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Xunit;
 
@@ -20,7 +21,7 @@ public sealed class EngineerPlanTests
     private static EngineerStanding Open(string name, int rank) => new(0, name, "Unlocked", rank, 0);
 
     private static EngineerPlan Plan(List<EngineerStanding> standings, params ShoppingLine[] lines) => EngineerPlan.Of(
-        new CommanderEngineering("F1", "Test", new MaterialStock([new StockLine("iron", 5)], DateTime.UnixEpoch), null,
+        new CommanderState("F1", "Test", new MaterialStock([new StockLine("iron", 5)], DateTime.UnixEpoch), null,
             new CargoStock([new StockLine("gold", 12)], DateTime.UnixEpoch), new EngineerStandings(standings, DateTime.UnixEpoch), []),
         new ShoppingList("F1", null, [], [.. lines], [], []), Engineers, GalacticPosition.Sol);
 

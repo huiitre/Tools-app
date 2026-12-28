@@ -1,61 +1,7 @@
-namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
-
-// État du commandant utile à l'ingénierie, lu dans le journal. Chaque relevé porte sa date (At) : le plus récent gagne.
-
-// Quantité d'un objet, par son symbole du journal (« carbon »).
-public sealed record StockLine(string Symbol, int Count);
-
-// Matériaux du vaisseau : bruts, manufacturés et encodés (la famille vient des données de référence).
-public sealed record MaterialStock(List<StockLine> Items, DateTime At);
-
-// Casier du vaisseau (Odyssey) : objets, composants, consommables, données.
-public sealed record ShipLockerStock(
-    List<StockLine> Items,
-    List<StockLine> Components,
-    List<StockLine> Consumables,
-    List<StockLine> Data,
-    DateTime At);
-
-// Soute du vaisseau piloté.
-public sealed record CargoStock(List<StockLine> Items, DateTime At);
-
-// Progress : une valeur d'EngineerProgress ; Rank seulement une fois débloqué.
-public sealed record EngineerStanding(long EngineerId, string Name, string Progress, int? Rank, int? RankProgress);
-
-// Relation avec un ingénieur, telle que le journal l'écrit.
-public static class EngineerProgress
-{
-    public const string Known = "Known";
-    public const string Invited = "Invited";
-    public const string Acquainted = "Acquainted";
-    public const string Unlocked = "Unlocked";
-    public const string Barred = "Barred";
-}
-
-public sealed record EngineerStandings(List<EngineerStanding> Engineers, DateTime At);
-
-public sealed record ModuleModifier(string Label, double Value, double OriginalValue, bool LessIsGood);
-
-// Amélioration posée sur un module (Loadout) : blueprint, grade (Level), avancement du grade (Quality, 0 à 1).
-public sealed record ModuleEngineering(
-    long? BlueprintId,
-    string BlueprintName,
-    int Level,
-    double Quality,
-    string? Engineer,
-    long? EngineerId,
-    string? ExperimentalEffect,
-    List<ModuleModifier> Modifiers);
-
-public sealed record ShipModule(string Slot, string Item, ModuleEngineering? Engineering);
-
-// Modules absents (null) : vaisseau seulement vu dans un hangar (StoredShips), jamais piloté depuis le début du journal.
-public sealed record CommanderShip(int ShipId, string Type, string? Name, string? Ident, List<ShipModule>? Modules, DateTime At);
-
-public sealed record SoldShip(int ShipId, DateTime At);
+namespace Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 
 // Ce que Tools vient de lire : un relevé absent ne change rien.
-public sealed record EngineeringObservation(
+public sealed record CommanderObservation(
     MaterialStock? Materials,
     ShipLockerStock? ShipLocker,
     CargoStock? Cargo,
@@ -63,7 +9,8 @@ public sealed record EngineeringObservation(
     List<CommanderShip> Ships,
     List<SoldShip> SoldShips);
 
-public sealed record CommanderEngineering(
+// État d'un commandant, lu dans le journal du jeu : stocks, relations avec les ingénieurs, vaisseaux possédés.
+public sealed record CommanderState(
     string CommanderFid,
     string CommanderName,
     MaterialStock? Materials,
@@ -88,7 +35,7 @@ public sealed record CommanderEngineering(
     }
 
     // Rejouable : l'historique est relu à chaque démarrage de Tools, sur un ou plusieurs postes.
-    public CommanderEngineering Observe(EngineeringObservation seen)
+    public CommanderState Observe(CommanderObservation seen)
     {
         var ships = Ships.ToDictionary(ship => ship.ShipId);
         foreach (var ship in seen.Ships)
