@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { TradeSide } from '../types/engineering.types'
 import type { ShoppingOverlayContent } from '../utils/shoppingOverlay'
 
-defineProps<{ content: ShoppingOverlayContent }>()
+const props = defineProps<{ content: ShoppingOverlayContent; tradesShown: boolean }>()
 
 const COPIED_FEEDBACK_MS = 1200
 // Une longue liste défile au lieu de dépasser de l'écran.
 const maxHeight = `${Math.round(window.screen.availHeight * 0.6)}px`
 
-const { copy } = useOverlayContent()
+const { emit, copy } = useOverlayContent()
 const copiedSystem = ref<string | null>(null)
 let copiedTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -22,6 +22,8 @@ function copySystem(system: string) {
   copiedTimer = setTimeout(() => { copiedSystem.value = null }, COPIED_FEEDBACK_MS)
 }
 
+const hasTrades = computed(() => props.content.families.some(entry => entry.trades.length > 0))
+
 const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: true }, { ...give, received: false }]
 </script>
 
@@ -29,14 +31,19 @@ const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: 
   <div class="shopping-overlay" :style="{ maxHeight }">
     <p v-if="content.message" class="message">{{ content.message }}</p>
 
-    <section v-for="entry in content.traders" :key="entry.family">
-      <h6>{{ entry.label }}</h6>
-      <div v-if="entry.trader" class="trader">
+    <button v-if="hasTrades" type="button" class="toggle-trades" @click="emit('toggle-trades')">
+      <i class="mdi" :class="tradesShown ? 'mdi-eye-off-outline' : 'mdi-eye-outline'" aria-hidden="true" />
+      {{ tradesShown ? 'Masquer les échanges' : 'Afficher les échanges' }}
+    </button>
+
+    <section v-for="entry in content.families" :key="entry.family">
+      <h6>{{ entry.label }}<template v-if="entry.uncovered > 0"> - il manque encore <span class="lacking">{{ entry.uncovered }}</span></template></h6>
+      <div v-if="entry.trader && entry.trades.length > 0" class="trader">
         <button type="button" class="system" title="Copier le nom du système" @click="copySystem(entry.trader.system)">{{ entry.trader.system }}</button>
         <span class="station">{{ entry.trader.station }}</span>
         <span class="distance">{{ copiedSystem === entry.trader.system ? 'Copié' : `${Math.round(entry.trader.distance)} al · ${Math.round(entry.trader.distanceToArrival)} ls` }}</span>
       </div>
-      <div class="trades">
+      <div v-if="tradesShown && entry.trades.length > 0" class="trades">
         <div v-for="trade in entry.trades" :key="`${trade.give.symbol}-${trade.receive.symbol}`" class="row">
           <template v-for="side in sides(trade.receive, trade.give)" :key="side.symbol">
             <span v-if="!side.received" class="arrow" aria-label="contre">←</span>
@@ -93,6 +100,21 @@ const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: 
 
 h6 { margin: 0 0 2px; color: #999; font-size: 11px; font-weight: 400; }
 .message { margin: 0; color: #999; font-size: 12px; }
+
+.toggle-trades {
+  align-self: flex-start;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: #bbb;
+  font: inherit;
+  font-size: 12px;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  &:hover { color: #eee; }
+}
 
 .trader {
   display: flex;

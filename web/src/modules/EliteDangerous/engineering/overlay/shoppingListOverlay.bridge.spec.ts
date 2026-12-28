@@ -86,6 +86,20 @@ it("revient à « Tout » quand l'onglet n'a plus aucune ligne", async () => {
   expect(fetchShoppingLists).toHaveBeenLastCalledWith(null, null)
 })
 
+it("masque les échanges depuis l'overlay, et s'en souvient au lancement suivant", async () => {
+  const before = await launch()
+  before.bridge.toggleShoppingListOverlay()
+  await vi.waitFor(() => expect(shown.at(-1)?.props?.tradesShown).toBe(true))
+  overlay.onEvent('toggle-trades', undefined)
+  await vi.waitFor(() => expect(shown.at(-1)?.props?.tradesShown).toBe(false))
+  overlay.onClosed(false)
+
+  const after = await launch()
+  after.bridge.restoreShoppingListOverlay()
+  await vi.waitFor(() => expect(shown.at(-1)?.props?.tradesShown).toBe(false))
+  expect(after.view.overlayTradesShown).toBe(false)
+})
+
 it('nomme le projet comme il s’appelle maintenant, même retenu sous un ancien nom', async () => {
   storage.set(KEY, JSON.stringify({ shipId: null, buildId: 7, label: 'Projet Ancien nom' }))
   buildName = 'Minage laser'

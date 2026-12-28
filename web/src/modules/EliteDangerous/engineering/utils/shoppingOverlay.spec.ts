@@ -15,8 +15,16 @@ describe("contenu de l'overlay de la liste de courses", () => {
       [trader, { ...trader, family: 'MANUFACTURED_MATERIAL' }])
 
     expect(content.message).toBeNull()
-    expect(content.traders.map(entry => [entry.label, entry.trader?.station ?? null])).toEqual([['Bruts', null], ['Encodés', 'Songzi']])
+    expect(content.families.map(entry => [entry.label, entry.trader?.station ?? null])).toEqual([['Bruts', null], ['Encodés', 'Songzi']])
     expect(content.toFind.map(entry => entry.symbol)).toEqual(['g4', 'g2', 'sans grade'])
+  })
+
+  it('additionne le manque par famille, même sans aucun échange à y faire', () => {
+    const manufactured = { ...material('fabriqué', 3, 6, 6), family: 'MANUFACTURED_MATERIAL' }
+    const content = shoppingOverlayContent(
+      list([material('a', 4, 5, 2), material('b', 2, 4, 1), manufactured, { ...material('encodé', 1, 3, 0), family: 'ENCODED_MATERIAL' }], ['RAW_MATERIAL', 'ENCODED_MATERIAL']), [])
+
+    expect(content.families.map(entry => [entry.label, entry.uncovered, entry.trades.length])).toEqual([['Bruts', 3, 1], ['Fabriqués', 6, 0], ['Encodés', 0, 1]])
   })
 
   it('dit pourquoi il n’y a rien à montrer', () => {

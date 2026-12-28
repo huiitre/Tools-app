@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { ShoppingFilter } from '../types/engineering.types'
 import { CRAFT_KINDS } from '../utils/engineeringLabels'
 
+const OVERLAY_TRADES_KEY = 'elite.engineering.overlayTrades'
 const EVERYTHING: ShoppingFilter = { shipId: null, buildId: null }
 
 // Ce que l'utilisateur a ouvert et choisi dans l'ingénierie, gardé en passant d'une page à l'autre : aucune donnée de jeu.
@@ -15,6 +16,9 @@ export const useEngineeringViewStore = defineStore('eliteEngineeringView', () =>
   const shoppingFilter = ref<ShoppingFilter>(EVERYTHING)
   const shoppingPageShown = ref(false)
   const shoppingOverlayShown = ref(false)
+  // Échanges détaillés dans l'overlay : utiles devant le courtier, pas pendant le farm.
+  const overlayTradesShown = ref(localStorage.getItem(OVERLAY_TRADES_KEY) !== 'false')
+  watch(overlayTradesShown, value => localStorage.setItem(OVERLAY_TRADES_KEY, String(value)))
   const shoppingShown = computed(() => shoppingPageShown.value || shoppingOverlayShown.value)
   const unfiltered = computed(() => shoppingFilter.value.shipId === null && shoppingFilter.value.buildId === null)
 
@@ -31,5 +35,5 @@ export const useEngineeringViewStore = defineStore('eliteEngineeringView', () =>
     showEverything()
   }
 
-  return { view, shipSource, craftKind, shoppingFilter, shoppingPageShown, shoppingOverlayShown, shoppingShown, unfiltered, showEverything, clear }
+  return { view, shipSource, craftKind, shoppingFilter, shoppingPageShown, shoppingOverlayShown, overlayTradesShown, shoppingShown, unfiltered, showEverything, clear }
 })
