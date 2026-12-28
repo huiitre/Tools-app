@@ -12,7 +12,7 @@ const props = defineProps<{
   opener: HTMLElement | null
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ open: []; close: [] }>()
 
 const store = useTodolistStore()
 const auth = useAuthStore()
@@ -32,7 +32,7 @@ function select(todolistId: number) {
 </script>
 
 <template>
-  <TodoSidePanel :open="open" :title="`To-do · ${moduleName}`" :opener="opener" @close="emit('close')">
+  <TodoSidePanel :open="open" :title="`To-do · ${moduleName}`" :openers="[opener]" @open="emit('open')" @close="emit('close')">
     <p v-if="store.error" class="message">
       {{ store.error }}
       <button type="button" class="retry" @click="store.reload()">Réessayer</button>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useDrawerSwipe } from '@/composables/useDrawerSwipe'
 
 const WIDTH_KEY = 'todolist.module.width'
 const KEYBOARD_STEP_PX = 24
@@ -7,11 +8,11 @@ const KEYBOARD_STEP_PX = 24
 const props = defineProps<{
   open: boolean
   title: string
-  // Bouton d'ouverture : il ferme lui-même le panneau, ce n'est pas un clic à l'extérieur.
-  opener: HTMLElement | null
+  // Boutons d'ouverture : ils ferment eux-mêmes le panneau, ce n'est pas un clic à l'extérieur.
+  openers: Array<HTMLElement | null>
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ open: []; close: [] }>()
 
 const panel = ref<HTMLElement | null>(null)
 
@@ -25,6 +26,15 @@ function close() {
   if (focused instanceof HTMLElement && panel.value?.contains(focused)) focused.blur()
   emit('close')
 }
+
+const { dragging, panelStyle } = useDrawerSwipe({
+  side: 'right',
+  isOpen: () => props.open,
+  panel: () => panel.value,
+  canOpen: () => true,
+  open: () => emit('open'),
+  close
+})
 
 function startResize(event: PointerEvent) {
   const handle = event.currentTarget as HTMLElement
@@ -60,7 +70,7 @@ async function saveWidth() {
 function onMouseDown(event: MouseEvent) {
   const path = event.composedPath()
   if (panel.value && path.includes(panel.value)) return
-  if (props.opener && path.includes(props.opener)) return
+  if (props.openers.some(opener => opener && path.includes(opener))) return
   close()
 }
 
@@ -91,10 +101,10 @@ onBeforeUnmount(stopListening)
   <Teleport to="body">
     <Transition name="slide">
       <aside
-        v-if="open"
+        v-if="open || dragging"
         ref="panel"
         class="side-panel"
-        :style="width ? { '--panel-width': `${width}px` } : undefined"
+        :style="[panelStyle, width ? { '--panel-width': `${width}px` } : {}]"
         role="dialog"
         :aria-label="title"
         tabindex="-1"
@@ -142,6 +152,8 @@ onBeforeUnmount(stopListening)
   border-left: 1px solid var(--pico-muted-border-color);
   box-shadow: -8px 0 24px rgb(0 0 0 / 25%);
   outline: none;
+  // Fin de course quand le doigt lâche le panneau.
+  transition: transform 0.2s ease;
 
   // Tablette : le panneau peut prendre tout l'écran.
   @media (max-width: 1024px) { width: clamp(24rem, var(--panel-width, 34rem), 100vw); }
@@ -204,6 +216,6 @@ onBeforeUnmount(stopListening)
 .slide-enter-from, .slide-leave-to { transform: translateX(100%); }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide-enter-active, .slide-leave-active { transition: none; }
+  .side-panel, .slide-enter-active, .slide-leave-active { transition: none; }
 }
 </style>

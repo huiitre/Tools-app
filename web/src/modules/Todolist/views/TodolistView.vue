@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import ModuleLayout from '@/components/ui/ModuleLayout.vue'
 import ModuleTabs from '@/components/ui/ModuleTabs.vue'
 import { useScreen } from '@/composables/useScreen'
@@ -7,19 +7,29 @@ import { useTodolistStore } from '../todolist.store'
 import TodolistSidebar from '../components/TodolistSidebar.vue'
 import TodolistPanel from '../components/TodolistPanel.vue'
 import TodoSidePanel from '../components/TodoSidePanel.vue'
+import TodoHeaderButton from '../components/TodoHeaderButton.vue'
 
 const store = useTodolistStore()
 const { isCompact } = useScreen()
 
 const listsOpen = ref(false)
 const listsButton = ref<HTMLButtonElement | null>(null)
+const headerButton = ref<InstanceType<typeof TodoHeaderButton> | null>(null)
+const listsOpeners = computed(() => [listsButton.value, headerButton.value?.element ?? null])
 
 onMounted(() => store.ensureLoaded())
 </script>
 
 <template>
   <ModuleLayout>
-    <template #header><ModuleTabs :tabs="[]" active="" /></template>
+    <template #header>
+      <ModuleTabs :tabs="[]" active="">
+        <template #end>
+          <!-- Sur PC, la colonne des listes est déjà affichée. -->
+          <TodoHeaderButton v-if="isCompact && store.loaded && !store.error" ref="headerButton" :open="listsOpen" label="Mes listes" @toggle="listsOpen = !listsOpen" />
+        </template>
+      </ModuleTabs>
+    </template>
 
     <div class="todolist-page">
       <div v-if="store.error" class="error-banner">
@@ -39,7 +49,7 @@ onMounted(() => store.ensureLoaded())
             <i class="mdi mdi-format-list-bulleted" aria-hidden="true" />
             Mes listes
           </button>
-          <TodoSidePanel :open="listsOpen" title="Mes listes" :opener="listsButton" @close="listsOpen = false">
+          <TodoSidePanel :open="listsOpen" title="Mes listes" :openers="listsOpeners" @open="listsOpen = true" @close="listsOpen = false">
             <TodolistSidebar @opened="listsOpen = false" />
           </TodoSidePanel>
         </template>

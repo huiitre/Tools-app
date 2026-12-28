@@ -515,6 +515,14 @@ Rien n'est intercepté — c'est l'opposé du MITM, qui ne concerne que **Dofus 
 
 Clients exported from `src/services/axiosInstance.ts`: `clientCore`, `clientCoreDofus` (API Core), `clientV1`, `clientV2`, `clientV3` (API Java, no longer called by any screen) and `clientInit` (no interceptor). `clientCoreDofus` adds the `X-Game-Version-Id` and `X-Game-Serve-Id` headers. All clients except `clientInit` share the same 401-refresh-retry interceptor logic.
 
+### Panneau latéral au doigt (28/12/2026)
+
+- Un seul geste pour tous les panneaux : `src/composables/useDrawerSwipe.ts` (`side` : `left` ou `right`). Branché sur le menu principal (`BurgerMenu.vue`, glisser à droite) et sur les panneaux To-do (`TodoSidePanel.vue`, glisser à gauche) : ceux des modules et « Mes listes ». Panneau ouvert, seul son geste de fermeture répond. Aucun écouteur `touch` propre à un panneau.
+- Le panneau suit le doigt ; au lâcher il finit sa course après un tiers du chemin ou sur un geste rapide, sinon il revient.
+- Geste ignoré : 20 px de chaque bord (geste « retour » du téléphone), départ vertical, appui long, élément qui défile de côté, champ, `canvas`, `touch-action: none`, `.drag-handle`, et ouverture quand une fenêtre (`role="dialog"` ou `position: fixed`) couvre la page.
+- Un nouvel élément qui se manipule au doigt porte `touch-action: none`, il est alors ignoré sans rien ajouter au composable.
+- Sur téléphone, le menu prend 85 % de la largeur : toucher à côté le ferme.
+
 ### Messages d'erreur (28/12/2026)
 
 Toute erreur de l'API C# porte `code` et `message` ; `axiosInstance` la rejette en `ApiException`, même pour un fichier demandé en blob.
@@ -1035,7 +1043,7 @@ Todolist/
   champ ou Ctrl+Entrée, Échap annule ; chaîne vide = effacée). Filtres À faire / Terminées /
   Toutes avec compteurs, recherche sans accents ni ligatures, tri manuel (glisser-déposer, poignée
   masquée sinon) ou par priorité (gardé en localStorage `todolist.sort`), « Nettoyer » supprime
-  les terminées (un `DELETE` par tâche, l'API n'a pas de suppression groupée).
+  les terminées après confirmation (un `DELETE` par tâche, l'API n'a pas de suppression groupée).
 - **Store** : les créations répondent `201` sans corps, la liste concernée est donc relue ; tout
   le reste est optimiste avec retour arrière en cas de refus. Vidé à la déconnexion
   (`resetSessionStores`).
@@ -1050,8 +1058,8 @@ Todolist/
 - **Assistant IA** (26/12/2026) : 9 outils `todolist_*`, lire, créer, modifier, cocher, réordonner et supprimer listes et
   tâches. Une écriture relit d'abord le store, puis reconnaît tout avant de changer quoi que ce soit ; créer une liste ne
   change pas celle affichée. Noms identiques : id « #12 ».
-- **Mobile et tablette** (27/12/2026, demande de l'utilisateur) : pas de colonne, un bouton « Mes listes » l'ouvre en panneau à
-  droite (`TodoSidePanel`, celui des autres modules ; critère : `isCompact` de
+- **Mobile et tablette** (27/12/2026, demande de l'utilisateur) : pas de colonne, un bouton « Mes listes », l'icône à
+  droite du header (28/12/2026, `TodoHeaderButton`, celle des modules) ou un glissement à gauche l'ouvrent en panneau à droite (`TodoSidePanel`, celui des autres modules ; critère : `isCompact` de
   `useScreen`) ; choisir ou créer une liste le referme. Au doigt, une liste se déplace après un appui long (400 ms, la liste
   s'encadre) ; un glissement simple fait défiler. Sur PC, colonne et déplacement direct à la souris.
 

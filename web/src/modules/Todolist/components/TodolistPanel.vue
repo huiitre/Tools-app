@@ -108,6 +108,9 @@ async function persistOrder() {
 }
 
 async function clearCompleted() {
+  const done = stats.value.done
+  const question = done > 1 ? `Supprimer définitivement les ${done} tâches terminées ?` : 'Supprimer définitivement la tâche terminée ?'
+  if (!confirm(question)) return
   try {
     const count = await store.clearCompleted(props.todolist.id)
     toast.success(`${count} tâche${count > 1 ? 's' : ''} terminée${count > 1 ? 's' : ''} supprimée${count > 1 ? 's' : ''}.`)
