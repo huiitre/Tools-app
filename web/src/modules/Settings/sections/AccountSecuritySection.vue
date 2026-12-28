@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import PasswordInput from '@/modules/Auth/components/PasswordInput.vue'
-import {
-  validatePassword,
-  PasswordValidationError
-} from '@/modules/Auth/views/passwordValidation'
+import { validatePassword } from '@/modules/Auth/views/passwordValidation'
 import { useFetchSetPassword } from '@/modules/Auth/fetch/auth.fetch'
+import { errorMessage } from '@/services/errorMessage'
 
 const newPassword = ref('')
 const confirmPassword = ref('')
@@ -33,11 +31,7 @@ const onUpdatePassword = async () => {
     newPassword.value = ''
     confirmPassword.value = ''
   } catch (e) {
-    if (e instanceof PasswordValidationError) {
-      feedback.value = { type: 'error', message: e.message }
-    } else {
-      feedback.value = { type: 'error', message: 'Erreur inattendue.' }
-    }
+    feedback.value = { type: 'error', message: errorMessage(e, 'Erreur inattendue.') }
   } finally {
     isSubmitting.value = false
   }

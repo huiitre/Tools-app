@@ -11,6 +11,7 @@ import {
 } from './fetch/todolist.fetch'
 import type { NewTodo, Todo, TodoPatch, TodoPriority, Todolist, TodolistPatch } from './types/todolist.types'
 import { listsOfModule, nextDisplayOrder } from './utils/todolist.utils'
+import { DisplayableError } from '@/services/DisplayableError'
 
 const SELECTED_KEY = 'todolist.selected'
 
@@ -177,7 +178,7 @@ export const useTodolistStore = defineStore('todolist', {
       const results = await Promise.allSettled(completed.map(todo => deleteTodo(todolistId, todo.id)))
       if (results.some(result => result.status === 'rejected')) {
         await this.loadTodos(todolistId)
-        throw new Error('Certaines tâches terminées n\'ont pas pu être supprimées.')
+        throw new DisplayableError('Certaines tâches terminées n\'ont pas pu être supprimées.')
       }
       return completed.length
     },

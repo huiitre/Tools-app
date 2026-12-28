@@ -2,27 +2,27 @@ using Tools.Api.Modules.Core.Common.Application.Exceptions;
 using Tools.Api.Modules.Core.Security.Application.Services;
 using Tools.Api.Modules.Core.Security.Application.Usecases;
 using Tools.Api.Modules.Core.Security.Domain;
-using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
-using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 
-namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
+namespace Tools.Api.Modules.EliteDangerous.Commanders.Application.Usecases;
 
 // Enregistre ce que Tools a lu dans le journal : stocks, rangs chez les ingénieurs, équipement des vaisseaux.
-public sealed class RecordEngineeringStateUseCase(
+public sealed class RecordCommanderStateUseCase(
     UseCaseAuthorizer authorizer,
-    ICommanderEngineeringRepository repository
+    ICommanderStateRepository repository
 ) : SecuredUseCase(authorizer)
 {
     protected override RoleCode RequiredRole => RoleCode.User;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public Task<CommanderEngineering> Execute(string commanderFid, string commanderName, EngineeringObservation observation)
+    public Task<CommanderState> Execute(string commanderFid, string commanderName, CommanderObservation observation)
     {
         Validate(observation);
         return repository.Update(CurrentUser.UserId, commanderFid, commanderName, state => (state with { CommanderName = commanderName }).Observe(observation));
     }
 
-    private static void Validate(EngineeringObservation observation)
+    private static void Validate(CommanderObservation observation)
     {
         var lines = new[]
         {

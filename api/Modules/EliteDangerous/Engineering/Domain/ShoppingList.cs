@@ -1,3 +1,5 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
+
 namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 // Ce qu'il faut réunir pour la wishlist d'un commandant : matériaux comparés à son stock, ingénieurs de chaque ligne.
@@ -8,7 +10,7 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
 {
     // shipId, buildId : seulement les lignes de ce vaisseau ou de ce projet ; le reste de la wishlist garde quand même ses matériaux hors des échanges.
     public static ShoppingList Of(
-        CommanderEngineering state, IReadOnlyList<WishlistLine> wishlist, IReadOnlyList<CraftWish> wishes, int? shipId,
+        CommanderState state, IReadOnlyList<WishlistLine> wishlist, IReadOnlyList<CraftWish> wishes, int? shipId,
         ShoppingReferences references, long? buildId = null)
     {
         var stock = state.Stock();

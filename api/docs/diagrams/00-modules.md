@@ -19,11 +19,12 @@ flowchart LR
   Breeds["Breeds<br/>7 types"]
   Catalog["Catalog<br/>26 types"]
   Catalogue["Catalogue<br/>11 types"]
+  Commanders["Commanders<br/>20 types"]
   Common["Common<br/>32 types"]
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
-  Engineering["Engineering<br/>80 types"]
+  Engineering["Engineering<br/>61 types"]
   Exobiology["Exobiology<br/>23 types"]
   Extraction["Extraction<br/>27 types"]
   Extractors["Extractors<br/>21 types"]
@@ -106,6 +107,7 @@ flowchart LR
   Catalogue --> Game
   Catalogue --> Items
   Catalogue --> Security
+  Commanders --> Security
   Contributions --> Analysis
   Contributions --> Common
   Contributions --> Instruments
@@ -114,6 +116,7 @@ flowchart LR
   Creatures --> Techniques
   Creatures --> Traits
   Creatures --> Types
+  Engineering --> Commanders
   Engineering --> Common
   Engineering --> Security
   Exobiology --> Security
@@ -159,6 +162,7 @@ flowchart LR
   Meals --> Security
   Notifications --> Realtime
   Notifications --> Security
+  Outfitting --> Commanders
   Outfitting --> Common
   Outfitting --> Engineering
   Outfitting --> Security

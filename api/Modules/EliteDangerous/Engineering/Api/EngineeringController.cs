@@ -6,26 +6,11 @@ using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Engineering.Api;
 
-// Ingénierie : état du commandant lu dans le journal du jeu (stocks, ingénieurs, équipement des vaisseaux).
+// Ingénierie : vaisseaux à améliorer, plans, wishlist, liste de courses et ingénieurs.
 [ApiController]
 [Route("elite-dangerous/engineering")]
 public class EngineeringController : ControllerBase
 {
-    [HttpGet("states")]
-    public Task<List<CommanderEngineering>> List([FromServices] ListEngineeringStatesUseCase listEngineeringStatesUseCase)
-    {
-        return listEngineeringStatesUseCase.Execute();
-    }
-
-    // Rejouable : un relevé plus ancien que celui déjà connu est ignoré.
-    [HttpPut("state")]
-    public Task<CommanderEngineering> RecordState(
-        [FromServices] RecordEngineeringStateUseCase recordEngineeringStateUseCase,
-        [Required] EngineeringStateRequest request)
-    {
-        return recordEngineeringStateUseCase.Execute(request.CommanderFid, request.CommanderName, request.ToObservation());
-    }
-
     [HttpGet("fleet")]
     public Task<List<EngineeringFleet>> Fleet([FromServices] ListEngineeringFleetUseCase listEngineeringFleetUseCase)
     {
@@ -132,20 +117,7 @@ public class EngineeringController : ControllerBase
     }
 }
 
-// DTO entrant : ASP.NET applique ces règles avant d'appeler l'action. Un relevé absent ne change rien.
-public sealed record EngineeringStateRequest(
-    [Required, MaxLength(32)] string CommanderFid,
-    [Required, MaxLength(255)] string CommanderName,
-    MaterialStock? Materials,
-    ShipLockerStock? ShipLocker,
-    CargoStock? Cargo,
-    EngineerStandings? Engineers,
-    [MaxLength(500)] List<CommanderShip>? Ships,
-    [MaxLength(500)] List<SoldShip>? SoldShips)
-{
-    public EngineeringObservation ToObservation() =>
-        new(Materials, ShipLocker, Cargo, Engineers, Ships ?? [], SoldShips ?? []);
-}
+// DTO entrants : ASP.NET applique ces règles avant d'appeler l'action.
 
 // Rolls : essais voulus pour les grades 1 à 5 (0 = grade non voulu).
 public sealed record WishlistLineRequest(

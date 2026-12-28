@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRiotStore } from '@/modules/Riot/riot.store'
 import { addToMySkins, removeFromMySkins, addToWatchlist, removeFromWatchlist } from '@/modules/Riot/valorant/fetch/valorantUserSkins.fetch'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ skinId: number }>()
 
@@ -27,7 +28,7 @@ async function toggleOwned() {
     }
     riotStore.toggleOwnedLocally(props.skinId, targetState)
   } catch (e: any) {
-    toast.error(e.message || 'Erreur lors de la mise à jour de la collection')
+    toast.error(errorMessage(e, 'Erreur lors de la mise à jour de la collection'))
   }
 }
 
@@ -46,7 +47,7 @@ async function toggleWatched() {
       riotStore.removeFromWatchlistLocally(props.skinId)
     }
   } catch (e: any) {
-    toast.error(e.message || 'Erreur lors de la mise à jour de la watchlist')
+    toast.error(errorMessage(e, 'Erreur lors de la mise à jour de la watchlist'))
   }
 }
 </script>

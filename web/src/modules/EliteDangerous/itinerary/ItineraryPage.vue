@@ -7,6 +7,7 @@ import ItineraryTracker from './components/ItineraryTracker.vue'
 import ImportModal from './components/ImportModal.vue'
 import { startItineraryOverlay } from './overlay/itineraryOverlay.bridge'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useItineraryStore()
 const route = useRoute()
@@ -57,8 +58,8 @@ async function onDelete(id: string) {
   try {
     await store.removeItinerary(id)
     toast.success('Itinéraire supprimé')
-  } catch {
-    toast.error('Erreur lors de la suppression')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la suppression'))
   }
 }
 

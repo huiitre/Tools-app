@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { createModule } from '../fetch/adminModules.fetch'
 import type { AdminModule } from '../types/adminModules.types'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const emit = defineEmits<{
   created: [module: AdminModule]
@@ -24,8 +25,8 @@ const submit = async () => {
     const created = await createModule(form.value)
     toast.success('Module créé (inactif par défaut)')
     emit('created', created)
-  } catch {
-    error.value = 'Erreur lors de la création du module'
+  } catch (e) {
+    error.value = errorMessage(e, 'Erreur lors de la création du module')
   } finally {
     saving.value = false
   }

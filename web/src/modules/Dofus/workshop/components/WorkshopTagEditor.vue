@@ -3,6 +3,7 @@ import { ref, nextTick, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useWorkshopStore } from '@/modules/Dofus/workshop/store/workshop.store'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const emit = defineEmits<{ (e: 'close'): void }>()
 
@@ -30,7 +31,7 @@ const createTag = async () => {
     await store.createTag(newName.value.trim(), newColor.value)
     newName.value = ''
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la création du tag')
+    toast.error(errorMessage(e, 'Erreur lors de la création du tag'))
   }
 }
 
@@ -57,7 +58,7 @@ const validateEdit = async (tagId: number) => {
     await store.updateTag(tagId, editName.value.trim(), editColor.value)
     editingId.value = null
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la modification du tag')
+    toast.error(errorMessage(e, 'Erreur lors de la modification du tag'))
   }
 }
 
@@ -68,7 +69,7 @@ const deleteTag = async (id: number) => {
   try {
     await store.deleteTag(id)
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la suppression du tag')
+    toast.error(errorMessage(e, 'Erreur lors de la suppression du tag'))
   }
 }
 </script>

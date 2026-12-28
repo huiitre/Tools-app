@@ -8,6 +8,7 @@ import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import { useEngineeringViewStore } from '../store/engineeringView.store'
 import type { CraftRecipe } from '../types/engineering.types'
 import { CRAFT_KINDS, craftGradeLabel, craftGroup, craftName, isUnlocked, standingLabel } from '../utils/engineeringLabels'
+import { errorMessage } from '@/services/errorMessage'
 
 // Recettes hors modules de vaisseau, par catégorie : la quantité voulue de chacune va dans la wishlist.
 const props = defineProps<{ commanderFid: string; canEdit: boolean }>()
@@ -46,8 +47,8 @@ async function setQuantity(recipe: CraftRecipe, quantity: number) {
   saving.value = true
   try {
     await store.saveCraftWish(props.commanderFid, recipe, quantity)
-  } catch {
-    toast.error('Erreur lors de l\'enregistrement de la recette')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de l\'enregistrement de la recette'))
   } finally {
     saving.value = false
   }

@@ -8,6 +8,7 @@ import {
   useUpdateWorkshopLink,
   useDeleteWorkshopLink,
 } from '@/modules/Dofus/workshop/fetch/workshopLink.fetch'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ workshop: Workshop }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -36,7 +37,7 @@ const save = async () => {
     })
     emit('close')
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la modification')
+    toast.error(errorMessage(e, 'Erreur lors de la modification'))
   }
 }
 
@@ -79,7 +80,7 @@ const confirmAdd = async () => {
     syncToStore()
     showAddForm.value = false
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de l\'ajout du lien')
+    toast.error(errorMessage(e, 'Erreur lors de l\'ajout du lien'))
   } finally {
     addLoading.value = false
   }
@@ -115,7 +116,7 @@ const saveEdit = async (link: WorkshopLink) => {
     syncToStore()
     editingId.value = null
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la modification du lien')
+    toast.error(errorMessage(e, 'Erreur lors de la modification du lien'))
   } finally {
     editLoading.value = false
   }
@@ -128,7 +129,7 @@ const deleteLink = async (linkId: number) => {
     links.value = links.value.filter(l => l.id !== linkId)
     syncToStore()
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la suppression du lien')
+    toast.error(errorMessage(e, 'Erreur lors de la suppression du lien'))
   }
 }
 </script>

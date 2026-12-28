@@ -1,19 +1,19 @@
 using Tools.Api.Modules.Core.Security.Application.Services;
 using Tools.Api.Modules.Core.Security.Application.Usecases;
 using Tools.Api.Modules.Core.Security.Domain;
-using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
-using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 
-namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
+namespace Tools.Api.Modules.EliteDangerous.Commanders.Application.Usecases;
 
 // État d'ingénierie de chaque commandant de l'utilisateur.
-public sealed class ListEngineeringStatesUseCase(
+public sealed class ListCommanderStatesUseCase(
     UseCaseAuthorizer authorizer,
-    ICommanderEngineeringRepository repository
+    ICommanderStateRepository repository
 ) : SecuredUseCase(authorizer)
 {
     protected override RoleCode RequiredRole => RoleCode.ReadOnly;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public Task<List<CommanderEngineering>> Execute() => repository.FindAllByUserId(CurrentUser.UserId);
+    public Task<List<CommanderState>> Execute() => repository.FindAllByUserId(CurrentUser.UserId);
 }

@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { updateAndroidApp } from '../fetch/adminAndroidApps.fetch'
 import { ANDROID_APP_ADMIN_NOTES_MAX_LENGTH, type AndroidApp } from '../types/adminAndroidApps.types'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 // Notes libres sur une app (où télécharger ses APK, dépôt GitHub…) : visibles seulement ici, jamais
 // sur les appareils. Un clic à côté annule.
@@ -35,7 +35,7 @@ const save = async () => {
     toast.success('Notes enregistrées')
     emit('updated', app)
   } catch (e) {
-    error.value = e instanceof ApiException ? e.message : "Erreur lors de l'enregistrement des notes"
+    error.value = errorMessage(e, "Erreur lors de l'enregistrement des notes")
   } finally {
     saving.value = false
   }

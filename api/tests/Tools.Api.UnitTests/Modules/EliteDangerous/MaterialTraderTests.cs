@@ -1,3 +1,4 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Xunit;
 
@@ -94,7 +95,7 @@ public sealed class MaterialTraderTests
             new("FSD", "Keys", false, [], [new BlueprintGrade(1, [new BlueprintIngredient("keys", "keys", null, "ENCODED_MATERIAL", 3, 4)], [], [])]),
             new("FSD", "Archives", false, [], [new BlueprintGrade(1, [new BlueprintIngredient("archives", "archives", null, "ENCODED_MATERIAL", 4, 9)], [], [])])
         ];
-        var state = new CommanderEngineering("F1", "Test", new MaterialStock([new StockLine("archives", 10)], DateTime.UnixEpoch), null, null, null, []);
+        var state = new CommanderState("F1", "Test", new MaterialStock([new StockLine("archives", 10)], DateTime.UnixEpoch), null, null, null, []);
         WishlistLine Line(long id, int shipId, string blueprint) =>
             new(id, "F1", shipId, "FrameShiftDrive", null, "FSD", blueprint, [1, 0, 0, 0, 0], null, DateTime.UnixEpoch);
 

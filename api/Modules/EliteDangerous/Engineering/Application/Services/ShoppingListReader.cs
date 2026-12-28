@@ -1,3 +1,4 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
@@ -5,7 +6,7 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Services;
 
 // Liste de courses de chaque commandant d'un utilisateur. Les droits sont contrôlés par le use case appelant.
 public sealed class ShoppingListReader(
-    ICommanderEngineeringRepository repository,
+    ICommanderStateRepository repository,
     IEngineeringWishlistRepository wishlistRepository,
     ICraftWishRepository craftWishRepository,
     IEngineeringCatalogue catalogue)

@@ -1,3 +1,4 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Xunit;
 
@@ -31,7 +32,7 @@ public sealed class EngineeringPlanningTests
         var ship = new CommanderShip(13, "explorer_nx", null, "HU-20E",
             [new ShipModule("FrameShiftDrive", "int_hyperdrive_overcharge_size7_class5", engineering), new ShipModule("Slot01", "int_unknown", null)],
             DateTime.UtcNow);
-        var state = new CommanderEngineering("F1", "Test", null, null, null, null, [ship, ship with { ShipId = 6, Modules = null }]);
+        var state = new CommanderState("F1", "Test", null, null, null, null, [ship, ship with { ShipId = 6, Modules = null }]);
         var modules = new Dictionary<string, ModuleInfo>
         {
             ["int_hyperdrive_overcharge_size7_class5"] = new("int_hyperdrive_overcharge_size7_class5", "Frame Shift Drive (SCO)", "Nom français", "standard", 7, "A", null)

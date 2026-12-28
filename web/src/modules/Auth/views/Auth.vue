@@ -37,6 +37,7 @@ onMounted(() => {
 
 import { validatePassword, PasswordValidationError } from '@/modules/Auth/views/passwordValidation'
 import { useEnv } from '@/composables/useEnv'
+import { errorMessage } from '@/services/errorMessage'
 
 const { isElectron } = useEnv()
 
@@ -99,7 +100,7 @@ const onLoginSubmit = async () => {
       toast.warning(error.message)
       return
     }
-    toast.error(error?.message || 'Erreur lors de la connexion')
+    toast.error(errorMessage(error, 'Erreur lors de la connexion'))
   } finally {
     isConnecting.value = false
   }
@@ -127,7 +128,7 @@ const onRegisterSubmit = async () => {
       toast.warning(error.message)
       return
     }
-    toast.error(error?.message || 'Erreur lors de la création du compte')
+    toast.error(errorMessage(error, 'Erreur lors de la création du compte'))
   } finally {
     isSubmittingRegister.value = false
   }

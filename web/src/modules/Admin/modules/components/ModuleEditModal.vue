@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { updateModule } from '../fetch/adminModules.fetch'
 import type { AdminModule } from '../types/adminModules.types'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ module: AdminModule }>()
 const emit = defineEmits<{
@@ -19,8 +20,8 @@ const save = async () => {
     await updateModule(props.module.id, form.value)
     toast.success('Module mis à jour')
     emit('updated', { ...form.value })
-  } catch {
-    toast.error('Erreur lors de la mise à jour du module')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la mise à jour du module'))
   } finally {
     saving.value = false
   }

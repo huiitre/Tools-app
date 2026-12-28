@@ -11,6 +11,7 @@ import type { ItinerarySort } from '../utils/itineraryListView'
 import { stepAfterArrival, trackingFrom } from '../utils/itineraryProgress'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const SAVE_DELAY_MS = 350
 
@@ -113,7 +114,7 @@ export const useItineraryStore = defineStore('itinerary', () => {
     if (saveTimer) clearTimeout(saveTimer)
     saveTimer = setTimeout(async () => {
       try { await itineraryFetch.updateProgress(itinerary.id, itinerary.currentSystemIndex, itinerary.currentBodiesDone) }
-      catch { toast.error('Erreur lors de la sauvegarde') }
+      catch (error) { toast.error(errorMessage(error, 'Erreur lors de la sauvegarde')) }
     }, SAVE_DELAY_MS)
   }
 

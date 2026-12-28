@@ -9,6 +9,7 @@ import { routeSystems, searchText } from '../utils/itineraryRoute'
 import { footerStats, hasSpecies, statGroups } from '../utils/itineraryStats'
 import { copyText } from '../utils/itineraryClipboard'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
+import { errorMessage } from '@/services/errorMessage'
 
 // Reçue de la page : fermer la route dans le store ne vide pas l'écran pendant qu'il disparaît.
 const props = defineProps<{ itinerary: ItineraryDetail }>()
@@ -89,8 +90,8 @@ async function onRevertTo(sysIndex: number) {
   try {
     await store.saveProgress(props.itinerary, sysIndex, [])
     toast.success(`Progression reprise au système #${sysIndex + 1}`)
-  } catch {
-    toast.error('Erreur lors de la mise à jour')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la mise à jour'))
   }
 }
 

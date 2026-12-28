@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 import { updateAndroidApp } from '../fetch/adminAndroidApps.fetch'
 import { ANDROID_APP_LABEL_MAX_LENGTH, type AndroidApp } from '../types/adminAndroidApps.types'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ app: AndroidApp }>()
 const emit = defineEmits<{
@@ -31,7 +31,7 @@ const save = async () => {
     toast.success('App mise à jour')
     emit('updated', app)
   } catch (e) {
-    error.value = e instanceof ApiException ? e.message : "Erreur lors de la mise à jour de l'app"
+    error.value = errorMessage(e, "Erreur lors de la mise à jour de l'app")
   } finally {
     saving.value = false
   }

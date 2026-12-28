@@ -1,18 +1,19 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Xunit;
 
 namespace Tools.Api.UnitTests.Modules.EliteDangerous;
 
-public sealed class CommanderEngineeringTests
+public sealed class CommanderStateTests
 {
     private static readonly DateTime Monday = new(2026, 12, 21, 18, 0, 0, DateTimeKind.Utc);
 
     private static readonly List<ShipModule> Fsd =
         [new("FrameShiftDrive", "int_hyperdrive_size5_class5", new(128673690, "FSD_LongRange", 5, 1, "Felicity Farseer", 300100, null, []))];
 
-    private static CommanderEngineering Empty() => new("F1", "Test", null, null, null, null, []);
+    private static CommanderState Empty() => new("F1", "Test", null, null, null, null, []);
 
-    private static EngineeringObservation Seen(
+    private static CommanderObservation Seen(
         MaterialStock? materials = null, List<CommanderShip>? ships = null, List<SoldShip>? sold = null) =>
         new(materials, null, null, null, ships ?? [], sold ?? []);
 

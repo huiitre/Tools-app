@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import toast from '@/services/toast'
 import { useUnsavedWork } from '@/modules/Core/AiTools/unsavedWork'
-import { ApiException } from '@/services/ApiException'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import { evaluateBuild, fetchFleetShip, fetchStockShip } from '../fetch/outfitting.fetch'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
@@ -14,6 +13,7 @@ import { modulesOf, moduleVariant, ownedShipLabel, sameModules, withSlot } from 
 import BuildSlotDialog from './BuildSlotDialog.vue'
 import ModuleRow from './ModuleRow.vue'
 import StatisticsBlock from './StatisticsBlock.vue'
+import { errorMessage } from '@/services/errorMessage'
 
 // Compose un vaisseau : chaque changement de module ou d'amélioration refait la fiche.
 // build null : vaisseau neuf, à enregistrer en projet. source : vaisseau possédé dont le projet est la copie.
@@ -63,8 +63,8 @@ async function evaluate(modules: BuildModule[]) {
   try {
     const { data } = await evaluateBuild(props.ship, modules)
     if (request === latest) sheet.value = data
-  } catch {
-    if (request === latest) toast.error('Erreur lors du calcul du vaisseau')
+  } catch (error) {
+    if (request === latest) toast.error(errorMessage(error, 'Erreur lors du calcul du vaisseau'))
   } finally {
     if (request === latest) computing.value = false
   }
@@ -115,7 +115,7 @@ async function run(action: () => Promise<void>, failure: string) {
   try {
     await action()
   } catch (error) {
-    toast.error(error instanceof ApiException ? error.message : failure)
+    toast.error(errorMessage(error, failure))
   } finally {
     saving.value = false
   }

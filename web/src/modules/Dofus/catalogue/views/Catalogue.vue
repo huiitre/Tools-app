@@ -8,6 +8,7 @@ import { useFetchColumns } from '@/modules/Dofus/catalogue/fetch/catalogue.fetch
 import { useCatalogueStore } from '@/modules/Dofus/catalogue/catalogue.store'
 import { useDofusStore } from '@/modules/Dofus/dofus.store'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const catalogueStore = useCatalogueStore()
 const dofusStore = useDofusStore()
@@ -23,7 +24,7 @@ onMounted(async () => {
     const { data: columns } = await useFetchColumns()
     catalogueStore.hydrateColumns(columns)
   } catch (e: any) {
-    toast.error(e?.message ?? 'Erreur chargement colonnes')
+    toast.error(errorMessage(e, 'Erreur chargement colonnes'))
   }
 })
 

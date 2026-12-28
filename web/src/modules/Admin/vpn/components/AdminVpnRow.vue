@@ -5,8 +5,8 @@ import { deleteVpnPeer, downloadVpnPeerConfig } from '../fetch/adminVpn.fetch'
 import type { VpnPeer, VpnPeerStatus } from '../types/adminVpn.types'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'
 import { formatBytes } from '@/utils/formatBytes'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ peer: VpnPeer }>()
 
@@ -16,19 +16,6 @@ const visibleColumns = computed(() => store.visibleColumns)
 const deleting = ref(false)
 const downloading = ref(false)
 const showConfirm = ref(false)
-
-const readErrorMessage = async (error: unknown, fallback: string): Promise<string> => {
-  if (error instanceof ApiException) return error.message
-  const data = (error as { response?: { data?: unknown } })?.response?.data
-  if (data instanceof Blob) {
-    try {
-      return JSON.parse(await data.text())?.message ?? fallback
-    } catch {
-      return fallback
-    }
-  }
-  return fallback
-}
 
 const STATUS_LABELS: Record<VpnPeerStatus, string> = {
   connected: 'Connecté',
@@ -87,9 +74,7 @@ const download = async () => {
     a.click()
     URL.revokeObjectURL(url)
   } catch (e) {
-    // La réponse étant demandée en blob, une erreur arrive en Blob et non en objet : l'intercepteur
-    // n'a pas pu en tirer d'ApiException, il faut la relire soi-même pour retrouver le message.
-    toast.error(await readErrorMessage(e, 'Erreur lors du téléchargement de la configuration'))
+    toast.error(errorMessage(e, 'Erreur lors du téléchargement de la configuration'))
   } finally {
     downloading.value = false
   }
@@ -103,7 +88,7 @@ const confirmDelete = async () => {
     store.removeLocally(props.peer.name)
     toast.success(`Peer « ${props.peer.name} » supprimé`)
   } catch (e) {
-    toast.error(e instanceof ApiException ? e.message : 'Erreur lors de la suppression du peer')
+    toast.error(errorMessage(e, 'Erreur lors de la suppression du peer'))
   } finally {
     deleting.value = false
     showConfirm.value = false

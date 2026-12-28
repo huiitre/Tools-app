@@ -9,6 +9,7 @@ import AddMemberModal from './AddMemberModal.vue'
 import type { TemtemTeam, TemtemTeamMember } from '@/modules/Temtem/teams/types/teams.types'
 import type { TemtemSummary } from '@/modules/Temtem/shared/types/temtem.types'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{
   team: TemtemTeam
@@ -54,10 +55,6 @@ watch(
 )
 
 // Le message de l'API porte la raison exacte : on le montre plutôt qu'un texte générique.
-function reason(error: any, fallback: string) {
-  return error?.response?.data?.message || fallback
-}
-
 async function startRename() {
   draftName.value = props.team.name
   renaming.value = true
@@ -77,7 +74,7 @@ async function confirmRename() {
     await teamsStore.rename(props.team.id, name)
     renaming.value = false
   } catch (error) {
-    toast.error(reason(error, "Impossible de renommer l'équipe."))
+    toast.error(errorMessage(error, "Impossible de renommer l'équipe."))
   } finally {
     busy.value = false
   }
@@ -89,7 +86,7 @@ async function remove() {
     await teamsStore.remove(props.team.id)
     toast.success('Équipe supprimée.')
   } catch (error) {
-    toast.error(reason(error, "Impossible de supprimer l'équipe."))
+    toast.error(errorMessage(error, "Impossible de supprimer l'équipe."))
   } finally {
     busy.value = false
     confirmingDelete.value = false
@@ -101,7 +98,7 @@ async function removeMember(member: TemtemTeamMember) {
   try {
     await teamsStore.removeMember(props.team.id, member.id)
   } catch (error) {
-    toast.error(reason(error, 'Impossible de retirer ce membre.'))
+    toast.error(errorMessage(error, 'Impossible de retirer ce membre.'))
   } finally {
     busy.value = false
   }
@@ -112,7 +109,7 @@ async function addMember(temtem: TemtemSummary) {
     await teamsStore.addMember(props.team.id, temtem.id, addingSlot.value ?? undefined)
     addingSlot.value = null
   } catch (error) {
-    toast.error(reason(error, "Impossible d'ajouter ce Temtem."))
+    toast.error(errorMessage(error, "Impossible d'ajouter ce Temtem."))
     addingSlot.value = null
   }
 }
@@ -135,7 +132,7 @@ async function persistOrder() {
       const member = membersBySlot.get(slot) ?? null
       return { key: member ? `member-${member.id}` : `empty-${slot}`, member }
     })
-    toast.error(reason(error, "Impossible d'enregistrer le nouvel ordre."))
+    toast.error(errorMessage(error, "Impossible d'enregistrer le nouvel ordre."))
   } finally {
     busy.value = false
   }
@@ -149,7 +146,7 @@ async function saveTechniques(techniqueIds: number[]) {
     await teamsStore.setTechniques(props.team.id, member.id, techniqueIds)
     memberBeingEdited.value = null
   } catch (error) {
-    toast.error(reason(error, "Impossible d'enregistrer les techniques."))
+    toast.error(errorMessage(error, "Impossible d'enregistrer les techniques."))
   }
 }
 </script>

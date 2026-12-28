@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import type { Workshop } from '@/modules/Dofus/workshop/types/workshop.types'
 import { useWorkshopStore } from '@/modules/Dofus/workshop/store/workshop.store'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ workshop: Workshop }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -16,7 +17,7 @@ const confirmDelete = async () => {
     await store.deleteWorkshop(props.workshop.id)
     emit('close')
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la suppression')
+    toast.error(errorMessage(e, 'Erreur lors de la suppression'))
   } finally {
     deleting.value = false
   }

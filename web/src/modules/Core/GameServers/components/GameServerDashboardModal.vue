@@ -9,6 +9,7 @@ import type { GameServer, GameServerDetails } from '../types/gameServers.types'
 import { mapAdapterFor } from '../map/mapRegistry'
 import GameServerMapPanel from '../map/GameServerMapPanel.vue'
 import { useGameServersStore } from '../store/gameServers.store'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ server: GameServer }>()
 const emit = defineEmits<{ close: [] }>()
@@ -89,8 +90,8 @@ async function runAction(
         ? `${label} : programmé dans ${payload.delaySeconds}s`
         : `${label} : commande envoyée`,
     )
-  } catch {
-    toast.error(`${label} : échec`)
+  } catch (error) {
+    toast.error(errorMessage(error, `${label} : échec`))
   } finally {
     runningAction.value = null
   }

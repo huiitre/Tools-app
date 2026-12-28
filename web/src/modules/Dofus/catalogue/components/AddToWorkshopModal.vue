@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { useWorkshopStore } from '@/modules/Dofus/workshop/store/workshop.store'
 import { useAddItemsToWorkshop } from '@/modules/Dofus/workshop/fetch/workshopItem.fetch'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{
   itemIds: number[]
@@ -43,7 +44,7 @@ async function addToWorkshops() {
       results.success++
     } catch (e: any) {
       const workshopName = workshops.value.find(w => w.id === workshopId)?.name || `#${workshopId}`
-      const errorMsg = e?.response?.data?.message || e?.message || 'Erreur inconnue'
+      const errorMsg = errorMessage(e, 'Erreur inconnue')
       results.errors.push(`${workshopName}: ${errorMsg}`)
     }
   }

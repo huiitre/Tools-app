@@ -1,4 +1,5 @@
 using Tools.Api.Modules.Core.Common.Application.Exceptions;
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Ports;
@@ -10,7 +11,7 @@ namespace Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 public sealed class FleetShipReader(
     IOutfittingCatalogue catalogue,
     IEngineeringCatalogue engineeringCatalogue,
-    ICommanderEngineeringRepository commanders)
+    ICommanderStateRepository commanders)
 {
     public async Task<BuildSheet> Read(long userId, string commanderFid, int shipId)
     {

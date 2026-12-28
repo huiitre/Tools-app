@@ -6,6 +6,7 @@ import CalendarGrid from '@/modules/Dofus/almanax/components/CalendarGrid.vue'
 import CalendarWeekdays from '@/modules/Dofus/almanax/components/CalendarWeekdays.vue'
 import FullPageLoader from '@/components/ui/FullPageLoader.vue'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const almanaxStore = useAlmanaxStore()
 
@@ -25,7 +26,7 @@ onMounted(async () => {
       almanaxStore.fetchSubscriptions(),
     ])
   } catch (error: any) {
-    toast.error(error?.message || 'Erreur lors du chargement des données Almanax')
+    toast.error(errorMessage(error, 'Erreur lors du chargement des données Almanax'))
   }
 })
 

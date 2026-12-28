@@ -1,6 +1,7 @@
 using Tools.Api.Modules.Core.Security.Application.Services;
 using Tools.Api.Modules.Core.Security.Application.Usecases;
 using Tools.Api.Modules.Core.Security.Domain;
+using Tools.Api.Modules.EliteDangerous.Commanders.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
@@ -11,7 +12,7 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
 public sealed class ListEngineerPlansUseCase(
     UseCaseAuthorizer authorizer,
     ShoppingListReader shoppingListReader,
-    ICommanderEngineeringRepository repository,
+    ICommanderStateRepository repository,
     IEngineeringCatalogue catalogue
 ) : SecuredUseCase(authorizer)
 {

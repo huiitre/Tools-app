@@ -8,6 +8,7 @@ import BreedingSquare from '../components/BreedingSquare.vue'
 import BreedingPalPicker from '../components/BreedingPalPicker.vue'
 import type { PalworldPalListItem } from '../../paldex/types/paldex.types'
 import type { BreedingResult } from '../types/breeding.types'
+import { errorMessage } from '@/services/errorMessage'
 
 const route = useRoute()
 const router = useRouter()
@@ -46,9 +47,9 @@ async function computeResult() {
   resultError.value = null
   try {
     result.value = await fetchBreedingResult(breedingStore.selectedPal.id, parentB.value.id)
-  } catch {
+  } catch (error) {
     result.value = null
-    resultError.value = "Impossible de calculer le résultat de l'élevage."
+    resultError.value = errorMessage(error, "Impossible de calculer le résultat de l'élevage.")
   } finally {
     loadingResult.value = false
   }

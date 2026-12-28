@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import toast from '@/services/toast'
-import { ApiException } from '@/services/ApiException'
 import { useEngineersStore } from '@/modules/EliteDangerous/commander/store/engineers.store'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types'
@@ -12,6 +11,7 @@ import { defaultRolls, draftIngredients } from '../utils/wishlistDraft'
 import BlueprintOptions from './BlueprintOptions.vue'
 import DialogFrame from './DialogFrame.vue'
 import GradeLevel from './GradeLevel.vue'
+import { errorMessage } from '@/services/errorMessage'
 
 // Choix d'un plan, des essais par grade et d'un expérimental pour un module : ajout à la wishlist, ou modification de `line`.
 const props = defineProps<{
@@ -96,7 +96,7 @@ async function save() {
     toast.success(props.line ? 'Ligne modifiée' : 'Ajouté à la wishlist')
     emit('close')
   } catch (error) {
-    toast.error(error instanceof ApiException ? error.message : 'Erreur lors de l\'enregistrement dans la wishlist')
+    toast.error(errorMessage(error, 'Erreur lors de l\'enregistrement dans la wishlist'))
   } finally {
     saving.value = false
   }

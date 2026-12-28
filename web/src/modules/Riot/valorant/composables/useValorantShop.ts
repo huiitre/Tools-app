@@ -3,6 +3,7 @@ import { useRiotStore, type RiotRegion } from '@/modules/Riot/riot.store'
 import type { ValorantStoreOffer, ValorantStoreBundle, ValorantNightMarket } from '../valorant.types'
 import { fetchStore } from '../fetch/valorantShop.fetch'
 import { fetchStoreHistory, addToStoreHistory } from '../fetch/valorantUserSkins.fetch'
+import { errorMessage } from '@/services/errorMessage'
 
 export type View = 'empty' | 'loading' | 'shop'
 
@@ -146,7 +147,7 @@ export function useValorantShop() {
       await syncShopHistory(store.offers, store.remainingSeconds)
       view.value = 'shop'
     } catch (e: any) {
-      error.value = e?.message ?? 'Erreur lors du chargement de la boutique'
+      error.value = errorMessage(e, 'Erreur lors du chargement de la boutique')
       view.value = 'empty'
     }
   }

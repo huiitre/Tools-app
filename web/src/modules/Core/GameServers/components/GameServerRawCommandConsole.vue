@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { executeGameServerRawCommand, fetchGameServerRawCommandHistory } from '../fetch/gameServers.fetch'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ slug: string }>()
 
@@ -40,8 +41,7 @@ async function run() {
     command.value = ''
     await loadHistory()
   } catch (error) {
-    const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
-    transientErrors.value.unshift({ command: value, error: message ?? 'Échec de la requête.' })
+    transientErrors.value.unshift({ command: value, error: errorMessage(error, 'Échec de la requête.') })
   } finally {
     running.value = false
   }

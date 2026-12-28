@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useBourseStore } from '../store/bourse.store'
 import { formatDate, formatEuro } from '../utils/bourseFormat'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useBourseStore()
 const isin = ref('')
@@ -20,7 +21,7 @@ async function follow() {
     toast.success(`${instrument.name} suivi`)
     isin.value = ''
   } catch (e: any) {
-    error.value = e?.message ?? 'Ajout impossible'
+    error.value = errorMessage(e, 'Ajout impossible')
   } finally {
     busy.value = false
   }
@@ -31,7 +32,7 @@ async function unfollow(instrumentId: number) {
   try {
     await store.unfollowInstrument(instrumentId)
   } catch (e: any) {
-    toast.error(e?.message ?? 'Retrait impossible')
+    toast.error(errorMessage(e, 'Retrait impossible'))
   }
 }
 </script>

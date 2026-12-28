@@ -15,8 +15,8 @@ import AndroidAppEditModal from './AndroidAppEditModal.vue'
 import AndroidAppNotesModal from './AndroidAppNotesModal.vue'
 import AndroidAppConfirmModal from './AndroidAppConfirmModal.vue'
 import { formatBytes } from '@/utils/formatBytes'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 // Une app du store, et sous elle ses versions quand on la déplie.
 const props = defineProps<{ app: AndroidApp }>()
@@ -54,7 +54,7 @@ const update = async (payload: UpdateAndroidAppPayload, success: string) => {
     store.upsertLocally(await updateAndroidApp(props.app.id, payload))
     toast.success(success)
   } catch (e) {
-    toast.error(e instanceof ApiException ? e.message : "Erreur lors de la mise à jour de l'app")
+    toast.error(errorMessage(e, "Erreur lors de la mise à jour de l'app"))
   } finally {
     saving.value = false
   }
@@ -79,7 +79,7 @@ const confirmDeleteRelease = async () => {
     toast.success(`Version ${versionLabel(release)} supprimée`)
     releaseToDelete.value = null
   } catch (e) {
-    toast.error(e instanceof ApiException ? e.message : 'Erreur lors de la suppression de la version')
+    toast.error(errorMessage(e, 'Erreur lors de la suppression de la version'))
   } finally {
     deleting.value = false
   }
@@ -92,7 +92,7 @@ const confirmDeleteApp = async () => {
     store.removeLocally(props.app.id)
     toast.success(`${props.app.label} supprimée`)
   } catch (e) {
-    toast.error(e instanceof ApiException ? e.message : "Erreur lors de la suppression de l'app")
+    toast.error(errorMessage(e, "Erreur lors de la suppression de l'app"))
     deleting.value = false
   }
 }

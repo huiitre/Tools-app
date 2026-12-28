@@ -8,6 +8,7 @@ import type { TodolistModuleGroup } from '../utils/todolist.utils'
 import toast from '@/services/toast'
 import TodolistCreateForm from './TodolistCreateForm.vue'
 import { useScreen } from '@/composables/useScreen'
+import { errorMessage } from '@/services/errorMessage'
 
 // Une liste vient d'être choisie ou créée.
 const emit = defineEmits<{ opened: [] }>()
@@ -30,10 +31,6 @@ function resetGroups() {
 }
 watch(() => [store.todolists, auth.user?.modules], resetGroups, { immediate: true, deep: true })
 
-function reason(error: any, fallback: string) {
-  return error?.response?.data?.message || error?.message || fallback
-}
-
 function open(todolistId: number) {
   store.select(todolistId)
   emit('opened')
@@ -43,7 +40,7 @@ async function persistOrder() {
   try {
     await store.reorderLists([...moduleGroups.value.flatMap(group => group.lists), ...archived.value].map(list => list.id))
   } catch (error) {
-    toast.error(reason(error, "Impossible d'enregistrer le nouvel ordre."))
+    toast.error(errorMessage(error, "Impossible d'enregistrer le nouvel ordre."))
   } finally {
     // Une favorite reste en tête de son module, même déposée plus bas.
     resetGroups()

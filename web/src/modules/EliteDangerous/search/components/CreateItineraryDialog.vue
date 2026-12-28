@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
 import DialogFrame from '@/modules/EliteDangerous/engineering/components/DialogFrame.vue'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import { useBodySearchStore } from '../store/bodySearch.store'
+import { errorMessage } from '@/services/errorMessage'
 
 const RANGE_STORAGE_KEY = 'elite_route_range'
 
@@ -29,7 +29,7 @@ async function create() {
     emit('close')
     await router.push({ name: 'elite_dangerous_itinerary', query: { open: id } })
   } catch (error) {
-    toast.error(error instanceof ApiException ? error.message : "Erreur lors de la création de l'itinéraire")
+    toast.error(errorMessage(error, "Erreur lors de la création de l'itinéraire"))
   } finally {
     creating.value = false
   }

@@ -9,6 +9,7 @@ import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/na
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import SystemNameField from '../components/SystemNameField.vue'
 import { useTravelPlannerStore } from './travelPlanner.store'
+import { errorMessage } from '@/services/errorMessage'
 
 // Sous-onglet « Trajet » de la page Recherche : d'un système à un autre avec le vaisseau piloté.
 const planner = useTravelPlannerStore()
@@ -19,13 +20,11 @@ const canPlan = computed(() => useAuthStore().hasModuleAccess('elite_dangerous',
 const creating = ref(false)
 
 const shipLabel = computed(() => ship.info ? [ship.info.type, ship.info.name, ship.info.ident].filter(Boolean).join(' · ') : null)
-const messageOf = (error: unknown, fallback: string) => error instanceof Error && error.message ? error.message : fallback
-
 async function plan() {
   try {
     await planner.plan()
   } catch (error) {
-    toast.error(messageOf(error, 'Erreur lors du calcul du trajet'))
+    toast.error(errorMessage(error, 'Erreur lors du calcul du trajet'))
   }
 }
 
@@ -36,7 +35,7 @@ async function create() {
     toast.success('Itinéraire créé')
     await router.push({ name: 'elite_dangerous_itinerary', query: { open: id } })
   } catch (error) {
-    toast.error(messageOf(error, "Erreur lors de la création de l'itinéraire"))
+    toast.error(errorMessage(error, "Erreur lors de la création de l'itinéraire"))
   } finally {
     creating.value = false
   }

@@ -275,8 +275,6 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     `store/missions.store.ts` porte les missions de chaque commandant, `store/missionFilter.store.ts` les décochées (`localStorage`
     `elite.hiddenMissions`). `MissionLines.vue`, props seules, est commun à `MissionsBlock.vue` (tableau de bord) et à l'overlay `elite-missions` (`overlay/`).
   - `shared/components/CollapsibleCard.vue` (28/12/2026) : carte repliable du tableau de bord (missions, astres, à bord), état en `localStorage` (`elite.dashboard.*`).
-- **Message d'erreur de l'API** : `axiosInstance` rejette une `ApiException` ; afficher `error instanceof ApiException ? error.message : 'texte de
-  repli'`, jamais `error.response.data.message` (toujours vide).
 - **Page d'onglet : une seule racine (23/12/2026)**, sans commentaire HTML avant elle : en développement Vue le compte comme
   une seconde racine, la transition entre onglets (`EliteDangerous.vue`) ne se termine pas et tous les onglets restent vides.
 - **Tester sans le jeu (23/12/2026)** : `npm run elite:replay -- <fichier> [--from <date>] [--delay <secondes>]` écrit un
@@ -516,6 +514,16 @@ Rien n'est intercepté — c'est l'opposé du MITM, qui ne concerne que **Dofus 
 ### API Clients
 
 Clients exported from `src/services/axiosInstance.ts`: `clientCore`, `clientCoreDofus` (API Core), `clientV1`, `clientV2`, `clientV3` (API Java, no longer called by any screen) and `clientInit` (no interceptor). `clientCoreDofus` adds the `X-Game-Version-Id` and `X-Game-Serve-Id` headers. All clients except `clientInit` share the same 401-refresh-retry interceptor logic.
+
+### Messages d'erreur (28/12/2026)
+
+Toute erreur de l'API C# porte `code` et `message` ; `axiosInstance` la rejette en `ApiException`, même pour un fichier demandé en blob.
+
+- Un écran affiche **toujours** `errorMessage(error, 'texte de repli')` (`src/services/errorMessage.ts`) : message de l'API, sinon le repli.
+  Jamais `error.message` ni `error.response.data.message` directement (texte anglais d'axios, ou vide).
+- Message écrit par Tools et destiné à l'utilisateur : lever une `DisplayableError` (`src/services/DisplayableError.ts`), pas une `Error`.
+- Chargement d'une page : un texte fixe suffit.
+- Outils IA : l'erreur est levée telle quelle, son message part à l'assistant.
 
 ### `clientCore` — l'API Core
 

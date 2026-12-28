@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useItineraryStore } from '../store/itinerary.store'
 import { ITINERARY_SOURCES } from '../types/itinerary.types'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const emit = defineEmits<{
   (e: 'close'): void
@@ -43,7 +44,7 @@ async function submit() {
     toast.success(ids.length > 1 ? `${ids.length} itinéraires importés` : 'Itinéraire importé')
     emit('imported', ids)
   } catch (e: any) {
-    toast.error(e?.message || "Erreur lors de l'import")
+    toast.error(errorMessage(e, "Erreur lors de l'import"))
   } finally {
     loading.value = false
   }

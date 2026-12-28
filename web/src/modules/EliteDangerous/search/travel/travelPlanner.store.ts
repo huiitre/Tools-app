@@ -5,6 +5,7 @@ import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/na
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import * as searchFetch from '../fetch/search.fetch'
 import type { CreatedItinerary, TravelSummary } from '../types/search.types'
+import { DisplayableError } from '@/services/DisplayableError'
 
 const NEUTRONS_STORAGE_KEY = 'elite_travel_neutrons'
 const REFUEL_STORAGE_KEY = 'elite_travel_refuel'
@@ -36,9 +37,9 @@ export const useTravelPlannerStore = defineStore('eliteTravelPlanner', () => {
 
   async function plan(): Promise<TravelSummary> {
     const commander = useCommanderStore().commander
-    if (!commander || !ship.info) throw new Error('Vaisseau inconnu : lance Tools (application de bureau) avec le journal du jeu.')
-    if (!source.value) throw new Error('Position inconnue : indique le système de départ.')
-    if (!arrival.value?.trim()) throw new Error("Indique le système d'arrivée.")
+    if (!commander || !ship.info) throw new DisplayableError('Vaisseau inconnu : lance Tools (application de bureau) avec le journal du jeu.')
+    if (!source.value) throw new DisplayableError('Position inconnue : indique le système de départ.')
+    if (!arrival.value?.trim()) throw new DisplayableError("Indique le système d'arrivée.")
     planning.value = true
     clearResult()
     try {
@@ -66,11 +67,11 @@ export const useTravelPlannerStore = defineStore('eliteTravelPlanner', () => {
       const { data } = await searchFetch.fetchTravelPlan(jobId)
       if (data.travel) return data.travel
     }
-    throw new Error("Spansh n'a pas trouvé de route en 3 minutes : trajet sans doute impossible avec ce vaisseau.")
+    throw new DisplayableError("Spansh n'a pas trouvé de route en 3 minutes : trajet sans doute impossible avec ce vaisseau.")
   }
 
   async function createItinerary(): Promise<CreatedItinerary> {
-    if (!plannedJob) throw new Error("Calcule d'abord le trajet.")
+    if (!plannedJob) throw new DisplayableError("Calcule d'abord le trajet.")
     const { data } = await searchFetch.createTravelItinerary(plannedJob)
     clearResult()
     return data

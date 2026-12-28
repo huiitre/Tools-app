@@ -1,9 +1,11 @@
+using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
+
 namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 // Vaisseaux du commandant prêts à planifier : chaque module avec son nom, son type de plans et son amélioration actuelle.
 public sealed record EngineeringFleet(string CommanderFid, string CommanderName, EngineerStandings? Engineers, List<FleetShip> Ships)
 {
-    public static EngineeringFleet Of(CommanderEngineering state, IReadOnlyDictionary<string, ModuleInfo> modules, BlueprintIndex blueprints)
+    public static EngineeringFleet Of(CommanderState state, IReadOnlyDictionary<string, ModuleInfo> modules, BlueprintIndex blueprints)
     {
         FleetModule ToModule(ShipModule module)
         {

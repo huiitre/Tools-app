@@ -4,6 +4,7 @@ import { useTemtemTeamsStore } from '@/modules/Temtem/teams/teams.store'
 import type { TemtemTeam, TemtemTeamMember } from '@/modules/Temtem/teams/types/teams.types'
 import type { TemtemSummary } from '@/modules/Temtem/shared/types/temtem.types'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{
   temtem: TemtemSummary
@@ -52,10 +53,6 @@ function slots(team: TemtemTeam): (TemtemTeamMember | null)[] {
 
 // Le message de l'API porte la raison exacte (nom déjà pris, équipe pleine…) : on le montre
 // plutôt qu'un texte générique qui la masquerait.
-function reason(error: any, fallback: string) {
-  return error?.response?.data?.message || fallback
-}
-
 async function addTo(teamId: number) {
   busyTeamId.value = teamId
   try {
@@ -63,7 +60,7 @@ async function addTo(teamId: number) {
     toast.success(`${props.temtem.name} ajouté à l'équipe.`)
     emit('close')
   } catch (error) {
-    toast.error(reason(error, "Impossible d'ajouter ce Temtem à l'équipe."))
+    toast.error(errorMessage(error, "Impossible d'ajouter ce Temtem à l'équipe."))
   } finally {
     busyTeamId.value = null
   }
@@ -84,7 +81,7 @@ async function createAndAdd() {
     toast.success(`Équipe « ${name} » créée avec ${props.temtem.name}.`)
     emit('close')
   } catch (error) {
-    toast.error(reason(error, "Impossible de créer l'équipe."))
+    toast.error(errorMessage(error, "Impossible de créer l'équipe."))
   } finally {
     creating.value = false
   }

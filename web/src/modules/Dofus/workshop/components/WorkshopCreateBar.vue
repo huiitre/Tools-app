@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useWorkshopStore } from '@/modules/Dofus/workshop/store/workshop.store'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const workshopStore = useWorkshopStore()
 const workshopName = ref('')
@@ -27,11 +28,7 @@ const createWorkshop = async () => {
     workshopName.value = ''
     toast.success('Atelier créé avec succès')
   } catch (error: any) {
-    toast.error(
-      error instanceof Error
-        ? error.message
-        : 'Erreur lors de la création'
-    )
+    toast.error(errorMessage(error, 'Erreur lors de la création'))
   } finally {
     isCreating.value = false
   }
