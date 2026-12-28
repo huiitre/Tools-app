@@ -6,8 +6,8 @@ import { useGameServersStore } from '../store/gameServers.store'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'
 import { formatBytes } from '@/utils/formatBytes'
 import { useClipboard } from '@/composables/useClipboard'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{
   server: GameServer
@@ -70,7 +70,7 @@ const requestReopen = async () => {
     store.markReopenRequested(props.server.slug, result.requestedAt)
     toast.success('Les administrateurs ont été prévenus')
   } catch (e) {
-    toast.error(e instanceof ApiException ? e.message : "La demande n'a pas pu être envoyée")
+    toast.error(errorMessage(e, "La demande n'a pas pu être envoyée"))
   } finally {
     sendingReopen.value = false
   }

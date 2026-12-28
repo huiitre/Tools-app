@@ -4,6 +4,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import { useBourseStore } from '../store/bourse.store'
 import type { AccountKind } from '../types/bourse.types'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const emit = defineEmits<{ (e: 'close'): void }>()
 const store = useBourseStore()
@@ -27,7 +28,7 @@ async function save() {
     toast.success('Compte créé')
     emit('close')
   } catch (e: any) {
-    error.value = e?.message ?? 'Création impossible'
+    error.value = errorMessage(e, 'Création impossible')
   } finally {
     saving.value = false
   }

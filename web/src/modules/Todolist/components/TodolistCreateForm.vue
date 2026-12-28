@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import toast from '@/services/toast'
 import { useTodolistStore } from '../todolist.store'
 import { nextListColor } from '../utils/todolist.utils'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{
   placeholder: string
@@ -26,7 +27,7 @@ async function create() {
     newName.value = ''
     if (created) emit('created', created.id)
   } catch (error: any) {
-    toast.error(error?.response?.data?.message || error?.message || 'Impossible de créer la liste.')
+    toast.error(errorMessage(error, 'Impossible de créer la liste.'))
   } finally {
     creating.value = false
   }

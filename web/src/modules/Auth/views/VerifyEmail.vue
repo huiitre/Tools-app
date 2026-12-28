@@ -5,6 +5,7 @@ import toast from '@/services/toast'
 import { useFetchVerifyEmail } from '@/modules/Auth/fetch/auth.fetch'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { clientInit } from '@/services/axiosInstance'
+import { errorMessage } from '@/services/errorMessage'
 
 const route = useRoute()
 const router = useRouter()
@@ -28,7 +29,7 @@ onMounted(async () => {
       toast.success('Adresse email confirmée, vous pouvez vous connecter.')
     }
   } catch (error: any) {
-    toast.error(error?.message || 'Lien de validation invalide ou expiré.')
+    toast.error(errorMessage(error, "Impossible de confirmer l'adresse pour le moment."))
   }
 
   // Le lien de confirmation concerne le compte qui vient de s'inscrire, jamais celui qui était

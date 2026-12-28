@@ -1,3 +1,5 @@
+import { DisplayableError } from '@/services/DisplayableError'
+
 // src/utils/passwordValidation.ts
 export type PasswordValidationResult = {
   valid: boolean
@@ -28,4 +30,4 @@ export function validatePassword(
   return { valid: true }
 }
 
-export class PasswordValidationError extends Error {}
+export class PasswordValidationError extends DisplayableError {}

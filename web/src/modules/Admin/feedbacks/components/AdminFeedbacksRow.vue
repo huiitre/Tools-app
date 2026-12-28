@@ -4,6 +4,7 @@ import type { Feedback } from '@/modules/Core/Feedback/types/feedback.types'
 import { useAdminFeedbacksStore } from '../store/adminFeedbacks.store'
 import { batchDeleteFeedbacks, batchUpdateFeedbacksReadStatus } from '@/modules/Core/Feedback/fetch/feedback.fetch'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ feedback: Feedback }>()
 
@@ -25,8 +26,8 @@ const toggleRead = async () => {
   try {
     await batchUpdateFeedbacksReadStatus([props.feedback.id], next)
     store.markReadLocally(props.feedback.id, next)
-  } catch {
-    toast.error('Erreur lors de la mise à jour')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la mise à jour'))
   } finally {
     marking.value = false
   }
@@ -38,8 +39,8 @@ const confirmDelete = async () => {
   try {
     await batchDeleteFeedbacks([props.feedback.id])
     store.removeLocally(props.feedback.id)
-  } catch {
-    toast.error('Erreur lors de la suppression')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la suppression'))
   } finally {
     deleting.value = false
     showConfirm.value = false

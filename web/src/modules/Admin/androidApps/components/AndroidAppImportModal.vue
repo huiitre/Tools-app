@@ -10,7 +10,7 @@ import {
   type AndroidAppImportWarningCode,
 } from '../types/adminAndroidApps.types'
 import { formatBytes } from '@/utils/formatBytes'
-import { ApiException } from '@/services/ApiException'
+import { errorMessage } from '@/services/errorMessage'
 
 // Popup ouverte à chaque import : rien n'est créé avant qu'on ait vu ce qui a été lu dans l'APK et
 // ce qui change par rapport à la version proposée sur le store. Un clic à côté annule.
@@ -124,7 +124,7 @@ const confirm = async () => {
     })
     emit('confirmed', app)
   } catch (e) {
-    error.value = e instanceof ApiException ? e.message : "Erreur lors de l'import"
+    error.value = errorMessage(e, "Erreur lors de l'import")
   } finally {
     saving.value = false
   }

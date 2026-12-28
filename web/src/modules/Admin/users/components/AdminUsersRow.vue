@@ -7,6 +7,7 @@ import UserRoleBadge from './UserRoleBadge.vue'
 import { useImagePreview } from '@/composables/useImagePreview'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ user: AdminUser }>()
 
@@ -40,8 +41,8 @@ const selectRole = async (e: MouseEvent, roleId: number) => {
     await updateUserRole(props.user.id, roleId)
     store.updateUserRoleLocally(props.user.id, roleId)
     toast.success('Rôle mis à jour')
-  } catch {
-    toast.error('Erreur lors de la mise à jour du rôle')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la mise à jour du rôle'))
   } finally {
     saving.value = false
   }
@@ -63,8 +64,8 @@ const toggleActive = async () => {
     await updateUserActive(props.user.id, next)
     store.updateUserActiveLocally(props.user.id, next)
     toast.success(next ? 'Compte activé' : 'Compte désactivé')
-  } catch {
-    toast.error('Erreur lors de la mise à jour du statut')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la mise à jour du statut'))
   } finally {
     togglingActive.value = false
   }

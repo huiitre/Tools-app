@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
@@ -10,6 +9,7 @@ import PlannedRouteSummary from './components/PlannedRouteSummary.vue'
 import { useCarrierPlannerStore } from './store/carrierPlanner.store'
 import { useFleetCarrierStore } from './store/fleetCarrier.store'
 import { formatTonnes } from './utils/carrierRoute'
+import { errorMessage } from '@/services/errorMessage'
 
 // Sous-onglet « Fleet carrier » de la page Recherche : calcule une route, puis la confie à la page Fleet carrier.
 const planner = useCarrierPlannerStore()
@@ -20,8 +20,6 @@ const loading = ref(true)
 const following = ref(false)
 
 const carrier = computed(() => fleetCarrier.carrier)
-const messageOf = (error: unknown, fallback: string) => error instanceof ApiException ? error.message : fallback
-
 onMounted(async () => {
   try {
     await fleetCarrier.load()
@@ -41,7 +39,7 @@ async function plan() {
   try {
     await planner.plan(carrier.value)
   } catch (error) {
-    toast.error(messageOf(error, "Erreur lors du calcul de l'itinéraire"))
+    toast.error(errorMessage(error, "Erreur lors du calcul de l'itinéraire"))
   }
 }
 
@@ -55,7 +53,7 @@ async function follow() {
     toast.success('Itinéraire du fleet carrier suivi')
     await router.push({ name: 'elite_dangerous_fleet_carrier' })
   } catch (error) {
-    toast.error(messageOf(error, "Erreur lors de l'enregistrement de l'itinéraire"))
+    toast.error(errorMessage(error, "Erreur lors de l'enregistrement de l'itinéraire"))
   } finally {
     following.value = false
   }

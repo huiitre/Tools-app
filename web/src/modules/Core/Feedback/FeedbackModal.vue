@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { createFeedback } from './fetch/feedback.fetch';
 import toast from '@/services/toast';
+import { errorMessage } from '@/services/errorMessage';
 
 const emit = defineEmits(['close']);
 
@@ -29,7 +30,7 @@ const submitFeedback = async () => {
     toast.success('Merci pour votre retour !');
     emit('close');
   } catch (error) {
-    toast.error('Erreur lors de l\'envoi du feedback');
+    toast.error(errorMessage(error, 'Erreur lors de l\'envoi du feedback'));
     console.error(error);
   } finally {
     isSubmitting.value = false;

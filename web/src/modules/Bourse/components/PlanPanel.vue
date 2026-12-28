@@ -5,6 +5,7 @@ import { fetchContributions, projectPlan, saveContributions } from '../fetch/bou
 import type { PlanProjection } from '../types/bourse.types'
 import { formatEuro, formatPercent, formatRate, formatSignedPercent } from '../utils/bourseFormat'
 import LineChart from './LineChart.vue'
+import { errorMessage } from '@/services/errorMessage'
 
 // Mon plan : un point de départ (un compte ou une mise saisie) et des versements mensuels enregistrés, projetés sur 10 ans.
 const store = useBourseStore()
@@ -42,7 +43,7 @@ onMounted(async () => {
     const saved = await fetchContributions()
     monthly.value = saved.map(c => ({ instrumentId: c.instrument.id, amount: c.monthlyAmount }))
   } catch (e: any) {
-    error.value = e?.message ?? 'Versements mensuels illisibles'
+    error.value = errorMessage(e, 'Versements mensuels illisibles')
     return
   }
   if (valid.value) await run(false)
@@ -64,7 +65,7 @@ async function run(save = true) {
       monthly: monthlyLines,
     })
   } catch (e: any) {
-    error.value = e?.message ?? 'Prévision impossible'
+    error.value = errorMessage(e, 'Prévision impossible')
   } finally {
     busy.value = false
   }

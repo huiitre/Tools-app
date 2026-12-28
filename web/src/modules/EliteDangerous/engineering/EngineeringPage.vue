@@ -31,6 +31,7 @@ import type { BuildSheet, ShipBuild } from './types/outfitting.types'
 import { modulesOf, sourceShipOf } from './utils/shipBuild'
 import { formatNumber } from './utils/shipStatistics'
 import { moduleOfLine } from './utils/wishlistDraft'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useEngineeringPlanStore()
 const commander = useCommanderStore()
@@ -150,8 +151,8 @@ async function copyShip() {
       modules: modulesOf(ownedSheet.value),
     }))
     toast.success('Copié en projet')
-  } catch {
-    toast.error('Erreur lors de la copie du vaisseau')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la copie du vaisseau'))
   } finally {
     copying.value = false
   }

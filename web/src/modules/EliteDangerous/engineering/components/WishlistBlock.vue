@@ -7,6 +7,7 @@ import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, LineEngineer, ShoppingCraft, ShoppingLine, ShoppingList, WishlistLine } from '../types/engineering.types'
 import { craftGradeLabel, craftGroup, craftName, lineEngineerLabel, slotLabel } from '../utils/engineeringLabels'
 import { lineShipLabel } from '../utils/shipBuild'
+import { errorMessage } from '@/services/errorMessage'
 
 // shopping : ingénieurs de chaque ligne, affichés seulement dans la liste de courses.
 const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; canEdit: boolean; shopping?: ShoppingList | null }>()
@@ -37,8 +38,8 @@ async function removeCraft(craft: CraftWish) {
   removing.value = craftId(craft)
   try {
     await store.saveCraftWish(craft.commanderFid, craft, 0)
-  } catch {
-    toast.error('Erreur lors du retrait de la recette')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors du retrait de la recette'))
   } finally {
     removing.value = null
   }
@@ -48,8 +49,8 @@ async function remove(line: WishlistLine) {
   removing.value = line.id
   try {
     await store.removeLine(line.id)
-  } catch {
-    toast.error('Erreur lors du retrait de la ligne')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors du retrait de la ligne'))
   } finally {
     removing.value = null
   }

@@ -8,7 +8,7 @@ import {
   API_KEY_NAME_MAX_LENGTH,
   type CreatedApiKey,
 } from '../types/adminApiKeys.types'
-import { ApiException } from '@/services/ApiException'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ scopes: string[] }>()
 
@@ -93,7 +93,7 @@ const submit = async () => {
     emit('created', result)
   } catch (e) {
     // Un nom déjà pris ou une date refusée est un cas métier : le message de l'API est le bon.
-    error.value = e instanceof ApiException ? e.message : 'Erreur lors de la création de la clé'
+    error.value = errorMessage(e, 'Erreur lors de la création de la clé')
   } finally {
     saving.value = false
   }

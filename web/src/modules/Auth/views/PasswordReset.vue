@@ -2,9 +2,10 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import toast from '@/services/toast'
-import { validatePassword, PasswordValidationError } from '@/modules/Auth/views/passwordValidation'
+import { validatePassword } from '@/modules/Auth/views/passwordValidation'
 import { useFetchPasswordReset } from '../fetch/auth.fetch'
 import PasswordInput from '@/modules/Auth/components/PasswordInput.vue'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{
   token: string
@@ -35,13 +36,8 @@ const onSubmit = async () => {
     router.push('/login')
 
   } catch (error: any) {
-    if (error instanceof PasswordValidationError) {
-      toast.error(error.message)
-      return
-    }
-
     toast.error(
-      error?.message || 'Erreur lors de la réinitialisation du mot de passe'
+      errorMessage(error, 'Erreur lors de la réinitialisation du mot de passe')
     )
   } finally {
     isSubmitting.value = false

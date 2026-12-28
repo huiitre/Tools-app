@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useTemtemTeamsStore } from '../teams.store'
 import TeamCard from '../components/TeamCard.vue'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const teamsStore = useTemtemTeamsStore()
 
@@ -27,7 +28,7 @@ async function createTeam() {
     await teamsStore.create(name)
     newTeamName.value = ''
   } catch (error: any) {
-    toast.error(error?.response?.data?.message || "Impossible de créer l'équipe.")
+    toast.error(errorMessage(error, "Impossible de créer l'équipe."))
   } finally {
     creating.value = false
   }

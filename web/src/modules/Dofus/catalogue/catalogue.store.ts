@@ -9,6 +9,7 @@ import { useFetchSearch, useFetchRecipeByItemId } from '@/modules/Dofus/catalogu
 import { useUIStore } from '@/stores/ui.store'
 import { useItemPrices } from '@/modules/Dofus/almanax/composables/useItemPrices'
 import { Item } from '@/modules/Dofus/item/types/item.types'
+import { errorMessage } from '@/services/errorMessage'
 
 const STORAGE_KEY_COLUMNS = 'dofus.catalogue.columns'
 const STORAGE_KEY_PAGE_SIZE = 'dofus.catalogue.page_size'
@@ -130,7 +131,7 @@ export const useCatalogueStore = defineStore('dofus.catalogue', {
           await load(itemIds)
         }
       } catch (e: any) {
-        this.error = e?.message ?? 'Erreur catalogue'
+        this.error = errorMessage(e, 'Erreur catalogue')
       } finally {
         uiStore.setLoading(false)
       }

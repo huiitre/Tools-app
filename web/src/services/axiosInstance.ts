@@ -117,6 +117,17 @@ export const refreshSession = (): Promise<string> => {
    INTERCEPTORS
 ====================== */
 
+//* Un fichier demandé en blob reçoit aussi son erreur en blob : le JSON de l'API est à relire.
+const readErrorBody = async (body: any): Promise<any> => {
+  if (!(body instanceof Blob)) return body;
+
+  try {
+    return JSON.parse(await body.text());
+  } catch {
+    return null;
+  }
+};
+
 const attachInterceptors = (client: AxiosInstance) => {
   /* ---------- REQUEST ---------- */
   client.interceptors.request.use((config) => {
@@ -156,7 +167,7 @@ const attachInterceptors = (client: AxiosInstance) => {
          PAS UNE 401 → ON REMONTE
       ----------------------------- */
       if (status !== 401) {
-        const responseData = error.response?.data;
+        const responseData = await readErrorBody(error.response?.data);
 
         if (responseData?.message) {
           return Promise.reject(

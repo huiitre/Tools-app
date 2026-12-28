@@ -7,6 +7,7 @@ import { useWorkshopDetailStore } from '@/modules/Dofus/workshop/store/workshopD
 import { WorkshopLinkSource, type WorkshopItem } from '@/modules/Dofus/workshop/types/workshop.types'
 import { getItemImageByResolution } from '@/modules/Dofus/item/utils/itemImageSelector'
 import { AssetResolution } from '@/modules/Dofus/item/types/assetResolution.enum'
+import { errorMessage } from '@/services/errorMessage'
 
 const MAX_LINKS = 3
 
@@ -106,7 +107,7 @@ const submit = async () => {
     router.push({ name: 'dofus-workshop-detail', params: { workshopId: workshop.id } })
   } catch (e: any) {
     //* Nom déjà pris, lien refusé… : on garde la popup ouverte pour corriger.
-    error.value = e instanceof Error ? e.message : "Erreur lors de l'import"
+    error.value = errorMessage(e, "Erreur lors de l'import")
   } finally {
     importing.value = false
   }

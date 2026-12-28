@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { useRiotStore, type RiotRegion } from '@/modules/Riot/riot.store'
 import { listAccounts, linkAccount, unlinkAccount, renameAccount } from '../fetch/valorantAccounts.fetch'
+import { errorMessage } from '@/services/errorMessage'
 
 // État partagé entre tous les composants (nav, vues) : un seul formulaire de liaison à la fois.
 const loaded = ref(false)
@@ -48,7 +49,7 @@ export function useValorantAccounts() {
       riotStore.clearAccountSession()
       showLinkForm.value = false
     } catch (e: any) {
-      linkError.value = e?.response?.data?.message ?? e?.message ?? 'Refresh token invalide ou expiré'
+      linkError.value = errorMessage(e, 'Impossible de lier le compte')
     }
   }
 

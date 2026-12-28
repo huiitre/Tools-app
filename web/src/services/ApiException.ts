@@ -1,4 +1,7 @@
-export class ApiException extends Error {
+import { DisplayableError } from './DisplayableError'
+
+// Erreur renvoyée par l'API, avec son message.
+export class ApiException extends DisplayableError {
   readonly status?: number
   readonly code?: string
 

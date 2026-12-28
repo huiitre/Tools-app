@@ -5,6 +5,7 @@ vi.hoisted(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: (
 vi.mock('../fetch/todolist.fetch')
 
 import { useAuthStore } from '@/modules/Auth/auth.store'
+import { ApiException } from '@/services/ApiException'
 import * as api from '../fetch/todolist.fetch'
 import { useTodolistStore } from '../todolist.store'
 import type { Todo, Todolist } from '../types/todolist.types'
@@ -88,7 +89,7 @@ describe('outils IA Todolist', () => {
   })
 
   it("rend le message de l'API et relit la liste après un ajout refusé", async () => {
-    vi.mocked(api.createTodo).mockRejectedValueOnce({ response: { data: { message: 'Accès refusé' } } })
+    vi.mocked(api.createTodo).mockRejectedValueOnce(new ApiException('Accès refusé', 403))
     await expect(call('todolist_add_tasks', { list: 'Courses', tasks: [{ name: 'Riz' }] })).rejects.toThrow('Accès refusé')
     expect(api.fetchTodos).toHaveBeenLastCalledWith(1)
   })

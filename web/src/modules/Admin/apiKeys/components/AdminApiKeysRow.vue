@@ -4,8 +4,8 @@ import { useAdminApiKeysStore } from '../store/adminApiKeys.store'
 import { revokeApiKey } from '../fetch/adminApiKeys.fetch'
 import type { ApiKey } from '../types/adminApiKeys.types'
 import { formatRelativeTime } from '@/utils/formatRelativeTime'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ apiKey: ApiKey }>()
 
@@ -56,7 +56,7 @@ const confirmRevoke = async () => {
     store.markRevokedLocally(props.apiKey.id)
     toast.success(`Clé « ${props.apiKey.name} » révoquée`)
   } catch (e) {
-    toast.error(e instanceof ApiException ? e.message : 'Erreur lors de la révocation de la clé')
+    toast.error(errorMessage(e, 'Erreur lors de la révocation de la clé'))
   } finally {
     revoking.value = false
     showConfirm.value = false

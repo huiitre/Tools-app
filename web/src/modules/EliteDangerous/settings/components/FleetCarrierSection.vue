@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import toast from '@/services/toast'
 import { fetchFleetCarrierSettings, updateFleetCarrierSettings } from '@/modules/EliteDangerous/fleetCarrier/fetch/fleetCarrier.fetch'
 import type { FleetCarrierSettings } from '@/modules/EliteDangerous/fleetCarrier/types/fleetCarrier.types'
+import { errorMessage } from '@/services/errorMessage'
 
 // Bornes du catalogue de paramètres de l'API.
 const MIN_MONTHS = 1
@@ -38,7 +39,7 @@ async function save() {
     saved.value = sent
     toast.success('Réglages du fleet carrier enregistrés')
   } catch (e) {
-    toast.error(e instanceof Error && e.message ? e.message : 'Enregistrement impossible')
+    toast.error(errorMessage(e, 'Enregistrement impossible'))
   } finally {
     saving.value = false
   }

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { Almanax } from '@/modules/Dofus/almanax/types/almanax.types'
 import { useFetchAlmanax, fetchAlmanaxSubscriptions, addAlmanaxSubscription, removeAlmanaxSubscription } from '@/modules/Dofus/almanax/fetch/almanax.fetch'
 import { useItemPrices } from '@/modules/Dofus/almanax/composables/useItemPrices'
+import { errorMessage } from '@/services/errorMessage'
 
 type AlmanaxState = {
   almanaxList: Almanax[]
@@ -52,7 +53,7 @@ export const useAlmanaxStore = defineStore('dofus.almanax', {
         this.almanaxList = data
 
       } catch (e: any) {
-        this.error = e?.message ?? 'Erreur lors du chargement des données Almanax'
+        this.error = errorMessage(e, 'Erreur lors du chargement des données Almanax')
         throw e
       } finally {
         this.loading = false

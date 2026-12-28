@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
 import DialogFrame from '@/modules/EliteDangerous/engineering/components/DialogFrame.vue'
 import { useBodySearchStore } from '../store/bodySearch.store'
+import { errorMessage } from '@/services/errorMessage'
 
 defineProps<{ canModerate: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -19,7 +19,7 @@ async function save() {
     toast.success('Recherche enregistrée')
     emit('close')
   } catch (error) {
-    toast.error(error instanceof ApiException ? error.message : "Erreur lors de l'enregistrement")
+    toast.error(errorMessage(error, "Erreur lors de l'enregistrement"))
   } finally {
     saving.value = false
   }

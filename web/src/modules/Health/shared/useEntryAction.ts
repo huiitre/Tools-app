@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 // Enregistrement ou suppression : bloque le formulaire pendant l'appel et annonce le résultat.
 export function useEntryAction() {
@@ -13,7 +14,7 @@ export function useEntryAction() {
       toast.success(done)
       return true
     } catch (error: any) {
-      toast.error(error?.message ?? failed)
+      toast.error(errorMessage(error, failed))
       return false
     } finally {
       busy.value = false

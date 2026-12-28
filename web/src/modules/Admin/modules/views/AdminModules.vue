@@ -12,6 +12,7 @@ import ModuleEditModal from '../components/ModuleEditModal.vue'
 import ModuleRolePickerModal from '../components/ModuleRolePickerModal.vue'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useAdminModulesStore()
 const auth = useAuthStore()
@@ -94,8 +95,8 @@ const onDrop = async (target: 'available' | 'members') => {
       await removeUserFromModule(store.selectedModuleId, uid)
       store.removeMemberLocally(uid)
       refreshUserIfSelf(uid)
-    } catch {
-      toast.error('Erreur lors du retrait de l\'utilisateur')
+    } catch (error) {
+      toast.error(errorMessage(error, 'Erreur lors du retrait de l\'utilisateur'))
     }
   }
 
@@ -117,8 +118,8 @@ const onRolePicked = async (role: AdminRole) => {
     store.addMemberLocally(pendingUser.value, role.id, role.code)
     refreshUserIfSelf(userId)
     toast.success(`${pendingUser.value.name} ajouté au module`)
-  } catch {
-    toast.error('Erreur lors de l\'ajout de l\'utilisateur')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de l\'ajout de l\'utilisateur'))
   } finally {
     rolePickerOpen.value = false
     pendingUser.value = null
@@ -135,8 +136,8 @@ const selectMemberRole = async (member: ModuleUser, role: AdminRole) => {
     await updateUserModuleRole(store.selectedModuleId, String(member.userId), role.id)
     store.updateMemberRoleLocally(member.userId, role.code)
     refreshUserIfSelf(String(member.userId))
-  } catch {
-    toast.error('Erreur lors de la mise à jour du rôle')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Erreur lors de la mise à jour du rôle'))
   }
 }
 

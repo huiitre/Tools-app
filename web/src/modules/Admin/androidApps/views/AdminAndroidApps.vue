@@ -16,8 +16,8 @@ import AndroidAppRow from '../components/AndroidAppRow.vue'
 import AndroidAppImportModal from '../components/AndroidAppImportModal.vue'
 import AndroidApkDropZone from '../components/AndroidApkDropZone.vue'
 import { formatBytes } from '@/utils/formatBytes'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 // Apps Android distribuées par huihuistore (le store des TV). Seul l'admin importe les APK et
 // choisit la version proposée ; les TV lisent le catalogue public.
@@ -57,7 +57,7 @@ const onFile = async (file: File) => {
   try {
     analysis.value = await analyzeAndroidAppImport(file, ratio => { uploadProgress.value = ratio })
   } catch (e) {
-    toast.error(e instanceof ApiException ? e.message : "Erreur lors de l'import de l'APK")
+    toast.error(errorMessage(e, "Erreur lors de l'import de l'APK"))
   } finally {
     uploading.value = false
   }

@@ -8,8 +8,8 @@ import { useTranslationStore } from '../store/translation.store'
 import { translateTexts } from '../fetch/translation.fetch'
 import { TRANSLATION_MAX_CHARACTERS, type DetectedLanguage } from '../types/translation.types'
 import { languageName } from '../utils/languageName'
-import { ApiException } from '@/services/ApiException'
 import { useClipboard } from '@/composables/useClipboard'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useTranslationStore()
 const { copy } = useClipboard()
@@ -79,7 +79,7 @@ async function translateNow() {
     durationMs.value = response.durationMs
   } catch (e) {
     if (axios.isCancel(e)) return
-    error.value = e instanceof ApiException ? e.message : 'La traduction a échoué. Réessaie dans un instant.'
+    error.value = errorMessage(e, 'La traduction a échoué. Réessaie dans un instant.')
   } finally {
     if (controller === current) loading.value = false
   }

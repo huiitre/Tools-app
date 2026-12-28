@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 import { createVpnPeer } from '../fetch/adminVpn.fetch'
 import { VPN_PEER_NAME_PATTERN } from '../types/adminVpn.types'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const emit = defineEmits<{
   created: []
@@ -34,7 +34,7 @@ const submit = async () => {
     emit('created')
   } catch (e) {
     // Un nom déjà pris ou refusé est un cas métier : le message de l'API est plus utile que le nôtre.
-    error.value = e instanceof ApiException ? e.message : 'Erreur lors de la création du peer'
+    error.value = errorMessage(e, 'Erreur lors de la création du peer')
   } finally {
     saving.value = false
   }

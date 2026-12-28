@@ -11,6 +11,7 @@ import { useDofusConfigStore } from '@/modules/Dofus/preferences/preferences.sto
 import { useSnifferConfigStore } from '@/modules/Dofus/shared/snifferConfig.store'
 import { useItemPrices } from '@/modules/Dofus/almanax/composables/useItemPrices'
 import { useWorkshopStore } from '@/modules/Dofus/workshop/store/workshop.store'
+import { errorMessage } from '@/services/errorMessage'
 
 const { startAutoRefresh, stopAutoRefresh } = useItemPrices()
 
@@ -46,7 +47,7 @@ const loadDofusModuleData = async () => {
 
   } catch (e: any) {
     console.error('Dofus.vue | loadDofusModuleData', e)
-    toast.error(e?.message || 'Erreur lors du chargement des données du module Dofus')
+    toast.error(errorMessage(e, 'Erreur lors du chargement des données du module Dofus'))
   }
 }
 

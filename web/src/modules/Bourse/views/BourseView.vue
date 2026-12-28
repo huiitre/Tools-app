@@ -13,6 +13,7 @@ import toast from '@/services/toast'
 import ModuleLayout from '@/components/ui/ModuleLayout.vue'
 import ModuleTabs from '@/components/ui/ModuleTabs.vue'
 import type { ModuleTab } from '@/components/ui/moduleTabs.types'
+import { errorMessage } from '@/services/errorMessage'
 
 type Tab = 'account' | 'instruments' | 'projection'
 
@@ -29,10 +30,10 @@ const tabs: ModuleTab[] = [
   { key: 'projection', label: 'Prévision', icon: 'mdi-crystal-ball' },
 ]
 
-onMounted(() => store.load().catch((e: any) => toast.error(e?.message ?? 'Chargement impossible')))
+onMounted(() => store.load().catch((e: any) => toast.error(errorMessage(e, 'Chargement impossible'))))
 
 function onSelect(event: Event) {
-  store.selectAccount(Number((event.target as HTMLSelectElement).value)).catch((e: any) => toast.error(e?.message ?? 'Chargement impossible'))
+  store.selectAccount(Number((event.target as HTMLSelectElement).value)).catch((e: any) => toast.error(errorMessage(e, 'Chargement impossible')))
 }
 
 async function confirmDelete() {
@@ -43,7 +44,7 @@ async function confirmDelete() {
     toast.success('Compte supprimé')
     showDelete.value = false
   } catch (e: any) {
-    toast.error(e?.message ?? 'Suppression impossible')
+    toast.error(errorMessage(e, 'Suppression impossible'))
   } finally {
     deleting.value = false
   }

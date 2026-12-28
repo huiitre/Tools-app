@@ -12,6 +12,7 @@ import {
 import toast from '@/services/toast'
 import WorkshopLinkViewer from '@/modules/Dofus/workshop/components/WorkshopLinkViewer.vue'
 import { storeToRefs } from 'pinia'
+import { errorMessage } from '@/services/errorMessage'
 
 const workshopDetailStore = useWorkshopDetailStore()
 const workshopStore = useWorkshopStore()
@@ -103,7 +104,7 @@ const confirmAdd = async () => {
     updateLinks([...links.value, res.data])
     showAddForm.value = false
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : "Erreur lors de l'ajout du lien")
+    toast.error(errorMessage(e, "Erreur lors de l'ajout du lien"))
   } finally {
     addLoading.value = false
   }
@@ -136,7 +137,7 @@ const saveEdit = async (link: WorkshopLink) => {
     updateLinks(links.value.map(l => l.id === link.id ? res.data : l))
     editingId.value = null
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la modification du lien')
+    toast.error(errorMessage(e, 'Erreur lors de la modification du lien'))
   } finally {
     editLoading.value = false
   }
@@ -150,7 +151,7 @@ const deleteLink = async (linkId: number) => {
     await useDeleteWorkshopLink(workshopId, linkId)
     updateLinks(links.value.filter(l => l.id !== linkId))
   } catch (e: any) {
-    toast.error(e instanceof Error ? e.message : 'Erreur lors de la suppression du lien')
+    toast.error(errorMessage(e, 'Erreur lors de la suppression du lien'))
   }
 }
 </script>

@@ -8,6 +8,7 @@ import type { Todo, TodoFilter, TodoPatch, TodoSort, Todolist } from '../types/t
 import { linkableModules, PRIORITY_LABELS, parseQuickAdd, progress, reorderedTodos, visibleTodos } from '../utils/todolist.utils'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
+import { errorMessage } from '@/services/errorMessage'
 
 const SORT_KEY = 'todolist.sort'
 
@@ -64,10 +65,6 @@ const canDrag = computed(() => sort.value === 'manual' && !search.value.trim() &
 const draggableOpen = ref<Todo[]>([])
 watch(openVisible, value => { draggableOpen.value = [...value] }, { immediate: true })
 
-function reason(error: any, fallback: string) {
-  return error?.response?.data?.message || error?.message || fallback
-}
-
 async function add() {
   const { name, priority } = quickPreview.value
   if (!name) return
@@ -77,7 +74,7 @@ async function add() {
     quickAdd.value = ''
     if (filter.value === 'done') filter.value = 'open'
   } catch (error) {
-    toast.error(reason(error, "Impossible d'ajouter la tâche."))
+    toast.error(errorMessage(error, "Impossible d'ajouter la tâche."))
   } finally {
     adding.value = false
     await nextTick()
@@ -89,7 +86,7 @@ async function updateTodo(todo: Todo, patch: TodoPatch) {
   try {
     await store.updateTodo(props.todolist.id, todo.id, patch)
   } catch (error) {
-    toast.error(reason(error, 'Impossible de modifier la tâche.'))
+    toast.error(errorMessage(error, 'Impossible de modifier la tâche.'))
   }
 }
 
@@ -97,7 +94,7 @@ async function removeTodo(todo: Todo) {
   try {
     await store.removeTodo(props.todolist.id, todo.id)
   } catch (error) {
-    toast.error(reason(error, 'Impossible de supprimer la tâche.'))
+    toast.error(errorMessage(error, 'Impossible de supprimer la tâche.'))
   }
 }
 
@@ -106,7 +103,7 @@ async function persistOrder() {
     await store.applyTodoOrder(props.todolist.id, reorderedTodos(todos.value, draggableOpen.value.map(todo => todo.id)))
   } catch (error) {
     draggableOpen.value = [...openVisible.value]
-    toast.error(reason(error, "Impossible d'enregistrer le nouvel ordre."))
+    toast.error(errorMessage(error, "Impossible d'enregistrer le nouvel ordre."))
   }
 }
 
@@ -115,7 +112,7 @@ async function clearCompleted() {
     const count = await store.clearCompleted(props.todolist.id)
     toast.success(`${count} tâche${count > 1 ? 's' : ''} terminée${count > 1 ? 's' : ''} supprimée${count > 1 ? 's' : ''}.`)
   } catch (error) {
-    toast.error(reason(error, 'Impossible de supprimer les tâches terminées.'))
+    toast.error(errorMessage(error, 'Impossible de supprimer les tâches terminées.'))
   }
 }
 
@@ -123,7 +120,7 @@ async function updateList(patch: Partial<Todolist>, fallback: string) {
   try {
     await store.updateList(props.todolist.id, patch)
   } catch (error) {
-    toast.error(reason(error, fallback))
+    toast.error(errorMessage(error, fallback))
   }
 }
 
@@ -154,7 +151,7 @@ async function toggleArchived() {
     await store.setArchived(props.todolist.id, props.todolist.active)
     toast.success(props.todolist.active ? 'Liste restaurée.' : 'Liste archivée.')
   } catch (error) {
-    toast.error(reason(error, "Impossible d'archiver la liste."))
+    toast.error(errorMessage(error, "Impossible d'archiver la liste."))
   }
 }
 
@@ -163,7 +160,7 @@ async function removeList() {
     await store.removeList(props.todolist.id)
     toast.success('Liste supprimée.')
   } catch (error) {
-    toast.error(reason(error, 'Impossible de supprimer la liste.'))
+    toast.error(errorMessage(error, 'Impossible de supprimer la liste.'))
   } finally {
     confirmingDelete.value = false
   }

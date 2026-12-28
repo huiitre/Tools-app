@@ -8,6 +8,7 @@ import { useVisitsStore } from '../store/visits.store'
 import type { BodySearchResult } from '../types/search.types'
 import CreateItineraryDialog from './CreateItineraryDialog.vue'
 import FoundSystemRow from './FoundSystemRow.vue'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ result: BodySearchResult }>()
 const store = useBodySearchStore()
@@ -27,8 +28,8 @@ async function checkFootfalls() {
     const removed = await store.checkFootfalls()
     if (removed === null) toast.warning('Vérification arrêtée : relance-la pour les planètes restantes')
     else toast.success(removed > 0 ? `${count(removed, 'planète')} déjà foulée${removed > 1 ? 's' : ''}, décochée${removed > 1 ? 's' : ''}` : 'Aucune planète déjà foulée')
-  } catch {
-    toast.error('Vérification impossible pour le moment')
+  } catch (error) {
+    toast.error(errorMessage(error, 'Vérification impossible pour le moment'))
   }
 }
 </script>

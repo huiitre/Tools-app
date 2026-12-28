@@ -19,6 +19,7 @@ import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
 import { getPriceAgeStatus } from '@/modules/Dofus/item/utils/itemPriceSelector'
 import { PriceDisplayMode } from '@/modules/Dofus/preferences/types/priceDisplayMode.enum'
+import { errorMessage } from '@/services/errorMessage'
 
 defineOptions({ name: 'CatalogueRow' })
 
@@ -129,7 +130,7 @@ const savePrice = async () => {
 
     toast.success('Prix mis à jour')
   } catch (e: any) {
-    toast.error(e?.message ?? 'Erreur lors de la mise à jour')
+    toast.error(errorMessage(e, 'Erreur lors de la mise à jour'))
   } finally {
     uiStore.setLoading(false)
     isEditingPrice.value = false

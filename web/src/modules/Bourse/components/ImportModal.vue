@@ -6,6 +6,7 @@ import { importStatement, mapLabel, previewImport } from '../fetch/bourse.fetch'
 import type { Account, ImportPreview } from '../types/bourse.types'
 import { formatDate } from '../utils/bourseFormat'
 import toast from '@/services/toast'
+import { errorMessage } from '@/services/errorMessage'
 
 const props = defineProps<{ account: Account }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -26,7 +27,7 @@ async function run(action: () => Promise<void>) {
   try {
     await action()
   } catch (e: any) {
-    error.value = e?.message ?? 'Erreur inattendue'
+    error.value = errorMessage(e, 'Erreur inattendue')
   } finally {
     busy.value = false
   }

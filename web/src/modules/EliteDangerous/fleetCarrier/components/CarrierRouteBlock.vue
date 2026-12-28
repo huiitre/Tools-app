@@ -5,6 +5,7 @@ import { copyText } from '@/modules/EliteDangerous/itinerary/utils/itineraryClip
 import { useFleetCarrierStore } from '../store/fleetCarrier.store'
 import type { FleetCarrier } from '../types/fleetCarrier.types'
 import { formatLy, formatTonnes } from '../utils/carrierRoute'
+import { errorMessage } from '@/services/errorMessage'
 
 // Itinéraire du carrier : un seul à la fois, il avance seul et s'efface à l'arrivée.
 const props = defineProps<{ carrier: FleetCarrier }>()
@@ -20,8 +21,6 @@ const remaining = computed(() => {
   return { count: steps.length, distance: steps.reduce((total, item) => total + item.step.distanceLy, 0) }
 })
 
-const messageOf = (e: unknown, fallback: string) => e instanceof Error && e.message ? e.message : fallback
-
 async function onFile(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -34,7 +33,7 @@ async function onFile(event: Event) {
     await store.importRoute(props.carrier.id, file)
     toast.success('Itinéraire du fleet carrier importé')
   } catch (e) {
-    toast.error(messageOf(e, "Erreur lors de l'import"))
+    toast.error(errorMessage(e, "Erreur lors de l'import"))
   } finally {
     busy.value = false
   }
@@ -47,7 +46,7 @@ async function abandon() {
     await store.abandonRoute(props.carrier.id)
     toast.success('Itinéraire annulé')
   } catch (e) {
-    toast.error(messageOf(e, "Erreur lors de l'annulation"))
+    toast.error(errorMessage(e, "Erreur lors de l'annulation"))
   } finally {
     busy.value = false
   }

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import toast from '@/services/toast'
 import { useFetchPasswordResetRequest } from '@/modules/Auth/fetch/auth.fetch'
 import { useAuthStore } from '@/modules/Auth/auth.store'
+import { errorMessage } from '@/services/errorMessage'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -36,7 +37,7 @@ const onSubmit = async () => {
 
   } catch (error: any) {
     toast.error(
-      error?.message || 'Erreur lors de la demande de réinitialisation'
+      errorMessage(error, 'Erreur lors de la demande de réinitialisation')
     )
   } finally {
     isSubmitting.value = false

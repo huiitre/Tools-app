@@ -4,6 +4,7 @@ import { useBourseStore } from '../store/bourse.store'
 import { project } from '../fetch/bourse.fetch'
 import type { Projection, ProjectionScenario } from '../types/bourse.types'
 import { formatDate, formatEuro, formatPercent, formatRate, formatSignedPercent } from '../utils/bourseFormat'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useBourseStore()
 
@@ -32,7 +33,7 @@ async function run() {
   try {
     result.value = await project(allocations.value.map(a => ({ instrumentId: a.instrumentId as number, amount: a.amount as number })))
   } catch (e: any) {
-    error.value = e?.message ?? 'Prévision impossible'
+    error.value = errorMessage(e, 'Prévision impossible')
   } finally {
     busy.value = false
   }

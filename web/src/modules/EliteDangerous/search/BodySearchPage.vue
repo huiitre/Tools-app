@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
 import BodyCriteriaForm from './components/BodyCriteriaForm.vue'
 import BodyResults from './components/BodyResults.vue'
 import SavedSearchesBar from './components/SavedSearchesBar.vue'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useBodySearchStore } from './store/bodySearch.store'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useBodySearchStore()
 const navigation = useNavigationStore()
@@ -22,7 +22,7 @@ async function search() {
   try {
     await store.run()
   } catch (error) {
-    toast.error(error instanceof ApiException ? error.message : 'Erreur lors de la recherche')
+    toast.error(errorMessage(error, 'Erreur lors de la recherche'))
   }
 }
 

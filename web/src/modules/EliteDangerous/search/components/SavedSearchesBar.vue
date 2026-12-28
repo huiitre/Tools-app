@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ApiException } from '@/services/ApiException'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
 import { useBodySearchStore } from '../store/bodySearch.store'
 import SaveSearchDialog from './SaveSearchDialog.vue'
+import { errorMessage } from '@/services/errorMessage'
 
 const store = useBodySearchStore()
 const auth = useAuthStore()
@@ -21,7 +21,7 @@ async function attempt(action: () => Promise<void>, done: string) {
     await action()
     toast.success(done)
   } catch (error) {
-    toast.error(error instanceof ApiException ? error.message : "Erreur lors de l'enregistrement")
+    toast.error(errorMessage(error, "Erreur lors de l'enregistrement"))
   } finally {
     saving.value = false
   }
