@@ -112,7 +112,9 @@ const handleLogout = async () => {
 
   <BurgerMenu
     :open="isBurgerOpen"
-    @close="toggleBurger"
+    :swipeable="auth.isAuthenticated"
+    @open="isBurgerOpen = true"
+    @close="isBurgerOpen = false"
     @logout="handleLogout"
     :modules="modules"
     :name="userName"

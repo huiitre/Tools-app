@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { Dialog, DialogPanel, TransitionChild, TransitionRoot } from '@headlessui/vue'
 
 import BurgerUser from '@/components/Header/BurgerUser.vue'
 import BurgerNav from '@/components/Header/BurgerNav.vue'
 import { ModuleType } from '@/modules/Auth/auth.store';
+import { useDrawerSwipe } from '@/composables/useDrawerSwipe'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
+  // Vrai quand le menu peut s'ouvrir au doigt.
+  swipeable: boolean
   modules: Array<ModuleType>
   name: string
   email: string
@@ -14,15 +18,27 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
+  (e: 'open'): void
   (e: 'close'): void
   (e: 'logout'): void
 }>()
 
+const panel = ref<{ $el: HTMLElement } | null>(null)
+const panelElement = computed(() => panel.value?.$el ?? null)
+
+const { dragging, panelStyle, overlayStyle } = useDrawerSwipe({
+  side: 'left',
+  isOpen: () => props.open,
+  panel: () => panelElement.value,
+  canOpen: () => props.swipeable,
+  open: () => emit('open'),
+  close: () => emit('close')
+})
 </script>
 
 <template>
-  <TransitionRoot :show="open" as="template">
-    <Dialog class="burger-root" @close="emit('close')">
+  <TransitionRoot :show="open || dragging" as="template">
+    <Dialog class="burger-root" :initial-focus="panelElement" @close="emit('close')">
       <!-- Overlay -->
       <TransitionChild
         as="template"
@@ -33,7 +49,7 @@ const emit = defineEmits<{
         leave-from="overlay-leave-from"
         leave-to="overlay-leave-to"
       >
-        <div class="burger-overlay" />
+        <div class="burger-overlay" :style="overlayStyle" />
       </TransitionChild>
 
       <!-- Panel -->
@@ -46,7 +62,7 @@ const emit = defineEmits<{
         leave-from="panel-leave-from"
         leave-to="panel-leave-to"
       >
-        <DialogPanel class="burger-panel">
+        <DialogPanel ref="panel" class="burger-panel" tabindex="-1" :style="panelStyle">
           <!-- USER -->
           <BurgerUser
             :name="name"
@@ -80,6 +96,7 @@ const emit = defineEmits<{
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.4);
+  transition: opacity 200ms ease-out;
 }
 
 /* ===== Panel ===== */
@@ -88,18 +105,22 @@ const emit = defineEmits<{
   top: 56px;
   left: 0;
 
-  width: 100vw;
+  width: 85vw;
   height: 100dvh;
   padding-top: calc(var(--header-height, 0));
   padding-left: 1rem;
+  padding-right: 1rem;
 
   background: var(--pico-background-color);
   color: var(--pico-color);
+  outline: none;
 
   display: flex;
   flex-direction: column;
   gap: 1rem;
 
+  /* Fin de course quand le doigt lâche le menu. */
+  transition: transform 200ms ease-out;
   will-change: transform;
 }
 
