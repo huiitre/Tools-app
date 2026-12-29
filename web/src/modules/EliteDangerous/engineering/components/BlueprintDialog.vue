@@ -13,13 +13,8 @@ import DialogFrame from './DialogFrame.vue'
 import GradeLevel from './GradeLevel.vue'
 import { errorMessage } from '@/services/errorMessage'
 
-// Choix d'un plan, des essais par grade et d'un expérimental pour un module : ajout à la wishlist, ou modification de `line`.
-const props = defineProps<{
-  module: FleetModule
-  shipId: number | null
-  commanderFid: string
-  line: WishlistLine | null
-}>()
+// Plan, essais par grade et expérimental d'une ligne de la wishlist.
+const props = defineProps<{ module: FleetModule; line: WishlistLine }>()
 const emit = defineEmits<{ close: [] }>()
 
 const MAX_ROLLS = 50
@@ -28,16 +23,10 @@ const target = computed(() => props.module.target ?? '')
 const blueprints = computed(() => store.blueprintsFor(target.value, false))
 const experimentals = computed(() => store.blueprintsFor(target.value, true))
 
-const initialBlueprint = props.line ? props.line.blueprint : props.module.blueprint
-const blueprint = ref<Blueprint | null>(blueprints.value.find(candidate => candidate.name === initialBlueprint) ?? null)
-const rolls = ref<number[]>(initialRolls())
-const experimental = ref<Blueprint | null>(experimentals.value.find(candidate => candidate.name === props.line?.experimental) ?? null)
+const blueprint = ref<Blueprint | null>(blueprints.value.find(candidate => candidate.name === props.line.blueprint) ?? null)
+const rolls = ref<number[]>(blueprint.value ? [...props.line.rolls] : [0, 0, 0, 0, 0])
+const experimental = ref<Blueprint | null>(experimentals.value.find(candidate => candidate.name === props.line.experimental) ?? null)
 const saving = ref(false)
-
-function initialRolls(): number[] {
-  if (!blueprint.value) return [0, 0, 0, 0, 0]
-  return props.line ? [...props.line.rolls] : defaultRolls(blueprint.value, props.module)
-}
 
 function choose(candidate: Blueprint | null) {
   if (!candidate) return
@@ -76,24 +65,12 @@ const canSave = computed(() => withBlueprint.value || experimental.value !== nul
 async function save() {
   saving.value = true
   try {
-    const change = {
+    await store.updateLine(props.line.id, {
       blueprint: withBlueprint.value ? blueprint.value!.name : null,
       rolls: withBlueprint.value ? rolls.value : [0, 0, 0, 0, 0],
       experimental: experimental.value?.name ?? null,
-    }
-    if (props.line) {
-      await store.updateLine(props.line.id, change)
-    } else {
-      await store.addLine({
-        commanderFid: props.commanderFid,
-        shipId: props.shipId,
-        slot: props.module.slot,
-        module: props.module.item,
-        target: target.value,
-        ...change,
-      })
-    }
-    toast.success(props.line ? 'Ligne modifiée' : 'Ajouté à la wishlist')
+    })
+    toast.success('Ligne modifiée')
     emit('close')
   } catch (error) {
     toast.error(errorMessage(error, 'Erreur lors de l\'enregistrement dans la wishlist'))

@@ -60,7 +60,7 @@ async function remove(line: WishlistLine) {
 <template>
   <section class="card wishlist">
     <h4><i class="mdi mdi-star" aria-hidden="true" />Wishlist <small>{{ lines.length + crafts.length }}</small></h4>
-    <p v-if="lines.length + crafts.length === 0" class="muted">Clique sur un module pour planifier son amélioration.</p>
+    <p v-if="lines.length + crafts.length === 0" class="muted">Elle se remplit avec les améliorations d'un projet et les autres recettes.</p>
     <ul v-else>
       <li v-for="line in lines" :key="line.id">
         <div class="body">

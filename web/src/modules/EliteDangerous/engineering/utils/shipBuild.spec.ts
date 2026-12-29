@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { WishlistLine } from '../types/engineering.types'
-import type { BuildModule, BuildSheet, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
+import type { BuildModule, BuildSheet, FittedModule, ShipBuild } from '../types/outfitting.types'
 import { slotLabel } from './engineeringLabels'
-import { comparedSlots, lineShipLabel, moduleFamilies, sameModules, shipSlotRows, sourceShipOf, withSlot } from './shipBuild'
+import { comparedSlots, lineShipLabel, moduleFamilies, sameModules, sourceShipOf, withSlot } from './shipBuild'
 import { formatDuration } from './shipStatistics'
 
 const fitted = (name: string, nameFr: string | null, size: number, rating: string): FittedModule => ({
@@ -22,20 +22,6 @@ describe('équipement d\'un projet', () => {
   it('compare sans tenir compte de l\'ordre', () => {
     expect(sameModules([cargo, drive], [drive, cargo])).toBe(true)
     expect(sameModules([cargo], [drive])).toBe(false)
-  })
-})
-
-describe('emplacements d\'un vaisseau possédé', () => {
-  const rack = { slot: 'Slot05_Size5', category: 'internal' } as FleetModule
-  const slots: BuildSlot[] = ['Slot05_Size5', 'Slot06_Size5'].map(slot => ({ slot, category: 'internal', size: 5, module: null }))
-
-  it('montre aussi ceux qui sont vides', () => {
-    expect(shipSlotRows([rack], slots, 'internal')).toEqual([{ slot: 'Slot05_Size5', module: rack }, { slot: 'Slot06_Size5', module: null }])
-    expect(shipSlotRows([rack], slots, 'hardpoint')).toEqual([])
-  })
-
-  it('garde les modules du journal quand les emplacements sont inconnus', () => {
-    expect(shipSlotRows([rack], [], 'internal')).toEqual([{ slot: 'Slot05_Size5', module: rack }])
   })
 })
 

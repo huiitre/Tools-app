@@ -247,9 +247,14 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
     `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).
-    Emplacements vides d'un vaisseau possédé (27/12/2026) : le journal ne les cite pas, `shipSlotRows` les prend dans la fiche de l'API.
+    « Mes vaisseaux » (29/12/2026, décision de l'utilisateur) : même éditeur que les projets (`BuildEditor.vue`, `build` null et `source` = le vaisseau).
+    Tout s'y change, emplacements vides compris, sans rien enregistrer ; « Copier en projet » est mis en avant dès qu'il y a une modification,
+    « Annuler les modifications » revient au vaisseau réel. Un vaisseau relu en jeu remplace l'affichage, sauf modification en cours. La wishlist ne se remplit
+    plus d'ici, seulement par un projet ; `BlueprintDialog.vue` modifie une ligne existante. Fiche indisponible : `ShipModulesBlock.vue`, à lire seulement.
+    « Comparer ce vaisseau » est désactivé pendant une modification, projets compris : la comparaison relit ce qui est enregistré.
+    La page lit l'état de l'éditeur ouvert par sa référence (`ready`, `changed`, `save`).
     Écarts d'un projet : `statisticGroups(statistics, baseline)`, comparé au vaisseau copié (`sourceShipOf`), sinon à celui d'usine.
-    Nouveaux modules d'un projet (28/12/2026) : `NewModulesBlock.vue` sous les modules, calcul `newModules` (`utils/newModules.ts`), même vaisseau de
+    Nouveaux modules d'un projet (28/12/2026) : `NewModulesBlock.vue` sous les modules, avec « non enregistré » pendant une modification, calcul `newModules` (`utils/newModules.ts`), même vaisseau de
     comparaison. Comparés en nombre : un module déplacé ou amélioré autrement n'y est pas. « Déjà possédé » vient de `moduleStorage.store` : `StoredModules`
     donne toute la réserve à l'ouverture de l'équipement, `ship/utils/moduleStorage.ts` la suit entre deux relevés.
     Disposition (27/12/2026, demande de l'utilisateur) : statistiques en bandeau au-dessus de la liste et des modules

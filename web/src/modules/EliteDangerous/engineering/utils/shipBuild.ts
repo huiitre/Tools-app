@@ -1,7 +1,7 @@
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
-import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
+import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { WishlistLine } from '../types/engineering.types'
-import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, FittedModule, ShipBuild } from '../types/outfitting.types'
+import type { BuildEngineering, BuildModule, BuildSheet, FittedModule, ShipBuild } from '../types/outfitting.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 
 export function modulesOf(sheet: BuildSheet): BuildModule[] {
@@ -66,21 +66,6 @@ export function comparedSlots(sheets: BuildSheet[], category: string): ComparedS
     const modules = sheets.map(sheet => sheet.slots.find(candidate => candidate.slot === slot)?.module ?? null)
     return { slot, modules, same: modules.every(module => fittedKey(module) === fittedKey(modules[0])) }
   })
-}
-
-// module null : emplacement vide.
-export interface ShipSlotRow {
-  slot: string
-  module: FleetModule | null
-}
-
-// Emplacements d'une catégorie avec leur module : le journal ne cite que les emplacements occupés, slots les donne tous.
-// slots vide (vaisseau trop récent) : les modules du journal seuls.
-export function shipSlotRows(modules: FleetModule[], slots: BuildSlot[], category: string): ShipSlotRow[] {
-  const rows: ShipSlotRow[] = slots.filter(slot => slot.category === category)
-    .map(slot => ({ slot: slot.slot, module: modules.find(module => module.slot === slot.slot) ?? null }))
-  const others = modules.filter(module => module.category === category && !slots.some(slot => slot.slot === module.slot))
-  return [...rows, ...others.map(module => ({ slot: module.slot, module }))]
 }
 
 export const ownedShipLabel = (ship: FleetShip): string => `${shipTypeLabel(ship.type)}${ship.ident ? ` ${ship.ident}` : ''}`
