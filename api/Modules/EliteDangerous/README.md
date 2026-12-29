@@ -44,6 +44,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 - Tri : à rendre d'abord, puis la première à expirer.
 - Une nouvelle mission est cochée d'office. Seules les missions décochées sont retenues, par commandant ; fermer l'overlay garde les cases.
 - Une mission finie, échouée ou abandonnée est oubliée du stockage local, une fois l'historique relu ou en direct.
+- Cibles abattues : comptées par les primes, et pour une cible non recherchée (mission illégale) par le meurtre, dont la victime donne la faction lue à son scan (29/12/2026). Limite : un vaisseau de la faction visée qui n'est pas une cible de la mission compte aussi, le jeu ne les distingue pas dans le journal.
 - Outil IA `elite_missions`, en lecture.
 
 ### US-12 — Calculer un trajet (codée le 26/12/2026)

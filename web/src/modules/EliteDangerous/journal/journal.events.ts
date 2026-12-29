@@ -465,6 +465,18 @@ export interface KillRewardEvent extends JournalEvent {
   VictimFaction?: string
 }
 
+// Vaisseau ciblé : pilote et faction ne viennent qu'au fil du scan.
+export interface ShipTargetedEvent extends JournalEvent {
+  PilotName_Localised?: string
+  Faction?: string
+}
+
+// Victim : nom du pilote, sans sa faction.
+export interface CommitCrimeEvent extends JournalEvent {
+  CrimeType: string
+  Victim?: string
+}
+
 // --- Fichiers d'état ---
 
 // Status.json : chaque champ n'est présent que dans la situation qui le concerne.
