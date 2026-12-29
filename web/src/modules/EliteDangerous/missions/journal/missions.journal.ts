@@ -1,11 +1,13 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
-import type { KillRewardEvent, ListedMission, MissionAcceptedEvent, MissionEvent, MissionRedirectedEvent, MissionsEvent } from '@/modules/EliteDangerous/journal/journal.events'
+import type {
+  CommitCrimeEvent, KillRewardEvent, ListedMission, MissionAcceptedEvent, MissionEvent, MissionRedirectedEvent, MissionsEvent, ShipTargetedEvent,
+} from '@/modules/EliteDangerous/journal/journal.events'
 import { useMissionFilterStore } from '../store/missionFilter.store'
 import { useMissionsStore } from '../store/missions.store'
 import type { Mission, MissionDestination, MissionTargets } from '../types/missions.types'
 
-// Traduit les événements de mission et les primes en missions en cours : seul fichier de ce domaine à connaître leur format.
+// Traduit les événements de mission, les primes et les meurtres en missions en cours : seul fichier de ce domaine à connaître leur format.
 
 // Drones de surface : aucune prime n'est écrite quand on en détruit un.
 const UNCOUNTED_KILLS = /skimmer/i
@@ -55,6 +57,8 @@ function toListedMission(listed: ListedMission, at: string): Mission {
 export function connectMissionsToJournal(): void {
   const missions = useMissionsStore()
   const filter = useMissionFilterStore()
+  // Faction des pilotes scannés, par nom : un meurtre ne cite que le nom de la victime.
+  const scannedFactions = new Map<string, string>()
 
   // Pendant la relecture, une mission peut encore manquer : le tri attend la fin de l'historique.
   const forgetEnded = (live: boolean) => {
@@ -68,9 +72,18 @@ export function connectMissionsToJournal(): void {
     const victimFaction = (event as KillRewardEvent).VictimFaction
     if (victimFaction) missions.kill(victimFaction)
   }
+  // Une cible non recherchée ne rapporte aucune prime : le jeu n'écrit que le crime.
+  const onCrime = (event: JournalEvent) => {
+    const { CrimeType, Victim } = event as CommitCrimeEvent
+    const victimFaction = CrimeType === 'murder' && Victim ? scannedFactions.get(Victim) : undefined
+    if (victimFaction) missions.kill(victimFaction)
+  }
 
   subscribeJournal({
-    onReset: () => missions.reset(),
+    onReset: () => {
+      missions.reset()
+      scannedFactions.clear()
+    },
     onHistoryLoaded: () => filter.forgetEnded(),
     handlers: {
       MissionAccepted: (event) => missions.accept(toMission(event as MissionAcceptedEvent)),
@@ -91,6 +104,11 @@ export function connectMissionsToJournal(): void {
       },
       Bounty: onKill,
       FactionKillBond: onKill,
+      ShipTargeted: (event) => {
+        const { PilotName_Localised, Faction } = event as ShipTargetedEvent
+        if (PilotName_Localised && Faction) scannedFactions.set(PilotName_Localised, Faction)
+      },
+      CommitCrime: onCrime,
     },
   })
 }

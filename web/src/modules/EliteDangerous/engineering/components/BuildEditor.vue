@@ -7,11 +7,12 @@ import { evaluateBuild, fetchFleetShip, fetchStockShip } from '../fetch/outfitti
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
-import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, ShipBuild, ShipStatistics } from '../types/outfitting.types'
+import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, ShipBuild } from '../types/outfitting.types'
 import { MODULE_GROUPS, slotLabel } from '../utils/engineeringLabels'
 import { modulesOf, moduleVariant, ownedShipLabel, sameModules, withSlot } from '../utils/shipBuild'
 import BuildSlotDialog from './BuildSlotDialog.vue'
 import ModuleRow from './ModuleRow.vue'
+import NewModulesBlock from './NewModulesBlock.vue'
 import StatisticsBlock from './StatisticsBlock.vue'
 import { errorMessage } from '@/services/errorMessage'
 
@@ -31,8 +32,8 @@ const name = ref(props.build?.name ?? shipTypeLabel(props.ship))
 // Équipement enregistré, ou d'origine pour un vaisseau neuf : ce à quoi « Annuler » revient.
 const reference = ref<BuildModule[]>([])
 // Vaisseau auquel la fiche se compare : celui qui a été copié, tel qu'il est en jeu, sinon celui d'usine.
-const baseline = ref<ShipStatistics | null>(null)
-const baselineLabel = computed(() => props.source ? `Comparé à ton ${ownedShipLabel(props.source)}` : 'Comparé au vaisseau d\'usine')
+const baseline = ref<BuildSheet | null>(null)
+const startLabel = computed(() => props.source ? `à ton ${ownedShipLabel(props.source)}` : 'au vaisseau d\'usine')
 
 const groups = computed(() => MODULE_GROUPS
   .map(group => ({ ...group, slots: (sheet.value?.slots ?? []).filter(slot => slot.category === group.category) }))
@@ -88,7 +89,7 @@ async function loadBaseline() {
   const request = ++latestBaseline
   try {
     const { data } = props.source ? await fetchFleetShip(props.commanderFid, props.source.shipId) : await fetchStockShip(props.ship)
-    if (request === latestBaseline) baseline.value = data.statistics
+    if (request === latestBaseline) baseline.value = data
   } catch (e) {
     if (request === latestBaseline) baseline.value = null
     console.warn('[EliteEngineering] Vaisseau de comparaison indisponible', e)
@@ -152,7 +153,7 @@ onMounted(load)
 </script>
 
 <template>
-  <StatisticsBlock v-if="sheet || !failed" class="summary" :statistics="sheet?.statistics ?? null" :baseline="baseline" :baseline-label="baselineLabel" :busy="computing" />
+  <StatisticsBlock v-if="sheet || !failed" class="summary" :statistics="sheet?.statistics ?? null" :baseline="baseline?.statistics ?? null" :baseline-label="`Comparé ${startLabel}`" :busy="computing" />
 
   <section v-if="!sheet" class="card empty" :aria-busy="!failed">
     <template v-if="failed">
@@ -205,6 +206,8 @@ onMounted(load)
         </div>
       </div>
     </section>
+
+    <NewModulesBlock v-if="baseline" :sheet="sheet" :start="baseline" :start-label="`par rapport ${startLabel}`" />
 
     <BuildSlotDialog v-if="selected" :ship="ship" :slot-info="selected" @apply="apply" @close="selected = null" />
   </template>

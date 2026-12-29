@@ -19,6 +19,12 @@ const pirate: JournalEvent = {
 }
 const donation: JournalEvent = { timestamp: at('21:01:43'), event: 'MissionAccepted', MissionID: 1074931365, Name: 'Mission_AltruismCredits', LocalisedName: 'Donnez 300&nbsp;000&nbsp;CR à la cause', Faction: 'Earth Defense Fleet', Expiry: '2026-12-28T00:48:13Z' }
 const drones: JournalEvent = { timestamp: at('15:07:36'), event: 'MissionAccepted', MissionID: 1057912054, Name: 'Mission_Massacre_Skimmer_Refinery', Faction: 'ACE Exploration', TargetFaction: 'Rikba Atius Dynamic Commodities', KillCount: 2 }
+const civilians: JournalEvent = {
+  timestamp: '2026-12-29T17:56:16Z', event: 'MissionAccepted', MissionID: 1075101625, Name: 'Mission_Massacre_Illegal_BLOPS', LocalisedName: 'Contrat pour les forces spéciales',
+  Faction: 'Alioth Independents', TargetFaction: 'Order of Kuk', KillCount: 12,
+}
+const scan = (pilot: string, faction?: string): JournalEvent => ({ timestamp: '2026-12-29T18:10:47Z', event: 'ShipTargeted', PilotName_Localised: pilot, Faction: faction })
+const crime = (victim: string, type = 'murder'): JournalEvent => ({ timestamp: '2026-12-29T18:10:56Z', event: 'CommitCrime', CrimeType: type, Victim: victim })
 const redirected: JournalEvent = { timestamp: at('21:44:31'), event: 'MissionRedirected', MissionID: 1074934588, Name: 'Mission_Assassinate', NewDestinationStation: 'Ashby City', NewDestinationSystem: "Luyten's Star" }
 const completed: JournalEvent = { timestamp: at('21:51:57'), event: 'MissionCompleted', MissionID: 1074934588, Name: 'Mission_Assassinate_name' }
 const connection = (...ids: number[]): JournalEvent => ({
@@ -64,6 +70,16 @@ describe('missions depuis le journal', () => {
     expect(missions.missions[1].targets).toEqual({ faction: 'Rikba Atius Dynamic Commodities', needed: 2, destroyed: null })
     play(connection(1074829689))
     expect(missions.missions).toMatchObject([{ id: 1074829689, title: 'TheDead', faction: null, expiresAt: '2026-12-27T23:00:00.000Z' }])
+  })
+
+  it('compte les cibles non recherchées par le meurtre et la faction scannée', async () => {
+    const { missions, play } = await launch(commander('F1'), civilians)
+    const destroyed = () => missions.missions[0].targets!.destroyed
+    // Début de scan sans faction, puis complet ; l'agression qui précède le meurtre ne compte pas.
+    play(scan('Gabriel'), scan('Gabriel', 'Order of Kuk'), crime('Gabriel', 'assault'), crime('Gabriel'))
+    expect(destroyed()).toBe(1)
+    play(scan('MinhLaBa', 'Terran Colonial Forces'), crime('MinhLaBa'), crime('Jamais scanné'))
+    expect(destroyed()).toBe(1)
   })
 
   it("ne montre que les missions du commandant en jeu", async () => {

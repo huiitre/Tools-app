@@ -205,7 +205,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     page. La donnée est rangée chez celui à qui elle appartient en jeu ; une page la lit là, sans copie ni second lecteur.
     - Commandant (`commander/store/`) : `commander.store` (identité, crédits, rangs), `inventory.store` (matériaux et casier à pied, qui le
       suivent d'un vaisseau à l'autre), `engineers.store` (sa progression chez les ingénieurs).
-    - Vaisseau (`ship/store/`) : `ship.store` (vaisseau piloté, carburant, soute, drones compris), `fleet.store` (vaisseaux possédés et modules).
+    - Vaisseau (`ship/store/`) : `ship.store` (vaisseau piloté, carburant, soute, drones compris), `fleet.store` (vaisseaux possédés et modules),
+      `moduleStorage.store` (modules en réserve, 28/12/2026 : journal seul, inconnus de l'API, donc absents là où le jeu n'est pas installé).
     - Ingénierie : seulement plans, recettes, wishlist, projets, liste de courses, ordre de passage. Son affichage (vue, onglet, overlay
       ouvert) est à part, dans `engineeringView.store`.
     - `commander.store.shownFid` : le commandant dont les pages montrent les données, celui en jeu, sinon le dernier connu de l'API.
@@ -248,6 +249,9 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).
     Emplacements vides d'un vaisseau possédé (27/12/2026) : le journal ne les cite pas, `shipSlotRows` les prend dans la fiche de l'API.
     Écarts d'un projet : `statisticGroups(statistics, baseline)`, comparé au vaisseau copié (`sourceShipOf`), sinon à celui d'usine.
+    Nouveaux modules d'un projet (28/12/2026) : `NewModulesBlock.vue` sous les modules, calcul `newModules` (`utils/newModules.ts`), même vaisseau de
+    comparaison. Comparés en nombre : un module déplacé ou amélioré autrement n'y est pas. « Déjà possédé » vient de `moduleStorage.store` : `StoredModules`
+    donne toute la réserve à l'ouverture de l'équipement, `ship/utils/moduleStorage.ts` la suit entre deux relevés.
     Disposition (27/12/2026, demande de l'utilisateur) : statistiques en bandeau au-dessus de la liste et des modules
     (`StatisticsBlock.vue`), sous les modules sur téléphone. Lignes `detail` (résistances, dégâts par type) derrière « Détails », choix en local
     storage. Modules sur deux colonnes s'il y a la place (`.module-groups` de `engineering.scss`), une seule à côté de la wishlist.

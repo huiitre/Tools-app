@@ -99,3 +99,56 @@ describe('flotte envoyée à l’API', () => {
     expect(sold.soldShips).toEqual([{ shipId: 6, at: at(3) }])
   })
 })
+
+describe('modules en réserve', () => {
+  const CARRIER = 3713152768
+  const stored = (minute: number) => event('StoredModules', minute, {
+    MarketID: CARRIER, StationName: 'W6W-0VZ', StarSystem: 'Wolf 359',
+    Items: [
+      { Name: '$hpt_slugshot_gimbal_medium_name;', StorageSlot: 580, StarSystem: 'Wolf 359', MarketID: CARRIER },
+      { Name: '$int_cargorack_size5_class1_name;', StorageSlot: 579, StarSystem: 'Duamta', MarketID: 12 },
+    ],
+  })
+  const items = async () => {
+    const { useModuleStorageStore } = await import('@/modules/EliteDangerous/ship/store/moduleStorage.store')
+    return useModuleStorageStore().storage?.modules.map(module => [module.item, module.system]) ?? null
+  }
+
+  beforeEach(async () => {
+    const { useCommanderStore } = await import('@/modules/EliteDangerous/commander/store/commander.store')
+    useCommanderStore().setCommander('F1', 'Test', at(0))
+  })
+
+  it('reste inconnue sans relevé complet', async () => {
+    play([event('ModuleStore', 1, { MarketID: CARRIER, StoredItem: '$int_fuelscoop_size1_class5_name;' })])
+    expect(await items()).toBeNull()
+  })
+
+  it('suit achats, rangements, reprises, ventes et transferts entre deux relevés', async () => {
+    play([stored(1)])
+    expect(await items()).toEqual([['hpt_slugshot_gimbal_medium', 'Wolf 359'], ['int_cargorack_size5_class1', 'Duamta']])
+
+    play([
+      event('ModuleBuy', 2, { MarketID: CARRIER, BuyItem: '$int_fuelscoop_size4_class5_name;', StoredItem: '$int_hullreinforcement_size4_class2_name;' }),
+      event('ModuleRetrieve', 3, { MarketID: CARRIER, RetrievedItem: '$hpt_slugshot_gimbal_medium_name;', SwapOutItem: '$hpt_multicannon_gimbal_medium_name;' }),
+      event('FetchRemoteModule', 4, { StorageSlot: 579, StoredItem: '$int_cargorack_size5_class1_name;' }),
+    ])
+    expect(await items()).toEqual([
+      ['int_cargorack_size5_class1', null], ['int_hullreinforcement_size4_class2', 'Wolf 359'], ['hpt_multicannon_gimbal_medium', 'Wolf 359'],
+    ])
+
+    play([event('ModuleSellRemote', 5, { StorageSlot: 579, SellItem: '$int_cargorack_size5_class1_name;' })])
+    expect(await items()).toEqual([['int_hullreinforcement_size4_class2', 'Wolf 359'], ['hpt_multicannon_gimbal_medium', 'Wolf 359']])
+
+    // Transféré puis repris à l'arrivée, sans nouveau relevé.
+    play([stored(6), event('FetchRemoteModule', 7, { StorageSlot: 579, StoredItem: '$int_cargorack_size5_class1_name;' })])
+    play([event('ModuleRetrieve', 8, { MarketID: CARRIER, RetrievedItem: '$int_cargorack_size5_class1_name;' })])
+    expect(await items()).toEqual([['hpt_slugshot_gimbal_medium', 'Wolf 359']])
+  })
+
+  it('retrouve un module rangé puis vendu avant le relevé suivant', async () => {
+    play([stored(1), event('ModuleStore', 2, { MarketID: CARRIER, StoredItem: '$int_hullreinforcement_size4_class2_name;' })])
+    play([event('ModuleSellRemote', 3, { StorageSlot: 581, SellItem: '$int_hullreinforcement_size4_class2_name;' })])
+    expect(await items()).toEqual([['hpt_slugshot_gimbal_medium', 'Wolf 359'], ['int_cargorack_size5_class1', 'Duamta']])
+  })
+})

@@ -1,10 +1,12 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 import type {
-  CargoEvent, LoadoutEvent, LoadoutModule, ShipSoldEvent, StatusFile, StoredShipsEvent,
+  CargoEvent, FetchRemoteModuleEvent, LoadoutEvent, LoadoutModule, MassModuleStoreEvent, ModuleBuyEvent, ModuleRetrieveEvent, ModuleSellRemoteEvent,
+  ModuleStoreEvent, ShipSoldEvent, StatusFile, StoredModulesEvent, StoredShipsEvent,
 } from '@/modules/EliteDangerous/journal/journal.events'
-import { stockLines, symbolOf } from '@/modules/EliteDangerous/journal/stockLines'
+import { bareSymbolOf, stockLines, symbolOf } from '@/modules/EliteDangerous/journal/stockLines'
 import { useCommanderSyncStore } from '@/modules/EliteDangerous/commander/store/commanderSync.store'
+import { useModuleStorageStore } from '@/modules/EliteDangerous/ship/store/moduleStorage.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import type { ShipModule } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
@@ -41,10 +43,14 @@ const toModule = (module: LoadoutModule): ShipModule => {
 
 export function connectShipToJournal(): void {
   const ship = useShipStore()
+  const storage = useModuleStorageStore()
   const sync = useCommanderSyncStore()
 
   subscribeJournal({
-    onReset: () => ship.reset(),
+    onReset: () => {
+      ship.reset()
+      storage.reset()
+    },
     handlers: {
       Loadout: (event) => {
         const loadout = event as LoadoutEvent
@@ -77,6 +83,48 @@ export function connectShipToJournal(): void {
           at: event.timestamp,
         }))
         if (ships.length > 0) sync.observe({ ships })
+      },
+      StoredModules: (event) => {
+        const stored = event as StoredModulesEvent
+        storage.set({
+          marketId: stored.MarketID,
+          system: stored.StarSystem,
+          modules: stored.Items.map(item => ({
+            item: bareSymbolOf(item.Name),
+            storageSlot: item.StorageSlot,
+            marketId: item.MarketID ?? null,
+            system: item.StarSystem ?? null,
+          })),
+        })
+      },
+      ModuleBuy: (event) => {
+        const { StoredItem, MarketID } = event as ModuleBuyEvent
+        if (StoredItem) storage.store(bareSymbolOf(StoredItem), MarketID)
+      },
+      ModuleBuyAndStore: (event) => {
+        const { BuyItem, MarketID } = event as ModuleBuyEvent
+        storage.store(bareSymbolOf(BuyItem), MarketID)
+      },
+      ModuleStore: (event) => {
+        const { StoredItem, MarketID } = event as ModuleStoreEvent
+        storage.store(bareSymbolOf(StoredItem), MarketID)
+      },
+      MassModuleStore: (event) => {
+        const { Items, MarketID } = event as MassModuleStoreEvent
+        for (const item of Items) storage.store(bareSymbolOf(item.Name), MarketID)
+      },
+      ModuleRetrieve: (event) => {
+        const { RetrievedItem, SwapOutItem, MarketID } = event as ModuleRetrieveEvent
+        storage.retrieve(bareSymbolOf(RetrievedItem), MarketID)
+        if (SwapOutItem) storage.store(bareSymbolOf(SwapOutItem), MarketID)
+      },
+      ModuleSellRemote: (event) => {
+        const { SellItem, StorageSlot } = event as ModuleSellRemoteEvent
+        storage.sell(bareSymbolOf(SellItem), StorageSlot)
+      },
+      FetchRemoteModule: (event) => {
+        const { StoredItem, StorageSlot } = event as FetchRemoteModuleEvent
+        storage.transfer(bareSymbolOf(StoredItem), StorageSlot)
       },
       ShipyardSell: readSale,
       ShipyardBuy: readSale,

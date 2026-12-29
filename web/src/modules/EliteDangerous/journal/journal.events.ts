@@ -376,6 +376,51 @@ export interface ShipSoldEvent extends JournalEvent {
   SellShipId?: number
 }
 
+// --- Modules entreposés ---
+
+// Toute la réserve du commandant, écrite à l'ouverture de l'équipement d'une station.
+export interface StoredModulesEvent extends JournalEvent {
+  MarketID: number
+  StarSystem: string
+  // InTransit : en cours de transfert, sans StarSystem ni MarketID.
+  Items: Array<{ Name: string; StorageSlot: number; StarSystem?: string; MarketID?: number; InTransit?: boolean }>
+}
+
+// ModuleBuy : StoredItem, l'ancien module s'il part en réserve. ModuleBuyAndStore : BuyItem y va directement.
+export interface ModuleBuyEvent extends JournalEvent {
+  MarketID: number
+  BuyItem: string
+  StoredItem?: string
+}
+
+export interface ModuleStoreEvent extends JournalEvent {
+  MarketID: number
+  StoredItem: string
+}
+
+export interface MassModuleStoreEvent extends JournalEvent {
+  MarketID: number
+  Items: Array<{ Name: string }>
+}
+
+// SwapOutItem : module du vaisseau qui prend sa place en réserve.
+export interface ModuleRetrieveEvent extends JournalEvent {
+  MarketID: number
+  RetrievedItem: string
+  SwapOutItem?: string
+}
+
+// StorageSlot : sa place dans la réserve.
+export interface ModuleSellRemoteEvent extends JournalEvent {
+  StorageSlot: number
+  SellItem: string
+}
+
+export interface FetchRemoteModuleEvent extends JournalEvent {
+  StorageSlot: number
+  StoredItem: string
+}
+
 // --- Missions ---
 
 // MissionCompleted, MissionFailed et MissionAbandoned ; les autres événements de mission en ajoutent.
@@ -418,6 +463,18 @@ export interface MissionsEvent extends JournalEvent {
 // Bounty et FactionKillBond : une cible abattue.
 export interface KillRewardEvent extends JournalEvent {
   VictimFaction?: string
+}
+
+// Vaisseau ciblé : pilote et faction ne viennent qu'au fil du scan.
+export interface ShipTargetedEvent extends JournalEvent {
+  PilotName_Localised?: string
+  Faction?: string
+}
+
+// Victim : nom du pilote, sans sa faction.
+export interface CommitCrimeEvent extends JournalEvent {
+  CrimeType: string
+  Victim?: string
 }
 
 // --- Fichiers d'état ---

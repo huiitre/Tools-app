@@ -1,3 +1,4 @@
+import { bareSymbolOf } from '@/modules/EliteDangerous/journal/stockLines'
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { FileheaderEvent } from '@/modules/EliteDangerous/journal/journal.events'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
@@ -23,9 +24,6 @@ const EVENTS = [
 const STATE_FILES = ['Market.json', 'Cargo.json', 'ShipLocker.json', 'Backpack.json']
 const SUFFIX = '_Localised'
 
-// « $Gold_Name; » et « gold » désignent le même objet.
-const symbolOf = (raw: string) => raw.toLowerCase().replace(/^\$/, '').replace(/(_name)?;$/, '')
-
 // Le jeu écrit la traduction à côté du champ : « Name » et « Name_Localised », à n'importe quelle profondeur.
 export function frenchNamesIn(value: unknown): Map<string, string> {
   const names = new Map<string, string>()
@@ -40,7 +38,7 @@ export function frenchNamesIn(value: unknown): Map<string, string> {
       const raw = fields[field.slice(0, -SUFFIX.length)]
       // « $… » : le jeu n'a pas trouvé de traduction.
       if (typeof raw === 'string' && typeof content === 'string' && content.trim() !== '' && !content.startsWith('$')) {
-        names.set(symbolOf(raw), content.trim())
+        names.set(bareSymbolOf(raw), content.trim())
       }
     }
   }
