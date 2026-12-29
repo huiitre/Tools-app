@@ -17,10 +17,19 @@ import StatisticsBlock from './StatisticsBlock.vue'
 import { errorMessage } from '@/services/errorMessage'
 
 // Compose un vaisseau : chaque changement de module ou d'amélioration refait la fiche.
-// build null : vaisseau neuf, à enregistrer en projet. source : vaisseau possédé dont le projet est la copie.
-const props = defineProps<{ ship: string; build: ShipBuild | null; source: FleetShip | null; commanderFid: string; canEdit: boolean }>()
+// build null : vaisseau neuf, ou vaisseau possédé s'il y a une source ; rien n'y est enregistré, sauf en projet.
+// source : vaisseau possédé modifié ici, ou dont le projet est la copie. wishedSlots : emplacements déjà dans la wishlist.
+const props = defineProps<{
+  ship: string
+  build: ShipBuild | null
+  source: FleetShip | null
+  commanderFid: string
+  canEdit: boolean
+  wishedSlots?: string[]
+}>()
 const emit = defineEmits<{ created: [build: ShipBuild]; removed: [] }>()
 
+const owned = props.build === null && props.source !== null
 const store = useShipBuildsStore()
 const sheet = ref<BuildSheet | null>(null)
 const failed = ref(false)
@@ -28,8 +37,9 @@ const computing = ref(false)
 const saving = ref(false)
 const confirming = ref(false)
 const selected = ref<BuildSlot | null>(null)
-const name = ref(props.build?.name ?? shipTypeLabel(props.ship))
-// Équipement enregistré, ou d'origine pour un vaisseau neuf : ce à quoi « Annuler » revient.
+const newName = owned ? `${shipTypeLabel(props.ship)}, copie` : shipTypeLabel(props.ship)
+const name = ref(props.build?.name ?? newName)
+// Équipement enregistré, réel pour un vaisseau possédé, d'origine pour un vaisseau neuf : ce à quoi « Annuler » revient.
 const reference = ref<BuildModule[]>([])
 // Vaisseau auquel la fiche se compare : celui qui a été copié, tel qu'il est en jeu, sinon celui d'usine.
 const baseline = ref<BuildSheet | null>(null)
@@ -89,14 +99,25 @@ async function loadBaseline() {
   const request = ++latestBaseline
   try {
     const { data } = props.source ? await fetchFleetShip(props.commanderFid, props.source.shipId) : await fetchStockShip(props.ship)
-    if (request === latestBaseline) baseline.value = data
+    if (request !== latestBaseline) return
+    if (owned) followShip(data)
+    baseline.value = data
   } catch (e) {
-    if (request === latestBaseline) baseline.value = null
+    if (request !== latestBaseline) return
+    baseline.value = null
+    if (owned && !sheet.value) failed.value = true
     console.warn('[EliteEngineering] Vaisseau de comparaison indisponible', e)
   }
 }
 
-// Module changé en jeu sur le vaisseau copié : les écarts suivent.
+// Vaisseau possédé relu : il remplace ce qui est affiché, sauf une modification en cours.
+function followShip(real: BuildSheet) {
+  const untouched = !sheet.value || sameModules(modulesOf(sheet.value), reference.value)
+  reference.value = modulesOf(real)
+  if (untouched) sheet.value = real
+}
+
+// Module changé en jeu sur le vaisseau de départ : les écarts suivent.
 watch(() => `${props.source?.shipId} ${props.source?.at}`, loadBaseline, { immediate: true })
 
 function apply(module: string | null, engineering: BuildEngineering | null) {
@@ -107,6 +128,12 @@ function apply(module: string | null, engineering: BuildEngineering | null) {
 }
 
 async function cancel() {
+  if (owned && baseline.value) {
+    latest++
+    computing.value = false
+    sheet.value = baseline.value
+    return
+  }
   if (props.build) name.value = props.build.name
   await evaluate(reference.value)
 }
@@ -133,12 +160,12 @@ async function save() {
       toast.success('Projet et wishlist enregistrés')
       return
     }
-    const created = await store.add({ commanderFid: props.commanderFid, name: name.value.trim(), ship: props.ship, sourceShipId: null, modules })
-    toast.success('Projet créé')
+    const created = await store.add({ commanderFid: props.commanderFid, name: name.value.trim(), ship: props.ship, sourceShipId: props.source?.shipId ?? null, modules })
+    toast.success(owned ? 'Copié en projet' : 'Projet créé')
     emit('created', created)
-    // Le vaisseau neuf redevient d'origine pour la prochaine fois.
-    name.value = shipTypeLabel(props.ship)
-    void evaluate(reference.value)
+    // Le vaisseau revient à son équipement de départ pour la prochaine fois.
+    name.value = newName
+    void cancel()
   }, 'Erreur lors de l\'enregistrement du projet')
 }
 
@@ -149,22 +176,40 @@ async function remove() {
   }, 'Erreur lors de la suppression du projet')
 }
 
-onMounted(load)
+// Qualité du grade posé en jeu ; une amélioration voulue est toujours complète.
+function quality(slot: BuildSlot): number {
+  const real = owned ? props.source!.modules?.find(module => module.slot === slot.slot) : undefined
+  const wanted = slot.module?.engineering
+  return real?.engineering && real.blueprint === wanted?.blueprint && real.engineering.level === wanted?.grade ? real.engineering.quality : 1
+}
+
+// Un vaisseau possédé est déjà lu comme vaisseau de comparaison.
+onMounted(() => { if (!owned) void load() })
+
+const ready = computed(() => sheet.value !== null)
+defineExpose({ ready, changed, computing, saving, save })
 </script>
 
 <template>
-  <StatisticsBlock v-if="sheet || !failed" class="summary" :statistics="sheet?.statistics ?? null" :baseline="baseline?.statistics ?? null" :baseline-label="`Comparé ${startLabel}`" :busy="computing" />
+  <StatisticsBlock v-if="sheet || !failed" class="summary" :statistics="sheet?.statistics ?? null" :baseline="owned && !changed ? null : baseline?.statistics ?? null" :baseline-label="`Comparé ${startLabel}`" :busy="computing" />
 
-  <section v-if="!sheet" class="card empty" :aria-busy="!failed">
-    <template v-if="failed">
+  <slot v-if="!sheet && failed" name="unavailable">
+    <section class="card empty">
       <strong>Vaisseau impossible à charger</strong>
       <small><button type="button" class="option" @click="load">Réessayer</button></small>
-    </template>
-  </section>
+    </section>
+  </slot>
+  <section v-else-if="!sheet" class="card empty" aria-busy="true" />
 
   <template v-else>
     <section class="card module-groups">
-      <form class="bar" @submit.prevent="save">
+      <div v-if="owned && changed" class="bar">
+        <span class="unsaved">Modifications non enregistrées</span>
+        <button type="button" class="option action" :disabled="saving" @click="cancel">
+          <i class="mdi mdi-undo" aria-hidden="true" /> Annuler les modifications
+        </button>
+      </div>
+      <form v-else-if="!owned" class="bar" @submit.prevent="save">
         <input v-if="canEdit" v-model="name" type="text" maxlength="100" aria-label="Nom du projet" required>
         <strong v-else>{{ name }}</strong>
         <span class="ship-name">{{ shipTypeLabel(ship) }}</span>
@@ -199,7 +244,8 @@ onMounted(load)
             :blueprint="slot.module?.engineering?.blueprint ?? null"
             :experimental="slot.module?.engineering?.experimental ?? null"
             :grade="slot.module?.engineering?.blueprint ? slot.module.engineering.grade : null"
-            :quality="1"
+            :quality="quality(slot)"
+            :wished="wishedSlots?.includes(slot.slot)"
             :disabled="!canEdit"
             @click="selected = slot"
           />
@@ -207,7 +253,7 @@ onMounted(load)
       </div>
     </section>
 
-    <NewModulesBlock v-if="baseline" :sheet="sheet" :start="baseline" :start-label="`par rapport ${startLabel}`" />
+    <NewModulesBlock v-if="baseline" :sheet="sheet" :start="baseline" :start-label="`par rapport ${startLabel}`" :unsaved="changed" />
 
     <BuildSlotDialog v-if="selected" :ship="ship" :slot-info="selected" @apply="apply" @close="selected = null" />
   </template>
@@ -233,6 +279,7 @@ onMounted(load)
   }
 }
 
+.unsaved { flex: 1; color: var(--pico-muted-color); font-size: 0.78rem; }
 .ship-name { color: var(--pico-muted-color); font-size: 0.75rem; }
 .problem { margin: 0 0 0.3rem; font-size: 0.78rem; }
 </style>

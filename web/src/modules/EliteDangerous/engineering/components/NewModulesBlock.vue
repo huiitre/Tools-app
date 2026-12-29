@@ -8,7 +8,7 @@ import { newModules, type NewModule } from '../utils/newModules'
 import { moduleVariant } from '../utils/shipBuild'
 
 // Modules d'un projet que son vaisseau de départ n'a pas ; rien ne s'affiche s'il n'y en a aucun.
-const props = defineProps<{ sheet: BuildSheet; start: BuildSheet; startLabel: string }>()
+const props = defineProps<{ sheet: BuildSheet; start: BuildSheet; startLabel: string; unsaved: boolean }>()
 
 const storage = useModuleStorageStore()
 const lines = computed(() => newModules(props.sheet, props.start, storage.storage?.modules ?? []))
@@ -19,7 +19,7 @@ const ownedLabel = (line: NewModule) =>
 
 <template>
   <section v-if="lines.length > 0" class="card new-modules">
-    <h4><i class="mdi mdi-plus-box-outline" aria-hidden="true" />Nouveaux modules <small>{{ startLabel }}</small></h4>
+    <h4><i class="mdi mdi-plus-box-outline" aria-hidden="true" />Nouveaux modules <small>{{ startLabel }}<template v-if="unsaved"> · non enregistré</template></small></h4>
     <ul>
       <li v-for="line in lines" :key="line.module.key">
         <span class="count">{{ line.count }}</span>
@@ -37,8 +37,12 @@ const ownedLabel = (line: NewModule) =>
 <style lang="scss" scoped>
 @use './engineering.scss';
 
-// Sous les modules du projet, dans la dernière colonne de la page.
-.new-modules { grid-column: -2 / -1; }
+// Sous les modules du vaisseau.
+.new-modules {
+  grid-column: 2;
+
+  @media (max-width: 760px) { grid-column: 1; }
+}
 
 ul { margin: 0; padding: 0; }
 

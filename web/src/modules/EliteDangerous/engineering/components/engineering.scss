@@ -39,6 +39,10 @@
 
   &:hover { color: var(--pico-color); }
   &.active { color: var(--pico-color); border-color: var(--pico-primary); }
+
+  // Bouton qui agit, à distinguer d'un choix non retenu.
+  &.action:not(:disabled) { color: var(--pico-color); }
+  &.highlighted:not(:disabled) { color: var(--pico-primary); font-weight: 600; border-color: var(--pico-primary); }
 }
 
 // Équipement d'un vaisseau : sur deux colonnes s'il y a la place, les emplacements optionnels à droite.
