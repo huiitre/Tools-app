@@ -30,6 +30,10 @@ const thorium: JournalEvent = {
 const deposit: JournalEvent = {
   timestamp: '2026-12-29T19:31:08Z', event: 'CargoDepot', MissionID: 1075107421, UpdateType: 'Deliver', CargoType: 'Thorium', Count: 755, ItemsCollected: 0, ItemsDelivered: 755, TotalItemsToDeliver: 755, Progress: 0,
 }
+const permit: JournalEvent = {
+  timestamp: '2026-12-29T21:11:08Z', event: 'MissionAccepted', MissionID: 1075118357, Name: 'MISSION_genericPermit1', LocalisedName: "Opportunité d'obtention de permis",
+  Faction: 'Alioth Independents', Wing: false, Influence: 'None', Reputation: 'None',
+}
 const scan = (pilot: string, faction?: string): JournalEvent => ({ timestamp: '2026-12-29T18:10:47Z', event: 'ShipTargeted', PilotName_Localised: pilot, Faction: faction })
 const crime = (victim: string, type = 'murder'): JournalEvent => ({ timestamp: '2026-12-29T18:10:56Z', event: 'CommitCrime', CrimeType: type, Victim: victim })
 const redirected: JournalEvent = { timestamp: at('21:44:31'), event: 'MissionRedirected', MissionID: 1074934588, Name: 'Mission_Assassinate', NewDestinationStation: 'Ashby City', NewDestinationSystem: "Luyten's Star" }
@@ -97,6 +101,11 @@ describe('missions depuis le journal', () => {
     expect(missions.progress[1075107421].label).toBe('À déposer')
     play(deposit)
     expect(missions.progress[1075107421].label).toBe('À rendre')
+  })
+
+  it("ne suit pas un permis, obtenu dès l'acceptation", async () => {
+    const { missions } = await launch(commander('F1'), permit, donation)
+    expect(ids(missions.missions)).toEqual([1074931365])
   })
 
   it("ne montre que les missions du commandant en jeu", async () => {

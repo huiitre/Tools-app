@@ -14,6 +14,9 @@ import type { Mission, MissionCargo, MissionDestination, MissionTargets } from '
 // Drones de surface : aucune prime n'est écrite quand on en détruit un.
 const UNCOUNTED_KILLS = /skimmer/i
 
+// Permis d'accès à un système : obtenu dès l'acceptation, le jeu n'écrit jamais la fin de la mission.
+const DONE_ON_ACCEPT = /genericpermit/i
+
 // Le jeu écrit ses espaces insécables en HTML (« 300&nbsp;000 CR »).
 const cleanTitle = (title: string) => title.replaceAll('&nbsp;', '\u00a0')
 
@@ -96,7 +99,10 @@ export function connectMissionsToJournal(): void {
     },
     onHistoryLoaded: () => filter.forgetEnded(),
     handlers: {
-      MissionAccepted: (event) => missions.accept(toMission(event as MissionAcceptedEvent)),
+      MissionAccepted: (event) => {
+        const accepted = event as MissionAcceptedEvent
+        if (!DONE_ON_ACCEPT.test(accepted.Name)) missions.accept(toMission(accepted))
+      },
       MissionRedirected: (event) => {
         const redirected = event as MissionRedirectedEvent
         missions.redirect(redirected.MissionID, toDestination(redirected.NewDestinationSystem, redirected.NewDestinationStation))

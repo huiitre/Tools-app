@@ -44,6 +44,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 - Tri : à rendre d'abord, puis la première à expirer.
 - Une nouvelle mission est cochée d'office. Seules les missions décochées sont retenues, par commandant ; fermer l'overlay garde les cases.
 - Une mission finie, échouée ou abandonnée est oubliée du stockage local, une fois l'historique relu ou en direct.
+- Mission de permis (`MISSION_genericPermit1`, 29/12/2026) : jamais montrée, le permis est obtenu dès l'acceptation et le jeu n'écrit aucune fin.
 - Marchandise à réunir (29/12/2026) : « 400 / 755 Thorium » d'après la soute du vaisseau piloté, puis « À déposer » (mission d'escadrille, par le dépôt de la mission) ou « À livrer ». Le fleet carrier ne compte pas. Deux missions pour la même marchandise : celle qui expire en premier est servie d'abord. Marchandise fournie par la station : même suivi, pas encore vu en jeu.
 - Cibles abattues : comptées par les primes, et pour une cible non recherchée (mission illégale) par le meurtre, dont la victime donne la faction lue à son scan (29/12/2026). Limite : un vaisseau de la faction visée qui n'est pas une cible de la mission compte aussi, le jeu ne les distingue pas dans le journal.
 - Outil IA `elite_missions`, en lecture.
