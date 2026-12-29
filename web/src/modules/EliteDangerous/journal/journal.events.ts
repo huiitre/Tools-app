@@ -440,11 +440,22 @@ export interface MissionAcceptedEvent extends MissionEvent {
   Reward?: number
   TargetFaction?: string
   KillCount?: number
+  Commodity?: string
+  Commodity_Localised?: string
+  Count?: number
+  // Mission d'escadrille.
+  Wing?: boolean
 }
 
 export interface MissionRedirectedEvent extends MissionEvent {
   NewDestinationSystem?: string
   NewDestinationStation?: string
+}
+
+// Dépôt de la marchandise d'une mission d'escadrille ; quantités de toute l'escadrille.
+export interface CargoDepotEvent extends JournalEvent {
+  MissionID: number
+  ItemsDelivered: number
 }
 
 export interface ListedMission {

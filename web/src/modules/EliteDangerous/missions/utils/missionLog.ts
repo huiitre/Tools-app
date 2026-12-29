@@ -17,18 +17,6 @@ export function redirectMission(missions: Mission[], id: number, destination: Mi
     : mission)
 }
 
-// Un donneur ne compte une cible que pour sa plus ancienne mission inachevée ; deux donneurs la comptent chacun.
-export function recordKill(missions: Mission[], victimFaction: string): Mission[] {
-  const servedFactions = new Set<string | null>()
-  return missions.map(mission => {
-    const targets = mission.targets
-    if (!targets || targets.destroyed === null || targets.faction !== victimFaction) return mission
-    if (mission.readyToTurnIn || targets.destroyed >= targets.needed || servedFactions.has(mission.faction)) return mission
-    servedFactions.add(mission.faction)
-    return { ...mission, targets: { ...targets, destroyed: targets.destroyed + 1 } }
-  })
-}
-
 // La liste du jeu fait foi : certaines missions finissent sans aucun événement. Ce que Tools savait déjà est gardé.
 export function checkMissions(missions: Mission[], check: MissionCheck): Mission[] {
   const listed = new Map(check.active.map(mission => [mission.id, mission]))

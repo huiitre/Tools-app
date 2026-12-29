@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { isOverlaySupported } from '@/modules/Core/Overlay/services/overlay.service'
 import { copyText } from '@/modules/EliteDangerous/itinerary/utils/itineraryClipboard'
 import CollapsibleCard from '@/modules/EliteDangerous/shared/components/CollapsibleCard.vue'
-import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 import { toggleMissionsOverlay } from '../overlay/missionsOverlay.bridge'
 import { useMissionFilterStore } from '../store/missionFilter.store'
 import { useMissionsStore } from '../store/missions.store'
@@ -35,7 +34,7 @@ const overlayOpen = computed(() => filter.overlayShown && !nothingToShow.value)
         {{ overlayOpen ? "Fermer l'overlay" : 'Overlay' }}
       </button>
     </template>
-    <MissionLines class="lines" :missions="missions.missions" @copy="copyText">
+    <MissionLines class="lines" :missions="missions.missions" :progress="missions.progress" @copy="copyText">
       <template #before="{ mission }">
         <input
           type="checkbox"
@@ -46,7 +45,6 @@ const overlayOpen = computed(() => filter.overlayShown && !nothingToShow.value)
       </template>
       <template #details="{ mission }">
         <span v-if="mission.destination && mission.faction" class="detail">{{ mission.faction }}</span>
-        <span v-if="mission.reward" class="reward">{{ formatCredits(mission.reward) }} cr</span>
       </template>
     </MissionLines>
   </CollapsibleCard>
@@ -71,5 +69,4 @@ const overlayOpen = computed(() => filter.overlayShown && !nothingToShow.value)
 }
 
 .detail { overflow: hidden; color: var(--pico-muted-color); text-overflow: ellipsis; }
-.reward { flex: none; color: #f5c542; }
 </style>

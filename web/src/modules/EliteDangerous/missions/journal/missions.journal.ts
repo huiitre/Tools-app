@@ -1,11 +1,13 @@
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
+import { bareSymbolOf } from '@/modules/EliteDangerous/journal/stockLines'
 import type {
-  CommitCrimeEvent, KillRewardEvent, ListedMission, MissionAcceptedEvent, MissionEvent, MissionRedirectedEvent, MissionsEvent, ShipTargetedEvent,
+  CargoDepotEvent, CommitCrimeEvent, KillRewardEvent, ListedMission, MissionAcceptedEvent, MissionEvent, MissionRedirectedEvent, MissionsEvent,
+  ShipTargetedEvent,
 } from '@/modules/EliteDangerous/journal/journal.events'
 import { useMissionFilterStore } from '../store/missionFilter.store'
 import { useMissionsStore } from '../store/missions.store'
-import type { Mission, MissionDestination, MissionTargets } from '../types/missions.types'
+import type { Mission, MissionCargo, MissionDestination, MissionTargets } from '../types/missions.types'
 
 // Traduit les événements de mission, les primes et les meurtres en missions en cours : seul fichier de ce domaine à connaître leur format.
 
@@ -27,6 +29,12 @@ function toTargets(event: MissionAcceptedEvent): MissionTargets | null {
   return { faction: event.TargetFaction, needed: event.KillCount, destroyed: UNCOUNTED_KILLS.test(event.Name) ? null : 0 }
 }
 
+function toCargo(event: MissionAcceptedEvent): MissionCargo | null {
+  if (!event.Commodity || !event.Count) return null
+  const symbol = bareSymbolOf(event.Commodity)
+  return { symbol, name: event.Commodity_Localised ?? symbol, needed: event.Count, delivered: 0, depot: event.Wing === true }
+}
+
 function toMission(event: MissionAcceptedEvent): Mission {
   return {
     id: event.MissionID,
@@ -36,6 +44,7 @@ function toMission(event: MissionAcceptedEvent): Mission {
     expiresAt: event.Expiry ?? null,
     reward: event.Reward ?? null,
     targets: toTargets(event),
+    cargo: toCargo(event),
     readyToTurnIn: false,
   }
 }
@@ -50,6 +59,7 @@ function toListedMission(listed: ListedMission, at: string): Mission {
     expiresAt: listed.Expires > 0 ? new Date(Date.parse(at) + listed.Expires * 1000).toISOString() : null,
     reward: null,
     targets: null,
+    cargo: null,
     readyToTurnIn: false,
   }
 }
@@ -109,6 +119,10 @@ export function connectMissionsToJournal(): void {
         if (PilotName_Localised && Faction) scannedFactions.set(PilotName_Localised, Faction)
       },
       CommitCrime: onCrime,
+      CargoDepot: (event) => {
+        const { MissionID, ItemsDelivered } = event as CargoDepotEvent
+        missions.deposit(MissionID, ItemsDelivered)
+      },
     },
   })
 }

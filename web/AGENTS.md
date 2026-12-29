@@ -279,8 +279,12 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Ouvrir une recherche système depuis le site : `?search=<code>` ; ouvrir un itinéraire tout juste créé : `itineraries?open=<id>`.
   - `frenchNames/` (24/12/2026) : `journal/` relève au passage les noms français des objets, `store/` les envoie ; `learned` change quand la
     base en a gagné, les pages affichées se relisent.
-  - `missions/` (28/12/2026, US-13 de `api/Modules/EliteDangerous/README.md`, sans API) : `journal/missions.journal.ts` traduit les événements de mission
-    et les primes ; règles pures `utils/missionLog.ts` (suivi, cibles abattues) et `utils/missionView.ts` (tri, temps restant, avancement), testées.
+  - `missions/` (28/12/2026, US-13 de `api/Modules/EliteDangerous/README.md`, sans API) : `journal/missions.journal.ts` traduit les événements de mission,
+    les primes et les meurtres ; `utils/missionLog.ts` (suivi) et `utils/missionView.ts` (tri, temps restant), règles pures testées.
+    **Un fichier par genre d'objectif** (`objectives/`, 29/12/2026, décision de l'utilisateur) : `killObjective.ts` (cibles), `cargoObjective.ts`
+    (marchandise en soute, achetée ou fournie). Chacun implémente `MissionObjective` ; un nouveau genre s'ajoute à la liste de `missionProgress.ts`.
+    Une mission sans objectif suivi (données, don, assassinat, type inconnu) n'a pas d'avancement. L'objectif vient des champs du journal
+    (`KillCount`, `Commodity`), pas du nom du type. `missions.store` calcule `progress` sur toutes les missions : la soute se partage entre elles.
     `store/missions.store.ts` porte les missions de chaque commandant, `store/missionFilter.store.ts` les décochées (`localStorage`
     `elite.hiddenMissions`). `MissionLines.vue`, props seules, est commun à `MissionsBlock.vue` (tableau de bord) et à l'overlay `elite-missions` (`overlay/`).
   - `shared/components/CollapsibleCard.vue` (28/12/2026) : carte repliable du tableau de bord (missions, astres, à bord), état en `localStorage` (`elite.dashboard.*`).

@@ -21,7 +21,7 @@ vi.mock('@/modules/Core/Overlay/services/overlay.service', () => ({
   subscribeOverlay: (_id: string, subscriber: OverlaySubscriber) => { overlay = subscriber },
 }))
 
-const mission = (id: number) => ({ id, title: '', faction: null, destination: null, expiresAt: null, reward: null, targets: null, readyToTurnIn: false })
+const mission = (id: number) => ({ id, title: '', faction: null, destination: null, expiresAt: null, reward: null, targets: null, cargo: null, readyToTurnIn: false })
 
 // Recharge les modules : même effet qu'un lancement de Tools.
 async function launch(...ids: number[]) {
