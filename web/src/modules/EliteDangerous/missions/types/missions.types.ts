@@ -12,6 +12,17 @@ export interface MissionTargets {
   destroyed: number | null
 }
 
+// Marchandise à acheter, trouver ou transporter, puis à livrer.
+export interface MissionCargo {
+  symbol: string
+  name: string
+  needed: number
+  // Déjà remise au dépôt de la mission.
+  delivered: number
+  // Mission d'escadrille : la marchandise passe par ce dépôt.
+  depot: boolean
+}
+
 export interface Mission {
   id: number
   title: string
@@ -22,6 +33,7 @@ export interface Mission {
   expiresAt: string | null
   reward: number | null
   targets: MissionTargets | null
+  cargo: MissionCargo | null
   // Objectif rempli : il ne reste qu'à se faire payer.
   readyToTurnIn: boolean
 }

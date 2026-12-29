@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Mission } from '../types/missions.types'
-import { missionProgress, missionTimeLeft, sortMissions } from './missionView'
+import { missionTimeLeft, sortMissions } from './missionView'
 
 const NOW = Date.parse('2026-12-28T12:00:00Z')
 const mission = (id: number, changes: Partial<Mission> = {}): Mission => ({
-  id, title: '', faction: null, destination: null, expiresAt: null, reward: null, targets: null, readyToTurnIn: false, ...changes,
+  id, title: '', faction: null, destination: null, expiresAt: null, reward: null, targets: null, cargo: null, readyToTurnIn: false, ...changes,
 })
 
 describe('affichage des missions', () => {
@@ -25,12 +25,7 @@ describe('affichage des missions', () => {
     expect(missionTimeLeft(expiresAt, NOW)).toEqual({ label, urgent })
   })
 
-  it("dit où en est l'objectif", () => {
-    const targets = { faction: 'F', needed: 20, destroyed: 12 }
+  it('laisse vide une mission sans date limite', () => {
     expect(missionTimeLeft(null, NOW)).toBeNull()
-    expect(missionProgress(mission(1))).toBeNull()
-    expect(missionProgress(mission(1, { targets }))).toBe('12 / 20')
-    expect(missionProgress(mission(1, { targets: { ...targets, destroyed: null } }))).toBe('20 cibles')
-    expect(missionProgress(mission(1, { targets, readyToTurnIn: true }))).toBe('À rendre')
   })
 })

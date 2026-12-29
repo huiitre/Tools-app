@@ -40,10 +40,11 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 
 - Tableau de bord, au-dessus des astres : toutes les missions, une case chacune, et un bouton « Overlay ». Bloc absent sans mission, replié par défaut.
 - Overlay à part, qui peut se coller à l'overlay principal : les missions cochées. Sans aucune, il disparaît et revient avec la prochaine. Rouvert au lancement s'il était affiché.
-- Par mission : titre, temps restant (orange sous 2 h), destination à copier, avancement (« 12 / 20 », « À rendre »). Donneur et récompense sur la page seulement.
+- Par mission : titre, temps restant (orange sous 2 h), destination à copier, récompense annoncée, avancement. Donneur sur la page seulement.
 - Tri : à rendre d'abord, puis la première à expirer.
 - Une nouvelle mission est cochée d'office. Seules les missions décochées sont retenues, par commandant ; fermer l'overlay garde les cases.
 - Une mission finie, échouée ou abandonnée est oubliée du stockage local, une fois l'historique relu ou en direct.
+- Marchandise à réunir (29/12/2026) : « 400 / 755 Thorium » d'après la soute du vaisseau piloté, puis « À déposer » (mission d'escadrille, par le dépôt de la mission) ou « À livrer ». Le fleet carrier ne compte pas. Deux missions pour la même marchandise : celle qui expire en premier est servie d'abord. Marchandise fournie par la station : même suivi, pas encore vu en jeu.
 - Cibles abattues : comptées par les primes, et pour une cible non recherchée (mission illégale) par le meurtre, dont la victime donne la faction lue à son scan (29/12/2026). Limite : un vaisseau de la faction visée qui n'est pas une cible de la mission compte aussi, le jeu ne les distingue pas dans le journal.
 - Outil IA `elite_missions`, en lecture.
 

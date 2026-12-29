@@ -29,12 +29,3 @@ export function missionTimeLeft(expiresAt: string | null, now: number): MissionT
   if (hours > 0) return { label: `${hours} h ${String(minutes % 60).padStart(2, '0')}`, urgent }
   return { label: `${minutes} min`, urgent }
 }
-
-export function missionProgress(mission: Mission): string | null {
-  if (mission.readyToTurnIn) return 'À rendre'
-  const targets = mission.targets
-  if (!targets) return null
-  return targets.destroyed === null
-    ? `${targets.needed} cible${targets.needed > 1 ? 's' : ''}`
-    : `${targets.destroyed} / ${targets.needed}`
-}

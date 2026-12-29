@@ -23,6 +23,13 @@ const civilians: JournalEvent = {
   timestamp: '2026-12-29T17:56:16Z', event: 'MissionAccepted', MissionID: 1075101625, Name: 'Mission_Massacre_Illegal_BLOPS', LocalisedName: 'Contrat pour les forces spéciales',
   Faction: 'Alioth Independents', TargetFaction: 'Order of Kuk', KillCount: 12,
 }
+const thorium: JournalEvent = {
+  timestamp: '2026-12-29T19:06:48Z', event: 'MissionAccepted', MissionID: 1075107421, Name: 'Mission_Collect_Industrial', LocalisedName: 'Notre industrie a besoin de 755 unités de : Thorium',
+  Faction: 'Alioth Independents', Commodity: '$Thorium_Name;', Commodity_Localised: 'Thorium', Count: 755, DestinationSystem: 'Stheno', DestinationStation: 'Heisenberg Platform', Wing: true, Reward: 15916214,
+}
+const deposit: JournalEvent = {
+  timestamp: '2026-12-29T19:31:08Z', event: 'CargoDepot', MissionID: 1075107421, UpdateType: 'Deliver', CargoType: 'Thorium', Count: 755, ItemsCollected: 0, ItemsDelivered: 755, TotalItemsToDeliver: 755, Progress: 0,
+}
 const scan = (pilot: string, faction?: string): JournalEvent => ({ timestamp: '2026-12-29T18:10:47Z', event: 'ShipTargeted', PilotName_Localised: pilot, Faction: faction })
 const crime = (victim: string, type = 'murder'): JournalEvent => ({ timestamp: '2026-12-29T18:10:56Z', event: 'CommitCrime', CrimeType: type, Victim: victim })
 const redirected: JournalEvent = { timestamp: at('21:44:31'), event: 'MissionRedirected', MissionID: 1074934588, Name: 'Mission_Assassinate', NewDestinationStation: 'Ashby City', NewDestinationSystem: "Luyten's Star" }
@@ -80,6 +87,16 @@ describe('missions depuis le journal', () => {
     expect(destroyed()).toBe(1)
     play(scan('MinhLaBa', 'Terran Colonial Forces'), crime('MinhLaBa'), crime('Jamais scanné'))
     expect(destroyed()).toBe(1)
+  })
+
+  it('suit la marchandise de la soute au dépôt', async () => {
+    const { missions, play } = await launch(commander('F1'), thorium)
+    const { useShipStore } = await import('@/modules/EliteDangerous/ship/store/ship.store')
+    expect(missions.progress[1075107421].label).toBe('755 Thorium')
+    useShipStore().setCargo({ items: [{ symbol: 'thorium', count: 755 }], at: '2026-12-29T19:22:39Z' })
+    expect(missions.progress[1075107421].label).toBe('À déposer')
+    play(deposit)
+    expect(missions.progress[1075107421].label).toBe('À rendre')
   })
 
   it("ne montre que les missions du commandant en jeu", async () => {

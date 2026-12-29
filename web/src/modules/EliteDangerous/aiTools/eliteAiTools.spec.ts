@@ -81,7 +81,7 @@ describe('outils IA Elite', () => {
     await expect(call('elite_missions')).rejects.toThrow('journal')
     useEliteJournalStore().status.state = 'reading'
     useCommanderStore().setCommander('F1', 'Test', 't')
-    const mission = { title: 'A', faction: 'F', destination: null, expiresAt: null, reward: null, targets: null, readyToTurnIn: false }
+    const mission = { title: 'A', faction: 'F', destination: null, expiresAt: null, reward: null, targets: null, cargo: null, readyToTurnIn: false }
     useMissionsStore().accept({ ...mission, id: 1 })
     useMissionsStore().accept({ ...mission, id: 2, title: 'B', readyToTurnIn: true })
     useMissionFilterStore().toggle(1)

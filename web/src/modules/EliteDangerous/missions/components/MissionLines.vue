@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useNow } from '@/composables/useNow'
+import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
+import type { MissionProgress } from '../objectives/missionObjective.types'
 import type { Mission } from '../types/missions.types'
-import { missionProgress, missionTimeLeft, sortMissions } from '../utils/missionView'
+import { missionTimeLeft, sortMissions } from '../utils/missionView'
 
 // Liste des missions, commune à la page et à l'overlay : props seules, la copie revient à celui qui l'affiche.
-const props = defineProps<{ missions: Mission[] }>()
+const props = defineProps<{ missions: Mission[]; progress: Record<number, MissionProgress> }>()
 const emit = defineEmits<{ copy: [system: string] }>()
 defineSlots<{
-  // Avant le titre (case à cocher), puis à la fin de la seconde ligne.
+  // Avant le titre (case à cocher), puis après la destination.
   before?: (props: { mission: Mission }) => unknown
   details?: (props: { mission: Mission }) => unknown
 }>()
@@ -19,13 +21,13 @@ const now = useNow(REFRESH_MS)
 const lines = computed(() => sortMissions(props.missions).map(mission => ({
   mission,
   timeLeft: missionTimeLeft(mission.expiresAt, now.value),
-  progress: missionProgress(mission),
+  state: props.progress[mission.id] ?? null,
 })))
 </script>
 
 <template>
   <ul class="mission-lines">
-    <li v-for="{ mission, timeLeft, progress } in lines" :key="mission.id">
+    <li v-for="{ mission, timeLeft, state } in lines" :key="mission.id">
       <slot name="before" :mission="mission" />
       <div class="mission">
         <div class="line">
@@ -39,7 +41,8 @@ const lines = computed(() => sortMissions(props.missions).map(mission => ({
           </span>
           <span v-else class="destination">{{ mission.faction ?? 'Détails inconnus' }}</span>
           <slot name="details" :mission="mission" />
-          <span v-if="progress" class="progress" :class="{ ready: mission.readyToTurnIn }">{{ progress }}</span>
+          <span v-if="mission.reward" class="reward">{{ formatCredits(mission.reward) }} cr</span>
+          <span v-if="state" class="progress" :class="{ ready: state.done }">{{ state.label }}</span>
         </div>
       </div>
     </li>
@@ -80,6 +83,7 @@ li {
 .time, .progress { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
 .time { color: var(--pico-muted-color); font-size: 0.88em; }
 .time.urgent { color: #f0883e; }
+.reward { flex: none; color: #f5c542; }
 .progress { font-weight: 600; }
 .progress.ready { color: #2fae76; }
 

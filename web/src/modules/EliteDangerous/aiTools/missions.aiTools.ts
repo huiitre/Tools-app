@@ -8,14 +8,15 @@ export const MISSION_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_missions',
     title: 'Missions en cours',
-    description: 'Missions en cours du commandant : destination, date limite, récompense, cibles abattues, et si elles sont à rendre. À rendre puis plus urgentes d\'abord.',
+    description: 'Missions en cours du commandant : destination, date limite, récompense, avancement (cibles abattues, marchandise réunie en soute), et si elles sont à rendre. À rendre puis plus urgentes d\'abord.',
     readOnly: true,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: async () => {
       requireJournal()
       const filter = useMissionFilterStore()
+      const store = useMissionsStore()
       return {
-        missions: sortMissions(useMissionsStore().missions).map(mission => ({
+        missions: sortMissions(store.missions).map(mission => ({
           title: mission.title,
           faction: mission.faction,
           destination: mission.destination,
@@ -23,6 +24,8 @@ export const MISSION_AI_TOOLS: AiTool[] = [
           reward: mission.reward,
           // destroyed null : le jeu ne permet pas de compter ce type de cible.
           targets: mission.targets,
+          cargo: mission.cargo,
+          progress: store.progress[mission.id]?.label ?? null,
           readyToTurnIn: mission.readyToTurnIn,
           shownInOverlay: filter.overlayShown && filter.isShown(mission.id),
         })),
