@@ -93,3 +93,19 @@ export interface CommanderFleet {
   commanderFid: string
   ships: FleetShip[]
 }
+
+// Module en réserve. storageSlot null : rangé depuis le dernier relevé du jeu, qui ne donne pas encore son numéro.
+// system null : en cours de transfert.
+export interface StoredModule {
+  item: string
+  storageSlot: number | null
+  marketId: number | null
+  system: string | null
+}
+
+// Réserve complète, avec la station où elle a été relevée.
+export interface ModuleStorage {
+  marketId: number
+  system: string
+  modules: StoredModule[]
+}
