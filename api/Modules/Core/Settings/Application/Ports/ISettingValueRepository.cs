@@ -25,4 +25,7 @@ public interface ISettingValueRepository
 
     // Pose la valeur d'un utilisateur, ou remplace la sienne. L'appelant l'a déjà validée (SettingDefinition.Accepts).
     Task SaveForUserAsync(string code, long userId, JsonNode value);
+
+    // Pose la valeur du site, ou la remplace. Même condition ; `updatedBy` est l'auteur.
+    Task SaveGlobalAsync(string code, long updatedBy, JsonNode value);
 }

@@ -188,11 +188,6 @@ export interface FleetCarrier {
   route: CarrierRoute | null
 }
 
-export interface FleetCarrierSettings {
-  balanceAlertEnabled: boolean
-  balanceThresholdMonths: number
-}
-
 // Ce que l'overlay « Système courant » montre du carrier. next null : pas d'itinéraire.
 export interface CarrierOverlayState {
   jump: CarrierJump | null

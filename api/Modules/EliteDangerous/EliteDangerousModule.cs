@@ -100,8 +100,6 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<PlanCarrierRouteUseCase>();
         builder.Services.AddScoped<FollowPlannedCarrierRouteUseCase>();
         builder.Services.AddScoped<AbandonCarrierRouteUseCase>();
-        builder.Services.AddScoped<GetFleetCarrierSettingsUseCase>();
-        builder.Services.AddScoped<UpdateFleetCarrierSettingsUseCase>();
 
         // Alerte hebdomadaire de solde bas.
         builder.Services.AddScoped<CarrierBalanceNotifier>();

@@ -4,14 +4,22 @@
 
 ```mermaid
 flowchart LR
+  subgraph Api
+  ModuleSettingsController["ModuleSettingsController"]
+  UpdateModuleSettingsRequest["UpdateModuleSettingsRequest"]
+  end
   subgraph Application
+  GetModuleSettingsUseCase["GetModuleSettingsUseCase"]
   ISettingValueRepository(["ISettingValueRepository"])
+  ModuleSettingView["ModuleSettingView"]
   SettingReader["SettingReader"]
+  UpdateModuleSettingsUseCase["UpdateModuleSettingsUseCase"]
   end
   subgraph Domain
   BooleanSetting["BooleanSetting"]
   ChoiceSetting["ChoiceSetting"]
   DecimalSetting["DecimalSetting"]
+  EditableSetting["EditableSetting"]
   IntegerSetting["IntegerSetting"]
   MultiChoiceSetting["MultiChoiceSetting"]
   ResolvedSetting["ResolvedSetting"]
@@ -33,10 +41,18 @@ flowchart LR
   BooleanSetting -.-> SettingDefinition
   ChoiceSetting -.-> SettingDefinition
   DecimalSetting -.-> SettingDefinition
+  EditableSetting --> SettingDefinition
+  EditableSetting --> SettingScope
+  EditableSetting --> SettingAudience
+  EditableSetting --> SettingResolution
+  EditableSetting --> SettingValue
+  GetModuleSettingsUseCase --> SettingReader
   ISettingValueRepository --> SettingDefinition
   ISettingValueRepository --> SettingResolution
   ISettingValueRepository --> SettingValue
   IntegerSetting -.-> SettingDefinition
+  ModuleSettingsController --> GetModuleSettingsUseCase
+  ModuleSettingsController --> UpdateModuleSettingsUseCase
   MultiChoiceSetting -.-> SettingDefinition
   PostgresSettingValueRepository -.-> ISettingValueRepository
   PostgresSettingValueRepository --> SettingValue
@@ -49,6 +65,7 @@ flowchart LR
   SettingCatalog --> SettingScopes
   SettingDefinition --> SettingCatalog
   SettingReader --> ISettingValueRepository
+  SettingReader --> EditableSetting
   SettingReader --> ResolvedSetting
   SettingReader --> SettingAudience
   SettingReader --> SettingCatalog
@@ -62,4 +79,6 @@ flowchart LR
   SettingValue --> SettingScope
   SettingsModule --> SettingCatalog
   TextSetting -.-> SettingDefinition
+  UpdateModuleSettingsUseCase --> ISettingValueRepository
+  UpdateModuleSettingsUseCase --> SettingReader
 ```

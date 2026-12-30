@@ -1,5 +1,6 @@
 using Tools.Api.Modules.Core.Settings.Application.Ports;
 using Tools.Api.Modules.Core.Settings.Application.Services;
+using Tools.Api.Modules.Core.Settings.Application.Usecases;
 using Tools.Api.Modules.Core.Settings.Domain;
 using Tools.Api.Modules.Core.Settings.Infrastructure;
 
@@ -20,6 +21,9 @@ public static class SettingsModule
 
         builder.Services.AddScoped<ISettingValueRepository, PostgresSettingValueRepository>();
         builder.Services.AddScoped<SettingReader>();
+
+        builder.Services.AddScoped<GetModuleSettingsUseCase>();
+        builder.Services.AddScoped<UpdateModuleSettingsUseCase>();
 
         return builder;
     }
