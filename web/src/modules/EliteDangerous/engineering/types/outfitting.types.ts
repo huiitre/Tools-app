@@ -66,6 +66,8 @@ export interface ModuleSeller {
   system: string
   distance: number
   distanceToArrival: number
+  // Plus grande plateforme : L, M ou S, vide si inconnue.
+  pad: string
   readAt: string | null
   modules: string[]
 }

@@ -130,7 +130,7 @@ export const SHIP_BUILD_AI_TOOLS: AiTool[] = [
         toBuy: labels(wanted),
         stations: sellers.map(({ seller, sells, lacks }) => ({
           station: seller.station, system: seller.system, distanceLy: Math.round(seller.distance), distanceToArrivalLs: Math.round(seller.distanceToArrival),
-          stockReadAt: seller.readAt, sells: labels(sells), lacks: labels(lacks),
+          largestPad: seller.pad, stockReadAt: seller.readAt, sells: labels(sells), lacks: labels(lacks),
         })),
         noStationFound: labels(unsoldModules(sellers, wanted)),
         maybeOnlyPreEngineered: labels(wanted.filter(line => found.ambiguous.includes(line.module.item.toLowerCase()))),
