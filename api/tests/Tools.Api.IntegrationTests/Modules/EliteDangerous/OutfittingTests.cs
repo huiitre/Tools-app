@@ -30,4 +30,13 @@ public sealed class OutfittingTests(ApiWebApplicationFactory factory) : IClassFi
 
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/outfitting/builds", Build(null))).StatusCode);
     }
+
+    [Fact]
+    public async Task Chercher_des_stations_demande_au_moins_un_module()
+    {
+        using var client = NewUser(3902, "READ_ONLY");
+
+        var request = new { modules = Array.Empty<string>(), x = 0, y = 0, z = 0, refresh = false };
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/outfitting/module-sellers", request)).StatusCode);
+    }
 }

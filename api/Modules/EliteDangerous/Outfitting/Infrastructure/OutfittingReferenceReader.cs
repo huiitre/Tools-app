@@ -22,6 +22,8 @@ public static class OutfittingReferenceReader
         var nameById = names.ToDictionary(name => name.FdevId);
         // Un symbole peut avoir plusieurs versions ; la plus ancienne est celle de base.
         var nameBySymbol = names.GroupBy(name => name.Symbol).ToDictionary(group => group.Key, group => group.MinBy(name => name.FdevId)!);
+        var moduleNames = names.GroupBy(name => name.Symbol)
+            .ToDictionary(group => group.Key, IReadOnlyList<string> (group) => [.. group.Select(name => name.Name).Distinct()]);
 
         var modules = new Dictionary<string, OutfittingModule>();
         var keyById = new Dictionary<(string Category, string Id), OutfittingModule>();
@@ -54,7 +56,7 @@ public static class OutfittingReferenceReader
             ships[symbol] = ToShip(symbol, id, name, element, slotNames, armours, modules, keyById);
         }
 
-        return new OutfittingReference(shipyard.ToDictionary(entry => entry.Key, entry => entry.Value.Name), ships, modules, ReadEffects(data));
+        return new OutfittingReference(shipyard.ToDictionary(entry => entry.Key, entry => entry.Value.Name), ships, modules, moduleNames, ReadEffects(data));
     }
 
     private static OutfittingModule ToModule(
