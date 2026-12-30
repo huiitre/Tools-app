@@ -46,8 +46,14 @@ public sealed class SpanshModuleSellerSource(HttpClient httpClient) : IModuleSel
     public static List<OutfittingStation> ToStations(JsonElement root) =>
         [.. ReadList(root, "results").Select(station => new OutfittingStation(
             ReadString(station, "name"), ReadString(station, "system_name"), ReadDouble(station, "distance"), ReadDouble(station, "distance_to_arrival"),
-            ReadDate(station, "outfitting_updated_at"),
+            LargestPad(station), ReadDate(station, "outfitting_updated_at"),
             ReadList(station, "modules").Select(module => ReadString(module, "ed_symbol").ToLowerInvariant()).ToHashSet()))];
+
+    private static string LargestPad(JsonElement station) =>
+        ReadDouble(station, "large_pads") > 0 ? "L"
+        : ReadDouble(station, "medium_pads") > 0 ? "M"
+        : ReadDouble(station, "small_pads") > 0 ? "S"
+        : "";
 
     private static JsonNode ToFilter(SoughtModule module)
     {

@@ -19,7 +19,7 @@ public sealed class ModuleSellerTests
     private static readonly SoughtModule Cannon = new("hpt_slugshot_gimbal_large", ["Fragment Cannon", "Double Screaming Fragment Cannon"], 3, "C");
 
     private static OutfittingStation Station(string name, double distance, params SoughtModule[] sold) =>
-        new(name, "Système", distance, 100, null, sold.Select(module => module.Symbol).ToHashSet());
+        new(name, "Système", distance, 100, "L", null, sold.Select(module => module.Symbol).ToHashSet());
 
     private static ModuleSellerFinder Finder(FakeSource source) => new(source, new MemoryCache(new MemoryCacheOptions()));
 
@@ -45,6 +45,18 @@ public sealed class ModuleSellerTests
         Assert.Equal([Cannon.Symbol], found.Stations[0].Modules);
         Assert.Equal([Scoop.Symbol, Hull.Symbol], found.Stations[1].Modules);
         Assert.Equal([Cannon.Symbol], found.Ambiguous);
+    }
+
+    [Theory]
+    [InlineData(51, new[] { "Deux", "Canon" })]
+    [InlineData(52, new[] { "Une", "Deux", "Canon" })]
+    public async Task Une_station_est_retiree_si_une_autre_a_peine_plus_loin_vend_plus(double distance, string[] expected)
+    {
+        var source = new FakeSource(Station("Une", 1, Scoop), Station("Deux", distance, Scoop, Hull), Station("Canon", 900, Cannon));
+
+        var found = await Finder(source).Find([Scoop, Hull, Cannon], Here, false, CancellationToken.None);
+
+        Assert.Equal(expected, found.Stations.Select(station => station.Station));
     }
 
     [Fact]
@@ -97,7 +109,7 @@ public sealed class ModuleSellerTests
     public void Une_station_est_lue_avec_ses_modules_en_minuscules()
     {
         using var document = JsonDocument.Parse("""
-            {"results":[{"name":"Magnus Gateway","system_name":"EZ Aquarii","distance":11.1,"distance_to_arrival":387.4,
+            {"results":[{"name":"Magnus Gateway","system_name":"EZ Aquarii","distance":11.1,"distance_to_arrival":387.4,"large_pads":0,"medium_pads":1,"small_pads":4,
               "outfitting_updated_at":"2026-12-30T07:42:08Z","modules":[{"ed_symbol":"Int_FuelScoop_Size4_Class5"}]},
              {"name":"Vide","system_name":"Sol"}]}
             """);
@@ -106,6 +118,7 @@ public sealed class ModuleSellerTests
 
         Assert.Equal(new DateTimeOffset(2026, 12, 30, 7, 42, 8, TimeSpan.Zero), stations[0].ReadAt);
         Assert.Contains(Scoop.Symbol, stations[0].Symbols);
+        Assert.Equal(["M", ""], stations.Select(station => station.Pad));
         Assert.Null(stations[1].ReadAt);
         Assert.Empty(stations[1].Symbols);
     }

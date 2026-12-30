@@ -5,7 +5,7 @@ using Tools.Api.Modules.EliteDangerous.Outfitting.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 
-// Où acheter des modules : les stations qui les vendent tous, à défaut la plus proche pour chacun.
+// Où acheter des modules : les stations qui les vendent tous, à défaut la plus proche pour chacun, sans les arrêts inutiles.
 public sealed class ModuleSellerFinder(IModuleSellerSource source, IMemoryCache cache)
 {
     private const int CompleteStations = 5;
@@ -23,8 +23,9 @@ public sealed class ModuleSellerFinder(IModuleSellerSource source, IMemoryCache 
         var stations = (await FindSellers(sought, from, cancellationToken)).Take(CompleteStations).ToList();
         if (stations.Count == 0 && sought.Count > 1) stations = await FindNearestForEach(sought, from, cancellationToken);
 
+        var visits = stations.Select(station => ModuleSeller.Of(station, sought)).ToList();
         var sellers = new ModuleSellers(
-            [.. stations.Select(station => ModuleSeller.Of(station, sought))],
+            [.. visits.Where(visit => !visits.Any(visit.IsReplacedBy))],
             [.. sought.Where(module => module.Names.Count > 1).Select(module => module.Symbol)]);
         cache.Set(cacheKey, sellers, CacheDuration);
         return sellers;

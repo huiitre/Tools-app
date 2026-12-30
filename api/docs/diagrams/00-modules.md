@@ -31,7 +31,7 @@ flowchart LR
   Feedback["Feedback<br/>12 types"]
   FleetCarriers["FleetCarriers<br/>54 types"]
   FrenchNames["FrenchNames<br/>8 types"]
-  Galaxy["Galaxy<br/>18 types"]
+  Galaxy["Galaxy<br/>22 types"]
   Game["Game<br/>7 types"]
   GameServers["GameServers<br/>82 types"]
   Health["Health<br/>5 types"]

@@ -10,7 +10,7 @@ import {
   useDeleteWorkshopLink,
 } from '@/modules/Dofus/workshop/fetch/workshopLink.fetch'
 import toast from '@/services/toast'
-import WorkshopLinkViewer from '@/modules/Dofus/workshop/components/WorkshopLinkViewer.vue'
+import LinkViewer from '@/components/ui/LinkViewer.vue'
 import { storeToRefs } from 'pinia'
 import { errorMessage } from '@/services/errorMessage'
 
@@ -243,7 +243,7 @@ const deleteLink = async (linkId: number) => {
     </div>
   </div>
 
-  <WorkshopLinkViewer
+  <LinkViewer
     v-if="activeLink"
     :url="activeLink.url"
     :label="activeLink.label"

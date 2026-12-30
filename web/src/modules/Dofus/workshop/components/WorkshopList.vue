@@ -5,7 +5,7 @@ import { useWorkshopStore } from '@/modules/Dofus/workshop/store/workshop.store'
 import { Workshop } from '@/modules/Dofus/workshop/types/workshop.types'
 import WorkshopTagSelector from '@/modules/Dofus/workshop/components/WorkshopTagSelector.vue'
 import WorkshopEditor from '@/modules/Dofus/workshop/components/WorkshopEditor.vue'
-import WorkshopLinkViewer from '@/modules/Dofus/workshop/components/WorkshopLinkViewer.vue'
+import LinkViewer from '@/components/ui/LinkViewer.vue'
 import WorkshopListFilters from '@/modules/Dofus/workshop/components/WorkshopListFilters.vue'
 import WorkshopCard from '@/modules/Dofus/workshop/components/WorkshopCard.vue'
 import WorkshopDeleteConfirm from '@/modules/Dofus/workshop/components/WorkshopDeleteConfirm.vue'
@@ -141,7 +141,7 @@ const pinWorkshop = async (workshop: Workshop) => {
     @close="editedWorkshop = null"
   />
 
-  <WorkshopLinkViewer
+  <LinkViewer
     v-if="activeLink"
     :url="activeLink.url"
     :label="activeLink.label"

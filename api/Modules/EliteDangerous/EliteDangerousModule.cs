@@ -85,6 +85,9 @@ public static class EliteDangerousModule
 
         builder.Services.AddScoped<GetKnownBodiesUseCase>();
         builder.Services.AddScoped<GetBodiesFootfallUseCase>();
+        AddGalaxyClient<SpanshInhabitedSystemSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<IInhabitedSystemSource>(services => services.GetRequiredService<SpanshInhabitedSystemSource>());
+        builder.Services.AddScoped<GetNearestInhabitedSystemUseCase>();
 
         builder.Services.AddSingleton<ICarrierRouteReader, SpanshCarrierRouteReader>();
         AddGalaxyClient<SpanshSystemPositionSource>(builder, SpanshKnownBodiesSource.BaseUrl);

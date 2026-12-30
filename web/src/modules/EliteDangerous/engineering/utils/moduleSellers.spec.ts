@@ -6,7 +6,7 @@ import type { NewModule } from './newModules'
 const line = (item: string, count = 1, owned = 0, preEngineered = false): NewModule =>
   ({ module: { key: item, item, preEngineered } as FittedModule, count, owned, systems: [] })
 const station = (name: string, ...modules: string[]): ModuleSeller =>
-  ({ station: name, system: 'Sol', distance: 1, distanceToArrival: 1, readAt: null, modules })
+  ({ station: name, system: 'Sol', distance: 1, distanceToArrival: 1, pad: 'L', readAt: null, modules })
 
 describe('stations qui vendent les modules d\'un projet', () => {
   it('ne cherche ni ce qui est en réserve ni un préconçu', () => {

@@ -30,7 +30,7 @@ settings:
 docs: |-
   Stations (Spansh, grande plateforme, sans fleet carrier) où acheter ces modules autour d'une position. `stations` : les 5 plus
   proches qui vendent tout, sinon la plus proche pour chaque module, sans doublon. `modules` d'une station : ceux qu'elle vend
-  parmi les modules demandés ; `readAt` : date du relevé de son équipement ; `distance` en al, `distanceToArrival` en secondes-lumière.
+  parmi les modules demandés ; `pad` : sa plus grande plateforme (L, M ou S, vide si inconnue) ; `readAt` : date du relevé de son équipement ; `distance` en al, `distanceToArrival` en secondes-lumière.
   `ambiguous` : modules dont Spansh ne dit pas si la version vendue est l'ordinaire ou la préconçue.
 
   `modules` : 1 à 50 symboles du jeu ; un module inconnu ou préconçu est refusé (`OUTFITTING_MODULE_NOT_SOLD`).

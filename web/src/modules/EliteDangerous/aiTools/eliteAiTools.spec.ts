@@ -151,7 +151,7 @@ describe('outils IA Elite', () => {
       vi.mocked(outfittingFetch.evaluateBuild).mockResolvedValue(sheet({ ...fitted, item: 'a5' }, scoop))
       vi.mocked(outfittingFetch.fetchStockShip).mockResolvedValue(sheet({ ...fitted, item: 'a5' }))
       vi.mocked(outfittingFetch.fetchModuleSellers).mockResolvedValue({
-        data: { stations: [{ station: 'Wang City', system: 'Duamta', distance: 9.9, distanceToArrival: 300, readAt: null, modules: ['scoop'] }], ambiguous: [] },
+        data: { stations: [{ station: 'Wang City', system: 'Duamta', distance: 9.9, distanceToArrival: 300, pad: 'L', readAt: null, modules: ['scoop'] }], ambiguous: [] },
       } as never)
 
       await expect(call('elite_module_sellers', { project: 'explo' })).rejects.toThrow('Position')
