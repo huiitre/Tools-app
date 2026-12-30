@@ -1,19 +1,10 @@
 <script setup lang="ts">
+import ModuleSettings from '@/modules/Settings/moduleSettings/ModuleSettings.vue'
 import EliteJournalSection from './components/EliteJournalSection.vue'
-import FleetCarrierSection from './components/FleetCarrierSection.vue'
 </script>
 
 <template>
-  <div class="elite-settings">
-    <EliteJournalSection />
-    <FleetCarrierSection />
-  </div>
+  <ModuleSettings module-code="elite_dangerous">
+    <template #everyone><EliteJournalSection /></template>
+  </ModuleSettings>
 </template>
-
-<style lang="scss" scoped>
-.elite-settings {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-</style>

@@ -1,5 +1,5 @@
 import { clientCore } from '@/services/axiosInstance'
-import type { CarrierObservation, CarrierRouteStep, FleetCarrier, FleetCarrierSettings, PlannedCarrierRoute } from '../types/fleetCarrier.types'
+import type { CarrierObservation, CarrierRouteStep, FleetCarrier, PlannedCarrierRoute } from '../types/fleetCarrier.types'
 
 const BASE = '/elite-dangerous/fleet-carriers'
 
@@ -24,9 +24,3 @@ export const followPlannedCarrierRoute = (id: number, steps: CarrierRouteStep[])
 
 export const abandonCarrierRoute = (id: number) =>
   clientCore.delete(`${BASE}/${id}/route`)
-
-export const fetchFleetCarrierSettings = () =>
-  clientCore.get<FleetCarrierSettings>(`${BASE}/settings`)
-
-export const updateFleetCarrierSettings = (settings: FleetCarrierSettings) =>
-  clientCore.put(`${BASE}/settings`, settings)

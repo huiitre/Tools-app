@@ -61,6 +61,18 @@ public sealed class SettingReader(
             .Select(definition => SettingResolution.Resolve(definition, candidates, audience))];
     }
 
+    // Paramètres d'un module que l'appelant peut modifier, dans l'ordre du catalogue. Alimente l'onglet Paramètres du module.
+    public async Task<IReadOnlyList<EditableSetting>> GetEditable(ModuleCode module)
+    {
+        var audience = CurrentAudience();
+        var candidates = await CandidatesFor(audience);
+
+        return [.. SettingCatalog.All
+            .Where(definition => definition.Module == module)
+            .Select(definition => EditableSetting.For(definition, candidates, audience))
+            .OfType<EditableSetting>()];
+    }
+
     // À appeler après toute écriture : le cache d'une requête ne doit pas survivre à une
     // modification faite dans cette même requête.
     public void Invalidate() => loaded.Clear();

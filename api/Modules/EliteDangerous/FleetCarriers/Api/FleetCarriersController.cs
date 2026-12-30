@@ -73,23 +73,6 @@ public class FleetCarriersController : ControllerBase
 
         return NoContent();
     }
-
-    [HttpGet("settings")]
-    public Task<FleetCarrierSettingsView> GetSettings([FromServices] GetFleetCarrierSettingsUseCase getFleetCarrierSettingsUseCase)
-    {
-        return getFleetCarrierSettingsUseCase.Execute();
-    }
-
-    [HttpPut("settings")]
-    public async Task<IActionResult> UpdateSettings(
-        [FromServices] UpdateFleetCarrierSettingsUseCase updateFleetCarrierSettingsUseCase,
-        [Required] FleetCarrierSettingsView request
-    )
-    {
-        await updateFleetCarrierSettingsUseCase.Execute(request);
-
-        return NoContent();
-    }
 }
 
 // DTO entrants : ASP.NET applique ces règles avant d'appeler l'action. Un relevé absent ne change rien.

@@ -14,6 +14,8 @@ public sealed class SettingResolutionTests
     private static readonly ChoiceSetting Theme = new()
     {
         Code = "ui.theme",
+        Section = "Test",
+        Label = "Test",
         AllowedScopes = SettingScopes.All,
         MinRole = RoleCode.ReadOnly,
         Options = ["light", "dark"],
@@ -105,6 +107,8 @@ public sealed class SettingResolutionTests
         var maintenance = new BooleanSetting
         {
             Code = "system.maintenanceMode",
+            Section = "Test",
+            Label = "Test",
             AllowedScopes = SettingScopes.GlobalOnly,
             MinRole = RoleCode.Admin,
             Default = false
@@ -128,6 +132,8 @@ public sealed class SettingResolutionTests
         var pageSize = new IntegerSetting
         {
             Code = "ui.pageSize",
+            Section = "Test",
+            Label = "Test",
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.ReadOnly,
             Min = 10,
@@ -150,6 +156,8 @@ public sealed class SettingResolutionTests
         var moduleSetting = new BooleanSetting
         {
             Code = "dofus.autoSync",
+            Section = "Test",
+            Label = "Test",
             Module = ModuleCode.Dofus,
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.User,
@@ -174,6 +182,8 @@ public sealed class SettingResolutionTests
         var moduleSetting = new BooleanSetting
         {
             Code = "dofus.autoSync",
+            Section = "Test",
+            Label = "Test",
             Module = ModuleCode.Dofus,
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.ReadOnly,
@@ -195,6 +205,8 @@ public sealed class SettingResolutionTests
         var moderation = new IntegerSetting
         {
             Code = "moderation.autoFlagThreshold",
+            Section = "Test",
+            Label = "Test",
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.Moderator,
             Min = 1,
@@ -216,6 +228,8 @@ public sealed class SettingResolutionTests
         var pageSize = new IntegerSetting
         {
             Code = "ui.pageSize",
+            Section = "Test",
+            Label = "Test",
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.User,
             Min = 10,
@@ -237,6 +251,8 @@ public sealed class SettingResolutionTests
         var autre = new ChoiceSetting
         {
             Code = "ui.accent",
+            Section = "Test",
+            Label = "Test",
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.ReadOnly,
             Options = ["light", "dark"],
@@ -255,6 +271,8 @@ public sealed class SettingResolutionTests
         var renomme = new ChoiceSetting
         {
             Code = "ui.colorScheme",
+            Section = "Test",
+            Label = "Test",
             PreviousCodes = ["ui.theme"],
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.ReadOnly,

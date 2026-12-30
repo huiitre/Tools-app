@@ -147,22 +147,6 @@ public sealed class FleetCarriersTests : IClassFixture<ApiWebApplicationFactory>
     }
 
     [Fact]
-    public async Task Les_reglages_ont_un_defaut_et_se_modifient()
-    {
-        using var client = NewUser();
-
-        var initial = await Json(await client.GetAsync($"{Url}/settings"));
-        Assert.True(initial.GetProperty("balanceAlertEnabled").GetBoolean());
-        Assert.Equal(6, initial.GetProperty("balanceThresholdMonths").GetInt32());
-
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"{Url}/settings", new { balanceAlertEnabled = true, balanceThresholdMonths = 0 })).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsJsonAsync($"{Url}/settings", new { balanceAlertEnabled = false, balanceThresholdMonths = 12 })).StatusCode);
-        var changed = await Json(await client.GetAsync($"{Url}/settings"));
-        Assert.False(changed.GetProperty("balanceAlertEnabled").GetBoolean());
-        Assert.Equal(12, changed.GetProperty("balanceThresholdMonths").GetInt32());
-    }
-
-    [Fact]
     public async Task L_alerte_ne_part_que_sous_le_seuil_et_si_elle_est_activee()
     {
         // Instance à part : le nombre d'alertes dépend de tous les carriers connus.
@@ -170,7 +154,7 @@ public sealed class FleetCarriersTests : IClassFixture<ApiWebApplicationFactory>
         HttpClient UserOf(long id)
         {
             isolated.Services.GetRequiredService<Tools.Api.IntegrationTests.Fakes.InMemoryNotificationRepository>();
-            return isolated.CreateClientForUser(id, new Dictionary<string, string> { [EliteModuleCode] = "USER" });
+            return isolated.CreateClientForUser(id, new Dictionary<string, string> { [EliteModuleCode] = "USER" }, "USER");
         }
         using var low = UserOf(1);
         using var muted = UserOf(2);
@@ -178,7 +162,7 @@ public sealed class FleetCarriersTests : IClassFixture<ApiWebApplicationFactory>
         await Json(await low.PutAsJsonAsync($"{Url}/state", State(balance: 50_000_000)));
         await Json(await muted.PutAsJsonAsync($"{Url}/state", State(balance: 50_000_000)));
         await Json(await rich.PutAsJsonAsync($"{Url}/state", State()));
-        await muted.PutAsJsonAsync($"{Url}/settings", new { balanceAlertEnabled = false, balanceThresholdMonths = 6 });
+        await muted.PutAsJsonAsync("/settings/modules/elite_dangerous", new { values = new Dictionary<string, object> { ["elite.carrierBalanceAlert"] = false } });
 
         // Notification coupée : le solde bas reste visible sur la page.
         var balance = (await Json(await muted.GetAsync(Url)))[0].GetProperty("balance");

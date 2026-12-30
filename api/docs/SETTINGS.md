@@ -293,23 +293,25 @@ PostgreSQL, la composition. Les deux paramètres d'inscription (`auth.registrati
 `auth.adminApprovalRequired`) sont déclarés **et lus** — voir `REGISTRATION.md`. Ce sont les
 premiers paramètres réellement consommés par du code.
 
-`elite.carrierBalanceAlert` et `elite.carrierBalanceThresholdMonths` (23/12/2026) sont les premiers paramètres par personne.
-Leur module les écrit par sa propre route (`PUT /elite-dangerous/fleet-carriers/settings`) avec
-`ISettingValueRepository.SaveForUserAsync`, après `Accepts` ; la tâche de fond qui les lit passe par `GetFor`.
+`elite.carrierBalanceAlert` et `elite.carrierBalanceThresholdMonths` (23/12/2026) sont les premiers paramètres par personne ;
+la tâche de fond qui les lit passe par `GetFor`.
+
+**Onglet Paramètres d'un module (30/12/2026, décision de l'utilisateur).** Tous les paramètres d'un module, administration
+comprise, se règlent dans son onglet Paramètres, pas dans la page Admin.
+
+- `GET /settings/modules/{module}` : les paramètres que l'appelant peut modifier, avec textes (`Section`, `Label`, `Description`),
+  type, bornes, valeur et `minRole`. `PUT` sur la même route : valeurs par code, toutes vérifiées avant la première écriture.
+- `EditableSetting` décide de la portée modifiée : un paramètre qui accepte `User` se règle pour soi, sinon c'est la valeur du
+  site, réservée à `MinRoleToAdminister`. Un paramètre par personne n'a donc pas encore d'écran pour sa valeur par défaut du site.
+- L'écran range chaque paramètre selon `minRole` : tout le monde, modérateurs (bordure orange), administrateurs (rouge).
+  Ajouter un paramètre de module = le déclarer dans `SettingCatalog`, rien d'autre. Front : `web/AGENTS.md`.
 
 `instance.maintenanceMode` a été supprimé le 08/09/2026 sans avoir jamais été lu : un mode
 maintenance doit être visible d'un visiteur anonyme, que la résolution ne sait pas servir, et
 couper le conteneur rend de toute façon tout paramètre applicatif inopérant.
 
-Manquent dans le Domain, à faire avant les écrans :
-
-- **`Label` (requis), `Description`, `Section`** sur `SettingDefinition`. Rien ne porte de texte
-  aujourd'hui : un écran de réglages afficherait `ui.compactMode`. L'ordre d'affichage suit celui
-  de `SettingCatalog.All`, qui est déjà une liste tenue à la main — pas de champ supplémentaire.
-Manquent ensuite : les use cases d'écriture génériques (poser sa valeur, réinitialiser, administrer une
-valeur globale ou de rôle), les deux routes de lecture, le contrôleur, les entrées Bruno, et le
-frontend — dont `web/src/modules/Settings/settingsConfigMock.ts`, maquette jamais branchée,
-a été supprimé le 26/08/2026 ; un vrai store reste à écrire.
+Manquent : les paramètres transverses (`GET /settings`, store au démarrage, page Admin), réinitialiser une valeur, poser une
+valeur par rôle, verrouiller, et le champ à choix multiple (`MULTI_CHOICE`) côté front.
 
 ## Reporté
 

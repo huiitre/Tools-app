@@ -23,6 +23,11 @@ public abstract record SettingDefinition
     // quelle constante qu'on ne renomme pas parce que ça ne rapporterait rien.
     public required string Code { get; init; }
 
+    // Textes de l'écran de réglages. Section : titre du groupe où le paramètre s'affiche, dans l'ordre du catalogue.
+    public required string Section { get; init; }
+    public required string Label { get; init; }
+    public string Description { get; init; } = "";
+
     // Module de rattachement, ou null pour un paramètre transverse. Détermine quel rôle est
     // comparé aux quatre seuils ci-dessous : celui du module, ou le rôle global.
     public ModuleCode? Module { get; init; }

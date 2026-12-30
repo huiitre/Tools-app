@@ -22,7 +22,6 @@ flowchart LR
   FleetCarrierSettingsView["FleetCarrierSettingsView"]
   FleetCarrierView["FleetCarrierView"]
   FollowPlannedCarrierRouteUseCase["FollowPlannedCarrierRouteUseCase"]
-  GetFleetCarrierSettingsUseCase["GetFleetCarrierSettingsUseCase"]
   ICarrierRoutePlanner(["ICarrierRoutePlanner"])
   ICarrierRouteReader(["ICarrierRouteReader"])
   IFleetCarrierRepository(["IFleetCarrierRepository"])
@@ -33,7 +32,6 @@ flowchart LR
   PlanCarrierRouteUseCase["PlanCarrierRouteUseCase"]
   RecordFleetCarrierUseCase["RecordFleetCarrierUseCase"]
   SystemCoordinates["SystemCoordinates"]
-  UpdateFleetCarrierSettingsUseCase["UpdateFleetCarrierSettingsUseCase"]
   end
   subgraph Domain
   BalanceProjection["BalanceProjection"]
@@ -129,16 +127,13 @@ flowchart LR
   FleetCarrierView --> ServiceUpkeep
   FleetCarriersController --> AbandonCarrierRouteUseCase
   FleetCarriersController --> FollowPlannedCarrierRouteUseCase
-  FleetCarriersController --> GetFleetCarrierSettingsUseCase
   FleetCarriersController --> ImportCarrierRouteUseCase
   FleetCarriersController --> ListFleetCarriersUseCase
   FleetCarriersController --> PlanCarrierRouteUseCase
   FleetCarriersController --> RecordFleetCarrierUseCase
-  FleetCarriersController --> UpdateFleetCarrierSettingsUseCase
   FleetCarriersController --> PlannedCarrierRoute
   FollowPlannedCarrierRouteUseCase --> CarrierRouteFollower
   FollowPlannedCarrierRouteUseCase --> CarrierRouteStep
-  GetFleetCarrierSettingsUseCase --> FleetCarrierSettingsReader
   ICarrierRoutePlanner --> CarrierRoutePlan
   ICarrierRoutePlanner --> PlannedCarrierRoute
   ICarrierRouteReader --> CarrierRouteStep

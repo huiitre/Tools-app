@@ -23,6 +23,8 @@ public static class SettingCatalog
         public static readonly ChoiceSetting Theme = new()
         {
             Code = "ui.theme",
+            Section = "Affichage",
+            Label = "Thème",
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.ReadOnly,
             Options = ["light", "dark"],
@@ -32,6 +34,8 @@ public static class SettingCatalog
         public static readonly BooleanSetting CompactMode = new()
         {
             Code = "ui.compactMode",
+            Section = "Affichage",
+            Label = "Affichage compact",
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.ReadOnly,
             Default = false
@@ -40,6 +44,8 @@ public static class SettingCatalog
         public static readonly IntegerSetting PageSize = new()
         {
             Code = "ui.pageSize",
+            Section = "Affichage",
+            Label = "Lignes par page",
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.User,
             Min = 10,
@@ -61,6 +67,8 @@ public static class SettingCatalog
         public static readonly BooleanSetting RegistrationEnabled = new()
         {
             Code = "auth.registrationEnabled",
+            Section = "Inscription",
+            Label = "Inscriptions ouvertes",
             AllowedScopes = SettingScopes.GlobalOnly,
             MinRole = RoleCode.Admin,
             Default = true
@@ -72,6 +80,8 @@ public static class SettingCatalog
         public static readonly BooleanSetting AdminApprovalRequired = new()
         {
             Code = "auth.adminApprovalRequired",
+            Section = "Inscription",
+            Label = "Activation des comptes par un administrateur",
             AllowedScopes = SettingScopes.GlobalOnly,
             MinRole = RoleCode.Admin,
             Default = true
@@ -84,6 +94,9 @@ public static class SettingCatalog
         public static readonly BooleanSetting CarrierBalanceAlert = new()
         {
             Code = "elite.carrierBalanceAlert",
+            Section = "Fleet carrier",
+            Label = "Me notifier quand le solde est sous le seuil",
+            Description = "Chaque jeudi midi, tant que le solde est trop bas. Sans notification, la page Fleet carrier le signale quand même.",
             Module = ModuleCode.EliteDangerous,
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.User,
@@ -94,6 +107,9 @@ public static class SettingCatalog
         public static readonly IntegerSetting CarrierBalanceThresholdMonths = new()
         {
             Code = "elite.carrierBalanceThresholdMonths",
+            Section = "Fleet carrier",
+            Label = "Seuil d'alerte, en mois d'entretien",
+            Description = "Alerte quand la banque du carrier ne couvre plus ce nombre de mois d'entretien.",
             Module = ModuleCode.EliteDangerous,
             AllowedScopes = SettingScopes.All,
             MinRole = RoleCode.User,
@@ -112,8 +128,8 @@ public static class SettingCatalog
         Ui.PageSize,
         Auth.RegistrationEnabled,
         Auth.AdminApprovalRequired,
-        EliteDangerous.CarrierBalanceAlert,
-        EliteDangerous.CarrierBalanceThresholdMonths
+        EliteDangerous.CarrierBalanceThresholdMonths,
+        EliteDangerous.CarrierBalanceAlert
     ];
 
     // Index par code, codes historiques compris : une valeur écrite sous un ancien code reste

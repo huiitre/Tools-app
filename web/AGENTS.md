@@ -686,8 +686,12 @@ le monde**.
   - Onglets d'Elite, dans l'ordre : Tableau de bord (par défaut), Fleet carrier, Carte galactique, Recherche, Itinéraires
     planifiés, Ingénierie, Statistiques, Paramètres.
 - **Les paramètres d'un module vivent dans son propre onglet « Paramètres », toujours le dernier à droite**, plus dans
-  la page Paramètres générale. Fait pour Elite (journal de jeu). Les autres modules (Dofus : mapping autofocus) restent
+  la page Paramètres générale. Fait pour Elite. Les autres modules (Dofus : mapping autofocus) restent
   à migrer au fil de l'eau.
+- **Contenu de cet onglet : `<ModuleSettings module-code="…">`** (`src/modules/Settings/moduleSettings/`, 30/12/2026). Les
+  paramètres déclarés dans l'API s'affichent seuls, groupés par section, dans le bloc de leur rôle : tout le monde, modérateurs
+  (bordure orange), administrateurs (rouge). Un bloc vide ou hors de portée n'apparaît pas. Réglage local ou bouton propre à la
+  page : slot `everyone`, `moderator` ou `admin`. Règles de l'API : `api/docs/SETTINGS.md`.
 - **Cadre commun `src/components/ui/ModuleLayout.vue`** (26/12/2026, décision de l'utilisateur) : en-tête sur toute la
   largeur (slot `header`), puis la page avec les mêmes marges partout (1rem 1.5rem). Une page ne pose donc ni marge
   extérieure ni largeur maximale. Slot par défaut pour un module à page unique (Bourse) ; sinon il affiche les routes

@@ -32,6 +32,12 @@ public sealed class InMemorySettingValueRepository : ISettingValueRepository
         return Task.CompletedTask;
     }
 
+    public Task SaveGlobalAsync(string code, long updatedBy, JsonNode value)
+    {
+        SetGlobal(SettingCatalog.Find(code)!, value);
+        return Task.CompletedTask;
+    }
+
     public void Clear() => values.Clear();
 
     public Task<IReadOnlyList<SettingValue>> FindAsync(
