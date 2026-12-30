@@ -145,6 +145,23 @@ describe('outils IA Elite', () => {
       for (const { route: name } of ELITE_AI_TOOLS.pages) expect(known).toContain(`"name":"${name}"`)
     })
 
+    it('dit où acheter les nouveaux modules d\'un projet, et ce que chaque station vend', async () => {
+      const sheet = (...modules: object[]) => ({ data: { ship: 'mandalay', slots: modules.map(module => ({ slot: 'S', category: 'internal', size: 5, module })), statistics: {}, problems: [] } }) as never
+      const scoop = { ...fitted, key: 'scoop', item: 'scoop', rating: 'B', name: 'Fuel Scoop' }
+      vi.mocked(outfittingFetch.evaluateBuild).mockResolvedValue(sheet({ ...fitted, item: 'a5' }, scoop))
+      vi.mocked(outfittingFetch.fetchStockShip).mockResolvedValue(sheet({ ...fitted, item: 'a5' }))
+      vi.mocked(outfittingFetch.fetchModuleSellers).mockResolvedValue({
+        data: { stations: [{ station: 'Wang City', system: 'Duamta', distance: 9.9, distanceToArrival: 300, pad: 'L', readAt: null, modules: ['scoop'] }], ambiguous: [] },
+      } as never)
+
+      await expect(call('elite_module_sellers', { project: 'explo' })).rejects.toThrow('Position')
+      useNavigationStore().arriveInSystem({ system: { id64: 1, name: 'Sol', x: 0, y: 0, z: 0 } } as never)
+      expect(await call('elite_module_sellers', { project: 'explo' })).toMatchObject({
+        from: 'Sol', toBuy: ['5B Fuel Scoop'], stations: [{ station: 'Wang City', sells: ['5B Fuel Scoop'], lacks: [] }], noStationFound: [],
+      })
+      expect(outfittingFetch.fetchModuleSellers).toHaveBeenCalledWith(['scoop'], expect.objectContaining({ name: 'Sol' }), false)
+    })
+
     it("change un emplacement d'un projet et garde tout le reste", async () => {
       await call('elite_save_ship_build', { name: 'explo', changes: [{ slot: 'FrameShiftDrive', grade: 3 }] })
       const engineering = { ...range, grade: 3, modifiers: null }

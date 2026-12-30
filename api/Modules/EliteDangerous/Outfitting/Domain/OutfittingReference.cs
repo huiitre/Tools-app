@@ -4,10 +4,12 @@ namespace Tools.Api.Modules.EliteDangerous.Outfitting.Domain;
 
 // Tout ce qu'il faut pour équiper un vaisseau et le chiffrer. Vide tant que l'extracteur n'a rien publié.
 // Shipyard : nom de chaque vaisseau du jeu par symbole, y compris ceux dont aucune source ne donne encore les caractéristiques.
+// ModuleNames : noms anglais de chaque symbole de module, versions préconçues comprises.
 public sealed record OutfittingReference(
     IReadOnlyDictionary<string, string> Shipyard,
     IReadOnlyDictionary<string, ShipModel> Ships,
     IReadOnlyDictionary<string, OutfittingModule> Modules,
+    IReadOnlyDictionary<string, IReadOnlyList<string>> ModuleNames,
     EngineeringEffects Effects)
 {
     public List<ShipOffer> Offers() =>
@@ -15,6 +17,12 @@ public sealed record OutfittingReference(
                 ? new ShipOffer(entry.Key, entry.Value, ship.Manufacturer, ship.Price, true)
                 : new ShipOffer(entry.Key, entry.Value, null, null, false))
             .OrderBy(offer => offer.Name, StringComparer.Ordinal)];
+
+    // Module ordinaire à chercher en station ; null s'il est inconnu ou préconçu.
+    public SoughtModule? Sought(string symbol) =>
+        Modules.TryGetValue(symbol, out var module) && module.PreEngineered is null
+            ? new SoughtModule(symbol, ModuleNames.GetValueOrDefault(symbol) ?? [module.Name], module.Class, module.Rating)
+            : null;
 }
 
 // Symbol : nom du vaisseau dans le journal (« type9 »). Id : son nom chez la source, cité par les modules qui lui sont réservés.

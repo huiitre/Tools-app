@@ -257,6 +257,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Nouveaux modules d'un projet (28/12/2026) : `NewModulesBlock.vue` sous les modules, avec « non enregistré » pendant une modification, calcul `newModules` (`utils/newModules.ts`), même vaisseau de
     comparaison. Comparés en nombre : un module déplacé ou amélioré autrement n'y est pas. « Déjà possédé » vient de `moduleStorage.store` : `StoredModules`
     donne toute la réserve à l'ouverture de l'équipement, `ship/utils/moduleStorage.ts` la suit entre deux relevés.
+    Où les acheter (30/12/2026) : `ModuleSellersBlock.vue` dans ce bloc, ce que chaque station vend ou non par `utils/moduleSellers.ts` (commun à l'outil IA
+    `elite_module_sellers`). Cherché une fois à l'ouverture d'un projet, position connue ; ensuite au bouton seulement, avec un avertissement si les modules ont changé.
     Disposition (27/12/2026, demande de l'utilisateur) : statistiques en bandeau au-dessus de la liste et des modules
     (`StatisticsBlock.vue`), sous les modules sur téléphone. Lignes `detail` (résistances, dégâts par type) derrière « Détails », choix en local
     storage. Modules sur deux colonnes s'il y a la place (`.module-groups` de `engineering.scss`), une seule à côté de la wishlist.
@@ -1390,11 +1392,11 @@ Chaque atelier peut avoir jusqu'à 3 liens (source `DOFUSBOOK` ou `CUSTOM`).
 
 ### Composants liés aux liens
 
-- **`WorkshopLinkViewer.vue`** (`src/modules/Dofus/workshop/components/`) — popup plein écran (overlay `position:fixed`, popup 85vw×85vh) pour visualiser un lien. En Electron : balise `<webview>` (contourne `X-Frame-Options`). En web : message de fallback + lien "ouvrir dans un nouvel onglet". Se ferme au clic sur l'overlay (`@click.self`). La balise `<webview>` nécessite `webviewTag: true` dans `electron/main.cjs` et est déclarée comme custom element natif dans `vite.config.ts` (`isCustomElement: tag === 'webview'`).
+- **`LinkViewer.vue`** (`src/components/ui/`, commun, aussi employé par Elite) — popup plein écran (overlay `position:fixed`, popup 85vw×85vh) pour visualiser un lien. En Electron : balise `<webview>` (contourne `X-Frame-Options`). En web : message de fallback + lien "ouvrir dans un nouvel onglet". Se ferme au clic sur l'overlay (`@click.self`). La balise `<webview>` nécessite `webviewTag: true` dans `electron/main.cjs` et est déclarée comme custom element natif dans `vite.config.ts` (`isCustomElement: tag === 'webview'`).
 
-- **`WorkshopList.vue`** — les liens des cartes sont des `<span>` qui ouvrent `WorkshopLinkViewer` (plus de `<a target="_blank">`).
+- **`WorkshopList.vue`** — les liens des cartes sont des `<span>` qui ouvrent `LinkViewer` (plus de `<a target="_blank">`).
 
-- **`WorkshopLinksButton.vue`** (`src/modules/Dofus/workshop/components/workshopdetail/workshopsummary/`) — bouton icône dans la barre de filtres du détail atelier. Ouvre un floating panel (`@floating-ui/vue`, `placement: bottom-end`) avec la gestion complète des liens (add/edit/delete), cachée en lecture seule (`isOwner`) : il ne reste alors que les liens, cliquables. Les liens sont lus dans `useWorkshopDetailStore().links`, rempli par `GET /workshops/{id}` (renvoyés à tout lecteur) — jamais dans `useWorkshopStore().workshops`, qui ne contient que les ateliers de l'utilisateur connecté (bug du 15/11/2026 : panneau vide en lecture seule). Chaque modification est reportée dans les deux stores, la liste affichant aussi les liens sur ses cartes. L'API refuse de toute façon add/edit/delete à un non-propriétaire (`existsByIdAndUserId`). Le clic sur un lien (mode lecture) ouvre `WorkshopLinkViewer` et ferme le panel. Le scroll ferme le panel sauf si le scroll vient de l'intérieur du panel (fix coller/paste).
+- **`WorkshopLinksButton.vue`** (`src/modules/Dofus/workshop/components/workshopdetail/workshopsummary/`) — bouton icône dans la barre de filtres du détail atelier. Ouvre un floating panel (`@floating-ui/vue`, `placement: bottom-end`) avec la gestion complète des liens (add/edit/delete), cachée en lecture seule (`isOwner`) : il ne reste alors que les liens, cliquables. Les liens sont lus dans `useWorkshopDetailStore().links`, rempli par `GET /workshops/{id}` (renvoyés à tout lecteur) — jamais dans `useWorkshopStore().workshops`, qui ne contient que les ateliers de l'utilisateur connecté (bug du 15/11/2026 : panneau vide en lecture seule). Chaque modification est reportée dans les deux stores, la liste affichant aussi les liens sur ses cartes. L'API refuse de toute façon add/edit/delete à un non-propriétaire (`existsByIdAndUserId`). Le clic sur un lien (mode lecture) ouvre `LinkViewer` et ferme le panel. Le scroll ferme le panel sauf si le scroll vient de l'intérieur du panel (fix coller/paste).
 
 ### Fetch liens
 

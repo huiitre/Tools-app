@@ -253,7 +253,7 @@ defineExpose({ ready, changed, computing, saving, save })
       </div>
     </section>
 
-    <NewModulesBlock v-if="baseline" :sheet="sheet" :start="baseline" :start-label="`par rapport ${startLabel}`" :unsaved="changed" />
+    <NewModulesBlock v-if="baseline" :sheet="sheet" :start="baseline" :start-label="`par rapport ${startLabel}`" :unsaved="changed" :project="build !== null" />
 
     <BuildSlotDialog v-if="selected" :ship="ship" :slot-info="selected" @apply="apply" @close="selected = null" />
   </template>

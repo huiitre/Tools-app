@@ -1,13 +1,17 @@
 import type { AiTool } from '@/modules/Core/AiTools/aiTools.types'
 import { findByName, matchByName } from '@/modules/Core/AiTools/aiToolNames'
 import { fetchShipBlueprints } from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
-import { evaluateBuild, fetchSlotModules } from '@/modules/EliteDangerous/engineering/fetch/outfitting.fetch'
+import { evaluateBuild, fetchFleetShip, fetchModuleSellers, fetchSlotModules, fetchStockShip } from '@/modules/EliteDangerous/engineering/fetch/outfitting.fetch'
 import { useShipBuildsStore } from '@/modules/EliteDangerous/engineering/store/shipBuilds.store'
 import type { BuildEngineering, BuildModule } from '@/modules/EliteDangerous/engineering/types/outfitting.types'
+import { modulesToBuy, sellerLines, symbolsOf, unsoldModules } from '@/modules/EliteDangerous/engineering/utils/moduleSellers'
+import { newModules, type NewModule } from '@/modules/EliteDangerous/engineering/utils/newModules'
 import { moduleVariant, modulesOf, sourceShipOf, withSlot } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
+import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
+import { useModuleStorageStore } from '@/modules/EliteDangerous/ship/store/moduleStorage.store'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
-import { findSheet, fittedLabel, readShips, sheetView, shipLabel, slotsView } from './ships'
+import { buildNames, findSheet, fittedLabel, readShips, sheetView, shipLabel, slotsView } from './ships'
 
 const ANY_SHIP = { type: 'string', minLength: 1, description: 'Projet, vaisseau possédé ou vaisseau du jeu.' }
 const SLOT = { type: 'string', pattern: '^[A-Za-z0-9_]+$', description: 'Emplacement, tel que rendu par elite_ship_builds (ex. FrameShiftDrive, Slot01_Size6).' }
@@ -89,6 +93,49 @@ export const SHIP_BUILD_AI_TOOLS: AiTool[] = [
         args.third ? findSheet(ships, args.third) : null,
       ])
       return { first: sheetView(first), second: sheetView(second), third: third ? sheetView(third) : undefined }
+    },
+  },
+  {
+    name: 'elite_module_sellers',
+    title: "Où acheter les modules d'un projet",
+    description: "Stations où acheter les modules d'un projet que le vaisseau de départ n'a pas et qui ne sont pas en réserve : celles qui vendent tout, sinon la plus proche pour chaque module, avec ce que chacune vend. Distances en al depuis le commandant et en secondes-lumière depuis l'étoile.",
+    readOnly: true,
+    inputSchema: {
+      type: 'object',
+      properties: { project: { type: 'string', minLength: 1, description: 'Nom du projet de vaisseau.' } },
+      required: ['project'],
+      additionalProperties: false,
+    },
+    run: async (args: { project: string }) => {
+      const from = useNavigationStore().currentSystem
+      if (!from) throw new Error('Position du commandant inconnue : laisse Tools lire le journal du jeu.')
+      const { fleet, builds } = await readShips()
+      const build = findByName(builds, args.project, 'Projet', buildNames)
+      const source = sourceShipOf(build, fleet.ships)
+      const [sheet, start] = await Promise.all([
+        evaluateBuild(build.ship, build.modules),
+        source ? fetchFleetShip(fleet.commanderFid, source.shipId) : fetchStockShip(build.ship),
+      ])
+      const lines = newModules(sheet.data, start.data, useModuleStorageStore().storage?.modules ?? [])
+      const wanted = modulesToBuy(lines)
+      const labels = (modules: NewModule[]) => modules.map(line => fittedLabel(line.module))
+      const notSearched = labels(lines.filter(line => line.module.preEngineered))
+      if (wanted.length === 0) return { project: build.name, toBuy: [], preEngineeredNotSearched: notSearched }
+
+      const { data: found } = await fetchModuleSellers(symbolsOf(wanted), from, false)
+      const sellers = sellerLines(found.stations, wanted)
+      return {
+        project: build.name,
+        from: from.name,
+        toBuy: labels(wanted),
+        stations: sellers.map(({ seller, sells, lacks }) => ({
+          station: seller.station, system: seller.system, distanceLy: Math.round(seller.distance), distanceToArrivalLs: Math.round(seller.distanceToArrival),
+          largestPad: seller.pad, stockReadAt: seller.readAt, sells: labels(sells), lacks: labels(lacks),
+        })),
+        noStationFound: labels(unsoldModules(sellers, wanted)),
+        maybeOnlyPreEngineered: labels(wanted.filter(line => found.ambiguous.includes(line.module.item.toLowerCase()))),
+        preEngineeredNotSearched: notSearched,
+      }
     },
   },
   {

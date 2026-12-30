@@ -39,6 +39,7 @@ using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure.Spansh;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Searches.Infrastructure;
@@ -84,6 +85,9 @@ public static class EliteDangerousModule
 
         builder.Services.AddScoped<GetKnownBodiesUseCase>();
         builder.Services.AddScoped<GetBodiesFootfallUseCase>();
+        AddGalaxyClient<SpanshInhabitedSystemSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<IInhabitedSystemSource>(services => services.GetRequiredService<SpanshInhabitedSystemSource>());
+        builder.Services.AddScoped<GetNearestInhabitedSystemUseCase>();
 
         builder.Services.AddSingleton<ICarrierRouteReader, SpanshCarrierRouteReader>();
         AddGalaxyClient<SpanshSystemPositionSource>(builder, SpanshKnownBodiesSource.BaseUrl);
@@ -146,6 +150,10 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<UpdateShipBuildUseCase>();
         builder.Services.AddScoped<DeleteShipBuildUseCase>();
         builder.Services.AddScoped<BuildWishlist>();
+        AddGalaxyClient<SpanshModuleSellerSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        builder.Services.AddTransient<IModuleSellerSource>(services => services.GetRequiredService<SpanshModuleSellerSource>());
+        builder.Services.AddScoped<ModuleSellerFinder>();
+        builder.Services.AddScoped<ListModuleSellersUseCase>();
 
         // Recherche dans la galaxie : corps célestes, itinéraire à partir des résultats, recherches enregistrées.
         AddGalaxyClient<SpanshBodySearchSource>(builder, SpanshKnownBodiesSource.BaseUrl);

@@ -60,6 +60,24 @@ export interface FittedModule {
   engineering: BuildEngineering | null
 }
 
+// Station où acheter. modules : symboles qu'elle vend parmi ceux cherchés ; readAt : date du relevé de son équipement.
+export interface ModuleSeller {
+  station: string
+  system: string
+  distance: number
+  distanceToArrival: number
+  // Plus grande plateforme : L, M ou S, vide si inconnue.
+  pad: string
+  readAt: string | null
+  modules: string[]
+}
+
+// ambiguous : modules dont on ne sait pas si la version ordinaire est vendue, ou seulement la préconçue.
+export interface ModuleSellers {
+  stations: ModuleSeller[]
+  ambiguous: string[]
+}
+
 export interface BuildSlot {
   slot: string
   category: string
