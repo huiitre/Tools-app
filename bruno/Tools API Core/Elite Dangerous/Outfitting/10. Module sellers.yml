@@ -1,0 +1,39 @@
+info:
+  name: Module sellers
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/outfitting/module-sellers"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "modules": ["int_fuelscoop_size4_class5", "int_hullreinforcement_size1_class2"],
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "refresh": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Stations (Spansh, grande plateforme, sans fleet carrier) où acheter ces modules autour d'une position. `stations` : les 5 plus
+  proches qui vendent tout, sinon la plus proche pour chaque module, sans doublon. `modules` d'une station : ceux qu'elle vend
+  parmi les modules demandés ; `readAt` : date du relevé de son équipement ; `distance` en al, `distanceToArrival` en secondes-lumière.
+  `ambiguous` : modules dont Spansh ne dit pas si la version vendue est l'ordinaire ou la préconçue.
+
+  `modules` : 1 à 50 symboles du jeu ; un module inconnu ou préconçu est refusé (`OUTFITTING_MODULE_NOT_SOLD`).
+  `refresh` : redemande à Spansh ; sinon la réponse est gardée un jour par position. Spansh en panne : 503.
+
+  Rôle minimum : READ_ONLY.

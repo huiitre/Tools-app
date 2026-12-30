@@ -6,6 +6,7 @@
 flowchart LR
   subgraph Api
   EvaluateBuildRequest["EvaluateBuildRequest"]
+  ModuleSellersRequest["ModuleSellersRequest"]
   NewShipBuildRequest["NewShipBuildRequest"]
   OutfittingController["OutfittingController"]
   ShipBuildChangeRequest["ShipBuildChangeRequest"]
@@ -18,11 +19,14 @@ flowchart LR
   FleetShipReader["FleetShipReader"]
   GetFleetShipUseCase["GetFleetShipUseCase"]
   GetStockShipUseCase["GetStockShipUseCase"]
+  IModuleSellerSource(["IModuleSellerSource"])
   IOutfittingCatalogue(["IOutfittingCatalogue"])
   IShipBuildRepository(["IShipBuildRepository"])
+  ListModuleSellersUseCase["ListModuleSellersUseCase"]
   ListShipBuildsUseCase["ListShipBuildsUseCase"]
   ListShipOffersUseCase["ListShipOffersUseCase"]
   ListSlotModulesUseCase["ListSlotModulesUseCase"]
+  ModuleSellerFinder["ModuleSellerFinder"]
   ShipModelFinder["ShipModelFinder"]
   UpdateShipBuildUseCase["UpdateShipBuildUseCase"]
   end
@@ -42,10 +46,13 @@ flowchart LR
   JumpDrive["JumpDrive"]
   JumpStatistics["JumpStatistics"]
   MassStatistics["MassStatistics"]
+  ModuleSeller["ModuleSeller"]
+  ModuleSellers["ModuleSellers"]
   MotionStatistics["MotionStatistics"]
   NewShipBuild["NewShipBuild"]
   OutfittingModule["OutfittingModule"]
   OutfittingReference["OutfittingReference"]
+  OutfittingStation["OutfittingStation"]
   PowerStatistics["PowerStatistics"]
   PreEngineering["PreEngineering"]
   ShieldStatistics["ShieldStatistics"]
@@ -57,6 +64,7 @@ flowchart LR
   ShipStatistics["ShipStatistics"]
   SlotKind["SlotKind"]
   SlotRules["SlotRules"]
+  SoughtModule["SoughtModule"]
   WeaponLine["WeaponLine"]
   WeaponStatistics["WeaponStatistics"]
   end
@@ -66,6 +74,7 @@ flowchart LR
   OutfittingRow["OutfittingRow"]
   PostgresOutfittingCatalogue["PostgresOutfittingCatalogue"]
   PostgresShipBuildRepository["PostgresShipBuildRepository"]
+  SpanshModuleSellerSource["SpanshModuleSellerSource"]
   end
   AddShipBuildUseCase --> BuildWishlist
   AddShipBuildUseCase --> IOutfittingCatalogue
@@ -111,11 +120,16 @@ flowchart LR
   GetStockShipUseCase --> BuildModule
   GetStockShipUseCase --> BuildSheet
   HullStatistics --> ByDamageType
+  IModuleSellerSource --> OutfittingStation
+  IModuleSellerSource --> SoughtModule
   IOutfittingCatalogue --> OutfittingReference
   IShipBuildRepository --> BuildModule
   IShipBuildRepository --> NewShipBuild
   IShipBuildRepository --> ShipBuild
   JumpStatistics --> JumpDrive
+  ListModuleSellersUseCase --> IOutfittingCatalogue
+  ListModuleSellersUseCase --> ModuleSellerFinder
+  ListModuleSellersUseCase --> ModuleSellers
   ListShipBuildsUseCase --> IShipBuildRepository
   ListShipBuildsUseCase --> ShipBuild
   ListShipOffersUseCase --> IOutfittingCatalogue
@@ -123,6 +137,14 @@ flowchart LR
   ListSlotModulesUseCase --> IOutfittingCatalogue
   ListSlotModulesUseCase --> FittedModule
   ListSlotModulesUseCase --> SlotRules
+  ModuleSeller --> OutfittingStation
+  ModuleSeller --> SoughtModule
+  ModuleSellerFinder --> IModuleSellerSource
+  ModuleSellerFinder --> ModuleSeller
+  ModuleSellerFinder --> ModuleSellers
+  ModuleSellerFinder --> OutfittingStation
+  ModuleSellerFinder --> SoughtModule
+  ModuleSellers --> ModuleSeller
   NewShipBuild --> BuildModule
   NewShipBuild --> OutfittingModule
   NewShipBuildRequest --> BuildModule
@@ -131,12 +153,14 @@ flowchart LR
   OutfittingController --> EvaluateBuildUseCase
   OutfittingController --> GetFleetShipUseCase
   OutfittingController --> GetStockShipUseCase
+  OutfittingController --> ListModuleSellersUseCase
   OutfittingController --> ListShipBuildsUseCase
   OutfittingController --> ListShipOffersUseCase
   OutfittingController --> ListSlotModulesUseCase
   OutfittingController --> UpdateShipBuildUseCase
   OutfittingController --> BuildSheet
   OutfittingController --> FittedModule
+  OutfittingController --> ModuleSellers
   OutfittingController --> NewShipBuild
   OutfittingController --> ShipBuild
   OutfittingController --> ShipOffer
@@ -147,6 +171,7 @@ flowchart LR
   OutfittingReference --> OutfittingModule
   OutfittingReference --> ShipModel
   OutfittingReference --> ShipOffer
+  OutfittingReference --> SoughtModule
   OutfittingReferenceReader --> DamageShares
   OutfittingReferenceReader --> EffectSet
   OutfittingReferenceReader --> EngineeringEffects
@@ -195,6 +220,9 @@ flowchart LR
   SlotRules --> OutfittingModule
   SlotRules --> ShipModel
   SlotRules --> ShipSlot
+  SpanshModuleSellerSource -.-> IModuleSellerSource
+  SpanshModuleSellerSource --> OutfittingStation
+  SpanshModuleSellerSource --> SoughtModule
   UpdateShipBuildUseCase --> BuildWishlist
   UpdateShipBuildUseCase --> IShipBuildRepository
   UpdateShipBuildUseCase --> BuildModule

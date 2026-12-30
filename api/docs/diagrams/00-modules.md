@@ -47,7 +47,7 @@ flowchart LR
   Mail["Mail<br/>18 types"]
   Meals["Meals<br/>14 types"]
   Notifications["Notifications<br/>17 types"]
-  Outfitting["Outfitting<br/>55 types"]
+  Outfitting["Outfitting<br/>64 types"]
   Realtime["Realtime<br/>11 types"]
   Savings["Savings<br/>11 types"]
   Searches["Searches<br/>48 types"]

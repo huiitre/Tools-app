@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Domain;
 
@@ -41,6 +42,14 @@ public sealed class OutfittingController : ControllerBase
         return evaluateBuildUseCase.Execute(request.Ship, request.Modules);
     }
 
+    // En POST pour la liste de modules ; n'enregistre rien.
+    [HttpPost("module-sellers")]
+    public Task<ModuleSellers> ModuleSellers(
+        [FromServices] ListModuleSellersUseCase listModuleSellersUseCase, [Required] ModuleSellersRequest request, CancellationToken cancellationToken)
+    {
+        return listModuleSellersUseCase.Execute(request.Modules, new GalacticPosition(request.X, request.Y, request.Z), request.Refresh, cancellationToken);
+    }
+
     [HttpGet("builds")]
     public Task<List<ShipBuild>> Builds([FromServices] ListShipBuildsUseCase listShipBuildsUseCase)
     {
@@ -69,6 +78,8 @@ public sealed class OutfittingController : ControllerBase
 }
 
 public sealed record EvaluateBuildRequest([Required, MaxLength(50)] string Ship, [Required, MaxLength(100)] List<BuildModule> Modules);
+
+public sealed record ModuleSellersRequest([Required, MinLength(1), MaxLength(50)] List<string> Modules, double X, double Y, double Z, bool Refresh);
 
 public sealed record NewShipBuildRequest(
     [Required, MaxLength(32)] string CommanderFid,
