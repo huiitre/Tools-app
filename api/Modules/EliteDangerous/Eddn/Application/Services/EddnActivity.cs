@@ -8,12 +8,8 @@ public sealed class EddnActivity
 {
     private static readonly TimeSpan RateWindow = TimeSpan.FromMinutes(1);
 
-    // Dix minutes de courbe, à un relevé toutes les cinq secondes.
-    private const int HistoryLength = 120;
-
     private readonly Lock gate = new();
     private readonly Queue<DateTime> recentMessages = new();
-    private readonly Queue<int> history = new();
     private readonly Dictionary<string, long> receivedByType = [];
     private DateTime? listeningSince;
     private DateTime? lastMessageAt;
@@ -67,23 +63,12 @@ public sealed class EddnActivity
         }
     }
 
-    // Ajoute le débit du moment à la courbe.
-    public void Sample(DateTime utcNow)
-    {
-        lock (gate)
-        {
-            ForgetOldMessages(utcNow);
-            history.Enqueue(recentMessages.Count);
-            if (history.Count > HistoryLength) history.Dequeue();
-        }
-    }
-
     public EddnActivityView ReadRate(bool available, DateTime utcNow)
     {
         lock (gate)
         {
             ForgetOldMessages(utcNow);
-            return new EddnActivityView(available, listeningSince is not null, lastMessageAt, recentMessages.Count, [.. history]);
+            return new EddnActivityView(available, listeningSince is not null, lastMessageAt, recentMessages.Count);
         }
     }
 

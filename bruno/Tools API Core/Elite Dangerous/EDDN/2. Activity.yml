@@ -20,6 +20,5 @@ docs: |-
 
   - `available`, `listening` : voir Status.
   - `messagesPerMinute` : messages reçus dans les 60 dernières secondes.
-  - `history` : ce même débit relevé toutes les 5 secondes, sur 10 minutes, du plus ancien au plus récent.
 
   Rôle minimum : READ_ONLY du module.

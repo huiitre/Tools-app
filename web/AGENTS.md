@@ -683,7 +683,10 @@ le monde**.
   - `src/components/ui/ModuleTabs.vue` : le design, à un seul endroit. Props `tabs: ModuleTab[]` (`moduleTabs.types.ts` :
     `key`, `label`, `icon` mdi et `disabled` facultatives) et `active`, événement `select(key)`. De gauche à droite :
     slot `start` (choix propre au module : jeu et serveur Dofus, joueur Palworld, compte Valorant), onglets, slot `end`
-    (boutons du module), bouton To-do. Écran étroit : les onglets défilent, `start` passe sur sa propre ligne.
+    (boutons du module), bouton To-do. Écran étroit : `start` passe sur sa propre ligne.
+  - **Place insuffisante (31/12/2026)** : les derniers onglets passent dans un menu « Plus » (`ModuleTabsMenu.vue`), à toutes
+    les largeurs ; le bouton prend le nom de l'onglet ouvert s'il est dans le menu. Rien à régler en ajoutant un onglet ou un
+    bouton : les largeurs sont mesurées (`moduleTabs.layout.ts`).
   - `src/components/ui/ModuleNav.vue` : un onglet par route enfant (`meta.label`, `meta.icon`), dans l'ordre des routes ;
     prop `disabled-tabs`, événement `reselect` (clic sur l'onglet déjà ouvert), mêmes slots. Un module à plusieurs pages
     l'utilise directement (Temtem) ou dans son `<Module>Nav.vue` s'il a ses propres boutons.

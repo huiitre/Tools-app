@@ -6,7 +6,7 @@ const { hub, stored } = vi.hoisted(() => ({
   hub: { on: vi.fn(), off: vi.fn(), followTopic: vi.fn(), unfollowTopic: vi.fn() },
   stored: new Map<string, string>(),
 }))
-const live: EddnActivity = { available: true, listening: true, lastMessageAt: null, messagesPerMinute: 1150, history: [1100, 1150] }
+const live: EddnActivity = { available: true, listening: true, lastMessageAt: null, messagesPerMinute: 1150 }
 
 vi.stubGlobal('localStorage', {
   getItem: (key: string) => stored.get(key) ?? null,
