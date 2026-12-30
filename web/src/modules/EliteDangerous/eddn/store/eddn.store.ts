@@ -48,7 +48,7 @@ export const useEddnStore = defineStore('elite-eddn', () => {
     if (receiving.value) follow()
     try {
       const { data } = await fetchEddnActivity()
-      // Réception coupée : seule la disponibilité compte, pour afficher le bouton.
+      // Réception coupée : seule la disponibilité compte, pour afficher l'indicateur et le réglage.
       if (receiving.value && started) apply(data)
       else activity.value = data
     } catch {

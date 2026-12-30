@@ -17,7 +17,7 @@ public sealed class EddnListenerService(
     IOptions<EddnOptions> options,
     ILogger<EddnListenerService> logger) : BackgroundService
 {
-    private static readonly TimeSpan SettingCheckInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan SettingCheckInterval = TimeSpan.FromSeconds(2);
 
     // EDDN diffuse une vingtaine de messages par seconde : une minute sans rien, c'est une coupure. 1 Mo : 100 fois le plus gros vu.
     private static readonly MessageStreamSource Source = new(

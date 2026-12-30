@@ -123,8 +123,8 @@ public static class SettingCatalog
         {
             Code = "elite.eddnListening",
             Section = "EDDN",
-            Label = "Écouter EDDN",
-            Description = "Reçoit en direct les données que les joueurs partagent. Un changement est pris en compte en une dizaine de secondes. Toujours coupé en QA.",
+            Label = "Écouter EDDN sur le serveur",
+            Description = "Reçoit en direct les données que les joueurs partagent. Vaut pour tout le monde, pris en compte en quelques secondes. Toujours coupé en QA.",
             Module = ModuleCode.EliteDangerous,
             AllowedScopes = SettingScopes.GlobalOnly,
             MinRole = RoleCode.Admin,

@@ -5,14 +5,18 @@ using Tools.Api.Modules.EliteDangerous.Eddn.Application.Services;
 
 namespace Tools.Api.Modules.EliteDangerous.Eddn.Infrastructure;
 
-// Relève le débit d'EDDN et l'envoie aux pages ouvertes. Le flux lui-même n'est jamais transmis.
+// Envoie le débit d'EDDN aux pages ouvertes, et aussitôt quand l'écoute démarre ou s'arrête. Le flux lui-même n'est jamais transmis.
 public sealed class EddnActivityBroadcastService(
     IServiceScopeFactory scopeFactory,
     EddnActivity activity,
     IOptions<EddnOptions> options,
     ILogger<EddnActivityBroadcastService> logger) : BackgroundService
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan SendInterval = TimeSpan.FromSeconds(5);
+
+    private DateTime lastSentAt;
+    private bool lastSentListening;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -20,7 +24,7 @@ public sealed class EddnActivityBroadcastService(
 
         try
         {
-            using var timer = new PeriodicTimer(Interval);
+            using var timer = new PeriodicTimer(CheckInterval);
             while (await timer.WaitForNextTickAsync(stoppingToken)) await Broadcast();
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -34,11 +38,15 @@ public sealed class EddnActivityBroadcastService(
         try
         {
             var utcNow = DateTime.UtcNow;
-            activity.Sample(utcNow);
+            var rate = activity.ReadRate(available: true, utcNow);
+            if (rate.Listening == lastSentListening && utcNow - lastSentAt < SendInterval) return;
+
+            lastSentAt = utcNow;
+            lastSentListening = rate.Listening;
 
             using var scope = scopeFactory.CreateScope();
             await scope.ServiceProvider.GetRequiredService<IRealtimePublisher>()
-                .PublishToTopicAsync(EddnTopic.Topic, EddnTopic.ActivityEvent, activity.ReadRate(available: true, utcNow));
+                .PublishToTopicAsync(EddnTopic.Topic, EddnTopic.ActivityEvent, rate);
         }
         catch (Exception exception)
         {
