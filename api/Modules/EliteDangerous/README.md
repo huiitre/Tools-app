@@ -32,7 +32,8 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Missions en cours (US-13 : tableau de bord et overlay) | codé le 28/12/2026 : front seul, sans API ni migration ; tests, vraies missions du journal rejouées (cibles comptées justes sur les 4 missions de massacre finies), captures Chrome ; pas encore vu en jeu |
 | Nouveaux modules d'un projet de vaisseau | codé le 28/12/2026 : front seul, sans API ni migration ; tests, réserve rejouée sur les vrais journaux (135 relevés sur 135 justes), essai dans Chrome ; pas encore vu en jeu |
 | Où acheter les nouveaux modules d'un projet | codé le 30/12/2026 : `POST outfitting/module-sellers` (Spansh), sans migration, Bruno, bloc sous les nouveaux modules, outil IA ; tests API et web, vrai Spansh (projet réel, Sol, Colonia), page essayée dans Chrome ; pas encore vu en jeu |
-| Écoute d'EDDN (socle) | codé le 30/12/2026 : sous-module `Eddn`, sans migration, Bruno ; écoute, comptage par type, réglage des administrateurs ; tests API et vrai flux EDDN (environ 1 150 messages par minute, coupure et reprise par le réglage) ; aucun message n'est encore enregistré |
+| Écoute d'EDDN (socle) | codé le 30/12/2026 : sous-module `Eddn`, sans migration, Bruno ; écoute, comptage par type, réglage des administrateurs ; tests API et vrai flux EDDN (environ 1 150 messages par minute, coupure et reprise par le réglage) |
+| Relevés Powerplay (EDDN) | codé le 30/12/2026 : sous-module `Powerplay`, `V2.103.0` appliquée en local ; dernier état par système et un relevé par jour, conservation réglable, nettoyage quotidien ; tests et vrai flux sur la base locale (0,6 ms par relevé) ; aucune route ni page pour l'instant |
 
 ## User stories
 
@@ -349,6 +350,12 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
   que ce port. Messages Legacy, d'essai ou sans version du jeu écartés ; taille limitée, le flux est public. EDDN ne renvoie rien de ce
   qui est diffusé pendant une coupure ou un redéploiement. Coupée en QA par `EliteDangerous:Eddn:Enabled`, réglable ailleurs par
   `elite.eddnListening`.
+- **Un traitement EDDN par besoin (30/12/2026)** : `EddnMessageDispatcher` compte chaque message puis le donne aux `IEddnMessageHandler`
+  de son type ; sans traitement, il est jeté. Un traitement en panne est signalé au début et à la reprise, avec le nombre de messages
+  perdus. Ajouter un besoin = un traitement dans son sous-module, enregistré dans `EliteDangerousModule`.
+- **Relevés Powerplay (30/12/2026)** : `system_powerplay` garde le dernier état, `system_powerplay_daily` le dernier relevé de chaque
+  jour UTC. Un relevé plus ancien n'écrase jamais un plus récent ; daté du futur, il est écarté. Un système sans Powerplay n'est
+  enregistré que s'il était déjà connu : il l'a perdu. Conservation : `elite.powerplayRetentionDays`, 14 jours par défaut.
 
 - *28/12/2026* — Missions : overlay à part. D'abord codées en bloc dans l'overlay principal, retirées après essai : trop chargé, tout défilait.
 - *28/12/2026* — Tableau de bord : « Missions en cours », « Astres du système » et « À bord » se replient, état retenu sur le poste. Seules les missions sont repliées par défaut.

@@ -13,6 +13,7 @@ public sealed class EddnListenerService(
     IMessageStreamListener listener,
     IServiceScopeFactory scopeFactory,
     EddnActivity activity,
+    EddnMessageDispatcher dispatcher,
     IOptions<EddnOptions> options,
     ILogger<EddnListenerService> logger) : BackgroundService
 {
@@ -70,11 +71,7 @@ public sealed class EddnListenerService(
         }
     }
 
-    private Task OnMessage(byte[] compressed)
-    {
-        activity.Record(EddnMessageReader.Read(compressed), DateTime.UtcNow);
-        return Task.CompletedTask;
-    }
+    private Task OnMessage(byte[] compressed) => dispatcher.Dispatch(EddnMessageReader.Read(compressed));
 
     // Base injoignable : la dernière réponse connue est gardée.
     private async Task<bool> IsListeningAllowed()

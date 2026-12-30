@@ -26,20 +26,24 @@ public static class EddnMessageReader
             // « https://eddn.edcd.io/schemas/journal/1 », suivi de « /test » pour un message d'essai.
             var schemaRef = envelope?.SchemaRef ?? "";
             var root = schemaRef.IndexOf(SchemaRoot, StringComparison.Ordinal);
-            if (root < 0) return null;
+            if (root < 0 || envelope!.Message.ValueKind != JsonValueKind.Object) return null;
 
             var schema = schemaRef[(root + SchemaRoot.Length)..].Split('/')[0];
             return new EddnMessage(
                 schema,
-                schema == JournalSchema ? envelope!.Message?.Event : null,
+                schema == JournalSchema ? ReadEvent(envelope!.Message) : null,
                 envelope!.Header?.GameVersion,
-                schemaRef.EndsWith("/test", StringComparison.Ordinal));
+                schemaRef.EndsWith("/test", StringComparison.Ordinal),
+                envelope.Message);
         }
         catch (Exception exception) when (exception is InvalidDataException or JsonException)
         {
             return null;
         }
     }
+
+    private static string? ReadEvent(JsonElement message) =>
+        message.TryGetProperty("event", out var name) && name.ValueKind == JsonValueKind.String ? name.GetString() : null;
 
     // Null : contenu décompressé trop gros ; la lecture s'arrête à la limite, sans remplir la mémoire.
     private static byte[]? Decompress(byte[] compressed)
@@ -60,9 +64,7 @@ public static class EddnMessageReader
     private sealed record Envelope(
         [property: JsonPropertyName("$schemaRef")] string? SchemaRef,
         [property: JsonPropertyName("header")] Header? Header,
-        [property: JsonPropertyName("message")] Body? Message);
+        [property: JsonPropertyName("message")] JsonElement Message);
 
     private sealed record Header([property: JsonPropertyName("gameversion")] string? GameVersion);
-
-    private sealed record Body([property: JsonPropertyName("event")] string? Event);
 }
