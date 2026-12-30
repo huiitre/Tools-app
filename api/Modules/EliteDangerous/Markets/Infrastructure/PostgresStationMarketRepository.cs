@@ -1,0 +1,76 @@
+using Dapper;
+using Npgsql;
+using Tools.Api.Modules.EliteDangerous.Markets.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Markets.Domain;
+
+namespace Tools.Api.Modules.EliteDangerous.Markets.Infrastructure;
+
+// Adaptateur PostgreSQL/Dapper du port IStationMarketRepository.
+public sealed class PostgresStationMarketRepository(NpgsqlDataSource dataSource) : IStationMarketRepository
+{
+    public async Task SaveStation(Station station)
+    {
+        const string sql = """
+            INSERT INTO tools_elite_dangerous.station AS current
+                (market_id, name, system_name, system_address, x, y, z, type, distance_ls, small_pads, medium_pads, large_pads, details_at)
+            VALUES (@MarketId, @Name, @SystemName, @SystemAddress, @X, @Y, @Z, @Type, @DistanceLs, @SmallPads, @MediumPads, @LargePads,
+                    @ObservedAt)
+            ON CONFLICT (market_id) DO UPDATE
+            SET name = EXCLUDED.name, system_name = EXCLUDED.system_name, system_address = EXCLUDED.system_address,
+                x = EXCLUDED.x, y = EXCLUDED.y, z = EXCLUDED.z, type = EXCLUDED.type, distance_ls = EXCLUDED.distance_ls,
+                small_pads = EXCLUDED.small_pads, medium_pads = EXCLUDED.medium_pads, large_pads = EXCLUDED.large_pads,
+                details_at = EXCLUDED.details_at
+            WHERE current.details_at IS NULL OR current.details_at < EXCLUDED.details_at
+            """;
+
+        await using var connection = await dataSource.OpenConnectionAsync();
+        await connection.ExecuteAsync(new CommandDefinition(sql, station));
+    }
+
+    public async Task SaveMarket(StationMarket market)
+    {
+        const string stationSql = """
+            INSERT INTO tools_elite_dangerous.station AS current (market_id, name, system_name, market_at)
+            VALUES (@MarketId, @StationName, @SystemName, @ObservedAt)
+            ON CONFLICT (market_id) DO UPDATE
+            SET market_at = EXCLUDED.market_at
+            WHERE current.market_at IS NULL OR current.market_at < EXCLUDED.market_at
+            """;
+
+        // Une ligne inchangée n'est pas réécrite : la même station est souvent relevée plusieurs fois de suite.
+        const string commoditiesSql = """
+            DELETE FROM tools_elite_dangerous.station_commodity
+            WHERE market_id = @MarketId
+              AND (symbol = ANY(@Untraded) OR (@IsComplete AND symbol <> ALL(@Symbols)));
+
+            INSERT INTO tools_elite_dangerous.station_commodity AS current (market_id, symbol, buy_price, sell_price, stock, demand)
+            SELECT @MarketId, line.symbol, line.buy_price, line.sell_price, line.stock, line.demand
+            FROM unnest(@Symbols, @BuyPrices, @SellPrices, @Stocks, @Demands) AS line (symbol, buy_price, sell_price, stock, demand)
+            ON CONFLICT (market_id, symbol) DO UPDATE
+            SET buy_price = EXCLUDED.buy_price, sell_price = EXCLUDED.sell_price, stock = EXCLUDED.stock, demand = EXCLUDED.demand
+            WHERE (current.buy_price, current.sell_price, current.stock, current.demand)
+                  IS DISTINCT FROM (EXCLUDED.buy_price, EXCLUDED.sell_price, EXCLUDED.stock, EXCLUDED.demand);
+            """;
+
+        var traded = market.Commodities.Where(commodity => commodity.IsTraded).ToList();
+
+        await using var connection = await dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        var isNewer = await connection.ExecuteAsync(new CommandDefinition(
+            stationSql, new { market.MarketId, market.StationName, market.SystemName, market.ObservedAt }, transaction)) > 0;
+        if (!isNewer) return;
+
+        await connection.ExecuteAsync(new CommandDefinition(commoditiesSql, new
+        {
+            market.MarketId,
+            market.IsComplete,
+            Untraded = market.Commodities.Where(commodity => !commodity.IsTraded).Select(commodity => commodity.Symbol).ToArray(),
+            Symbols = traded.Select(commodity => commodity.Symbol).ToArray(),
+            BuyPrices = traded.Select(commodity => commodity.BuyPrice).ToArray(),
+            SellPrices = traded.Select(commodity => commodity.SellPrice).ToArray(),
+            Stocks = traded.Select(commodity => commodity.Stock).ToArray(),
+            Demands = traded.Select(commodity => commodity.Demand).ToArray(),
+        }, transaction));
+        await transaction.CommitAsync();
+    }
+}

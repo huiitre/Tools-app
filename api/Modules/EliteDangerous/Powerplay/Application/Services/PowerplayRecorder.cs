@@ -1,3 +1,4 @@
+using Tools.Api.Modules.EliteDangerous.Common.Domain;
 using Tools.Api.Modules.EliteDangerous.Powerplay.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Powerplay.Domain;
 
@@ -8,7 +9,7 @@ public sealed class PowerplayRecorder(ISystemPowerplayRepository repository)
 {
     public Task Record(SystemPowerplay powerplay, DateTime utcNow)
     {
-        if (powerplay.IsFromFuture(utcNow)) return Task.CompletedTask;
+        if (PlayerClock.IsAhead(powerplay.ObservedAt, utcNow)) return Task.CompletedTask;
         return powerplay.HasPowerplay ? repository.Save(powerplay) : repository.SaveIfKnown(powerplay);
     }
 }
