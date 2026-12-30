@@ -16,12 +16,7 @@ public sealed record SystemPowerplay(
     long? Undermining,
     IReadOnlyDictionary<string, double> ConflictProgress)
 {
-    private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(5);
-
     public bool HasPowerplay => State is not null;
 
     public DateOnly Day => DateOnly.FromDateTime(ObservedAt);
-
-    // Relevé daté du futur (horloge du joueur déréglée) : gardé, il bloquerait toutes les mises à jour suivantes du système.
-    public bool IsFromFuture(DateTime utcNow) => ObservedAt > utcNow + ClockTolerance;
 }

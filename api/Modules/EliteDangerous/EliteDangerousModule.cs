@@ -40,6 +40,9 @@ using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh;
 using Microsoft.Extensions.Options;
 using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Markets.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Markets.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Markets.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
@@ -218,6 +221,11 @@ public static class EliteDangerousModule
         builder.Services.AddSingleton<EddnMessageDispatcher>();
         builder.Services.AddScoped<GetEddnStatusUseCase>();
         builder.Services.AddHostedService<EddnListenerService>();
+
+        // Stations et marchés, relevés dans EDDN.
+        builder.Services.AddScoped<IStationMarketRepository, PostgresStationMarketRepository>();
+        builder.Services.AddScoped<MarketRecorder>();
+        builder.Services.AddScoped<IEddnMessageHandler, EddnMarketHandler>();
 
         // Powerplay des systèmes, relevé dans EDDN.
         builder.Services.AddScoped<ISystemPowerplayRepository, PostgresSystemPowerplayRepository>();

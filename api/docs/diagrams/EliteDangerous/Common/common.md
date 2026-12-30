@@ -4,6 +4,9 @@
 
 ```mermaid
 flowchart LR
+  subgraph Domain
+  PlayerClock["PlayerClock"]
+  end
   subgraph Infrastructure
   CommanderTable["CommanderTable"]
   end

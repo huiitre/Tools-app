@@ -34,6 +34,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Où acheter les nouveaux modules d'un projet | codé le 30/12/2026 : `POST outfitting/module-sellers` (Spansh), sans migration, Bruno, bloc sous les nouveaux modules, outil IA ; tests API et web, vrai Spansh (projet réel, Sol, Colonia), page essayée dans Chrome ; pas encore vu en jeu |
 | Écoute d'EDDN (socle) | codé le 30/12/2026 : sous-module `Eddn`, sans migration, Bruno ; écoute, comptage par type, réglage des administrateurs ; tests API et vrai flux EDDN (environ 1 150 messages par minute, coupure et reprise par le réglage) |
 | Relevés Powerplay (EDDN) | codé le 30/12/2026 : sous-module `Powerplay`, `V2.103.0` appliquée en local ; dernier état par système et un relevé par jour, conservation réglable, nettoyage quotidien ; tests et vrai flux sur la base locale (0,6 ms par relevé) ; aucune route ni page pour l'instant |
+| Marchés des stations (EDDN) | codé le 30/12/2026 : sous-module `Markets`, `V2.104.0` appliquée en local ; stations et dernier état de leur marché ; tests, vrai flux et mesure sur la base locale (1 à 2 ms par marché de 120 marchandises) ; aucune route ni page pour l'instant |
 
 ## User stories
 
@@ -356,6 +357,12 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - **Relevés Powerplay (30/12/2026)** : `system_powerplay` garde le dernier état, `system_powerplay_daily` le dernier relevé de chaque
   jour UTC. Un relevé plus ancien n'écrase jamais un plus récent ; daté du futur, il est écarté. Un système sans Powerplay n'est
   enregistré que s'il était déjà connu : il l'a perdu. Conservation : `elite.powerplayRetentionDays`, 14 jours par défaut.
+- **Marchés (30/12/2026)** : `station` et `station_commodity`, dernier état seulement. Une ligne par marchandise en stock ou en demande.
+  Le message vient soit du serveur de Frontier (`CAPI-…`, liste complète : une marchandise absente est supprimée), soit du fichier du jeu,
+  qui liste aussi les marchandises non échangées (ni stock ni demande : supprimées) et omet les articles de récupération (gardés).
+  La position et le type viennent de l'amarrage (`Docked`). `symbol` rejoint `item` sans clé étrangère : une marchandise nouvelle dans le
+  jeu ne fait pas refuser le marché. Fleet carriers écartés par leur identifiant (3,70 à 3,80 milliards) : le type manque souvent, et ceux
+  d'escadron ont un nom de quatre lettres. Pas de file d'attente entre réception et écriture : la mesure ne la justifie pas.
 
 - *28/12/2026* — Missions : overlay à part. D'abord codées en bloc dans l'overlay principal, retirées après essai : trop chargé, tout défilait.
 - *28/12/2026* — Tableau de bord : « Missions en cours », « Astres du système » et « À bord » se replient, état retenu sur le poste. Seules les missions sont repliées par défaut.
