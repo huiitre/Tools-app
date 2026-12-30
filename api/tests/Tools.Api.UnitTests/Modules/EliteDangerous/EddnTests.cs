@@ -45,6 +45,7 @@ public sealed class EddnTests
         Assert.Null(EddnMessageReader.Read([1, 2, 3]));
         Assert.Null(EddnMessageReader.Read(Compress("pas du json"u8.ToArray())));
         Assert.Null(EddnMessageReader.Read(Compress("""{"header":{}}"""u8.ToArray())));
+        Assert.Null(EddnMessageReader.Read(Compress("""{"$schemaRef":"https://eddn.edcd.io/schemas/journal/1","message":[]}"""u8.ToArray())));
         Assert.Null(EddnMessageReader.Read(Compress(new byte[EddnMessageReader.MaxJsonBytes + 1])));
     }
 
@@ -53,8 +54,8 @@ public sealed class EddnTests
     {
         var activity = new EddnActivity();
         activity.Start(Now);
-        activity.Record(new EddnMessage("journal", "FSDJump", "4.5.0.2", false), Now);
-        activity.Record(new EddnMessage("journal", "FSDJump", "4.5.0.2", false), Now.AddSeconds(50));
+        activity.Record(new EddnMessage("journal", "FSDJump", "4.5.0.2", false, default), Now);
+        activity.Record(new EddnMessage("journal", "FSDJump", "4.5.0.2", false, default), Now.AddSeconds(50));
         activity.Record(null, Now.AddSeconds(55));
 
         var status = activity.Read(true, Now.AddSeconds(70));

@@ -1,7 +1,10 @@
+using System.Text.Json;
+
 namespace Tools.Api.Modules.EliteDangerous.Eddn.Domain;
 
 // Un message partagé par un joueur sur EDDN. Event : événement du journal du jeu, pour les messages « journal » seulement.
-public sealed record EddnMessage(string Schema, string? Event, string? GameVersion, bool IsTest)
+// Content : données du jeu, dont chaque traitement lit ce qui le concerne.
+public sealed record EddnMessage(string Schema, string? Event, string? GameVersion, bool IsTest, JsonElement Content)
 {
     private const int LiveMajorVersion = 4;
     private const string LiveCompanionApiPrefix = "CAPI-Live-";

@@ -9,6 +9,7 @@ using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdEngineer;
 using Tools.Api.Modules.EliteDangerous.Extraction.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.FdevIds;
 using Tools.Api.Modules.EliteDangerous.Eddn.Application;
+using Tools.Api.Modules.EliteDangerous.Eddn.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Eddn.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Eddn.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Eddn.Infrastructure;
@@ -44,6 +45,9 @@ using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure.Spansh;
+using Tools.Api.Modules.EliteDangerous.Powerplay.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Powerplay.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Powerplay.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Searches.Infrastructure;
@@ -211,8 +215,17 @@ public static class EliteDangerousModule
         // Écoute d'EDDN, le flux des données partagées en direct par les joueurs.
         builder.Services.Configure<EddnOptions>(builder.Configuration.GetSection(EddnOptions.SectionName));
         builder.Services.AddSingleton<EddnActivity>();
+        builder.Services.AddSingleton<EddnMessageDispatcher>();
         builder.Services.AddScoped<GetEddnStatusUseCase>();
         builder.Services.AddHostedService<EddnListenerService>();
+
+        // Powerplay des systèmes, relevé dans EDDN.
+        builder.Services.AddScoped<ISystemPowerplayRepository, PostgresSystemPowerplayRepository>();
+        builder.Services.AddScoped<PowerplayRecorder>();
+        builder.Services.AddScoped<IEddnMessageHandler, EddnPowerplayHandler>();
+        builder.Services.AddScoped<PowerplayCleaner>();
+        // Pas de nettoyage dans les tests d'intégration : ils n'ont pas de base.
+        if (!builder.Environment.IsEnvironment("Testing")) builder.Services.AddHostedService<PowerplayCleanupService>();
 
         return builder;
     }

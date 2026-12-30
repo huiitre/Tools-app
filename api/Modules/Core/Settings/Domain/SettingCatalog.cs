@@ -130,6 +130,21 @@ public static class SettingCatalog
             MinRole = RoleCode.Admin,
             Default = true
         };
+
+        // En jours, celui en cours compris.
+        public static readonly IntegerSetting PowerplayRetentionDays = new()
+        {
+            Code = "elite.powerplayRetentionDays",
+            Section = "EDDN",
+            Label = "Conservation des relevés Powerplay, en jours",
+            Description = "Un relevé par système et par jour. Les plus vieux sont supprimés chaque jour ; le dernier état de chaque système est toujours gardé.",
+            Module = ModuleCode.EliteDangerous,
+            AllowedScopes = SettingScopes.GlobalOnly,
+            MinRole = RoleCode.Admin,
+            Min = 1,
+            Max = 365,
+            Default = 14
+        };
     }
 
     // Le recensement. Toute définition déclarée au-dessus doit figurer ici, sinon elle n'est ni
@@ -143,7 +158,8 @@ public static class SettingCatalog
         Auth.AdminApprovalRequired,
         EliteDangerous.CarrierBalanceThresholdMonths,
         EliteDangerous.CarrierBalanceAlert,
-        EliteDangerous.EddnListening
+        EliteDangerous.EddnListening,
+        EliteDangerous.PowerplayRetentionDays
     ];
 
     // Index par code, codes historiques compris : une valeur écrite sous un ancien code reste
