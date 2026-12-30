@@ -32,6 +32,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Missions en cours (US-13 : tableau de bord et overlay) | codé le 28/12/2026 : front seul, sans API ni migration ; tests, vraies missions du journal rejouées (cibles comptées justes sur les 4 missions de massacre finies), captures Chrome ; pas encore vu en jeu |
 | Nouveaux modules d'un projet de vaisseau | codé le 28/12/2026 : front seul, sans API ni migration ; tests, réserve rejouée sur les vrais journaux (135 relevés sur 135 justes), essai dans Chrome ; pas encore vu en jeu |
 | Où acheter les nouveaux modules d'un projet | codé le 30/12/2026 : `POST outfitting/module-sellers` (Spansh), sans migration, Bruno, bloc sous les nouveaux modules, outil IA ; tests API et web, vrai Spansh (projet réel, Sol, Colonia), page essayée dans Chrome ; pas encore vu en jeu |
+| Écoute d'EDDN (socle) | codé le 30/12/2026 : sous-module `Eddn`, sans migration, Bruno ; écoute, comptage par type, réglage des administrateurs ; tests API et vrai flux EDDN (environ 1 150 messages par minute, coupure et reprise par le réglage) ; aucun message n'est encore enregistré |
 
 ## User stories
 
@@ -342,6 +343,12 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - `itinerary.type` (base) : `exploration`, `exobiology`, `travel`, `trade` ou `engineers`.
 
 ## Décisions
+
+- **Écoute d'EDDN dans l'API (30/12/2026)** : tâche de fond de l'API, pas de programme séparé (environ 20 messages par seconde). Le transport
+  (NetMQ, reconnexion après une minute de silence) est dans `Core/MessageStreams`, derrière `IMessageStreamListener` ; `Eddn` ne connaît
+  que ce port. Messages Legacy, d'essai ou sans version du jeu écartés ; taille limitée, le flux est public. EDDN ne renvoie rien de ce
+  qui est diffusé pendant une coupure ou un redéploiement. Coupée en QA par `EliteDangerous:Eddn:Enabled`, réglable ailleurs par
+  `elite.eddnListening`.
 
 - *28/12/2026* — Missions : overlay à part. D'abord codées en bloc dans l'overlay principal, retirées après essai : trop chargé, tout défilait.
 - *28/12/2026* — Tableau de bord : « Missions en cours », « Astres du système » et « À bord » se replient, état retenu sur le poste. Seules les missions sont repliées par défaut.

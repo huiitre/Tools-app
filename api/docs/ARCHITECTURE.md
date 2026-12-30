@@ -210,7 +210,7 @@ mélangeait :
 ```text
 Modules/
   Core/           la plateforme : Access, Admin, Auth, Common, GameServers, Health,
-                  Mail, Notifications, Realtime, Security, Users
+                  Mail, MessageStreams, Notifications, Realtime, Security, Users
   <Métier>/       EliteDangerous, Riot, Todolists, Palworld, Temtem, Dofus…
 ```
 

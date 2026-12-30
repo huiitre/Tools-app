@@ -8,6 +8,10 @@ using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdDiscovery;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.EdEngineer;
 using Tools.Api.Modules.EliteDangerous.Extraction.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Extraction.Infrastructure.FdevIds;
+using Tools.Api.Modules.EliteDangerous.Eddn.Application;
+using Tools.Api.Modules.EliteDangerous.Eddn.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Eddn.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.Eddn.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
@@ -203,6 +207,12 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<EliteReferenceSynchronizer>();
         builder.Services.AddScoped<SyncEliteReferenceDataUseCase>();
         builder.Services.AddScoped<IExtractorSync, EliteExtractorSync>();
+
+        // Écoute d'EDDN, le flux des données partagées en direct par les joueurs.
+        builder.Services.Configure<EddnOptions>(builder.Configuration.GetSection(EddnOptions.SectionName));
+        builder.Services.AddSingleton<EddnActivity>();
+        builder.Services.AddScoped<GetEddnStatusUseCase>();
+        builder.Services.AddHostedService<EddnListenerService>();
 
         return builder;
     }

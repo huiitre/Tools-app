@@ -88,9 +88,9 @@ public static class SettingCatalog
         };
     }
 
-    // Fleet carrier : chacun règle le sien. La vérification du solde se fait toujours ; le premier ne coupe que l'envoi.
     public static class EliteDangerous
     {
+        // Fleet carrier : chacun règle le sien. La vérification du solde se fait toujours ; le premier ne coupe que l'envoi.
         public static readonly BooleanSetting CarrierBalanceAlert = new()
         {
             Code = "elite.carrierBalanceAlert",
@@ -117,6 +117,19 @@ public static class SettingCatalog
             Max = 60,
             Default = 6
         };
+
+        // Coupe l'écoute du serveur pour tout le monde. Sans effet là où la configuration l'interdit déjà (QA).
+        public static readonly BooleanSetting EddnListening = new()
+        {
+            Code = "elite.eddnListening",
+            Section = "EDDN",
+            Label = "Écouter EDDN",
+            Description = "Reçoit en direct les données que les joueurs partagent. Un changement est pris en compte en une dizaine de secondes. Toujours coupé en QA.",
+            Module = ModuleCode.EliteDangerous,
+            AllowedScopes = SettingScopes.GlobalOnly,
+            MinRole = RoleCode.Admin,
+            Default = true
+        };
     }
 
     // Le recensement. Toute définition déclarée au-dessus doit figurer ici, sinon elle n'est ni
@@ -129,7 +142,8 @@ public static class SettingCatalog
         Auth.RegistrationEnabled,
         Auth.AdminApprovalRequired,
         EliteDangerous.CarrierBalanceThresholdMonths,
-        EliteDangerous.CarrierBalanceAlert
+        EliteDangerous.CarrierBalanceAlert,
+        EliteDangerous.EddnListening
     ];
 
     // Index par code, codes historiques compris : une valeur écrite sous un ancien code reste

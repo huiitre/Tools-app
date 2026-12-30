@@ -75,7 +75,9 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
                 ["INTERNAL_API_TOKEN"] = TestInternalToken,
                 // Clé AES-256 de test : sans elle, le chiffrement des jetons Valorant refuse de
                 // se construire et tout le module Riot devient irrésolvable.
-                ["Riot:EncryptionMasterKey"] = TestEncryptionKey
+                ["Riot:EncryptionMasterKey"] = TestEncryptionKey,
+                // Aucun test ne se connecte au vrai EDDN, même si la configuration locale du poste l'active.
+                ["EliteDangerous:Eddn:Enabled"] = "false"
             });
         });
         builder.ConfigureServices(services =>
