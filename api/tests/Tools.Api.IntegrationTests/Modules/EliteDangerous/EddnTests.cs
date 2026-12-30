@@ -31,6 +31,18 @@ public sealed class EddnTests(ApiWebApplicationFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task Le_debit_est_lisible_par_tout_le_module_et_par_lui_seul()
+    {
+        using var reader = NewUser(9505, "READ_ONLY");
+        using var stranger = factory.CreateClientForUser(9506, new Dictionary<string, string>(), "USER");
+
+        var activity = await reader.GetFromJsonAsync<JsonElement>("/elite-dangerous/eddn/activity");
+        Assert.False(activity.GetProperty("available").GetBoolean());
+        Assert.Equal(0, activity.GetProperty("messagesPerMinute").GetInt32());
+        Assert.Equal(HttpStatusCode.Forbidden, (await stranger.GetAsync("/elite-dangerous/eddn/activity")).StatusCode);
+    }
+
+    [Fact]
     public async Task Seul_un_administrateur_voit_et_change_le_reglage()
     {
         using var admin = NewUser(9503, "ADMIN");

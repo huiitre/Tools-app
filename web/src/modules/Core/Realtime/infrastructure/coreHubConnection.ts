@@ -21,6 +21,8 @@ class CoreHubConnection {
   // `start()` ensuite.
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private stopped = false
+  // Sujets suivis en ce moment : le serveur les oublie à chaque connexion perdue, ils sont redemandés à la suivante.
+  private readonly topics = new Set<string>()
 
   // Le hub est le seul appel du front qui ne passe pas par l'intercepteur axios : personne
   // d'autre ne renouvelle son jeton sur un 401. Au plus un refresh par minute, pour qu'une API
@@ -66,11 +68,31 @@ class CoreHubConnection {
     this.connection?.off(eventType)
   }
 
+  // Reçoit les events d'un sujet jusqu'à `unfollowTopic`, reconnexions comprises.
+  followTopic(topic: string): void {
+    this.topics.add(topic)
+    this.invokeTopic('FollowTopic', topic)
+  }
+
+  unfollowTopic(topic: string): void {
+    this.topics.delete(topic)
+    this.invokeTopic('UnfollowTopic', topic)
+  }
+
+  private invokeTopic(method: 'FollowTopic' | 'UnfollowTopic', topic: string): void {
+    if (this.connection?.state !== signalR.HubConnectionState.Connected) return
+    this.connection.invoke(method, topic).catch((error: unknown) => log(`${method} ${topic} refusé`, error))
+  }
+
+  private followAllTopics(): void {
+    this.topics.forEach(topic => this.invokeTopic('FollowTopic', topic))
+  }
+
   connect(onConnect?: () => void, onError?: () => void): void {
     this.stopped = false
     const connection = this.ensureBuilt()
 
-    connection.onreconnected(() => { log('Hub reconnecté'); onConnect?.() })
+    connection.onreconnected(() => { log('Hub reconnecté'); this.followAllTopics(); onConnect?.() })
     connection.onreconnecting(() => { log('Hub en reconnexion'); onError?.() })
     connection.onclose(() => { log('Hub fermé'); onError?.() })
 
@@ -78,7 +100,7 @@ class CoreHubConnection {
   }
 
   private attemptStart(connection: signalR.HubConnection, onConnect?: () => void, onError?: () => void): void {
-    connection.start().then(() => onConnect?.()).catch(() => {
+    connection.start().then(() => { this.followAllTopics(); onConnect?.() }).catch(() => {
       onError?.()
       if (this.stopped) return
 

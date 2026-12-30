@@ -14,6 +14,8 @@ flowchart LR
   PublishRealtimeEventCommand["PublishRealtimeEventCommand"]
   PublishRealtimeEventUseCase["PublishRealtimeEventUseCase"]
   RealtimeEventService["RealtimeEventService"]
+  RealtimeTopic["RealtimeTopic"]
+  RealtimeTopicAccess["RealtimeTopicAccess"]
   end
   subgraph Infrastructure
   CoreHub["CoreHub"]
@@ -23,10 +25,12 @@ flowchart LR
   subgraph Autre
   RealtimeModule["RealtimeModule"]
   end
+  CoreHub --> RealtimeTopicAccess
   InternalRealtimePublishController --> PublishRealtimeEventUseCase
   PostgresRecipientResolver -.-> IRecipientResolver
   PublishRealtimeEventUseCase --> RealtimeEventService
   RealtimeEventService --> IRealtimePublisher
   RealtimeEventService --> IRecipientResolver
+  RealtimeTopicAccess --> RealtimeTopic
   SignalRRealtimePublisher -.-> IRealtimePublisher
 ```

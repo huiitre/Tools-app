@@ -1,0 +1,25 @@
+info:
+  name: Activity
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/eddn/activity"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Débit d'EDDN affiché dans l'en-tête d'Elite. Lu à l'ouverture d'une page ; la suite arrive toutes les 5 secondes par le
+  temps réel (sujet `elite.eddn`, event `EliteDangerous.EddnActivity`, même contenu).
+
+  - `available`, `listening` : voir Status.
+  - `messagesPerMinute` : messages reçus dans les 60 dernières secondes.
+  - `history` : ce même débit relevé toutes les 5 secondes, sur 10 minutes, du plus ancien au plus récent.
+
+  Rôle minimum : READ_ONLY du module.

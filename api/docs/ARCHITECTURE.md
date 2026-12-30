@@ -114,6 +114,14 @@ Le WebSocket est une optimisation de fraîcheur, non la source de vérité : une
 
 L’implémentation actuelle des notifications est déjà proche de ce modèle : elles sont persistées et l’historique est chargé par `GET /notifications`. À améliorer lors de la migration : publier le signal temps réel après le commit et fusionner l’historique récupéré avec les événements déjà reçus afin de fermer la fenêtre entre chargement et abonnement.
 
+Trois portées de publication (`IRealtimePublisher`) :
+
+- à des utilisateurs précis (`PublishAsync`) : notifications ;
+- à tous (`PublishToAllAsync`) : données publiques seulement ;
+- à un sujet (`PublishToTopicAsync`) : aux seules connexions qui le suivent en ce moment, pour une donnée utile à une page ouverte.
+
+Un sujet est un `RealtimeTopic` (code et module requis), déclaré en singleton par le module qui publie dessus. Le front le suit par `FollowTopic` et le quitte par `UnfollowTopic` sur le `CoreHub`, sans toucher à la connexion. `RealtimeTopicAccess` refuse un sujet inconnu ou un module non ouvert. Le droit est vérifié à l'abonnement : un droit retiré ensuite s'applique à la connexion suivante.
+
 ## Contrats et découplage
 
 - OpenAPI séparé par service ; version HTTP uniquement en cas de rupture de contrat, jamais pour refléter le langage ou l’implémentation.

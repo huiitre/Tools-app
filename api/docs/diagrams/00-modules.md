@@ -24,7 +24,7 @@ flowchart LR
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
-  Eddn["Eddn<br/>10 types"]
+  Eddn["Eddn<br/>14 types"]
   Engineering["Engineering<br/>61 types"]
   Exobiology["Exobiology<br/>23 types"]
   Extraction["Extraction<br/>27 types"]
@@ -52,7 +52,7 @@ flowchart LR
   Notifications["Notifications<br/>17 types"]
   Outfitting["Outfitting<br/>64 types"]
   Powerplay["Powerplay<br/>7 types"]
-  Realtime["Realtime<br/>11 types"]
+  Realtime["Realtime<br/>13 types"]
   Savings["Savings<br/>11 types"]
   Searches["Searches<br/>48 types"]
   Security["Security<br/>27 types"]
@@ -173,6 +173,7 @@ flowchart LR
   Outfitting --> Engineering
   Outfitting --> Security
   Powerplay --> Settings
+  Realtime --> Security
   Savings --> Common
   Savings --> Security
   Searches --> Itineraries

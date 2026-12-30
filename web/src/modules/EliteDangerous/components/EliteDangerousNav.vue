@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ModuleNav from '@/components/ui/ModuleNav.vue'
+import EddnIndicator from '@/modules/EliteDangerous/eddn/components/EddnIndicator.vue'
 import { useItineraryStore } from '@/modules/EliteDangerous/itinerary/store/itinerary.store'
 
 const itinerary = useItineraryStore()
@@ -11,5 +12,7 @@ function onReselect(name: string) {
 </script>
 
 <template>
-  <ModuleNav @reselect="onReselect" />
+  <ModuleNav @reselect="onReselect">
+    <template #end><EddnIndicator /></template>
+  </ModuleNav>
 </template>

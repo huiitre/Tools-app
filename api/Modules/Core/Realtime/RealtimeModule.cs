@@ -18,6 +18,7 @@ public static class RealtimeModule
         builder.Services.AddScoped<IRecipientResolver, PostgresRecipientResolver>();
         builder.Services.AddScoped<IRealtimePublisher, SignalRRealtimePublisher>();
         builder.Services.AddScoped<RealtimeEventService>();
+        builder.Services.AddSingleton<RealtimeTopicAccess>();
         builder.Services.AddScoped<PublishRealtimeEventUseCase>();
 
         return builder;
