@@ -9,9 +9,12 @@ flowchart LR
   end
   subgraph Application
   EddnActivity["EddnActivity"]
+  EddnActivityView["EddnActivityView"]
   EddnMessageDispatcher["EddnMessageDispatcher"]
   EddnOptions["EddnOptions"]
   EddnStatusView["EddnStatusView"]
+  EddnTopic["EddnTopic"]
+  GetEddnActivityUseCase["GetEddnActivityUseCase"]
   GetEddnStatusUseCase["GetEddnStatusUseCase"]
   IEddnMessageHandler(["IEddnMessageHandler"])
   end
@@ -19,10 +22,14 @@ flowchart LR
   EddnMessage["EddnMessage"]
   end
   subgraph Infrastructure
+  EddnActivityBroadcastService["EddnActivityBroadcastService"]
   EddnListenerService["EddnListenerService"]
   EddnMessageReader["EddnMessageReader"]
   end
   EddnActivity --> EddnMessage
+  EddnActivityBroadcastService --> EddnActivity
+  EddnActivityBroadcastService --> EddnOptions
+  EddnController --> GetEddnActivityUseCase
   EddnController --> GetEddnStatusUseCase
   EddnListenerService --> EddnActivity
   EddnListenerService --> EddnMessageDispatcher
@@ -30,6 +37,8 @@ flowchart LR
   EddnMessageDispatcher --> EddnActivity
   EddnMessageDispatcher --> EddnMessage
   EddnMessageReader --> EddnMessage
+  GetEddnActivityUseCase --> EddnActivity
+  GetEddnActivityUseCase --> EddnOptions
   GetEddnStatusUseCase --> EddnActivity
   GetEddnStatusUseCase --> EddnOptions
   IEddnMessageHandler --> EddnMessage

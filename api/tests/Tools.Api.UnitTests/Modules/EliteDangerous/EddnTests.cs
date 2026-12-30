@@ -71,4 +71,18 @@ public sealed class EddnTests
         Assert.False(activity.Read(true, Now.AddSeconds(200)).Listening);
         Assert.Equal(0, activity.Read(true, Now.AddSeconds(200)).MessagesLastMinute);
     }
+
+    [Fact]
+    public void La_courbe_garde_les_dix_dernieres_minutes()
+    {
+        var activity = new EddnActivity();
+        activity.Record(null, Now);
+        for (var tick = 0; tick < 130; tick++) activity.Sample(Now.AddSeconds(5 * tick));
+
+        var history = activity.ReadRate(true, Now.AddMinutes(11)).History;
+
+        Assert.Equal(120, history.Count);
+        // Un message compte pendant une minute, soit 13 relevés, dont 10 déjà sortis de la courbe.
+        Assert.Equal(3, history.Sum());
+    }
 }

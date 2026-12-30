@@ -221,6 +221,9 @@ public static class EliteDangerousModule
         builder.Services.AddSingleton<EddnMessageDispatcher>();
         builder.Services.AddScoped<GetEddnStatusUseCase>();
         builder.Services.AddHostedService<EddnListenerService>();
+        builder.Services.AddSingleton(EddnTopic.Topic);
+        builder.Services.AddScoped<GetEddnActivityUseCase>();
+        builder.Services.AddHostedService<EddnActivityBroadcastService>();
 
         // Stations et marchés, relevés dans EDDN.
         builder.Services.AddScoped<IStationMarketRepository, PostgresStationMarketRepository>();

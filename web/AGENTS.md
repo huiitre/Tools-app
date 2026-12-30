@@ -583,6 +583,10 @@ point de connexion WebSocket unique `CoreHub` (SignalR) sur `${VITE_TOOLS_CORE_B
 Le token voyage en query string (`access_token`) car un navigateur ne peut pas poser de header
 custom sur la poignée de main WebSocket. Plus rien ne dépend du STOMP/WebSocket Java.
 
+Donnée utile à une page ouverte seulement : `coreHubConnection.followTopic(sujet)` à l'ouverture,
+`unfollowTopic(sujet)` à la fermeture, en plus de `on` / `off` pour l'event. La connexion reste ouverte et
+les sujets suivis sont redemandés après une reconnexion. Exemple : `EliteDangerous/eddn/store/eddn.store.ts`.
+
 ### `refreshSession()` — renouvellement de session
 
 Toute reprise de session passe par cette fonction : le démarrage de l'app (`router.beforeEach`)

@@ -8,6 +8,7 @@ using Tools.Api.IntegrationTests.Fixtures;
 using Tools.Api.Modules.Core.GameServers.Application.Dto.Games;
 using Tools.Api.Modules.Core.GameServers.Application.Dto.Sync;
 using Tools.Api.Modules.Core.GameServers.Application.Ports.Games;
+using Tools.Api.Modules.Core.Realtime.Application;
 using Tools.Api.Modules.Core.Realtime.Application.Ports;
 using Tools.Api.Modules.Core.Security.Domain;
 using Xunit;
@@ -107,6 +108,8 @@ public sealed class GameServerActionRefreshTests : IClassFixture<ApiWebApplicati
             first.TrySetResult(eventType);
             return Task.CompletedTask;
         }
+
+        public Task PublishToTopicAsync(RealtimeTopic topic, string eventType, object payload) => Task.CompletedTask;
     }
 
     private sealed class EmptyHistory : IGameServerRawCommandHistoryRepository

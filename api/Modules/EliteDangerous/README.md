@@ -35,6 +35,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Écoute d'EDDN (socle) | codé le 30/12/2026 : sous-module `Eddn`, sans migration, Bruno ; écoute, comptage par type, réglage des administrateurs ; tests API et vrai flux EDDN (environ 1 150 messages par minute, coupure et reprise par le réglage) |
 | Relevés Powerplay (EDDN) | codé le 30/12/2026 : sous-module `Powerplay`, `V2.103.0` appliquée en local ; dernier état par système et un relevé par jour, conservation réglable, nettoyage quotidien ; tests et vrai flux sur la base locale (0,6 ms par relevé) ; aucune route ni page pour l'instant |
 | Marchés des stations (EDDN) | codé le 30/12/2026 : sous-module `Markets`, `V2.104.0` appliquée en local ; stations et dernier état de leur marché ; tests, vrai flux et mesure sur la base locale (1 à 2 ms par marché de 120 marchandises) ; aucune route ni page pour l'instant |
+| Débit d'EDDN en direct | codé le 30/12/2026 : indicateur « EDDN N/min » avec courbe de 10 minutes dans l'en-tête d'Elite (front `eddn/`), `GET /elite-dangerous/eddn/activity`, Bruno ; un clic coupe la réception sur le poste ; tests API et web, vrai flux dans Chrome (coupure, reprise, redémarrage de l'API) |
 
 ## User stories
 
@@ -351,6 +352,9 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
   que ce port. Messages Legacy, d'essai ou sans version du jeu écartés ; taille limitée, le flux est public. EDDN ne renvoie rien de ce
   qui est diffusé pendant une coupure ou un redéploiement. Coupée en QA par `EliteDangerous:Eddn:Enabled`, réglable ailleurs par
   `elite.eddnListening`.
+- **Débit d'EDDN en direct (30/12/2026)** : l'API relève le débit toutes les 5 secondes et n'envoie que ce compteur, jamais le flux, aux
+  pages Elite ouvertes (sujet temps réel `elite.eddn`, réservé aux utilisateurs du module). Couper la réception sur un poste est un choix
+  local (local storage) : le WebSocket et l'écoute du serveur continuent. Indicateur masqué là où l'écoute est coupée par la configuration (QA).
 - **Un traitement EDDN par besoin (30/12/2026)** : `EddnMessageDispatcher` compte chaque message puis le donne aux `IEddnMessageHandler`
   de son type ; sans traitement, il est jeté. Un traitement en panne est signalé au début et à la reprise, avec le nombre de messages
   perdus. Ajouter un besoin = un traitement dans son sous-module, enregistré dans `EliteDangerousModule`.

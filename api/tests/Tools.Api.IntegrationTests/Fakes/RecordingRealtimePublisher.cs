@@ -1,3 +1,4 @@
+using Tools.Api.Modules.Core.Realtime.Application;
 using Tools.Api.Modules.Core.Realtime.Application.Ports;
 
 namespace Tools.Api.IntegrationTests.Fakes;
@@ -16,6 +17,8 @@ public sealed class RecordingRealtimePublisher : IRealtimePublisher
     }
 
     public Task PublishToAllAsync(string eventType, object payload) => Task.CompletedTask;
+
+    public Task PublishToTopicAsync(RealtimeTopic topic, string eventType, object payload) => Task.CompletedTask;
 
     public void Clear() => LastPublish = null;
 }

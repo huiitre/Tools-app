@@ -19,24 +19,23 @@ namespace Tools.Api.Modules.Core.Security.Infrastructure;
 // frontière, et le domaine derrière ne connaît qu'une valeur unique.
 public sealed class HttpCurrentUserProvider(IHttpContextAccessor httpContextAccessor) : ICurrentUserProvider
 {
-    public CurrentUser? Current
+    // Hors requête HTTP (tâche de fond), il n'y a aucun utilisateur.
+    public CurrentUser? Current => Read(httpContextAccessor.HttpContext?.User);
+
+    // Aussi pour le hub temps réel, qui porte son propre utilisateur sans garantir de requête HTTP courante.
+    public static CurrentUser? Read(ClaimsPrincipal? principal)
     {
-        get
+        if (principal?.Identity?.IsAuthenticated != true)
         {
-            // Hors requête HTTP (tâche de fond), il n'y a aucun utilisateur.
-            var principal = httpContextAccessor.HttpContext?.User;
-            if (principal?.Identity?.IsAuthenticated != true)
-            {
-                return null;
-            }
-
-            if (!long.TryParse(principal.FindFirstValue(JwtClaims.Subject), out var userId))
-            {
-                return null;
-            }
-
-            return new CurrentUser(userId, ReadGlobalRole(principal), ReadModuleRoles(principal));
+            return null;
         }
+
+        if (!long.TryParse(principal.FindFirstValue(JwtClaims.Subject), out var userId))
+        {
+            return null;
+        }
+
+        return new CurrentUser(userId, ReadGlobalRole(principal), ReadModuleRoles(principal));
     }
 
     // Une identité de clé ne porte jamais de `sub` : Current et CurrentApiKey s'excluent.
