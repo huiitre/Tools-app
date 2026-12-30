@@ -1,0 +1,26 @@
+info:
+  name: Status
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/eddn/status"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  État de l'écoute d'EDDN, le flux des données partagées en direct par les joueurs.
+
+  - `available` : écoute permise par la configuration du serveur (`EliteDangerous:Eddn:Enabled`, faux en QA).
+  - `listening` : écoute en cours ; se coupe par le réglage `elite.eddnListening` (onglet Paramètres d'Elite).
+  - `messagesLastMinute` : messages reçus dans les 60 dernières secondes.
+  - `received`, `ignored`, `receivedByType` : depuis le démarrage de l'API. Ignorés : messages d'essai, ancienne version du
+    jeu (Legacy), messages illisibles.
+
+  Rôle minimum : ADMIN du module.

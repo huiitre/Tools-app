@@ -306,6 +306,9 @@ comprise, se règlent dans son onglet Paramètres, pas dans la page Admin.
 - L'écran range chaque paramètre selon `minRole` : tout le monde, modérateurs (bordure orange), administrateurs (rouge).
   Ajouter un paramètre de module = le déclarer dans `SettingCatalog`, rien d'autre. Front : `web/AGENTS.md`.
 
+`elite.eddnListening` (30/12/2026) est le premier paramètre de module réservé aux administrateurs ; l'écoute d'EDDN le relit toutes
+les dix secondes par `GetGlobal`, sans redémarrage.
+
 `instance.maintenanceMode` a été supprimé le 08/09/2026 sans avoir jamais été lu : un mode
 maintenance doit être visible d'un visiteur anonyme, que la résolution ne sait pas servir, et
 couper le conteneur rend de toute façon tout paramètre applicatif inopérant.
