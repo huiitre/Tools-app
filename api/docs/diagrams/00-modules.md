@@ -21,6 +21,7 @@ flowchart LR
   Catalogue["Catalogue<br/>11 types"]
   Commanders["Commanders<br/>20 types"]
   Common["Common<br/>33 types"]
+  Conflicts["Conflicts<br/>6 types"]
   Contributions["Contributions<br/>9 types"]
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
@@ -46,12 +47,12 @@ flowchart LR
   Jobs["Jobs<br/>5 types"]
   Llm["Llm<br/>8 types"]
   Mail["Mail<br/>18 types"]
-  Markets["Markets<br/>8 types"]
+  Markets["Markets<br/>19 types"]
   Meals["Meals<br/>14 types"]
   MessageStreams["MessageStreams<br/>4 types"]
   Notifications["Notifications<br/>17 types"]
   Outfitting["Outfitting<br/>64 types"]
-  Powerplay["Powerplay<br/>7 types"]
+  Powerplay["Powerplay<br/>22 types"]
   Realtime["Realtime<br/>13 types"]
   Savings["Savings<br/>11 types"]
   Searches["Searches<br/>48 types"]
@@ -165,6 +166,7 @@ flowchart LR
   Jobs --> Security
   Llm --> Security
   Mail --> Security
+  Markets --> Security
   Meals --> Common
   Meals --> Security
   Notifications --> Realtime
@@ -173,6 +175,8 @@ flowchart LR
   Outfitting --> Common
   Outfitting --> Engineering
   Outfitting --> Security
+  Powerplay --> Engineering
+  Powerplay --> Security
   Powerplay --> Settings
   Realtime --> Security
   Savings --> Common

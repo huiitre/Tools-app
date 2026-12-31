@@ -26,6 +26,12 @@ export const searchRoutes = [
         component: () => import('@/modules/EliteDangerous/fleetCarrier/CarrierPlannerPage.vue'),
         meta: { label: 'Fleet carrier', icon: 'mdi-ferry', requireAuth: true },
       },
+      {
+        name: 'elite_dangerous_search_powerplay',
+        path: 'powerplay',
+        component: () => import('@/modules/EliteDangerous/powerplay/PowerplayPage.vue'),
+        meta: { label: 'Powerplay', icon: 'mdi-flag-outline', requireAuth: true },
+      },
     ],
   },
 ]

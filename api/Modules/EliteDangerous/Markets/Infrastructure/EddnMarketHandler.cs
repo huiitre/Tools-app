@@ -12,7 +12,16 @@ public sealed class EddnMarketHandler(MarketRecorder recorder) : IEddnMessageHan
 {
     private const string MarketType = "commodity";
     private const string DockingType = "journal/Docked";
-    private const string MarketService = "commodities";
+
+    // Noms du journal du jeu.
+    private static readonly Dictionary<string, StationService> Services = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["commodities"] = StationService.Market,
+        ["powerplay"] = StationService.PowerContact,
+        ["exploration"] = StationService.Cartographics,
+        ["vistagenomics"] = StationService.VistaGenomics,
+        ["searchrescue"] = StationService.SearchRescue,
+    };
 
     public bool Handles(string messageType) => messageType is MarketType or DockingType;
 
@@ -76,7 +85,9 @@ public sealed class EddnMarketHandler(MarketRecorder recorder) : IEddnMessageHan
             docking.LandingPads?.Small,
             docking.LandingPads?.Medium,
             docking.LandingPads?.Large,
-            docking.StationServices?.Contains(MarketService) ?? false,
+            (docking.StationServices ?? []).Where(Services.ContainsKey).Select(name => Services[name]).Distinct().ToList(),
+            BodyName: null,
+            FactionAtWar: docking.StationFaction?.FactionState is "War" or "CivilWar",
             timestamp.UtcDateTime);
     }
 
@@ -105,7 +116,10 @@ public sealed class EddnMarketHandler(MarketRecorder recorder) : IEddnMessageHan
         double[]? StarPos,
         double? DistFromStarLS,
         Pads? LandingPads,
-        string[]? StationServices);
+        string[]? StationServices,
+        Faction? StationFaction);
+
+    private sealed record Faction(string? FactionState);
 
     private sealed record Pads(int? Small, int? Medium, int? Large);
 }

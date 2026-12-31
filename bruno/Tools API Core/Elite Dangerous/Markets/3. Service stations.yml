@@ -1,0 +1,33 @@
+info:
+  name: Service stations
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/markets/stations?systems=10477373803&service=PowerContact"
+  params:
+    - name: systems
+      value: "10477373803"
+      type: query
+    - name: service
+      value: PowerContact
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Stations de ces systèmes qui offrent un service, 2 par système : stations spatiales d'abord, puis les
+  plus proches de l'étoile. Les bases où l'on se bat sont écartées.
+
+  - `systems` : SystemAddress, répétable, 100 au plus.
+  - `service` : Market, PowerContact, Cartographics, VistaGenomics, SearchRescue.
+  - `inSpace` : true écarte les bases au sol.
+  - `onGround`, `bodyName` : base au sol, et son astre s'il est connu.
+
+  400 `MARKET_SYSTEMS_INVALID` sans système ou au-delà de 100. Rôle minimum : READ_ONLY du module.

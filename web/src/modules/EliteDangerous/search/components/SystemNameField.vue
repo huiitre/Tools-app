@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useId } from 'vue'
+import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { fetchSystemNames } from '../fetch/search.fetch'
 
 // Nom d'un système, avec les noms connus proposés pendant la saisie. La saisie libre reste possible.
+// Le bouton met le système où se trouve le commandant.
 defineProps<{ placeholder: string }>()
 const name = defineModel<string | null>({ required: true })
+
+const navigation = useNavigationStore()
 
 const MIN_LENGTH = 3
 const TYPING_PAUSE_MS = 300
@@ -79,6 +83,14 @@ onBeforeUnmount(close)
       @keydown="onKeydown"
       @blur="close"
     >
+    <button
+      type="button"
+      class="here"
+      :disabled="!navigation.currentSystem"
+      :title="navigation.currentSystem ? `Mettre mon système actuel : ${navigation.currentSystem.name}` : 'Position inconnue sans le jeu'"
+      aria-label="Mettre mon système actuel"
+      @click.prevent="navigation.currentSystem && choose(navigation.currentSystem.name)"
+    ><i class="mdi mdi-navigation-variant" aria-hidden="true" /></button>
     <!-- mousedown sans effet par défaut : le champ garde le focus jusqu'au clic. -->
     <ul v-show="suggestions.length > 0" :id="listId" role="listbox" @mousedown.prevent>
       <li
@@ -97,8 +109,24 @@ onBeforeUnmount(close)
 </template>
 
 <style lang="scss" scoped>
-.system-name { position: relative; display: block; margin-top: 0.25rem; }
-input { height: 2rem; margin: 0; padding: 0 0.6rem; font-size: 0.8rem; }
+.system-name { position: relative; display: flex; gap: 0.3rem; margin-top: 0.25rem; }
+input { flex: 1; min-width: 0; height: 2rem; margin: 0; padding: 0 0.6rem; font-size: 0.8rem; }
+
+.here {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  color: var(--pico-muted-color);
+  font-size: 1rem;
+  line-height: 1;
+  background: none;
+  border: 1px solid var(--pico-muted-border-color);
+  box-shadow: none;
+
+  &:hover:not(:disabled) { color: var(--pico-primary); }
+}
 
 ul {
   position: absolute;

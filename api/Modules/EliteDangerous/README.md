@@ -37,6 +37,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Marchés des stations (EDDN) | codé le 30/12/2026 : sous-module `Markets`, `V2.104.0` appliquée en local ; stations et dernier état de leur marché ; tests, vrai flux et mesure sur la base locale (1 à 2 ms par marché de 120 marchandises) ; aucune route ni page pour l'instant |
 | Débit d'EDDN en direct | codé le 30/12/2026 : indicateur « EDDN N/min » dans l'en-tête d'Elite (front `eddn/`), `GET /elite-dangerous/eddn/activity`, Bruno ; réception coupée sur le poste dans Paramètres, bloc Synchronisation ; tests API et web, vrai flux dans Chrome (coupure, reprise, redémarrage de l'API) |
 | Import depuis Spansh | codé le 31/12/2026 : sous-module `SpanshImports`, `V2.105.0` appliquée en local, Bruno ; bouton des administrateurs dans Paramètres, avancement en direct, arrêt, limite d'âge ; tests et import partiel réel dans Chrome (450 marchés par seconde sur le PC, environ 21 minutes estimées en entier) |
+| Page Powerplay | codé le 31/12/2026 : `GET /elite-dangerous/powerplay/systems`, `GET /elite-dangerous/markets/rare-goods` et `cheap-goods-buyers`, `markets/stations`, sujet `elite.powerplay`, `V2.106.0` à `V2.110.0` appliquées en local, Bruno ; sous-onglet Recherche > Powerplay (front `powerplay/`), étapes de chaque tâche ; tests API et web, vraies données dans Chrome ; pas encore vu en jeu |
 
 ## User stories
 
@@ -368,10 +369,36 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - **Relevés Powerplay (30/12/2026)** : `system_powerplay` garde le dernier état, `system_powerplay_daily` le dernier relevé de chaque
   jour UTC. Un relevé plus ancien n'écrase jamais un plus récent ; daté du futur, il est écarté. Un système sans Powerplay n'est
   enregistré que s'il était déjà connu : il l'a perdu. Conservation : `elite.powerplayRetentionDays`, 14 jours par défaut.
+- **Où agir pour une Puissance (31/12/2026)** : renforcement = systèmes qu'elle contrôle, sape = ceux des autres, acquisition = systèmes
+  inoccupés dont le jeu liste la Puissance (`Powers`), sans recalculer les distances aux systèmes consolidés ou défendus. Les 100 plus
+  proches ; le départ est une position ou un système habité connu de la base.
+- **Powerplay en direct (31/12/2026)** : les relevés EDDN enregistrés partent toutes les 3 secondes, regroupés, aux pages qui suivent
+  `elite.powerplay` ; le front ne garde que les systèmes déjà chargés, dans une liste partagée (`powerplaySystems.store`). L'import Spansh
+  n'envoie rien.
+- **Tâches Powerplay (31/12/2026)** : liste fixe du front (`powerplayTasks.ts`), avec les objectifs où chacune rapporte. Règles de joueurs (NEWP,
+  PowerPlay Assistant, Inara), le jeu ne les écrit pas dans son journal : une tâche sans source est marquée non confirmée et laisse les trois
+  objectifs. Mégaships et porte-vaisseaux de bastion ne sont pas localisés, les capsules de survie ne sont plus proposées.
+- **Étapes d'une tâche Powerplay (31/12/2026)** : `powerplayTasks.ts` dit quoi faire, dans quel type de station, et s'il faut passer avant ou
+  après par un contact de sa Puissance. La recherche ne rend que des systèmes qui ont le service demandé, et écarte les anarchies pour les
+  primes et les panneaux, les bases au sol pour les scans. L'astre d'une base au sol vient de Spansh seulement. Seuls les services utiles sont enregistrés (`StationService`). `V2.107.0` recule les dates déjà en base pour
+  que l'import suivant complète les lignes connues : sans nouvel import, presque aucun contact n'est trouvé.
+- **Missions Powerplay de la semaine (31/12/2026)** : le jeu ne les écrit pas dans son journal. Les tâches portent le nom vu dans le jeu
+  (`inGame`), sinon un nom à nous, signalé dans la page. Une mission peut imposer son système (`system`) : l'objectif se déduit alors de
+  la Puissance qui le contrôle.
+- **Fiabilité des tâches (31/12/2026)** : `verifiedFor` liste les objectifs où un vrai journal montre des mérites juste après l'action ; le reste
+  vient de sites de joueurs, et la page le dit. Les objets récupérés se rendent à « Recherche et sauvetage », pas au contact de Puissance
+  comme l'écrit la mission.
+- **Départ d'abord (31/12/2026)** : le système de départ est jugé avec les règles de la recherche (`PowerplaySearch.Check`). S'il convient il
+  est en tête, sinon la page dit pourquoi avant de proposer les plus proches. Objets récupérés : ramassage et remise dans le même système,
+  sinon aucun mérite (vérifié en jeu).
+- **Conflits des systèmes (31/12/2026)** : sous-module `Conflicts`, dernier relevé EDDN par système (`system_conflict` : factions, statut, bases
+  en jeu). Une base Odyssey en jeu dans une guerre active n'est jamais proposée. Spansh ne donne que la faction en guerre
+  (`station.faction_at_war`) : sans relevé EDDN, toutes les bases Odyssey de cette faction sont écartées. Tout s'oublie après 7 jours.
+- **Champ de système (31/12/2026)** : `SystemNameField` a un bouton qui met le système actuel, sur toutes les pages qui l'utilisent.
 - **Marchés (30/12/2026)** : `station` et `station_commodity`, dernier état seulement. Une ligne par marchandise en stock ou en demande.
   Le message vient soit du serveur de Frontier (`CAPI-…`, liste complète : une marchandise absente est supprimée), soit du fichier du jeu,
   qui liste aussi les marchandises non échangées (ni stock ni demande : supprimées) et omet les articles de récupération (gardés).
-  La position et le type viennent de l'amarrage (`Docked`). `symbol` rejoint `item` sans clé étrangère : une marchandise nouvelle dans le
+  La position, le type et les services viennent de l'amarrage (`Docked`). `symbol` rejoint `item` sans clé étrangère : une marchandise nouvelle dans le
   jeu ne fait pas refuser le marché. Fleet carriers écartés par leur identifiant (3,70 à 3,80 milliards) : le type manque souvent, et ceux
   d'escadron ont un nom de quatre lettres. Pas de file d'attente entre réception et écriture : la mesure ne la justifie pas.
 

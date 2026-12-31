@@ -49,6 +49,8 @@ using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Markets.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Powerplay.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.SpanshImports.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
@@ -120,6 +122,10 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<ISpanshImportRepository>();
             services.AddSingleton<ISpanshImportRepository, InMemorySpanshImportRepository>();
+            services.RemoveAll<IStationOfferRepository>();
+            services.AddSingleton<IStationOfferRepository, FakeStationOfferRepository>();
+            services.RemoveAll<IPowerplaySearchRepository>();
+            services.AddSingleton<IPowerplaySearchRepository, FakePowerplaySearchRepository>();
             services.RemoveAll<IPopulatedGalaxySource>();
             services.AddSingleton<IPopulatedGalaxySource, EndlessGalaxySource>();
 

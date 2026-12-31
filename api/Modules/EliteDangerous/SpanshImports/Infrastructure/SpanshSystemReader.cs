@@ -24,18 +24,28 @@ public static class SpanshSystemReader
         ["Space Construction Depot"] = "SpaceConstructionDepot",
     };
 
+    // Le marché n'y est pas : il se déduit de la liste des marchandises.
+    private static readonly Dictionary<string, StationService> Services = new()
+    {
+        ["Powerplay"] = StationService.PowerContact,
+        ["Universal Cartographics"] = StationService.Cartographics,
+        ["Vista Genomics"] = StationService.VistaGenomics,
+        ["Search and Rescue"] = StationService.SearchRescue,
+    };
+
     public static PopulatedSystem Read(SpanshSystem system)
     {
-        var withMarket = (system.Stations ?? [])
-            .Concat((system.Bodies ?? []).SelectMany(body => body.Stations ?? []))
-            .Where(station => station.Market?.Commodities is not null)
+        var stations = (system.Stations ?? []).Select(station => (Station: station, Body: (string?)null))
+            .Concat((system.Bodies ?? []).SelectMany(body => (body.Stations ?? []).Select(station => (Station: station, Body: (string?)body.Name))))
             .ToList();
 
         return new PopulatedSystem(
             ReadPowerplay(system),
-            withMarket.Select(station => ReadStation(system, station)).ToList(),
-            withMarket.Select(station => ReadMarket(system, station)).ToList());
+            stations.Select(place => ReadStation(system, place.Station, place.Body)).Where(station => station.Services.Count > 0).ToList(),
+            stations.Where(place => HasMarket(place.Station)).Select(place => ReadMarket(system, place.Station)).ToList());
     }
+
+    private static bool HasMarket(SpanshStation station) => station.Market?.Commodities is not null;
 
     private static SystemPowerplay? ReadPowerplay(SpanshSystem system) =>
         system is { PowerState: { } state, Timestamps.PowerState: { } observedAt }
@@ -52,10 +62,11 @@ public static class SpanshSystemReader
                 system.PowerStateControlProgress,
                 system.PowerStateReinforcement,
                 system.PowerStateUndermining,
-                (system.PowerConflictProgress ?? []).DistinctBy(rival => rival.Power).ToDictionary(rival => rival.Power, rival => rival.Progress))
+                (system.PowerConflictProgress ?? []).DistinctBy(rival => rival.Power).ToDictionary(rival => rival.Power, rival => rival.Progress),
+                system.Government is { } government ? government == "Anarchy" : null)
             : null;
 
-    private static Station ReadStation(SpanshSystem system, SpanshStation station) => new(
+    private static Station ReadStation(SpanshSystem system, SpanshStation station, string? bodyName) => new(
         station.Id,
         station.Name,
         system.Name,
@@ -68,8 +79,17 @@ public static class SpanshSystemReader
         station.LandingPads?.Small,
         station.LandingPads?.Medium,
         station.LandingPads?.Large,
-        HasMarket: true,
+        ReadServices(station),
+        bodyName,
+        FactionAtWar: station.ControllingFactionState is "War" or "Civil War",
         station.UpdateTime.UtcDateTime);
+
+    private static List<StationService> ReadServices(SpanshStation station)
+    {
+        var services = (station.Services ?? []).Where(Services.ContainsKey).Select(name => Services[name]).Distinct().ToList();
+        if (HasMarket(station)) services.Add(StationService.Market);
+        return services;
+    }
 
     private static StationMarket ReadMarket(SpanshSystem system, SpanshStation station) => new(
         station.Id,

@@ -488,6 +488,18 @@ export interface CommitCrimeEvent extends JournalEvent {
   Victim?: string
 }
 
+// --- Powerplay ---
+
+// Powerplay (écrit au chargement si le commandant a une Puissance) et PowerplayJoin.
+export interface PowerplayEvent extends JournalEvent {
+  Power: string
+}
+
+export interface PowerplayDefectEvent extends JournalEvent {
+  FromPower: string
+  ToPower: string
+}
+
 // --- Fichiers d'état ---
 
 // Status.json : chaque champ n'est présent que dans la situation qui le concerne.

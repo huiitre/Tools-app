@@ -40,16 +40,22 @@ using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure.Spansh;
 using Microsoft.Extensions.Options;
 using Tools.Api.Modules.Core.Common.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.Conflicts.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Conflicts.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Conflicts.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Markets.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Markets.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Markets.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Markets.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Infrastructure.Spansh;
+using Tools.Api.Modules.EliteDangerous.Powerplay.Application;
 using Tools.Api.Modules.EliteDangerous.Powerplay.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Powerplay.Application.Services;
+using Tools.Api.Modules.EliteDangerous.Powerplay.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Powerplay.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Usecases;
@@ -233,13 +239,26 @@ public static class EliteDangerousModule
         // Stations et marchés, relevés dans EDDN.
         builder.Services.AddScoped<IStationMarketRepository, PostgresStationMarketRepository>();
         builder.Services.AddScoped<MarketRecorder>();
+        builder.Services.AddScoped<IStationOfferRepository, PostgresStationOfferRepository>();
+        builder.Services.AddScoped<ListRareGoodsUseCase>();
+        builder.Services.AddScoped<ListCheapGoodsBuyersUseCase>();
+        builder.Services.AddScoped<ListServiceStationsUseCase>();
         builder.Services.AddScoped<IEddnMessageHandler, EddnMarketHandler>();
+
+        // Conflits entre factions, relevés dans EDDN.
+        builder.Services.AddScoped<ISystemConflictRepository, PostgresSystemConflictRepository>();
+        builder.Services.AddScoped<ConflictRecorder>();
+        builder.Services.AddScoped<IEddnMessageHandler, EddnConflictHandler>();
 
         // Powerplay des systèmes, relevé dans EDDN.
         builder.Services.AddScoped<ISystemPowerplayRepository, PostgresSystemPowerplayRepository>();
         builder.Services.AddScoped<PowerplayRecorder>();
         builder.Services.AddScoped<IEddnMessageHandler, EddnPowerplayHandler>();
         builder.Services.AddScoped<PowerplayCleaner>();
+        builder.Services.AddSingleton<PowerplayChanges>();
+        builder.Services.AddSingleton(PowerplayTopic.Topic);
+        builder.Services.AddScoped<IPowerplaySearchRepository, PostgresPowerplaySearchRepository>();
+        builder.Services.AddScoped<SearchPowerplaySystemsUseCase>();
         // Import à la demande du Powerplay et des marchés de toute la galaxie habitée. Le délai ne vaut que pour la réponse de
         // Spansh : le fichier, lu ensuite au fil de l'eau, n'est pas limité dans le temps.
         builder.Services.AddHttpClient<IPopulatedGalaxySource, SpanshPopulatedGalaxySource>(client =>
@@ -257,7 +276,11 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<CancelSpanshImportUseCase>();
 
         // Pas de nettoyage dans les tests d'intégration : ils n'ont pas de base.
-        if (!builder.Environment.IsEnvironment("Testing")) builder.Services.AddHostedService<PowerplayCleanupService>();
+        if (!builder.Environment.IsEnvironment("Testing"))
+        {
+            builder.Services.AddHostedService<PowerplayCleanupService>();
+            builder.Services.AddHostedService<PowerplayBroadcastService>();
+        }
 
         return builder;
     }
