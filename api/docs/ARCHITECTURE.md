@@ -120,7 +120,7 @@ Trois portées de publication (`IRealtimePublisher`) :
 - à tous (`PublishToAllAsync`) : données publiques seulement ;
 - à un sujet (`PublishToTopicAsync`) : aux seules connexions qui le suivent en ce moment, pour une donnée utile à une page ouverte.
 
-Un sujet est un `RealtimeTopic` (code et module requis), déclaré en singleton par le module qui publie dessus. Le front le suit par `FollowTopic` et le quitte par `UnfollowTopic` sur le `CoreHub`, sans toucher à la connexion. `RealtimeTopicAccess` refuse un sujet inconnu ou un module non ouvert. Le droit est vérifié à l'abonnement : un droit retiré ensuite s'applique à la connexion suivante.
+Un sujet est un `RealtimeTopic` (code, module requis et rôle minimum dans ce module), déclaré en singleton par le module qui publie dessus. Le front le suit par `FollowTopic` et le quitte par `UnfollowTopic` sur le `CoreHub`, sans toucher à la connexion. `RealtimeTopicAccess` refuse un sujet inconnu ou un module non ouvert. Le droit est vérifié à l'abonnement : un droit retiré ensuite s'applique à la connexion suivante.
 
 ## Contrats et découplage
 

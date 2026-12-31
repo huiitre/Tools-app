@@ -58,6 +58,7 @@ flowchart LR
   Security["Security<br/>27 types"]
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>24 types"]
+  SpanshImports["SpanshImports<br/>29 types"]
   Sync["Sync<br/>142 types"]
   Teams["Teams<br/>20 types"]
   Techniques["Techniques<br/>4 types"]
@@ -182,6 +183,9 @@ flowchart LR
   ServerData --> Common
   ServerData --> Security
   Settings --> Security
+  SpanshImports --> Markets
+  SpanshImports --> Powerplay
+  SpanshImports --> Security
   Sync --> Common
   Sync --> Game
   Sync --> Security

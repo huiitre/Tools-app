@@ -7,6 +7,6 @@ public interface IStationMarketRepository
 {
     Task SaveStation(Station station);
 
-    // Crée la station si aucun amarrage ne l'a encore fait connaître.
-    Task SaveMarket(StationMarket market);
+    // Crée la station si aucun amarrage ne l'a encore fait connaître. Vrai si le marché a été enregistré.
+    Task<bool> SaveMarket(StationMarket market);
 }

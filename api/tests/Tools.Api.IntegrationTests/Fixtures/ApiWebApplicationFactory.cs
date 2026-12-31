@@ -49,6 +49,7 @@ using Tools.Api.Modules.Health.WeightLogs.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Exobiology.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.SpanshImports.Application.Ports;
 using Tools.Api.Modules.Todolists.Application.Ports;
 using Tools.Api.Modules.Translation.Application.Ports;
 using Tools.Api.Modules.Core.Llm.Application.Ports;
@@ -116,6 +117,11 @@ public sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.AddSingleton<InMemorySettingValueRepository>();
             services.AddSingleton<ISettingValueRepository>(
                 provider => provider.GetRequiredService<InMemorySettingValueRepository>());
+
+            services.RemoveAll<ISpanshImportRepository>();
+            services.AddSingleton<ISpanshImportRepository, InMemorySpanshImportRepository>();
+            services.RemoveAll<IPopulatedGalaxySource>();
+            services.AddSingleton<IPopulatedGalaxySource, EndlessGalaxySource>();
 
             services.RemoveAll<IGameServerRepository>();
             services.AddSingleton<InMemoryGameServerRepository>();

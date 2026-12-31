@@ -12,8 +12,9 @@ public sealed class MarketRecorder(IStationMarketRepository repository)
             ? repository.SaveStation(station)
             : Task.CompletedTask;
 
-    public Task RecordMarket(StationMarket market, DateTime utcNow) =>
-        IsRecordable(market.MarketId, market.ObservedAt, utcNow) ? repository.SaveMarket(market) : Task.CompletedTask;
+    // Vrai si le marché a été enregistré.
+    public Task<bool> RecordMarket(StationMarket market, DateTime utcNow) =>
+        IsRecordable(market.MarketId, market.ObservedAt, utcNow) ? repository.SaveMarket(market) : Task.FromResult(false);
 
     private static bool IsRecordable(long marketId, DateTime observedAt, DateTime utcNow) =>
         !FleetCarrierMarket.Is(marketId) && !PlayerClock.IsAhead(observedAt, utcNow);
