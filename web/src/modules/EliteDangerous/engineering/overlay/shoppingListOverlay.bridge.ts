@@ -54,7 +54,7 @@ function connectOverlay(): void {
       lockable: true,
       dockTo: CURRENT_SYSTEM_OVERLAY_ID,
       startsFree: true,
-      props: { content: shoppingOverlayContent(shopping.list, traders.traders), tradesShown: view.overlayTradesShown },
+      props: { content: shoppingOverlayContent(shopping.list, traders.traders), tradesShown: view.overlayTradesShown, toFindShown: view.overlayToFindShown },
     }
   })
 
@@ -81,6 +81,7 @@ function connectOverlay(): void {
   subscribeOverlay(OVERLAY_ID, {
     onEvent(name) {
       if (name === 'toggle-trades') view.overlayTradesShown = !view.overlayTradesShown
+      if (name === 'toggle-to-find') view.overlayToFindShown = !view.overlayToFindShown
     },
     onClosed(byUser) {
       // Fermé par Tools lui-même : déjà pris en compte.

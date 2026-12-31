@@ -5,7 +5,7 @@ import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { TradeSide } from '../types/engineering.types'
 import type { ShoppingOverlayContent } from '../utils/shoppingOverlay'
 
-const props = defineProps<{ content: ShoppingOverlayContent; tradesShown: boolean }>()
+const props = defineProps<{ content: ShoppingOverlayContent; tradesShown: boolean; toFindShown: boolean }>()
 
 const COPIED_FEEDBACK_MS = 1200
 // Une longue liste défile au lieu de dépasser de l'écran.
@@ -31,10 +31,16 @@ const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: 
   <div class="shopping-overlay" :style="{ maxHeight }">
     <p v-if="content.message" class="message">{{ content.message }}</p>
 
-    <button v-if="hasTrades" type="button" class="toggle-trades" @click="emit('toggle-trades')">
-      <i class="mdi" :class="tradesShown ? 'mdi-eye-off-outline' : 'mdi-eye-outline'" aria-hidden="true" />
-      {{ tradesShown ? 'Masquer les échanges' : 'Afficher les échanges' }}
-    </button>
+    <div v-if="hasTrades || content.toFind.length > 0" class="toggles">
+      <button v-if="hasTrades" type="button" class="toggle" @click="emit('toggle-trades')">
+        <i class="mdi" :class="tradesShown ? 'mdi-eye-off-outline' : 'mdi-eye-outline'" aria-hidden="true" />
+        {{ tradesShown ? 'Masquer les échanges' : 'Afficher les échanges' }}
+      </button>
+      <button v-if="content.toFind.length > 0" type="button" class="toggle" @click="emit('toggle-to-find')">
+        <i class="mdi" :class="toFindShown ? 'mdi-eye-off-outline' : 'mdi-eye-outline'" aria-hidden="true" />
+        {{ toFindShown ? 'Masquer le reste à trouver' : 'Afficher le reste à trouver' }}
+      </button>
+    </div>
 
     <section v-for="entry in content.families" :key="entry.family">
       <h6>{{ entry.label }}<template v-if="entry.uncovered > 0"> - il manque encore <span class="lacking">{{ entry.uncovered }}</span></template></h6>
@@ -55,7 +61,7 @@ const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: 
       </div>
     </section>
 
-    <section v-if="content.toFind.length > 0">
+    <section v-if="toFindShown && content.toFind.length > 0">
       <h6>Reste à trouver</h6>
       <div class="to-find">
         <div v-for="material in content.toFind" :key="material.symbol" class="row">
@@ -101,8 +107,9 @@ const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: 
 h6 { margin: 0 0 2px; color: #999; font-size: 11px; font-weight: 400; }
 .message { margin: 0; color: #999; font-size: 12px; }
 
-.toggle-trades {
-  align-self: flex-start;
+.toggles { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+
+.toggle {
   width: auto;
   margin: 0;
   padding: 0;
