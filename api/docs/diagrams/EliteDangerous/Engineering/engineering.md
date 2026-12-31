@@ -56,9 +56,13 @@ flowchart LR
   LineEngineer["LineEngineer"]
   MaterialTrade["MaterialTrade"]
   MaterialTrader["MaterialTrader"]
+  MissingMaterial["MissingMaterial"]
   ModuleInfo["ModuleInfo"]
   NearestTrader["NearestTrader"]
   NewWishlistLine["NewWishlistLine"]
+  PlannedRolls["PlannedRolls"]
+  Readiness["Readiness"]
+  ReadinessStatus["ReadinessStatus"]
   RollPlan["RollPlan"]
   ShoppingCraft["ShoppingCraft"]
   ShoppingLine["ShoppingLine"]
@@ -70,6 +74,9 @@ flowchart LR
   TraderMaterial["TraderMaterial"]
   UnlockItem["UnlockItem"]
   WishlistLine["WishlistLine"]
+  Work["Work"]
+  WorkAllocator["WorkAllocator"]
+  WorkStep["WorkStep"]
   end
   subgraph Infrastructure
   PostgresCraftWishRepository["PostgresCraftWishRepository"]
@@ -106,6 +113,8 @@ flowchart LR
   EngineerPlan --> EngineerVisit
   EngineerPlan --> GalacticPosition
   EngineerPlan --> LineEngineer
+  EngineerPlan --> Readiness
+  EngineerPlan --> ReadinessStatus
   EngineerPlan --> ShoppingCraft
   EngineerPlan --> ShoppingList
   EngineerUnlock --> Engineer
@@ -210,15 +219,19 @@ flowchart LR
   PreviewAutomaticRollsUseCase --> WishlistRollsReader
   PreviewAutomaticRollsUseCase --> Blueprint
   PreviewAutomaticRollsUseCase --> BlueprintIndex
+  Readiness --> MissingMaterial
   RemoveWishlistLineUseCase --> IEngineeringWishlistRepository
   RollPlan --> Blueprint
   RollPlan --> BlueprintIndex
+  RollPlan --> PlannedRolls
   RollPlan --> WishlistLine
   SaveCraftWishUseCase --> ICraftWishRepository
   SaveCraftWishUseCase --> IEngineeringCatalogue
   SaveCraftWishUseCase --> CraftWish
   ShoppingCraft --> LineEngineer
+  ShoppingCraft --> Readiness
   ShoppingLine --> LineEngineer
+  ShoppingLine --> Readiness
   ShoppingList --> Blueprint
   ShoppingList --> BlueprintGrade
   ShoppingList --> BlueprintIngredient
@@ -226,18 +239,23 @@ flowchart LR
   ShoppingList --> LineEngineer
   ShoppingList --> MaterialTrade
   ShoppingList --> MaterialTrader
+  ShoppingList --> Readiness
   ShoppingList --> RollPlan
   ShoppingList --> ShoppingCraft
   ShoppingList --> ShoppingLine
   ShoppingList --> ShoppingMaterial
   ShoppingList --> ShoppingReferences
   ShoppingList --> WishlistLine
+  ShoppingList --> Work
+  ShoppingList --> WorkAllocator
+  ShoppingList --> WorkStep
   ShoppingListReader --> ICraftWishRepository
   ShoppingListReader --> IEngineeringCatalogue
   ShoppingListReader --> IEngineeringWishlistRepository
   ShoppingListReader --> BlueprintIndex
   ShoppingListReader --> ShoppingList
   ShoppingListReader --> ShoppingReferences
+  ShoppingMaterial --> Readiness
   ShoppingReferences --> BlueprintIndex
   ShoppingReferences --> CraftRecipe
   ShoppingReferences --> TraderMaterial
@@ -259,4 +277,13 @@ flowchart LR
   WishlistRollsReader --> BlueprintIndex
   WishlistRollsReader --> RollPlan
   WishlistRollsReader --> WishlistLine
+  Work --> WorkStep
+  WorkAllocator --> MaterialTrader
+  WorkAllocator --> BlueprintIngredient
+  WorkAllocator --> MaterialTrade
+  WorkAllocator --> MissingMaterial
+  WorkAllocator --> Readiness
+  WorkAllocator --> ReadinessStatus
+  WorkAllocator --> Work
+  WorkStep --> BlueprintIngredient
 ```

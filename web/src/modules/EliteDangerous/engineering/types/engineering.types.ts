@@ -96,9 +96,28 @@ export interface CraftWish extends CraftKey {
 export interface ShoppingCraft extends CraftKey {
   complete: boolean
   engineers: LineEngineer[]
+  readiness: Readiness | null
 }
 
 // --- Liste de courses ---
+
+export interface MissingMaterial {
+  symbol: string
+  name: string
+  nameFr: string | null
+  count: number
+}
+
+// status : READY, LACKING, AFTER_LINE (un autre module doit monter l'ingénieur avant) ou LOCKED (ingénieur à débloquer).
+// reachableGrade : grade faisable d'une ligne incomplète. needsTrades : ce qui est faisable passe d'abord par un courtier.
+// missing : ce qui manque encore une fois les échanges faits.
+export interface Readiness {
+  status: string
+  needsTrades: boolean
+  reachableGrade: number | null
+  afterLineId: number | null
+  missing: MissingMaterial[]
+}
 
 // uncovered : ce qui manque encore une fois les échanges faits.
 export interface ShoppingMaterial {
@@ -151,13 +170,14 @@ export interface LineEngineer {
 }
 
 // rolls : essais à prévoir pour les grades 1 à 5, dans l'onglet demandé.
-// topGrade null : expérimental seul ; complete faux : une recette manque aux données, ses matériaux ne sont pas comptés.
+// topGrade null : expérimental seul ; complete faux : une recette manque aux données, ses matériaux ne sont pas comptés, readiness est null.
 export interface ShoppingLine {
   lineId: number
   topGrade: number | null
   rolls: number[]
   complete: boolean
   engineers: LineEngineer[]
+  readiness: Readiness | null
 }
 
 // stockAt null : stock jamais lu dans le journal.
@@ -172,13 +192,15 @@ export interface ShoppingList {
 
 // --- Ordre de passage chez les ingénieurs ---
 
-// distance : depuis l'arrêt précédent (al). missing : unités absentes du stock une fois servis les arrêts précédents.
+// distance : depuis l'arrêt précédent (al). shipId, buildId : vaisseau ou projet amélioré. ready : travaux faisables, échanges compris.
 export interface EngineerVisit {
   engineer: string
   distance: number
+  shipId: number | null
+  buildId: number | null
   lineIds: number[]
   crafts: ShoppingCraft[]
-  missing: number
+  ready: number
 }
 
 // lineIds et crafts vides : simple prérequis d'un autre ingénieur.

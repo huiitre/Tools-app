@@ -17,24 +17,34 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
         var standings = (state.Engineers?.Engineers ?? []).ToLookup(standing => standing.Name);
         var needs = new List<Need>();
         var lines = new List<ShoppingLine>();
+        var works = new List<Work>();
+        var lineWorks = new Dictionary<long, Work>();
         bool IsShown(WishlistLine line) => (shipId is null || line.ShipId == shipId) && (buildId is null || line.BuildId == buildId);
         // Le vaisseau ou le projet montré est compté comme fait en premier.
         var plan = RollPlan.Of(wishlist.OrderByDescending(IsShown), references.Blueprints, state.Engineers);
 
+        // Vaisseaux et projets dans l'ordre de la wishlist ; ce qui n'a pas de vaisseau en dernier.
+        var projects = wishlist
+            .Select(line => (line.ShipId, line.BuildId))
+            .Distinct()
+            .OrderBy(project => project is (null, null))
+            .ToList();
+
         foreach (var line in wishlist)
         {
             var shown = IsShown(line);
-            var rolls = plan[line.Id];
+            var (rolls, after) = plan[line.Id];
             var blueprint = references.Blueprints.Find(line.Target, line.Blueprint, false);
             var experimental = references.Blueprints.Find(line.Target, line.Experimental, true);
             var grades = (blueprint?.Grades ?? []).Where(entry => entry.Grade is { } grade && rolls[grade - 1] > 0).ToList();
 
-            List<Need> lineNeeds =
+            List<WorkStep> steps =
             [
-                .. grades.SelectMany(entry => entry.Ingredients.Select(item => new Need(item, item.Count * rolls[entry.Grade!.Value - 1], shown))),
-                .. (experimental?.Grades ?? []).SelectMany(entry => entry.Ingredients.Select(item => new Need(item, item.Count, shown)))
+                .. grades.OrderBy(entry => entry.Grade).Select(entry => new WorkStep(entry.Grade, Times(entry.Ingredients, rolls[entry.Grade!.Value - 1]))),
+                .. (experimental?.Grades ?? []).Select(entry => new WorkStep(null, entry.Ingredients))
             ];
-            needs.AddRange(lineNeeds);
+            var lineNeeds = steps.SelectMany(step => step.Needs).ToList();
+            needs.AddRange(lineNeeds.Select(item => new Need(item, item.Count, shown)));
             if (!shown)
             {
                 continue;
@@ -43,35 +53,45 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
             var top = grades.MaxBy(entry => entry.Grade);
             var complete = (line.Blueprint is null || grades.Count == rolls.Count(count => count > 0))
                 && (line.Experimental is null || experimental is not null);
-            lines.Add(new ShoppingLine(line.Id, top?.Grade, rolls, complete,
-                ToLineEngineers(EngineersFor(top, experimental), standings, top?.Grade),
-                [.. lineNeeds.Select(need => new StockLine(need.Ingredient.Symbol, need.Count))]));
+            var engineers = ToLineEngineers(EngineersFor(top, experimental), standings, top?.Grade);
+            lines.Add(new ShoppingLine(line.Id, top?.Grade, rolls, complete, engineers) { ShipId = line.ShipId, BuildId = line.BuildId });
+            var work = new Work(projects.IndexOf((line.ShipId, line.BuildId)), line.Id, engineers.Any(engineer => engineer.Unlocked), after, steps);
+            works.Add(work);
+            lineWorks[line.Id] = work;
         }
 
         // Une recette hors vaisseau ne dépend d'aucun vaisseau : montrée seulement sans filtre.
         var unfiltered = shipId is null && buildId is null;
         var crafts = new List<ShoppingCraft>();
+        var craftWorks = new List<Work>();
         foreach (var wish in wishes)
         {
             var recipe = references.Crafts.FirstOrDefault(candidate => candidate.Matches(wish));
             needs.AddRange((recipe?.Ingredients ?? []).Select(item => new Need(item, item.Count * wish.Quantity, unfiltered)));
             if (unfiltered)
             {
-                crafts.Add(new ShoppingCraft(wish.Kind, wish.Target, wish.Name, wish.Grade, recipe is not null,
-                    ToLineEngineers(recipe?.Engineers ?? [], standings, null),
-                    [.. (recipe?.Ingredients ?? []).Select(item => new StockLine(item.Symbol, item.Count * wish.Quantity))]));
+                var engineers = ToLineEngineers(recipe?.Engineers ?? [], standings, null);
+                crafts.Add(new ShoppingCraft(wish.Kind, wish.Target, wish.Name, wish.Grade, recipe is not null, engineers));
+                craftWorks.Add(new Work(projects.Count, null, engineers.Count == 0 || engineers.Any(engineer => engineer.Unlocked), null,
+                    [new WorkStep(null, Times(recipe?.Ingredients ?? [], wish.Quantity))]));
             }
         }
 
         var totals = needs.GroupBy(need => need.Ingredient.Symbol).ToDictionary(group => group.Key, group => group.Sum(need => need.Count));
         var materials = ToMaterials(needs.Where(need => need.Shown), stock);
-        var trades = new MaterialTrader(references.TraderMaterials, stock, totals)
-            .Plan(materials.ToDictionary(material => material.Symbol, material => material.Missing));
+        var allocator = new WorkAllocator(stock, new MaterialTrader(references.TraderMaterials, stock, totals));
+        var readiness = allocator.Allocate([.. works, .. craftWorks]);
+        var trades = allocator.Trades;
         var received = trades.ToLookup(trade => trade.Receive.Symbol, trade => trade.Receive.Count);
         return new ShoppingList(state.CommanderFid, state.Materials?.At,
             [.. materials.Select(material => material with { Uncovered = Math.Max(0, material.Missing - received[material.Symbol].Sum()) })],
-            lines, crafts, trades);
+            [.. lines.Select(line => line with { Readiness = line.Complete ? readiness[lineWorks[line.LineId]] : null })],
+            [.. crafts.Select((craft, index) => craft with { Readiness = craft.Complete ? readiness[craftWorks[index]] : null })],
+            trades);
     }
+
+    private static List<BlueprintIngredient> Times(IEnumerable<BlueprintIngredient> ingredients, int count) =>
+        [.. ingredients.Select(item => item with { Count = item.Count * count })];
 
     // Besoin de chaque matériau comparé au stock : ce qui manque d'abord, puis les plus hauts grades.
     private static List<ShoppingMaterial> ToMaterials(IEnumerable<Need> needs, Dictionary<string, int> stock) =>
@@ -118,16 +138,26 @@ public sealed record ShoppingMaterial(
 // TopGrade : grade le plus haut voulu, null pour un expérimental seul.
 // Rolls : essais à prévoir pour les grades 1 à 5, calculés ou réglés à la main.
 // Complete : faux si une recette voulue manque aux données de référence, ses matériaux ne sont alors pas comptés.
-// Needs : quantités demandées par la ligne seule.
-public sealed record ShoppingLine(long LineId, int? TopGrade, List<int> Rolls, bool Complete, List<LineEngineer> Engineers, List<StockLine> Needs);
+// Readiness : null si la ligne n'est pas complète.
+public sealed record ShoppingLine(long LineId, int? TopGrade, List<int> Rolls, bool Complete, List<LineEngineer> Engineers)
+{
+    public int? ShipId { get; init; }
+    public long? BuildId { get; init; }
+    public Readiness? Readiness { get; init; }
+}
 
 // Recette voulue hors vaisseau. Complete : faux si elle manque aux données de référence. Engineers : vide si aucun n'est requis.
 public sealed record ShoppingCraft(
-    string Kind, string Target, string Name, int? Grade, bool Complete, List<LineEngineer> Engineers, List<StockLine> Needs);
+    string Kind, string Target, string Name, int? Grade, bool Complete, List<LineEngineer> Engineers)
+{
+    public Readiness? Readiness { get; init; }
+}
 
 // Progress : null si le commandant n'a jamais croisé l'ingénieur. Ready : débloqué, au rang du grade voulu.
 public sealed record LineEngineer(string Name, string? Progress, int? Rank, bool Ready)
 {
+    internal bool Unlocked => Progress == EngineerProgress.Unlocked;
+
     public static LineEngineer Of(string name, EngineerStanding? standing, int? grade) =>
         new(name, standing?.Progress, standing?.Rank, standing?.Progress == EngineerProgress.Unlocked && (standing.Rank ?? 0) >= (grade ?? 0));
 }

@@ -25,11 +25,12 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Où aller pour faire la wishlist, par commandant. `visits` : ingénieurs débloqués, dans l'ordre de passage (`distance` depuis
-  l'arrêt précédent, `missing` : unités absentes du stock une fois servis les arrêts précédents). `unlocks` : ingénieurs à
+  Où aller pour faire la wishlist, par commandant. `visits` : ingénieurs débloqués, dans l'ordre de passage, un vaisseau ou
+  projet après l'autre (`shipId`, `buildId`), les arrêts où quelque chose est prêt d'abord (`distance` depuis l'arrêt
+  précédent, `ready` : nombre de travaux faisables, échanges compris). `unlocks` : ingénieurs à
   débloquer, prérequis d'abord. `engineers` : tous les ingénieurs, `step` = prochaine étape (`DISCOVER`, `MEET`, `UNLOCK`,
   `DONE`, `BARRED`).
 
-  `x`, `y`, `z` : position du commandant ; absents : Sol.
+  `x`, `y`, `z` : position du commandant ; absents : Sol. Facultatifs : `shipId` ou `buildId`, pour un seul vaisseau ou projet.
 
   Rôle minimum : READ_ONLY.

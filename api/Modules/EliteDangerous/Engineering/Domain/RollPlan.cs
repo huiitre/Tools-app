@@ -9,16 +9,17 @@ public static class RollPlan
     private const int TopRank = 5;
     private const int MostRolls = 5;
 
-    // Lignes dans l'ordre où elles seront faites : chacune fait monter le rang pour les suivantes. Une ligne réglée à la main garde ses essais.
-    public static Dictionary<long, List<int>> Of(IEnumerable<WishlistLine> lines, BlueprintIndex blueprints, EngineerStandings? standings)
+    // Un vaisseau ou projet après l'autre, dans l'ordre des lignes : chacune fait monter le rang pour les suivantes. Une ligne réglée à la main garde ses essais.
+    public static Dictionary<long, PlannedRolls> Of(IEnumerable<WishlistLine> lines, BlueprintIndex blueprints, EngineerStandings? standings)
     {
         var ranks = (standings?.Engineers ?? [])
             .Where(standing => standing.Progress == EngineerProgress.Unlocked)
             .GroupBy(standing => standing.Name)
             .ToDictionary(group => group.Key, group => group.Max(standing => standing.Rank) ?? FirstRank);
-        var plan = new Dictionary<long, List<int>>();
+        var raisedBy = new Dictionary<string, long>();
+        var plan = new Dictionary<long, PlannedRolls>();
 
-        foreach (var line in lines)
+        foreach (var line in lines.GroupBy(line => (line.ShipId, line.BuildId)).SelectMany(project => project))
         {
             var wanted = Enumerable.Range(1, 5).Where(grade => line.Rolls[grade - 1] > 0).ToList();
             var top = blueprints.Find(line.Target, line.Blueprint, false)?.Grades.FirstOrDefault(entry => entry.Grade == wanted.LastOrDefault());
@@ -29,12 +30,14 @@ public static class RollPlan
             // Aucun ingénieur débloqué : il commencera au premier rang. Plan sans ingénieur connu : essais du rang le plus haut.
             var rank = engineer is null ? TopRank : ranks.GetValueOrDefault(engineer, FirstRank);
             List<int> needed = [.. Enumerable.Range(1, 5).Select(grade => wanted.Contains(grade) ? RollsFor(grade, rank) : 0)];
-            plan[line.Id] = line.ManualRolls ? line.Rolls : needed;
+            long? after = engineer is not null && !line.ManualRolls && raisedBy.TryGetValue(engineer, out var raiser) ? raiser : null;
+            plan[line.Id] = new PlannedRolls(line.ManualRolls ? line.Rolls : needed, after);
 
-            var finished = wanted.All(grade => plan[line.Id][grade - 1] >= needed[grade - 1]);
-            if (engineer is not null && finished && wanted[^1] >= rank)
+            var finished = wanted.All(grade => plan[line.Id].Rolls[grade - 1] >= needed[grade - 1]);
+            if (engineer is not null && finished && rank < TopRank && wanted[^1] >= rank)
             {
                 ranks[engineer] = Math.Min(TopRank, wanted[^1] + 1);
+                raisedBy[engineer] = line.Id;
             }
         }
         return plan;
@@ -49,9 +52,12 @@ public static class RollPlan
             .OrderBy(line => line.Id)
     ];
 
-    private static IEnumerable<WishlistLine> WithRolls(List<WishlistLine> lines, Dictionary<long, List<int>> plan) =>
-        lines.Select(line => line with { Rolls = plan[line.Id] });
+    private static IEnumerable<WishlistLine> WithRolls(List<WishlistLine> lines, Dictionary<long, PlannedRolls> plan) =>
+        lines.Select(line => line with { Rolls = plan[line.Id].Rolls });
 
     // 5 essais au rang qui ouvre le grade, un de moins par rang au-dessus.
     private static int RollsFor(int grade, int rank) => Math.Min(MostRolls, MostRolls - rank + grade);
 }
+
+// AfterLineId : ligne qui monte l'ingénieur au rang compté ici, null si le rang actuel suffit.
+public sealed record PlannedRolls(List<int> Rolls, long? AfterLineId);

@@ -8,7 +8,7 @@ import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/na
 import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
 import * as engineeringFetch from '../fetch/engineering.fetch'
-import type { ShoppingList } from '../types/engineering.types'
+import type { EngineerPlan, ShoppingList } from '../types/engineering.types'
 import { useEngineeringPlanStore } from './engineeringPlan.store'
 import { useEngineeringViewStore } from './engineeringView.store'
 import { useMaterialTradersStore } from './materialTraders.store'
@@ -28,7 +28,10 @@ export const useShoppingListStore = defineStore('eliteShoppingList', () => {
 
   // Une par commandant du compte.
   const lists = ref<ShoppingList[]>([])
+  const plans = ref<EngineerPlan[]>([])
   const list = computed(() => lists.value.find(candidate => candidate.commanderFid === commander.shownFid) ?? null)
+  // Ordre de passage du même onglet, calculé sur le même stock.
+  const engineerPlan = computed(() => plans.value.find(candidate => candidate.commanderFid === commander.shownFid) ?? null)
   // Nom de l'onglet choisi ; vide tant que le vaisseau ou le projet n'est pas chargé.
   const filterLabel = computed(() => {
     const { shipId, buildId } = view.shoppingFilter
@@ -48,12 +51,18 @@ export const useShoppingListStore = defineStore('eliteShoppingList', () => {
     const { shipId, buildId } = view.shoppingFilter
     try {
       await loadNames()
-      const { data } = await engineeringFetch.fetchShoppingLists(shipId, buildId)
+      const [{ data }, planResponse] = await Promise.all([
+        engineeringFetch.fetchShoppingLists(shipId, buildId),
+        engineeringFetch.fetchEngineerPlans(navigation.currentSystem, { shipId, buildId }),
+      ])
       if (request !== latest) return
       const shown = data.find(candidate => candidate.commanderFid === commander.shownFid)
       // Dernière ligne du vaisseau ou du projet retirée : son onglet n'existe plus.
       if (!view.unfiltered && !shown?.lines.length) view.showEverything()
-      else lists.value = data
+      else {
+        lists.value = data
+        plans.value = planResponse.data
+      }
     } catch {
       if (request === latest) toast.error('Erreur lors du calcul de la liste de courses')
     }
@@ -69,11 +78,13 @@ export const useShoppingListStore = defineStore('eliteShoppingList', () => {
   function clear() {
     latest++
     lists.value = []
+    plans.value = []
   }
 
-  // Onglet choisi, wishlist changée, stock et rangs enregistrés, ou noms français appris.
+  // Onglet choisi, wishlist changée, stock et rangs enregistrés, noms français appris, ou nouveau système.
   watch([
     () => view.shoppingShown, () => view.shoppingFilter, () => plan.wishlist, () => plan.craftWishes, () => sync.saved, () => frenchNames.learned,
+    () => navigation.currentSystem,
   ], ([shown]) => {
     if (shown) void load()
   })
@@ -83,5 +94,5 @@ export const useShoppingListStore = defineStore('eliteShoppingList', () => {
     if (families) void traders.load(navigation.currentSystem)
   })
 
-  return { list, filterLabel, clear }
+  return { list, engineerPlan, filterLabel, clear }
 })

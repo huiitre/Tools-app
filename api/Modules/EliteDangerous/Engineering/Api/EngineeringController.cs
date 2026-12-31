@@ -84,15 +84,17 @@ public class EngineeringController : ControllerBase
         return NoContent();
     }
 
-    // Position du commandant, qui ordonne les visites ; absente : Sol.
+    // Position du commandant, qui ordonne les visites ; absente : Sol. shipId et buildId absents : toute la wishlist.
     [HttpGet("engineer-plans")]
     public Task<List<EngineerPlan>> EngineerPlans(
         [FromServices] ListEngineerPlansUseCase listEngineerPlansUseCase,
         double x = 0,
         double y = 0,
-        double z = 0)
+        double z = 0,
+        [FromQuery] int? shipId = null,
+        [FromQuery] long? buildId = null)
     {
-        return listEngineerPlansUseCase.Execute(new GalacticPosition(x, y, z));
+        return listEngineerPlansUseCase.Execute(new GalacticPosition(x, y, z), shipId, buildId);
     }
 
     // Position du commandant, obligatoire : sans elle, « le plus proche » n'a pas de sens.

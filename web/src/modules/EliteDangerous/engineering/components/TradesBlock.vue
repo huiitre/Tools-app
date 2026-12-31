@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { copyText } from '@/modules/EliteDangerous/itinerary/utils/itineraryClipboard'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import { useMaterialTradersStore } from '../store/materialTraders.store'
 import type { ShoppingList } from '../types/engineering.types'
 import { traderFamilies } from '../utils/traderFamilies'
+import CopySystemButton from './CopySystemButton.vue'
 
 // Échanges conseillés par type de courtier, dans l'ordre de son interface : reçu, puis donné.
 const props = defineProps<{ list: ShoppingList }>()
@@ -30,7 +30,7 @@ const families = computed(() => traderFamilies(props.list, store.traders)
         <p v-if="family.trader && family.trades.length > 0" class="trader">
           <i class="mdi mdi-map-marker-outline" aria-hidden="true" />
           {{ family.trader.station }} ·
-          <button type="button" class="system" title="Copier le nom du système" @click="copyText(family.trader.system)">{{ family.trader.system }}<i class="mdi mdi-content-copy" aria-hidden="true" /></button>
+          <CopySystemButton :system="family.trader.system" :label="family.trader.system" />
           · {{ Math.round(family.trader.distance) }} al
           <small>({{ Math.round(family.trader.distanceToArrival) }} ls de l'étoile)</small>
         </p>
@@ -70,21 +70,6 @@ ul { margin: 0; padding: 0; }
 
 .trader { margin: 0 0 0.2rem; font-size: 0.82rem; }
 .trader small { color: var(--pico-muted-color); }
-
-.system {
-  width: auto;
-  margin: 0;
-  padding: 0;
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  background: none;
-  border: none;
-  box-shadow: none;
-
-  .mdi { margin-left: 0.25rem; color: var(--pico-muted-color); }
-  &:hover { color: var(--pico-primary); }
-}
 
 li {
   margin: 0;

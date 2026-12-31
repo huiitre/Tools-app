@@ -15,7 +15,7 @@ import { engineerWorks, searchEngineers } from '../utils/engineerWorks'
 import { lineShipLabel } from '../utils/shipBuild'
 import EngineerWorks from './EngineerWorks.vue'
 
-// Ordre de passage pour la wishlist, déblocages qu'elle demande, et où en est le commandant avec chaque ingénieur.
+// Déblocages que demande la wishlist, et où en est le commandant avec chaque ingénieur.
 const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[] }>()
 
 const store = useEngineeringPlanStore()
@@ -35,10 +35,6 @@ const groups = computed(() => [
   { label: 'Ingénieurs de vaisseau', icon: 'mdi-rocket-launch-outline', entries: found.value.filter(({ card }) => !card.odyssey) },
   { label: 'Ingénieurs à pied', icon: 'mdi-account-hard-hat', entries: found.value.filter(({ card }) => card.odyssey) },
 ].filter(group => group.entries.length > 0))
-const visits = computed(() => (plan.value?.visits ?? []).flatMap((visit) => {
-  const card = cardOf(visit.engineer)
-  return card ? [{ ...visit, card }] : []
-}))
 const unlocks = computed(() => (plan.value?.unlocks ?? []).flatMap((unlock) => {
   const card = cardOf(unlock.engineer)
   return card ? [{ ...unlock, card }] : []
@@ -68,7 +64,7 @@ watch([() => props.lines, () => props.crafts, () => sync.saved, () => navigation
   try {
     await store.loadEngineerPlans(navigation.currentSystem)
   } catch {
-    toast.error('Erreur lors du calcul de l\'ordre de passage')
+    toast.error('Erreur lors du chargement des ingénieurs')
   }
 }, { immediate: true })
 </script>
@@ -76,28 +72,6 @@ watch([() => props.lines, () => props.crafts, () => sync.saved, () => navigation
 <template>
   <div class="column" :aria-busy="plan === null">
     <template v-if="plan">
-      <section class="card">
-        <h4>
-          <i class="mdi mdi-map-marker-path" aria-hidden="true" />Ordre de passage
-          <small>depuis {{ navigation.currentSystem?.name ?? 'Sol (position inconnue)' }}</small>
-        </h4>
-        <p v-if="visits.length === 0" class="muted">Aucune ligne de la wishlist n'est faisable chez un ingénieur débloqué.</p>
-        <ol v-else>
-          <li v-for="visit in visits" :key="visit.engineer">
-            <div class="who">
-              <span>{{ visit.engineer }}</span>
-              <small>{{ place(visit.card) }} · {{ distanceLabel(visit.distance) }}</small>
-            </div>
-            <div class="what">
-              <span v-for="(label, index) in jobLabels(visit.lineIds, visit.crafts)" :key="index">{{ label }}</span>
-              <small>{{ standing(visit.card) }}</small>
-            </div>
-            <small v-if="visit.missing > 0" class="lacking">manque {{ visit.missing }} unité{{ visit.missing > 1 ? 's' : '' }}</small>
-            <small v-else class="ready"><i class="mdi mdi-check" aria-hidden="true" /> matériaux réunis</small>
-          </li>
-        </ol>
-      </section>
-
       <section v-if="unlocks.length > 0" class="card">
         <h4><i class="mdi mdi-lock-open-variant-outline" aria-hidden="true" />À débloquer pour la wishlist <small>du plus rapide au plus long</small></h4>
         <ol>

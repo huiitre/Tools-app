@@ -39,31 +39,50 @@ public sealed record MaterialTrade(string Family, TradeSide Give, TradeSide Rece
 // Échanges couvrant les manques avec le surplus, sans jamais entamer ce que la wishlist demande.
 public sealed class MaterialTrader(IReadOnlyList<TraderMaterial> materials, IReadOnlyDictionary<string, int> stock, IReadOnlyDictionary<string, int> needs)
 {
-    private readonly Dictionary<string, int> _spare = materials.ToDictionary(
+    private Dictionary<string, int> _spare = materials.ToDictionary(
         material => material.Symbol,
         material => Math.Max(0, stock.GetValueOrDefault(material.Symbol) - needs.GetValueOrDefault(material.Symbol)));
+    private Dictionary<string, int> _received = [];
 
     // Monter vers une autre catégorie (36 contre 1 au mieux) vient en dernier recours, avec ce que les autres échanges ont laissé.
-    public List<MaterialTrade> Plan(IReadOnlyDictionary<string, int> missing)
+    public List<MaterialTrade> Plan(IReadOnlyDictionary<string, int> missing) => Plan(missing.ToDictionary(), lastResort: true);
+
+    // Tout ou rien : null, sans rien dépenser, si les échanges ne couvrent pas tout.
+    public List<MaterialTrade>? TryPlan(IReadOnlyDictionary<string, int> missing, bool lastResort)
+    {
+        var (spare, received) = (_spare.ToDictionary(), _received.ToDictionary());
+        var remaining = missing.ToDictionary();
+        var trades = Plan(remaining, lastResort);
+        if (remaining.Values.All(count => count <= 0))
+        {
+            return trades;
+        }
+        (_spare, _received) = (spare, received);
+        return null;
+    }
+
+    // remaining : ce qui manque encore, diminué au fil des échanges.
+    private List<MaterialTrade> Plan(Dictionary<string, int> remaining, bool lastResort)
     {
         var targets = materials
-            .Where(material => missing.GetValueOrDefault(material.Symbol) > 0)
+            .Where(material => remaining.GetValueOrDefault(material.Symbol) > 0)
             .OrderByDescending(material => material.Grade)
             .ThenBy(material => material.Name, StringComparer.Ordinal)
             .ToList();
-        var remaining = missing.ToDictionary();
-        var trades = targets.SelectMany(target => Cover(target, remaining, 0, lastResort: false)).ToList();
-        var received = trades.ToLookup(trade => trade.Receive.Symbol, trade => trade.Receive.Count);
-        trades.AddRange(targets.SelectMany(target => Cover(target, remaining, received[target.Symbol].Sum(), lastResort: true)).ToList());
+        var trades = targets.SelectMany(target => Cover(target, remaining, lastResort: false)).ToList();
+        if (lastResort)
+        {
+            trades.AddRange(targets.SelectMany(target => Cover(target, remaining, lastResort: true)).ToList());
+        }
         return trades;
     }
 
-    private List<MaterialTrade> Cover(TraderMaterial target, Dictionary<string, int> remaining, int alreadyReceived, bool lastResort)
+    private List<MaterialTrade> Cover(TraderMaterial target, Dictionary<string, int> remaining, bool lastResort)
     {
         var trades = new List<MaterialTrade>();
         while (remaining[target.Symbol] > 0)
         {
-            var room = target.MaxStock - stock.GetValueOrDefault(target.Symbol) - alreadyReceived - trades.Sum(trade => trade.Receive.Count);
+            var room = target.MaxStock - stock.GetValueOrDefault(target.Symbol) - _received.GetValueOrDefault(target.Symbol);
             var best = materials
                 .Where(source => IsLastResort(source, target) == lastResort)
                 .Select(source => Offer.Of(source, target, _spare[source.Symbol], remaining[target.Symbol], room))
@@ -80,6 +99,7 @@ public sealed class MaterialTrader(IReadOnlyList<TraderMaterial> materials, IRea
             }
             _spare[best.Source.Symbol] -= best.Give;
             remaining[target.Symbol] -= best.Useful;
+            _received[target.Symbol] = _received.GetValueOrDefault(target.Symbol) + best.Receive;
             trades.Add(new MaterialTrade(target.Family, Side(best.Source, best.Give), Side(target, best.Receive)));
         }
         return trades;

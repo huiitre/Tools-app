@@ -4,13 +4,15 @@ import toast from '@/services/toast'
 import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
-import type { CraftWish, LineEngineer, ShoppingCraft, ShoppingLine, ShoppingList, WishlistLine } from '../types/engineering.types'
+import type { CraftWish, EngineerCard, LineEngineer, ShoppingCraft, ShoppingLine, ShoppingList, WishlistLine } from '../types/engineering.types'
 import { craftGradeLabel, craftGroup, craftName, lineEngineerLabel, slotLabel } from '../utils/engineeringLabels'
 import { lineShipLabel } from '../utils/shipBuild'
 import { errorMessage } from '@/services/errorMessage'
+import CopySystemButton from './CopySystemButton.vue'
+import ReadinessLabel from './ReadinessLabel.vue'
 
-// shopping : ingénieurs de chaque ligne, affichés seulement dans la liste de courses.
-const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; canEdit: boolean; shopping?: ShoppingList | null }>()
+// shopping et cards : ce qui est prêt, ingénieurs de chaque ligne et leur système, seulement dans la liste de courses.
+const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; canEdit: boolean; shopping?: ShoppingList | null; cards?: EngineerCard[] }>()
 const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 
 const store = useEngineeringPlanStore()
@@ -30,6 +32,8 @@ const shoppingOf = (line: WishlistLine) => props.shopping?.lines.find(entry => e
 
 const craftId = (craft: CraftWish | ShoppingCraft) => `${craft.kind}-${craft.target}-${craft.name}-${craft.grade}`
 const shoppingOfCraft = (craft: CraftWish) => props.shopping?.crafts.find(entry => craftId(entry) === craftId(craft)) ?? null
+
+const systemOf = (engineer: LineEngineer) => props.cards?.find(card => card.name === engineer.name)?.system ?? null
 
 // Les ingénieurs prêts suffisent ; sans aucun, tous, avec ce qui manque à chacun.
 function shownEngineers(entry: ShoppingLine | ShoppingCraft): LineEngineer[] {
@@ -67,7 +71,7 @@ async function remove(line: WishlistLine) {
     <ul v-else>
       <li v-for="line in lines" :key="line.id">
         <div class="body">
-          <span class="title">{{ line.blueprint ?? line.experimental }}</span>
+          <ReadinessLabel class="title" :label="line.blueprint ?? line.experimental ?? ''" :readiness="shoppingOf(line)?.readiness ?? null" :lines="lines" />
           <small v-if="line.blueprint">
             <span v-for="entry in wantedGrades(line)" :key="entry.grade" class="wanted" :class="`g${entry.grade}`">G{{ entry.grade }}<template v-if="entry.rolls > 1">&nbsp;×{{ entry.rolls }}</template></span>
             <span v-if="line.manualRolls" class="manual" title="Essais réglés à la main">à la main</span>
@@ -77,7 +81,7 @@ async function remove(line: WishlistLine) {
           <template v-if="shoppingOf(line)">
             <small v-for="engineer in shownEngineers(shoppingOf(line)!)" :key="engineer.name" :class="{ ready: engineer.ready }">
               <i class="mdi" :class="engineer.ready ? 'mdi-check' : 'mdi-lock-outline'" aria-hidden="true" />
-              {{ lineEngineerLabel(engineer, shoppingOf(line)!.topGrade) }}
+              <CopySystemButton :system="systemOf(engineer)" :label="lineEngineerLabel(engineer, shoppingOf(line)!.topGrade)" />
             </small>
             <small v-if="!shoppingOf(line)!.complete" class="warning">Recette absente des données : matériaux non comptés.</small>
           </template>
@@ -100,7 +104,9 @@ async function remove(line: WishlistLine) {
       </li>
       <li v-for="craft in crafts" :key="craftId(craft)">
         <div class="body">
-          <span class="title">{{ craftGroup(craft) }}<b v-if="craft.quantity > 1" class="quantity"> ×{{ craft.quantity }}</b></span>
+          <ReadinessLabel class="title" :label="craftGroup(craft)" :readiness="shoppingOfCraft(craft)?.readiness ?? null" :lines="lines">
+            <b v-if="craft.quantity > 1" class="quantity"> ×{{ craft.quantity }}</b>
+          </ReadinessLabel>
           <small>
             <span v-if="craft.grade" class="wanted" :class="`g${craft.grade}`">{{ craftGradeLabel(craft) }}</span>
             {{ craftName(craft) }}
@@ -108,7 +114,7 @@ async function remove(line: WishlistLine) {
           <template v-if="shoppingOfCraft(craft)">
             <small v-for="engineer in shownEngineers(shoppingOfCraft(craft)!)" :key="engineer.name" :class="{ ready: engineer.ready }">
               <i class="mdi" :class="engineer.ready ? 'mdi-check' : 'mdi-lock-outline'" aria-hidden="true" />
-              {{ lineEngineerLabel(engineer, null) }}
+              <CopySystemButton :system="systemOf(engineer)" :label="lineEngineerLabel(engineer, null)" />
             </small>
             <small v-if="!shoppingOfCraft(craft)!.complete" class="warning">Recette absente des données : matériaux non comptés.</small>
           </template>

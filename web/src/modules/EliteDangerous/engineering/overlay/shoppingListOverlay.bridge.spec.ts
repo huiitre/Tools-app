@@ -22,6 +22,7 @@ vi.mock('@/services/toast', () => ({ default: { error: () => undefined } }))
 const fetchShoppingLists = vi.fn()
 vi.mock('../fetch/engineering.fetch', () => ({
   fetchShoppingLists: (...args: unknown[]) => fetchShoppingLists(...args),
+  fetchEngineerPlans: async () => ({ data: [] }),
   fetchNearestTraders: async () => ({ data: [] }),
 }))
 
