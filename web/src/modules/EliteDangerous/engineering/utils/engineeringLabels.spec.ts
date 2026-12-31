@@ -10,6 +10,16 @@ describe('libellés de la page Ingénierie', () => {
     expect(slotLabel('PlanetaryApproachSuite')).toBe('PlanetaryApproachSuite')
   })
 
+  it("dit le plus grand module qu'un emplacement accepte", () => {
+    expect(slotLabel('MainEngines', 6)).toBe('Propulseurs (taille 6)')
+    expect(slotLabel('FighterBay01', 5)).toBe('Hangar 1 (taille 5)')
+    expect(slotLabel('LimpetController01', 5)).toBe('Contrôleur de drones 1 (taille 5)')
+    expect(slotLabel('Slot03_Size5', 5)).toBe('Optionnel 3 (taille 5)')
+    expect(slotLabel('LargeHardpoint2', 3)).toBe('Arme grande 2')
+    expect(slotLabel('TinyHardpoint4', 0)).toBe('Utilitaire 4')
+    expect(slotLabel('Armour', 1)).toBe('Blindage')
+  })
+
   it('dit ce qui manque à un ingénieur pour une ligne', () => {
     expect(lineEngineerLabel({ name: 'Farseer', progress: 'Unlocked', rank: 5, ready: true }, 5)).toBe('Farseer')
     expect(lineEngineerLabel({ name: 'Martuuk', progress: 'Unlocked', rank: 4, ready: false }, 5)).toBe('Martuuk · rang 4 sur 5')

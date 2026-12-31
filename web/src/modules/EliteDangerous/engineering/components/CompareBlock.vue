@@ -164,7 +164,7 @@ function pick(ship: ComparedShip) {
         <tbody v-for="group in moduleGroups" :key="group.category">
           <tr class="title"><th :colspan="chosen.length + 1" scope="rowgroup"><span><i class="mdi" :class="group.icon" aria-hidden="true" /> {{ group.label }}</span></th></tr>
           <tr v-for="row in group.rows" :key="row.slot" :class="{ same: row.same }">
-            <th scope="row">{{ slotLabel(row.slot) }}</th>
+            <th scope="row">{{ slotLabel(row.slot, row.size) }}</th>
             <td v-for="candidate in chosen" :key="keyOf(candidate)">
               <template v-for="module in [row.modules[ready.indexOf(candidate)]]">
                 <template v-if="module">
