@@ -87,10 +87,10 @@ public sealed class MarketTests
             return Task.CompletedTask;
         }
 
-        public Task SaveMarket(StationMarket market)
+        public Task<bool> SaveMarket(StationMarket market)
         {
             Calls.Add($"marché {market.MarketId}");
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
     }
 }

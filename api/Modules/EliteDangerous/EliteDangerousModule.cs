@@ -58,6 +58,11 @@ using Tools.Api.Modules.EliteDangerous.Sync.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Sync.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Sync.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.SpanshImports.Application;
+using Tools.Api.Modules.EliteDangerous.SpanshImports.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.SpanshImports.Application.Services;
+using Tools.Api.Modules.EliteDangerous.SpanshImports.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.SpanshImports.Infrastructure;
 
 namespace Tools.Api.Modules.EliteDangerous;
 
@@ -235,6 +240,22 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<PowerplayRecorder>();
         builder.Services.AddScoped<IEddnMessageHandler, EddnPowerplayHandler>();
         builder.Services.AddScoped<PowerplayCleaner>();
+        // Import à la demande du Powerplay et des marchés de toute la galaxie habitée. Le délai ne vaut que pour la réponse de
+        // Spansh : le fichier, lu ensuite au fil de l'eau, n'est pas limité dans le temps.
+        builder.Services.AddHttpClient<IPopulatedGalaxySource, SpanshPopulatedGalaxySource>(client =>
+        {
+            client.BaseAddress = new Uri(SpanshPopulatedGalaxySource.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(30);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Tools");
+        });
+        builder.Services.AddScoped<ISpanshImportRepository, PostgresSpanshImportRepository>();
+        builder.Services.AddScoped<SystemImporter>();
+        builder.Services.AddSingleton<SpanshImportRunner>();
+        builder.Services.AddSingleton(SpanshImportTopic.Topic);
+        builder.Services.AddScoped<GetLatestSpanshImportUseCase>();
+        builder.Services.AddScoped<StartSpanshImportUseCase>();
+        builder.Services.AddScoped<CancelSpanshImportUseCase>();
+
         // Pas de nettoyage dans les tests d'intégration : ils n'ont pas de base.
         if (!builder.Environment.IsEnvironment("Testing")) builder.Services.AddHostedService<PowerplayCleanupService>();
 

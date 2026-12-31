@@ -8,7 +8,8 @@ namespace Tools.Api.UnitTests.Modules.Core.Realtime;
 
 public sealed class RealtimeTopicAccessTests
 {
-    private static readonly RealtimeTopicAccess Access = new([new RealtimeTopic("elite.eddn", ModuleCode.EliteDangerous)]);
+    private static readonly RealtimeTopicAccess Access = new([new RealtimeTopic("elite.eddn", ModuleCode.EliteDangerous),
+        new RealtimeTopic("elite.admin", ModuleCode.EliteDangerous, RoleCode.Admin)]);
 
     private static CurrentUser User(RoleCode globalRole, params ModuleCode[] modules) =>
         new(1, globalRole, modules.ToDictionary(module => module, _ => RoleCode.ReadOnly));
@@ -20,6 +21,10 @@ public sealed class RealtimeTopicAccessTests
         Assert.False(Access.CanFollow("elite.eddn", User(RoleCode.Admin, ModuleCode.Dofus)));
         Assert.False(Access.CanFollow("elite.eddn", null));
     }
+
+    [Fact]
+    public void Le_role_minimum_se_lit_dans_le_module() =>
+        Assert.False(Access.CanFollow("elite.admin", User(RoleCode.Admin, ModuleCode.EliteDangerous)));
 
     [Fact]
     public void Un_sujet_inconnu_est_refuse() =>

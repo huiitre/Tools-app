@@ -2,6 +2,7 @@
 import ModuleSettings from '@/modules/Settings/moduleSettings/ModuleSettings.vue'
 import EliteJournalSection from './components/EliteJournalSection.vue'
 import EliteSyncSection from './components/EliteSyncSection.vue'
+import SpanshImportSection from '@/modules/EliteDangerous/spanshImport/components/SpanshImportSection.vue'
 </script>
 
 <template>
@@ -10,5 +11,6 @@ import EliteSyncSection from './components/EliteSyncSection.vue'
       <EliteJournalSection />
       <EliteSyncSection />
     </template>
+    <template #admin><SpanshImportSection /></template>
   </ModuleSettings>
 </template>

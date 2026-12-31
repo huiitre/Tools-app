@@ -47,9 +47,9 @@ public sealed class PostgresSystemPowerplayRepository(NpgsqlDataSource dataSourc
         WHERE daily.observed_at < EXCLUDED.observed_at;
         """;
 
-    public Task Save(SystemPowerplay powerplay) => Execute(SaveCurrentSql + SaveDailySql, powerplay);
+    public Task<bool> Save(SystemPowerplay powerplay) => Execute(SaveCurrentSql + SaveDailySql, powerplay);
 
-    public Task SaveIfKnown(SystemPowerplay powerplay) => Execute(UpdateCurrentSql + SaveDailySql, powerplay);
+    public Task<bool> SaveIfKnown(SystemPowerplay powerplay) => Execute(UpdateCurrentSql + SaveDailySql, powerplay);
 
     public async Task<int> DeleteDailyBefore(DateOnly day)
     {
@@ -59,10 +59,10 @@ public sealed class PostgresSystemPowerplayRepository(NpgsqlDataSource dataSourc
         return await connection.ExecuteAsync(new CommandDefinition(sql, new { Day = day }));
     }
 
-    private async Task Execute(string sql, SystemPowerplay powerplay)
+    private async Task<bool> Execute(string sql, SystemPowerplay powerplay)
     {
         await using var connection = await dataSource.OpenConnectionAsync();
-        await connection.ExecuteAsync(new CommandDefinition(sql, new
+        return await connection.ExecuteAsync(new CommandDefinition(sql, new
         {
             powerplay.SystemAddress,
             powerplay.Name,
@@ -78,6 +78,6 @@ public sealed class PostgresSystemPowerplayRepository(NpgsqlDataSource dataSourc
             powerplay.Undermining,
             ConflictProgress = powerplay.ConflictProgress.Count == 0 ? null : JsonSerializer.Serialize(powerplay.ConflictProgress),
             powerplay.ObservedAt,
-        }));
+        })) > 0;
     }
 }

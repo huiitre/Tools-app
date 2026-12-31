@@ -27,7 +27,7 @@ public sealed class PostgresStationMarketRepository(NpgsqlDataSource dataSource)
         await connection.ExecuteAsync(new CommandDefinition(sql, station));
     }
 
-    public async Task SaveMarket(StationMarket market)
+    public async Task<bool> SaveMarket(StationMarket market)
     {
         const string stationSql = """
             INSERT INTO tools_elite_dangerous.station AS current (market_id, name, system_name, market_at)
@@ -58,7 +58,7 @@ public sealed class PostgresStationMarketRepository(NpgsqlDataSource dataSource)
         await using var transaction = await connection.BeginTransactionAsync();
         var isNewer = await connection.ExecuteAsync(new CommandDefinition(
             stationSql, new { market.MarketId, market.StationName, market.SystemName, market.ObservedAt }, transaction)) > 0;
-        if (!isNewer) return;
+        if (!isNewer) return false;
 
         await connection.ExecuteAsync(new CommandDefinition(commoditiesSql, new
         {
@@ -72,5 +72,6 @@ public sealed class PostgresStationMarketRepository(NpgsqlDataSource dataSource)
             Demands = traded.Select(commodity => commodity.Demand).ToArray(),
         }, transaction));
         await transaction.CommitAsync();
+        return true;
     }
 }

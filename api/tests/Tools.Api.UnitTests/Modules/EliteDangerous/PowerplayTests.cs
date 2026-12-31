@@ -107,17 +107,17 @@ public sealed class PowerplayTests
         public bool Broken { get; set; }
         public List<string> Calls { get; } = [];
 
-        public Task Save(SystemPowerplay powerplay) => Record($"Save {powerplay.Name}");
+        public Task<bool> Save(SystemPowerplay powerplay) => Record($"Save {powerplay.Name}");
 
-        public Task SaveIfKnown(SystemPowerplay powerplay) => Record($"SaveIfKnown {powerplay.Name}");
+        public Task<bool> SaveIfKnown(SystemPowerplay powerplay) => Record($"SaveIfKnown {powerplay.Name}");
 
         public Task<int> DeleteDailyBefore(DateOnly day) => Task.FromResult(0);
 
-        private Task Record(string call)
+        private Task<bool> Record(string call)
         {
             if (Broken) throw new InvalidOperationException("base injoignable");
             Calls.Add(call);
-            return Task.CompletedTask;
+            return Task.FromResult(true);
         }
     }
 

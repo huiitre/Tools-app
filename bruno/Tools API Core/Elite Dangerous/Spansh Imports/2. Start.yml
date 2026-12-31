@@ -1,0 +1,26 @@
+info:
+  name: Start
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/spansh-imports"
+  body:
+    type: json
+    data: |-
+      { "maxAgeDays": 0 }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Lance l'import du Powerplay et des marchés de toute la galaxie habitée, en tâche de fond (202).
+
+  - `maxAgeDays` : relevés plus vieux ignorés, de 0 à 3650 ; 0 pour tout importer.
+
+  409 `SPANSH_IMPORT_RUNNING` si un import est déjà en cours. Rôle minimum : ADMIN du module.

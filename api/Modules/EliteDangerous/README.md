@@ -36,6 +36,7 @@ Itinéraires planifiés Elite Dangerous : on importe un itinéraire Spansh, puis
 | Relevés Powerplay (EDDN) | codé le 30/12/2026 : sous-module `Powerplay`, `V2.103.0` appliquée en local ; dernier état par système et un relevé par jour, conservation réglable, nettoyage quotidien ; tests et vrai flux sur la base locale (0,6 ms par relevé) ; aucune route ni page pour l'instant |
 | Marchés des stations (EDDN) | codé le 30/12/2026 : sous-module `Markets`, `V2.104.0` appliquée en local ; stations et dernier état de leur marché ; tests, vrai flux et mesure sur la base locale (1 à 2 ms par marché de 120 marchandises) ; aucune route ni page pour l'instant |
 | Débit d'EDDN en direct | codé le 30/12/2026 : indicateur « EDDN N/min » dans l'en-tête d'Elite (front `eddn/`), `GET /elite-dangerous/eddn/activity`, Bruno ; réception coupée sur le poste dans Paramètres, bloc Synchronisation ; tests API et web, vrai flux dans Chrome (coupure, reprise, redémarrage de l'API) |
+| Import depuis Spansh | codé le 31/12/2026 : sous-module `SpanshImports`, `V2.105.0` appliquée en local, Bruno ; bouton des administrateurs dans Paramètres, avancement en direct, arrêt, limite d'âge ; tests et import partiel réel dans Chrome (450 marchés par seconde sur le PC, environ 21 minutes estimées en entier) |
 
 ## User stories
 
@@ -355,6 +356,12 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - **Débit d'EDDN en direct (30/12/2026)** : l'API n'envoie que le compteur, toutes les 5 secondes et dès que l'écoute démarre ou s'arrête, jamais le flux, aux
   pages Elite ouvertes (sujet temps réel `elite.eddn`, réservé aux utilisateurs du module). Couper la réception sur un poste est un choix
   local (local storage) : le WebSocket et l'écoute du serveur continuent. Indicateur masqué là où l'écoute est coupée par la configuration (QA).
+- **Import depuis Spansh (31/12/2026)** : remplit ce qu'EDDN n'a pas encore vu passer, au départ ou après une longue coupure. L'export quotidien
+  `galaxy_populated` (5 Go compressés) est lu au fil de l'eau, sans fichier sur le disque, et enregistré par les mêmes `PowerplayRecorder` et
+  `MarketRecorder` qu'EDDN : un relevé plus récent n'est jamais remplacé. Tout est pris par défaut ; l'âge maximum se choisit à chaque import.
+- **Un seul import à la fois, en tâche de fond (31/12/2026)** : `SpanshImportRunner` garde l'avancement en mémoire et l'envoie chaque seconde
+  (sujet `elite.spansh-import`, administrateurs) ; la table `spansh_import` garde le bilan. Un redémarrage de l'API l'interrompt : il se relance
+  du début, sans risque pour les données.
 - **Un traitement EDDN par besoin (30/12/2026)** : `EddnMessageDispatcher` compte chaque message puis le donne aux `IEddnMessageHandler`
   de son type ; sans traitement, il est jeté. Un traitement en panne est signalé au début et à la reprise, avec le nombre de messages
   perdus. Ajouter un besoin = un traitement dans son sous-module, enregistré dans `EliteDangerousModule`.
