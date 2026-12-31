@@ -32,7 +32,7 @@ public sealed class ShoppingListTests
         ], DateTime.UnixEpoch), []);
 
     private static WishlistLine Line(long id, string? blueprint, List<int> rolls, string? experimental) =>
-        new(id, "F1", 13, "FrameShiftDrive", null, "Frame Shift Drive", blueprint, rolls, experimental, DateTime.UnixEpoch);
+        new(id, "F1", 13, "FrameShiftDrive", null, "Frame Shift Drive", blueprint, rolls, experimental, DateTime.UnixEpoch) { ManualRolls = true };
 
     [Fact]
     public void Materiaux_cumules_sur_les_lignes_et_compares_au_stock()

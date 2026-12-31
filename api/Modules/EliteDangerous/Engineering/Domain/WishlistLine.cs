@@ -1,7 +1,7 @@
 namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 // Amélioration voulue : un plan avec ses essais par grade, et/ou un expérimental, pour un module d'un vaisseau ou hors vaisseau.
-// Rolls : essais voulus pour les grades 1 à 5, 0 pour un grade non voulu.
+// Rolls : essais voulus pour les grades 1 à 5, 0 pour un grade non voulu. Sans ManualRolls, seuls les grades voulus comptent (RollPlan).
 public sealed record WishlistLine(
     long Id,
     string CommanderFid,
@@ -17,7 +17,11 @@ public sealed record WishlistLine(
     // Projet d'où vient la ligne, null pour un vaisseau possédé ou une ligne hors vaisseau.
     public long? BuildId { get; init; }
 
-    public NewWishlistLine ToNew() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental) { BuildId = BuildId };
+    // Essais réglés à la main ; faux : calculés selon le rang chez l'ingénieur.
+    public bool ManualRolls { get; init; }
+
+    public NewWishlistLine ToNew() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental)
+        { BuildId = BuildId, ManualRolls = ManualRolls };
 }
 
 public sealed record NewWishlistLine(
@@ -33,6 +37,8 @@ public sealed record NewWishlistLine(
     public const int MaxRolls = 50;
 
     public long? BuildId { get; init; }
+
+    public bool ManualRolls { get; init; }
 
     // Ce qui empêche d'ajouter la ligne, null si elle est valable au regard des plans connus.
     public string? Problem(BlueprintIndex blueprints)

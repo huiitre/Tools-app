@@ -4,6 +4,7 @@ import toast from '@/services/toast'
 import { useEngineersStore } from '@/modules/EliteDangerous/commander/store/engineers.store'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types'
+import { fetchAutomaticRolls } from '../fetch/engineering.fetch'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import type { Blueprint, WishlistLine } from '../types/engineering.types'
 import { isUnlocked, moduleLabel, slotLabel, standingLabel } from '../utils/engineeringLabels'
@@ -14,7 +15,8 @@ import GradeLevel from './GradeLevel.vue'
 import { errorMessage } from '@/services/errorMessage'
 
 // Plan, essais par grade et expérimental d'une ligne de la wishlist.
-const props = defineProps<{ module: FleetModule; line: WishlistLine }>()
+// wholeWishlist : ligne ouverte depuis la liste de courses complète, où le rang monté par une ligne sert aux suivantes.
+const props = defineProps<{ module: FleetModule; line: WishlistLine; wholeWishlist: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const MAX_ROLLS = 50
@@ -26,20 +28,40 @@ const experimentals = computed(() => store.blueprintsFor(target.value, true))
 const blueprint = ref<Blueprint | null>(blueprints.value.find(candidate => candidate.name === props.line.blueprint) ?? null)
 const rolls = ref<number[]>(blueprint.value ? [...props.line.rolls] : [0, 0, 0, 0, 0])
 const experimental = ref<Blueprint | null>(experimentals.value.find(candidate => candidate.name === props.line.experimental) ?? null)
+const manual = ref(props.line.manualRolls)
 const saving = ref(false)
+
+// Grades voulus affichés tout de suite, puis essais selon le rang chez l'ingénieur ; un réglage plus récent l'emporte.
+let latest = 0
+async function setAutomatic(wanted: number[]) {
+  const request = ++latest
+  manual.value = false
+  rolls.value = wanted
+  if (!blueprint.value || wanted.every(count => count === 0)) return
+  try {
+    const { data } = await fetchAutomaticRolls(props.line.id, {
+      blueprint: blueprint.value.name, rolls: wanted, experimental: experimental.value?.name ?? null, wholeWishlist: props.wholeWishlist,
+    })
+    if (request === latest) rolls.value = data
+  } catch (error) {
+    if (request === latest) toast.error(errorMessage(error, 'Erreur lors du calcul des essais'))
+  }
+}
 
 function choose(candidate: Blueprint | null) {
   if (!candidate) return
   blueprint.value = candidate
-  rolls.value = defaultRolls(candidate, props.module)
+  void setAutomatic(defaultRolls(candidate, props.module))
 }
 
-// Grade maximum voulu : les essais repartent des valeurs proposées jusqu'à lui.
+// Grade maximum voulu : les essais redeviennent automatiques jusqu'à lui.
 function stopAt(grade: number) {
-  if (blueprint.value) rolls.value = defaultRolls(blueprint.value, props.module, grade)
+  if (blueprint.value) void setAutomatic(defaultRolls(blueprint.value, props.module, grade))
 }
 
 function step(grade: number, delta: number) {
+  latest++
+  manual.value = true
   const next = [...rolls.value]
   next[grade - 1] = Math.min(MAX_ROLLS, Math.max(0, next[grade - 1] + delta))
   rolls.value = next
@@ -68,6 +90,7 @@ async function save() {
     await store.updateLine(props.line.id, {
       blueprint: withBlueprint.value ? blueprint.value!.name : null,
       rolls: withBlueprint.value ? rolls.value : [0, 0, 0, 0, 0],
+      manualRolls: withBlueprint.value && manual.value,
       experimental: experimental.value?.name ?? null,
     })
     toast.success('Ligne modifiée')
@@ -130,6 +153,13 @@ async function save() {
               <span v-else class="done">—</span>
             </div>
           </div>
+          <p class="muted rolls-mode">
+            <template v-if="manual">
+              Réglé à la main.
+              <button type="button" class="link" :disabled="totalRolls === 0" @click="setAutomatic([...rolls])">Remettre en automatique</button>
+            </template>
+            <template v-else>Automatique : selon ton rang chez l'ingénieur.</template>
+          </p>
         </section>
 
         <BlueprintOptions
@@ -245,6 +275,14 @@ async function save() {
   &:disabled { opacity: 1; cursor: default; }
 }
 .done { font-size: 0.75rem; }
+
+.rolls-mode {
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+
+  .link { width: auto; margin: 0; padding: 0; color: var(--pico-primary); font-size: inherit; background: none; border: none; box-shadow: none; }
+  .link:hover:not(:disabled) { text-decoration: underline; }
+}
 
 .stepper {
   display: flex;

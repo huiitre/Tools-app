@@ -38,7 +38,7 @@ const canEdit = computed(() => useAuthStore().hasModuleAccess('elite_dangerous',
 const loading = ref(true)
 const selectedShipId = ref<number | null>(null)
 const editedLine = ref<WishlistLine | null>(null)
-const { view, shipSource: source } = storeToRefs(useEngineeringViewStore())
+const { view, shipSource: source, unfiltered } = storeToRefs(useEngineeringViewStore())
 
 // Liste de vaisseaux montrée à gauche, et ce qui y est choisi.
 const shipBuilds = useShipBuildsStore()
@@ -131,6 +131,9 @@ watch([() => frenchNames.learned, editedLine], async () => {
     console.warn('[EliteEngineering] Noms français relus à la prochaine ouverture', e)
   }
 })
+
+// Rang monté chez un ingénieur : les essais automatiques changent.
+watch(() => commanderSync.saved, () => store.loadWishlist().catch(e => console.warn('[EliteEngineering] Essais relus au prochain relevé', e)))
 
 const loadAll = () => Promise.all([store.load(), commanderSync.loadProfiles()])
 
@@ -294,7 +297,7 @@ onMounted(async () => {
         <WishlistBlock :lines="wishlist" :crafts="craftWishes" :can-edit="canEdit" @edit="editedLine = $event" />
       </div>
 
-      <BlueprintDialog v-if="editedLine && editedModule" :module="editedModule" :line="editedLine" @close="editedLine = null" />
+      <BlueprintDialog v-if="editedLine && editedModule" :module="editedModule" :line="editedLine" :whole-wishlist="view === 'shopping' && unfiltered" @close="editedLine = null" />
     </template>
 
     <section v-else class="card empty" :aria-busy="loading">

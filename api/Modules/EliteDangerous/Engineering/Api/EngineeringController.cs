@@ -43,7 +43,17 @@ public class EngineeringController : ControllerBase
         long lineId,
         [Required] WishlistChangeRequest request)
     {
-        return updateWishlistLineUseCase.Execute(lineId, request.Blueprint, request.Rolls, request.Experimental);
+        return updateWishlistLineUseCase.Execute(lineId, request.Blueprint, request.Rolls, request.ManualRolls, request.Experimental);
+    }
+
+    // Essais qu'aurait la ligne en automatique avec ce plan, sans rien enregistrer.
+    [HttpPost("wishlist/{lineId:long}/automatic-rolls")]
+    public Task<List<int>> AutomaticRolls(
+        [FromServices] PreviewAutomaticRollsUseCase previewAutomaticRollsUseCase,
+        long lineId,
+        [Required] AutomaticRollsRequest request)
+    {
+        return previewAutomaticRollsUseCase.Execute(lineId, request.Blueprint, request.Rolls, request.Experimental, request.WholeWishlist);
     }
 
     [HttpGet("crafts")]
@@ -119,7 +129,7 @@ public class EngineeringController : ControllerBase
 
 // DTO entrants : ASP.NET applique ces règles avant d'appeler l'action.
 
-// Rolls : essais voulus pour les grades 1 à 5 (0 = grade non voulu).
+// Rolls : essais voulus pour les grades 1 à 5 (0 = grade non voulu). ManualRolls faux : seuls les grades voulus en sont gardés.
 public sealed record WishlistLineRequest(
     [Required, MaxLength(32)] string CommanderFid,
     int? ShipId,
@@ -128,9 +138,10 @@ public sealed record WishlistLineRequest(
     [Required, MaxLength(100)] string Target,
     [MaxLength(255)] string? Blueprint,
     [Required] List<int> Rolls,
-    [MaxLength(255)] string? Experimental)
+    [MaxLength(255)] string? Experimental,
+    bool ManualRolls = false)
 {
-    public NewWishlistLine ToLine() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental);
+    public NewWishlistLine ToLine() => new(CommanderFid, ShipId, Slot, Module, Target, Blueprint, Rolls, Experimental) { ManualRolls = ManualRolls };
 }
 
 public sealed record CraftWishRequest(
@@ -147,4 +158,12 @@ public sealed record CraftWishRequest(
 public sealed record WishlistChangeRequest(
     [MaxLength(255)] string? Blueprint,
     [Required] List<int> Rolls,
-    [MaxLength(255)] string? Experimental);
+    [MaxLength(255)] string? Experimental,
+    bool ManualRolls = false);
+
+// WholeWishlist : ligne comptée parmi toute la wishlist, sinon dans son seul vaisseau ou projet.
+public sealed record AutomaticRollsRequest(
+    [Required, MaxLength(255)] string Blueprint,
+    [Required] List<int> Rolls,
+    [MaxLength(255)] string? Experimental,
+    bool WholeWishlist = false);

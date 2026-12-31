@@ -1,0 +1,35 @@
+info:
+  name: Automatic rolls
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/engineering/wishlist/1/automatic-rolls"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "blueprint": "Increased FSD Range",
+        "rolls": [0, 0, 1, 2, 4],
+        "experimental": "Mass Manager",
+        "wholeWishlist": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Essais qu'aurait la ligne en automatique avec ce plan, sans rien enregistrer : 5 nombres, un par grade. Seuls les grades voulus
+  (non nuls) de `rolls` comptent. `wholeWishlist` : ligne comptée parmi toute la wishlist, sinon dans son seul vaisseau ou projet.
+
+  400 : `ENGINEERING_WISHLIST_INVALID`. 404 : `ENGINEERING_WISHLIST_LINE_NOT_FOUND`.
+
+  Rôle minimum : READ_ONLY.

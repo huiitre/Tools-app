@@ -24,9 +24,22 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
     craftWishes.value = craftWishResponse.data
   }
 
+  // Une réponse dépassée par une demande plus récente est ignorée ; une wishlist inchangée ne relance pas la liste de courses.
+  let latestWishlist = 0
+
   async function loadWishlist() {
+    const request = ++latestWishlist
     const { data } = await engineeringFetch.fetchWishlist()
-    wishlist.value = data
+    if (request === latestWishlist && JSON.stringify(data) !== JSON.stringify(wishlist.value)) wishlist.value = data
+  }
+
+  // Une ligne changée déplace les essais des autres. La ligne est déjà enregistrée : un échec ici ne doit pas passer pour le sien.
+  async function refreshRolls() {
+    try {
+      await loadWishlist()
+    } catch (e) {
+      console.warn('[EliteEngineering] Essais de la wishlist non relus', e)
+    }
   }
 
   function blueprintsFor(target: string, experimental: boolean): Blueprint[] {
@@ -36,11 +49,15 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
   async function addLine(line: NewWishlistLine) {
     const { data } = await engineeringFetch.addWishlistLine(line)
     wishlist.value = [...wishlist.value, data]
+    await refreshRolls()
+    return wishlist.value.find(known => known.id === data.id) ?? data
   }
 
   async function updateLine(lineId: number, change: WishlistChange) {
     const { data } = await engineeringFetch.updateWishlistLine(lineId, change)
     wishlist.value = wishlist.value.map(line => line.id === lineId ? data : line)
+    await refreshRolls()
+    return wishlist.value.find(known => known.id === lineId) ?? data
   }
 
   const sameCraft = (a: CraftKey, b: CraftKey) =>
@@ -74,11 +91,13 @@ export const useEngineeringPlanStore = defineStore('eliteEngineeringPlan', () =>
   async function removeLine(lineId: number) {
     await engineeringFetch.removeWishlistLine(lineId)
     wishlist.value = wishlist.value.filter(line => line.id !== lineId)
+    await refreshRolls()
   }
 
   // Compte déconnecté : plans et recettes, les mêmes pour tous, restent.
   function clear() {
     latestPlan++
+    latestWishlist++
     wishlist.value = []
     craftWishes.value = []
     engineerPlans.value = []

@@ -17,10 +17,10 @@ public sealed class UpdateWishlistLineUseCase(
     protected override RoleCode RequiredRole => RoleCode.User;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public async Task<WishlistLine> Execute(long lineId, string? blueprint, List<int> rolls, string? experimental)
+    public async Task<WishlistLine> Execute(long lineId, string? blueprint, List<int> rolls, bool manualRolls, string? experimental)
     {
         var known = (await repository.FindAllByUserId(CurrentUser.UserId)).FirstOrDefault(line => line.Id == lineId) ?? throw NotFound();
-        var changed = known with { Blueprint = blueprint, Rolls = rolls, Experimental = experimental };
+        var changed = known with { Blueprint = blueprint, Rolls = rolls, ManualRolls = manualRolls, Experimental = experimental };
         if (changed.ToNew().Problem(new BlueprintIndex(await catalogue.FindShipBlueprints())) is { } problem)
         {
             throw AppException.Validation("ENGINEERING_WISHLIST_INVALID", problem);

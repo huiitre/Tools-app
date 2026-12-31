@@ -17,17 +17,21 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
         var standings = (state.Engineers?.Engineers ?? []).ToLookup(standing => standing.Name);
         var needs = new List<Need>();
         var lines = new List<ShoppingLine>();
+        bool IsShown(WishlistLine line) => (shipId is null || line.ShipId == shipId) && (buildId is null || line.BuildId == buildId);
+        // Le vaisseau ou le projet montré est compté comme fait en premier.
+        var plan = RollPlan.Of(wishlist.OrderByDescending(IsShown), references.Blueprints, state.Engineers);
 
         foreach (var line in wishlist)
         {
-            var shown = (shipId is null || line.ShipId == shipId) && (buildId is null || line.BuildId == buildId);
+            var shown = IsShown(line);
+            var rolls = plan[line.Id];
             var blueprint = references.Blueprints.Find(line.Target, line.Blueprint, false);
             var experimental = references.Blueprints.Find(line.Target, line.Experimental, true);
-            var grades = (blueprint?.Grades ?? []).Where(entry => entry.Grade is { } grade && line.Rolls[grade - 1] > 0).ToList();
+            var grades = (blueprint?.Grades ?? []).Where(entry => entry.Grade is { } grade && rolls[grade - 1] > 0).ToList();
 
             List<Need> lineNeeds =
             [
-                .. grades.SelectMany(entry => entry.Ingredients.Select(item => new Need(item, item.Count * line.Rolls[entry.Grade!.Value - 1], shown))),
+                .. grades.SelectMany(entry => entry.Ingredients.Select(item => new Need(item, item.Count * rolls[entry.Grade!.Value - 1], shown))),
                 .. (experimental?.Grades ?? []).SelectMany(entry => entry.Ingredients.Select(item => new Need(item, item.Count, shown)))
             ];
             needs.AddRange(lineNeeds);
@@ -37,9 +41,9 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
             }
 
             var top = grades.MaxBy(entry => entry.Grade);
-            var complete = (line.Blueprint is null || grades.Count == line.Rolls.Count(rolls => rolls > 0))
+            var complete = (line.Blueprint is null || grades.Count == rolls.Count(count => count > 0))
                 && (line.Experimental is null || experimental is not null);
-            lines.Add(new ShoppingLine(line.Id, top?.Grade, complete,
+            lines.Add(new ShoppingLine(line.Id, top?.Grade, rolls, complete,
                 ToLineEngineers(EngineersFor(top, experimental), standings, top?.Grade),
                 [.. lineNeeds.Select(need => new StockLine(need.Ingredient.Symbol, need.Count))]));
         }
@@ -95,17 +99,9 @@ public sealed record ShoppingList(string CommanderFid, DateTime? StockAt, List<S
             .ThenBy(engineer => engineer.Name, StringComparer.Ordinal)
     ];
 
-    // Ceux qui font le plan et l'expérimental en une visite ; à défaut, ceux du plan.
-    private static List<string> EngineersFor(BlueprintGrade? top, Blueprint? experimental)
-    {
-        var forExperimental = (experimental?.Grades ?? []).SelectMany(entry => entry.Engineers).Distinct().ToList();
-        if (top is null)
-        {
-            return forExperimental;
-        }
-        var both = top.Engineers.Intersect(forExperimental).ToList();
-        return both.Count > 0 ? both : top.Engineers;
-    }
+    // Expérimental seul : tous ceux qui le font.
+    private static List<string> EngineersFor(BlueprintGrade? top, Blueprint? experimental) =>
+        top?.EngineersWith(experimental) ?? [.. (experimental?.Grades ?? []).SelectMany(entry => entry.Engineers).Distinct()];
 
     // Shown : faux pour une ligne hors du filtre, dont le besoin réserve quand même ses matériaux.
     private sealed record Need(BlueprintIngredient Ingredient, int Count, bool Shown);
@@ -120,9 +116,10 @@ public sealed record ShoppingMaterial(
     string Symbol, string Name, string? NameFr, string Family, int? Grade, int Needed, int Owned, int Missing, int Uncovered);
 
 // TopGrade : grade le plus haut voulu, null pour un expérimental seul.
+// Rolls : essais à prévoir pour les grades 1 à 5, calculés ou réglés à la main.
 // Complete : faux si une recette voulue manque aux données de référence, ses matériaux ne sont alors pas comptés.
 // Needs : quantités demandées par la ligne seule.
-public sealed record ShoppingLine(long LineId, int? TopGrade, bool Complete, List<LineEngineer> Engineers, List<StockLine> Needs);
+public sealed record ShoppingLine(long LineId, int? TopGrade, List<int> Rolls, bool Complete, List<LineEngineer> Engineers, List<StockLine> Needs);
 
 // Recette voulue hors vaisseau. Complete : faux si elle manque aux données de référence. Engineers : vide si aucun n'est requis.
 public sealed record ShoppingCraft(

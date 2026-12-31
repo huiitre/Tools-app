@@ -15,7 +15,7 @@ public sealed record ShipBuild(
     DateTime UpdatedAt)
 {
     // Améliorations encore à faire : celles déjà posées sur le vaisseau copié (relevées dans le journal) n'en sont pas.
-    // Essais proposés, comme sur la page Ingénierie : autant que le grade, jusqu'au grade voulu.
+    // Essais automatiques : seuls les grades voulus comptent, le nombre est calculé à la lecture (RollPlan).
     public List<NewWishlistLine> WishlistLines() =>
         [.. from fitted in Modules
             let engineering = fitted.Engineering

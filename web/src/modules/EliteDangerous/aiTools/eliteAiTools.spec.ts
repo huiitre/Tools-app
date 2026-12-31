@@ -124,6 +124,20 @@ describe('outils IA Elite', () => {
       expect(engineeringFetch.addWishlistLine).toHaveBeenCalledOnce()
     })
 
+    it('règle les essais d\'une ligne, puis les remet en automatique', async () => {
+      const line = { id: 12, commanderFid: 'F1', shipId: 7, slot: 'FrameShiftDrive', target: FSD, buildId: null, blueprint: 'Increased FSD Range', experimental: 'Mass Manager', rolls: [1, 2, 3, 0, 0], manualRolls: false }
+      vi.mocked(engineeringFetch.fetchWishlist).mockResolvedValue({ data: [line] } as never)
+      vi.mocked(engineeringFetch.updateWishlistLine).mockImplementation(async (_, change) => {
+        vi.mocked(engineeringFetch.fetchWishlist).mockResolvedValue({ data: [{ ...line, ...change }] } as never)
+        return { data: { ...line, ...change } } as never
+      })
+
+      expect(await call('elite_update_wishlist', { action: 'setRolls', lineId: 12, rollsByGrade: [5, 5, 5, 0, 0] })).toMatchObject({ rollsByGrade: [5, 5, 5, 0, 0], rolls: 'à la main' })
+      expect(engineeringFetch.updateWishlistLine).toHaveBeenCalledWith(12, { blueprint: 'Increased FSD Range', experimental: 'Mass Manager', rolls: [5, 5, 5, 0, 0], manualRolls: true })
+      expect(await call('elite_update_wishlist', { action: 'setRolls', lineId: 12 })).toMatchObject({ rolls: 'automatiques' })
+      await expect(call('elite_update_wishlist', { action: 'setRolls', lineId: 99 })).rejects.toThrow('Aucune ligne 99')
+    })
+
     it('dit ce que chaque ingénieur améliore, et le détail de celui demandé', async () => {
       const hera = { name: 'Hera Tani', system: 'Kuwemaki', base: 'The Jet\'s Hole', odyssey: false, distance: 292.6, progress: null, rank: null, step: 'DONE', referrers: [], unlockItems: [] }
       const plant = { target: 'Power Plant', name: 'Armoured', experimental: false, journalCodes: [], grades: [{ grade: 5, ingredients: [], engineers: ['Hera Tani'], effects: [] }] }

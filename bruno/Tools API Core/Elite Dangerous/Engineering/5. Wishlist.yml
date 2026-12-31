@@ -15,7 +15,7 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Améliorations voulues de chaque commandant, dans l'ordre d'ajout. `rolls` : essais voulus pour les grades 1 à 5
-  (0 = grade non voulu).
+  Améliorations voulues de chaque commandant, dans l'ordre d'ajout. `rolls` : essais à prévoir pour les grades 1 à 5
+  (0 = grade non voulu). `manualRolls` faux : calculés selon le rang chez l'ingénieur, chaque projet compté comme fait en premier.
 
   Rôle minimum : READ_ONLY.
