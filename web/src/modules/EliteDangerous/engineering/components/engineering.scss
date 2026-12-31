@@ -45,17 +45,16 @@
   &.highlighted:not(:disabled) { color: var(--pico-primary); font-weight: 600; border-color: var(--pico-primary); }
 }
 
-// Équipement d'un vaisseau : sur deux colonnes s'il y a la place, les emplacements optionnels à droite.
+// Équipement d'un vaisseau : sur deux colonnes de même hauteur s'il y a la place, sans couper un groupe.
 .module-groups {
   container-type: inline-size;
 
-  .columns { display: grid; gap: 0.8rem 1.5rem; }
-  .group { min-width: 0; container: module-group / inline-size; }
+  .columns { column-gap: 1.5rem; }
+  .group { min-width: 0; break-inside: avoid; container: module-group / inline-size; }
+  .group + .group { margin-top: 0.8rem; }
 
   @container (min-width: 56rem) {
-    .columns { grid-template: auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
-    .group { grid-column: 1; }
-    .group.internal { grid-row: 1 / span 4; grid-column: 2; }
+    .columns { columns: 2; }
   }
 }
 

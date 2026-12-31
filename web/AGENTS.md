@@ -261,7 +261,11 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     `elite_module_sellers`). Cherché une fois à l'ouverture d'un projet, position connue ; ensuite au bouton seulement, avec un avertissement si les modules ont changé.
     Disposition (27/12/2026, demande de l'utilisateur) : statistiques en bandeau au-dessus de la liste et des modules
     (`StatisticsBlock.vue`), sous les modules sur téléphone. Lignes `detail` (résistances, dégâts par type) derrière « Détails », choix en local
-    storage. Modules sur deux colonnes s'il y a la place (`.module-groups` de `engineering.scss`), une seule à côté de la wishlist.
+    storage. Modules sur deux colonnes s'il y a la place (`.module-groups` de `engineering.scss`), une seule sinon.
+    Wishlist (31/12/2026, décision de l'utilisateur) : dans « Mes projets » seulement, sous les modules, limitée au projet ouvert ; plus dans « Mes vaisseaux ».
+    Blocs de hauteurs inégales (31/12/2026, demande de l'utilisateur) : colonnes CSS (`columns`), jamais une grille, qui laisse un trou sous le bloc court ;
+    un bloc n'est jamais coupé. L'ordre remplit les deux colonnes : `EQUIPMENT_GROUPS` (modules), fabriqués en dernier (matériaux), famille
+    la plus longue en premier (échanges).
     « Comparer » (27/12/2026) : `CompareBlock.vue`, deux ou trois vaisseaux possédés, projets ou vaisseaux d'usine ; choix en mémoire
     (`store/shipComparison.store.ts`), calcul `comparisonGroups` (écarts avec le premier) et `comparedSlots`, modules seulement pour un même
     modèle. Une statistique s'ajoute à un seul endroit, `MEASURE_GROUPS` (`utils/shipStatistics.ts`) : bandeau, écarts et comparaison la lisent.

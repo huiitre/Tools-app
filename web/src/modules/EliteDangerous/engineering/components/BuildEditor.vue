@@ -8,7 +8,7 @@ import { useShipBuildsStore } from '../store/shipBuilds.store'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, ShipBuild } from '../types/outfitting.types'
-import { MODULE_GROUPS, slotLabel } from '../utils/engineeringLabels'
+import { EQUIPMENT_GROUPS, slotLabel } from '../utils/engineeringLabels'
 import { modulesOf, moduleVariant, ownedShipLabel, sameModules, withSlot } from '../utils/shipBuild'
 import BuildSlotDialog from './BuildSlotDialog.vue'
 import ModuleRow from './ModuleRow.vue'
@@ -45,7 +45,7 @@ const reference = ref<BuildModule[]>([])
 const baseline = ref<BuildSheet | null>(null)
 const startLabel = computed(() => props.source ? `à ton ${ownedShipLabel(props.source)}` : 'au vaisseau d\'usine')
 
-const groups = computed(() => MODULE_GROUPS
+const groups = computed(() => EQUIPMENT_GROUPS
   .map(group => ({ ...group, slots: (sheet.value?.slots ?? []).filter(slot => slot.category === group.category) }))
   .filter(group => group.slots.length > 0))
 const changed = computed(() => sheet.value !== null

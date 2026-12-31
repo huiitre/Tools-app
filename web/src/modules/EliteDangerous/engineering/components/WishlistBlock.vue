@@ -128,7 +128,8 @@ async function remove(line: WishlistLine) {
 <style lang="scss" scoped>
 @use './engineering.scss';
 
-ul { margin: 0; padding: 0; }
+// Sur plusieurs colonnes quand le bloc est large.
+ul { margin: 0; padding: 0; columns: 16rem; column-gap: 1.5rem; }
 
 li {
   display: flex;
@@ -137,6 +138,7 @@ li {
   margin: 0;
   padding: 0.5rem 0;
   list-style: none;
+  break-inside: avoid;
   border-top: 1px solid var(--pico-muted-border-color);
 }
 
