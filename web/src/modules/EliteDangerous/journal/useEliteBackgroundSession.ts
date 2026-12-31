@@ -16,6 +16,7 @@ import { connectFrenchNamesToJournal } from '@/modules/EliteDangerous/frenchName
 import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/visits.journal'
 import { connectMaterialTradersToJournal } from '@/modules/EliteDangerous/engineering/journal/materialTraders.journal'
 import { connectMissionsToJournal } from '@/modules/EliteDangerous/missions/journal/missions.journal'
+import { connectPowerplayToJournal } from '@/modules/EliteDangerous/powerplay/journal/powerplay.journal'
 import { restoreCurrentSystemOverlay } from '@/modules/EliteDangerous/system/overlay/currentSystemOverlay.bridge'
 import { restoreShoppingListOverlay } from '@/modules/EliteDangerous/engineering/overlay/shoppingListOverlay.bridge'
 import { restoreMissionsOverlay } from '@/modules/EliteDangerous/missions/overlay/missionsOverlay.bridge'
@@ -43,6 +44,7 @@ export function useEliteBackgroundSession() {
   connectFrenchNamesToJournal()
   connectVisitsToJournal()
   connectMissionsToJournal()
+  connectPowerplayToJournal()
   // Abonné en dernier : les overlays se rouvrent avec toutes les données relues.
   subscribeJournal({
     onReset: () => undefined,

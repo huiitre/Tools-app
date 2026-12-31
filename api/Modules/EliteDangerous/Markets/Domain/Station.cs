@@ -1,6 +1,6 @@
 namespace Tools.Api.Modules.EliteDangerous.Markets.Domain;
 
-// Station relevée à l'amarrage d'un joueur. ObservedAt : heure du jeu, en UTC.
+// Station relevée à l'amarrage d'un joueur. BodyName null : astre inconnu, EDDN ne le donne pas. ObservedAt : heure du jeu, en UTC.
 public sealed record Station(
     long MarketId,
     string Name,
@@ -14,5 +14,7 @@ public sealed record Station(
     int? SmallPads,
     int? MediumPads,
     int? LargePads,
-    bool HasMarket,
+    IReadOnlyList<StationService> Services,
+    string? BodyName,
+    bool FactionAtWar,
     DateTime ObservedAt);

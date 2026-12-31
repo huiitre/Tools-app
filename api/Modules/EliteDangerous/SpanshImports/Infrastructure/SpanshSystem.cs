@@ -5,6 +5,7 @@ public sealed record SpanshSystem(
     long Id64,
     string Name,
     SpanshCoordinates Coords,
+    string? Government,
     string? PowerState,
     string? ControllingPower,
     string[]? Powers,
@@ -22,7 +23,7 @@ public sealed record SpanshRival(string Power, double Progress);
 
 public sealed record SpanshTimestamps(DateTimeOffset? PowerState);
 
-public sealed record SpanshBody(SpanshStation[]? Stations);
+public sealed record SpanshBody(string Name, SpanshStation[]? Stations);
 
 public sealed record SpanshStation(
     long Id,
@@ -31,6 +32,8 @@ public sealed record SpanshStation(
     DateTimeOffset UpdateTime,
     double? DistanceToArrival,
     SpanshPads? LandingPads,
+    string[]? Services,
+    string? ControllingFactionState,
     SpanshMarket? Market);
 
 public sealed record SpanshPads(int? Small, int? Medium, int? Large);

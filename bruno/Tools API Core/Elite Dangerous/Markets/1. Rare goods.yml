@@ -1,0 +1,32 @@
+info:
+  name: Rare goods
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/markets/rare-goods?x=0&y=0&z=0"
+  params:
+    - name: x
+      value: "0"
+      type: query
+    - name: y
+      value: "0"
+      type: query
+    - name: z
+      value: "0"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  30 marchandises rares en stock, de la station la plus proche de `x`, `y`, `z` à la plus lointaine.
+
+  - `price`, `quantity` : prix d'achat et dernier stock relevé.
+
+  Rôle minimum : READ_ONLY du module.

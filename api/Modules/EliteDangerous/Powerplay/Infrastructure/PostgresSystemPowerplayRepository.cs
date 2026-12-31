@@ -13,14 +13,15 @@ public sealed class PostgresSystemPowerplayRepository(NpgsqlDataSource dataSourc
     private const string SaveCurrentSql = """
         INSERT INTO tools_elite_dangerous.system_powerplay AS current
             (system_address, name, x, y, z, state, controlling_power, powers, control_progress, reinforcement, undermining,
-             conflict_progress, observed_at)
+             conflict_progress, anarchy, observed_at)
         VALUES (@SystemAddress, @Name, @X, @Y, @Z, @State, @ControllingPower, @Powers, @ControlProgress, @Reinforcement, @Undermining,
-                @ConflictProgress::jsonb, @ObservedAt)
+                @ConflictProgress::jsonb, @Anarchy, @ObservedAt)
         ON CONFLICT (system_address) DO UPDATE
         SET name = EXCLUDED.name, x = EXCLUDED.x, y = EXCLUDED.y, z = EXCLUDED.z, state = EXCLUDED.state,
             controlling_power = EXCLUDED.controlling_power, powers = EXCLUDED.powers, control_progress = EXCLUDED.control_progress,
             reinforcement = EXCLUDED.reinforcement, undermining = EXCLUDED.undermining,
-            conflict_progress = EXCLUDED.conflict_progress, observed_at = EXCLUDED.observed_at
+            conflict_progress = EXCLUDED.conflict_progress, anarchy = COALESCE(EXCLUDED.anarchy, current.anarchy),
+            observed_at = EXCLUDED.observed_at
         WHERE current.observed_at < EXCLUDED.observed_at;
         """;
 
@@ -28,7 +29,7 @@ public sealed class PostgresSystemPowerplayRepository(NpgsqlDataSource dataSourc
         UPDATE tools_elite_dangerous.system_powerplay
         SET state = @State, controlling_power = @ControllingPower, powers = @Powers, control_progress = @ControlProgress,
             reinforcement = @Reinforcement, undermining = @Undermining, conflict_progress = @ConflictProgress::jsonb,
-            observed_at = @ObservedAt
+            anarchy = COALESCE(@Anarchy, anarchy), observed_at = @ObservedAt
         WHERE system_address = @SystemAddress AND observed_at < @ObservedAt;
         """;
 
@@ -77,6 +78,7 @@ public sealed class PostgresSystemPowerplayRepository(NpgsqlDataSource dataSourc
             powerplay.Reinforcement,
             powerplay.Undermining,
             ConflictProgress = powerplay.ConflictProgress.Count == 0 ? null : JsonSerializer.Serialize(powerplay.ConflictProgress),
+            powerplay.Anarchy,
             powerplay.ObservedAt,
         })) > 0;
     }

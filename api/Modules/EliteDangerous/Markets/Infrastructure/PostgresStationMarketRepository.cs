@@ -12,26 +12,48 @@ public sealed class PostgresStationMarketRepository(NpgsqlDataSource dataSource)
     {
         const string sql = """
             INSERT INTO tools_elite_dangerous.station AS current
-                (market_id, name, system_name, system_address, x, y, z, type, distance_ls, small_pads, medium_pads, large_pads, details_at)
+                (market_id, name, system_name, system_address, x, y, z, type, distance_ls, small_pads, medium_pads, large_pads, services, faction_at_war,
+                 details_at)
             VALUES (@MarketId, @Name, @SystemName, @SystemAddress, @X, @Y, @Z, @Type, @DistanceLs, @SmallPads, @MediumPads, @LargePads,
-                    @ObservedAt)
+                    @Services, @FactionAtWar, @ObservedAt)
             ON CONFLICT (market_id) DO UPDATE
             SET name = EXCLUDED.name, system_name = EXCLUDED.system_name, system_address = EXCLUDED.system_address,
                 x = EXCLUDED.x, y = EXCLUDED.y, z = EXCLUDED.z, type = EXCLUDED.type, distance_ls = EXCLUDED.distance_ls,
                 small_pads = EXCLUDED.small_pads, medium_pads = EXCLUDED.medium_pads, large_pads = EXCLUDED.large_pads,
-                details_at = EXCLUDED.details_at
-            WHERE current.details_at IS NULL OR current.details_at < EXCLUDED.details_at
+                services = EXCLUDED.services, faction_at_war = EXCLUDED.faction_at_war, details_at = EXCLUDED.details_at
+            WHERE current.details_at IS NULL OR current.details_at < EXCLUDED.details_at;
+
+            UPDATE tools_elite_dangerous.station SET body_name = @BodyName
+            WHERE market_id = @MarketId AND @BodyName::text IS NOT NULL AND body_name IS DISTINCT FROM @BodyName;
             """;
 
         await using var connection = await dataSource.OpenConnectionAsync();
-        await connection.ExecuteAsync(new CommandDefinition(sql, station));
+        await connection.ExecuteAsync(new CommandDefinition(sql, new
+        {
+            station.MarketId,
+            station.Name,
+            station.SystemName,
+            station.SystemAddress,
+            station.X,
+            station.Y,
+            station.Z,
+            station.Type,
+            station.DistanceLs,
+            station.SmallPads,
+            station.MediumPads,
+            station.LargePads,
+            Services = station.Services.Select(service => service.ToString()).ToArray(),
+            station.BodyName,
+            station.FactionAtWar,
+            station.ObservedAt,
+        }));
     }
 
     public async Task<bool> SaveMarket(StationMarket market)
     {
         const string stationSql = """
-            INSERT INTO tools_elite_dangerous.station AS current (market_id, name, system_name, market_at)
-            VALUES (@MarketId, @StationName, @SystemName, @ObservedAt)
+            INSERT INTO tools_elite_dangerous.station AS current (market_id, name, system_name, services, market_at)
+            VALUES (@MarketId, @StationName, @SystemName, ARRAY['Market'], @ObservedAt)
             ON CONFLICT (market_id) DO UPDATE
             SET market_at = EXCLUDED.market_at
             WHERE current.market_at IS NULL OR current.market_at < EXCLUDED.market_at

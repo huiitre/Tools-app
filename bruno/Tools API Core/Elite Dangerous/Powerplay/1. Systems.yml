@@ -1,0 +1,43 @@
+info:
+  name: Systems
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{apiUrl}}/elite-dangerous/powerplay/systems?power=A. Lavigny-Duval&objective=REINFORCEMENT&origin=Sol"
+  params:
+    - name: power
+      value: A. Lavigny-Duval
+      type: query
+    - name: objective
+      value: REINFORCEMENT
+      type: query
+    - name: origin
+      value: Sol
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Les 100 systèmes les plus proches où agir pour une Puissance. Changements ensuite en direct (sujet `elite.powerplay`, event
+  `EliteDangerous.PowerplayChanged`, même contenu que `systems`).
+
+  - `power` : nom de la Puissance, tel que le jeu l'écrit.
+  - `objective` : REINFORCEMENT (ses systèmes), ACQUISITION (inoccupés qu'elle peut gagner), UNDERMINING (ceux des autres).
+  - `states` : Exploited, Fortified, Stronghold ; répétable, tous par défaut, sans effet en ACQUISITION.
+  - `service` : Market, PowerContact, Cartographics, VistaGenomics, SearchRescue ; facultatif, exigé dans une station du système.
+  - `inSpace` : true exige que cette station ne soit pas une base au sol.
+  - `avoidAnarchy` : true écarte les systèmes en anarchie.
+  - `system` : ce système seulement, sans tenir compte de l'objectif ni de l'état (mission qui impose son système).
+  - `origin` : système de départ, sans tenir compte des espaces, ou `x`, `y` et `z` ensemble.
+
+  `originCheck` dit si le système de départ convient, sinon pourquoi (`verdict`) ; null avec `system`.
+
+  400 `POWERPLAY_SYSTEM_UNKNOWN` si le système imposé n'a aucun relevé.
+  400 `POWERPLAY_ORIGIN_UNKNOWN` si le départ n'est pas un système habité connu. Rôle minimum : READ_ONLY du module.
