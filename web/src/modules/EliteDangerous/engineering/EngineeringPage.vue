@@ -60,6 +60,7 @@ const ships = computed(() => [...fleetStore.ships].sort((a, b) =>
 const ship = computed(() => ships.value.find(candidate => candidate.shipId === selectedShipId.value) ?? null)
 const wishlist = computed(() => store.wishlist.filter(line => line.commanderFid === commander.shownFid))
 const craftWishes = computed(() => store.craftWishes.filter(wish => wish.commanderFid === commander.shownFid))
+const buildWishlist = computed(() => wishlist.value.filter(line => line.buildId === selectedBuildId.value))
 const wishedSlots = computed(() => wishlist.value.flatMap(line => line.shipId === selectedShipId.value && line.slot ? [line.slot] : []))
 const editedModule = computed(() => editedLine.value && moduleOfLine(editedLine.value, ships.value))
 
@@ -175,7 +176,7 @@ onMounted(async () => {
       <ShoppingBlock v-if="view === 'shopping'" :lines="wishlist" :crafts="craftWishes" :can-edit="canEdit" @edit="editedLine = $event" />
 
       <!-- Gardée en mémoire : un équipement en cours survit au changement de vue. -->
-      <div v-show="view === 'ships'" class="ships-view" :class="{ 'with-wishlist': source === 'fleet' }">
+      <div v-show="view === 'ships'" class="ships-view">
         <div class="options sources">
           <button type="button" class="option" :class="{ active: source === 'fleet' }" @click="source = 'fleet'">Mes vaisseaux</button>
           <button type="button" class="option" :class="{ active: source === 'builds' }" @click="source = 'builds'">Mes projets</button>
@@ -283,7 +284,7 @@ onMounted(async () => {
         </section>
 
         <ShipModulesBlock v-if="source === 'fleet' && ship && !ship.modules" :ship="ship" />
-        <WishlistBlock v-if="source === 'fleet'" :lines="wishlist" :crafts="craftWishes" :can-edit="canEdit" @edit="editedLine = $event" />
+        <WishlistBlock v-if="source === 'builds' && selectedBuild" :lines="buildWishlist" :crafts="[]" :can-edit="canEdit" @edit="editedLine = $event" />
       </div>
 
       <EngineersBlock v-if="view === 'engineers'" :lines="wishlist" :crafts="craftWishes" />
@@ -387,15 +388,13 @@ onMounted(async () => {
   align-items: start;
   gap: 0.75rem;
 
-  &.with-wishlist { grid-template-columns: 12rem minmax(0, 1fr) 18.5rem; }
-
   // Statistiques sur toute la largeur, au-dessus de la liste et des modules.
   @media (min-width: 761px) { :deep(.summary) { grid-row: 2; grid-column: 1 / -1; } }
-  // Wishlist à côté des modules et de ce qui les suit.
-  @media (min-width: 1101px) { &.with-wishlist :deep(.wishlist) { grid-row: 3 / span 2; grid-column: 3; } }
-  @media (max-width: 1100px) { &, &.with-wishlist { grid-template-columns: 11rem minmax(0, 1fr); } }
+  // Wishlist du projet sous ses modules.
+  @media (min-width: 761px) { :deep(.wishlist) { grid-column: 2; } }
+  @media (max-width: 1100px) { grid-template-columns: 11rem minmax(0, 1fr); }
   @media (max-width: 760px) {
-    &, &.with-wishlist { grid-template-columns: minmax(0, 1fr); }
+    grid-template-columns: minmax(0, 1fr);
     :deep(.summary) { order: 1; }
   }
 }

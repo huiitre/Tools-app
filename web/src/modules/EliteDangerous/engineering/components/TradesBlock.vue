@@ -11,14 +11,17 @@ const props = defineProps<{ list: ShoppingList }>()
 
 const store = useMaterialTradersStore()
 
-const families = computed(() => traderFamilies(props.list, store.traders).filter(entry => entry.missing > 0))
+// La famille qui a le plus d'échanges en premier : les autres s'empilent dans la colonne d'à côté.
+const families = computed(() => traderFamilies(props.list, store.traders)
+  .filter(entry => entry.missing > 0)
+  .sort((a, b) => b.trades.length - a.trades.length))
 </script>
 
 <template>
   <section v-if="families.length > 0" class="card">
     <h4><i class="mdi mdi-swap-horizontal" aria-hidden="true" />Échanges chez les courtiers</h4>
     <div class="families">
-      <div v-for="family in families" :key="family.family">
+      <div v-for="family in families" :key="family.family" class="family">
         <h5>
           {{ family.label }} ·
           <span v-if="family.uncovered === 0" class="ready">tout est couvert</span>
@@ -55,13 +58,12 @@ const families = computed(() => traderFamilies(props.list, store.traders).filter
 @use './engineering.scss';
 
 .families {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(23rem, 1fr));
-  align-items: start;
-  gap: 0.75rem 2rem;
-
-  @media (max-width: 600px) { grid-template-columns: minmax(0, 1fr); }
+  columns: 2 23rem;
+  column-gap: 2rem;
 }
+
+.family { break-inside: avoid; }
+.family + .family { margin-top: 0.75rem; }
 
 h5 { margin-bottom: 0.2rem; }
 ul { margin: 0; padding: 0; }

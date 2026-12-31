@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
-import { MODULE_GROUPS } from '../utils/engineeringLabels'
+import { EQUIPMENT_GROUPS } from '../utils/engineeringLabels'
 import ModuleRow from './ModuleRow.vue'
 
 // Équipement d'un vaisseau possédé tel que le journal le donne, quand sa fiche n'est pas disponible : à lire seulement.
 const props = defineProps<{ ship: FleetShip }>()
 
-const groups = computed(() => MODULE_GROUPS
+const groups = computed(() => EQUIPMENT_GROUPS
   .map(group => ({ ...group, modules: (props.ship.modules ?? []).filter(module => module.category === group.category) }))
   .filter(group => group.modules.length > 0))
 

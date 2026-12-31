@@ -36,7 +36,12 @@ const shownLines = computed(() => props.lines.filter(line => buildId.value !== n
 const materials = computed(() => shopping.list?.materials ?? [])
 const ready = computed(() => materials.value.filter(material => material.missing === 0).length)
 const missingUnits = computed(() => materials.value.reduce((sum, material) => sum + material.missing, 0))
-const families = computed(() => SHOPPING_FAMILIES
+// La famille la plus longue en dernier : les courtes s'empilent dans la colonne d'à côté.
+const FAMILIES = [
+  ...SHOPPING_FAMILIES.filter(entry => entry.family !== 'MANUFACTURED_MATERIAL'),
+  ...SHOPPING_FAMILIES.filter(entry => entry.family === 'MANUFACTURED_MATERIAL'),
+]
+const families = computed(() => FAMILIES
   .map(entry => {
     const all = materials.value.filter(material => material.family === entry.family)
     return {
@@ -172,15 +177,16 @@ onBeforeUnmount(() => { view.shoppingPageShown = false })
 .summary { margin: 0 0 0.75rem; color: var(--pico-muted-color); font-size: 0.82rem; }
 
 .families {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
-  align-items: start;
-  gap: 1.25rem 2rem;
+  columns: 2 19rem;
+  column-gap: 2rem;
+
+  table + table { margin-top: 1.25rem; }
 }
 
 table {
   width: 100%;
   margin: 0;
+  break-inside: avoid;
   font-size: 0.82rem;
   table-layout: fixed;
 

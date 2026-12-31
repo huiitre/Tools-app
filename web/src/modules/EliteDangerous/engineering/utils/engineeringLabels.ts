@@ -53,6 +53,10 @@ export const MODULE_GROUPS = [
   { category: 'internal', label: 'Modules optionnels', icon: 'mdi-puzzle-outline' },
 ]
 
+// Même liste pour l'équipement sur deux colonnes : armes et principaux d'un côté, utilitaires et optionnels de l'autre.
+export const EQUIPMENT_GROUPS = ['hardpoint', 'standard', 'utility', 'internal']
+  .map(category => MODULE_GROUPS.find(group => group.category === category)!)
+
 export function moduleLabel(module: FleetModule): string {
   const size = module.class !== null && module.rating ? ` ${module.class}${module.rating}` : ''
   return `${module.nameFr ?? module.name ?? module.item}${size}`
