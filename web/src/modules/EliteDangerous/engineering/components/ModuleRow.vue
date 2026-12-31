@@ -2,9 +2,10 @@
 import { slotLabel } from '../utils/engineeringLabels'
 import GradeLevel from './GradeLevel.vue'
 
-// Emplacement d'un vaisseau : son module, l'amélioration posée ou voulue et son grade. name null : emplacement vide.
+// Emplacement d'un vaisseau : son module, l'amélioration posée ou voulue et son grade. name null : emplacement vide. slotSize : plus grand module accepté.
 defineProps<{
   slotName: string
+  slotSize?: number
   name: string | null
   englishName: string | null
   size: string | null
@@ -18,7 +19,7 @@ defineProps<{
 
 <template>
   <button type="button" class="module">
-    <span class="slot">{{ slotLabel(slotName) }}</span>
+    <span class="slot">{{ slotLabel(slotName, slotSize) }}</span>
     <span v-if="name" class="name" :title="englishName ?? undefined">{{ name }} <small v-if="size">{{ size }}</small></span>
     <span v-else class="name vacant">Vide</span>
     <span class="engineering">

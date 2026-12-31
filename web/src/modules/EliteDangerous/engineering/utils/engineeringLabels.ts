@@ -26,8 +26,12 @@ const RESERVED_SLOTS: Record<string, string> = {
 const HARDPOINT_SIZES: Record<string, string> = { Huge: 'énorme', Large: 'grande', Medium: 'moyenne', Small: 'petite' }
 
 // Emplacement du journal (Loadout.Modules[].Slot) en français : « Slot03_Size5 » → « Optionnel 3 (taille 5) ».
-export function slotLabel(slot: string): string {
-  if (SLOTS[slot]) return SLOTS[slot]
+// size : plus grand module accepté, à donner quand le nom du jeu ne le dit pas.
+export function slotLabel(slot: string, size: number | null = null): string {
+  const upTo = size === null ? '' : ` (taille ${size})`
+  // Un blindage n'a pas de taille.
+  if (slot === 'Armour') return SLOTS.Armour
+  if (SLOTS[slot]) return SLOTS[slot] + upTo
   const hardpoint = /^(Huge|Large|Medium|Small)Hardpoint(\d+)$/.exec(slot)
   if (hardpoint) return `Arme ${HARDPOINT_SIZES[hardpoint[1]]} ${hardpoint[2]}`
   const utility = /^TinyHardpoint(\d+)$/.exec(slot)
@@ -37,7 +41,7 @@ export function slotLabel(slot: string): string {
   const mining = /^(Large|Medium|Small)MiningHardpoint(\d+)$/.exec(slot)
   if (mining) return `Minage ${HARDPOINT_SIZES[mining[1]]} ${mining[2]}`
   const reserved = /^([A-Za-z]+?)(\d+)$/.exec(slot)
-  if (reserved && RESERVED_SLOTS[reserved[1]]) return `${RESERVED_SLOTS[reserved[1]]} ${Number(reserved[2])}`
+  if (reserved && RESERVED_SLOTS[reserved[1]]) return `${RESERVED_SLOTS[reserved[1]]} ${Number(reserved[2])}${upTo}`
   return slot
 }
 

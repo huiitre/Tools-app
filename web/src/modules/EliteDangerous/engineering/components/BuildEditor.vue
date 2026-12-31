@@ -238,6 +238,7 @@ defineExpose({ ready, changed, computing, saving, save })
             v-for="slot in group.slots"
             :key="slot.slot"
             :slot-name="slot.slot"
+            :slot-size="slot.size"
             :name="slot.module ? displayName(slot.module) : null"
             :english-name="slot.module?.name ?? null"
             :size="slot.module ? moduleVariant(slot.module) : null"
