@@ -20,7 +20,11 @@ docs: |-
   ligne manque aux données de référence, ses matériaux ne sont pas comptés.
 
   `trades` : échanges conseillés chez les courtiers avec le surplus. `uncovered` : ce qui manque encore d'un
-  matériau une fois les échanges faits.
+  matériau une fois les échanges faits. Les échanges qui finissent un module viennent en premier.
+
+  `readiness` de chaque ligne : `status` `READY`, `LACKING`, `AFTER_LINE` (`afterLineId` doit d'abord monter l'ingénieur) ou
+  `LOCKED` (ingénieur à débloquer) ; `needsTrades`, `reachableGrade` (grade faisable d'une ligne incomplète) et `missing`.
+  Toutes les lignes prêtes le sont en même temps.
 
   Paramètre facultatif `?shipId=13` : lignes de ce vaisseau seulement ; les besoins des autres restent hors des échanges.
   `?buildId=1` : lignes de ce projet seulement.

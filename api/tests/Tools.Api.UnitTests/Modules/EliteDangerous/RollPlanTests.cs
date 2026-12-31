@@ -37,16 +37,18 @@ public sealed class RollPlanTests
     [InlineData(4, new[] { 2, 3, 4, 5, 5 })]
     [InlineData(5, new[] { 1, 2, 3, 4, 5 })]
     public void Essais_selon_le_rang(int rank, int[] expected) =>
-        Assert.Equal(expected, RollPlan.Of([Booster(1)], Blueprints, Ranks(rank))[1]);
+        Assert.Equal(expected, RollPlan.Of([Booster(1)], Blueprints, Ranks(rank))[1].Rolls);
 
     [Fact]
     public void Le_premier_module_fait_monter_le_rang_pour_les_suivants()
     {
         var plan = RollPlan.Of([Booster(1), Booster(2), Booster(3, 1, 2, 3, 0, 0)], Blueprints, Ranks(1));
 
-        Assert.Equal([5, 5, 5, 5, 5], plan[1]);
-        Assert.Equal([1, 2, 3, 4, 5], plan[2]);
-        Assert.Equal([1, 2, 3, 0, 0], plan[3]);
+        Assert.Equal([5, 5, 5, 5, 5], plan[1].Rolls);
+        Assert.Equal([1, 2, 3, 4, 5], plan[2].Rolls);
+        Assert.Equal([1, 2, 3, 0, 0], plan[3].Rolls);
+        Assert.Equal([null, 1L, null], plan.Values.Select(line => line.AfterLineId));
+        Assert.All(RollPlan.Of([Booster(1), Booster(2)], Blueprints, Ranks(5)).Values, line => Assert.Null(line.AfterLineId));
     }
 
     [Fact]
@@ -55,9 +57,9 @@ public sealed class RollPlanTests
         WishlistLine LifeSupport(long id, params int[] rolls) => Booster(id, rolls) with { Target = "Life Support", Blueprint = "Lightweight" };
         var plan = RollPlan.Of([LifeSupport(1, 1, 2, 3, 0, 0), LifeSupport(2, 1, 2, 3, 4, 5)], Blueprints, Ranks(1));
 
-        Assert.Equal([5, 5, 5, 0, 0], plan[1]);
-        Assert.Equal([2, 3, 4, 5, 5], plan[2]);
-        Assert.Equal([5, 5, 5, 0, 0], RollPlan.Of([LifeSupport(1, 1, 2, 3, 0, 0)], Blueprints, null)[1]);
+        Assert.Equal([5, 5, 5, 0, 0], plan[1].Rolls);
+        Assert.Equal([2, 3, 4, 5, 5], plan[2].Rolls);
+        Assert.Equal([5, 5, 5, 0, 0], RollPlan.Of([LifeSupport(1, 1, 2, 3, 0, 0)], Blueprints, null)[1].Rolls);
     }
 
     [Fact]
@@ -66,10 +68,10 @@ public sealed class RollPlanTests
         var short_ = RollPlan.Of([Booster(1, 1, 1, 1, 1, 1) with { ManualRolls = true }, Booster(2)], Blueprints, Ranks(1));
         var enough = RollPlan.Of([Booster(1, 6, 6, 6, 6, 6) with { ManualRolls = true }, Booster(2)], Blueprints, Ranks(1));
 
-        Assert.Equal([1, 1, 1, 1, 1], short_[1]);
-        Assert.Equal([5, 5, 5, 5, 5], short_[2]);
-        Assert.Equal([6, 6, 6, 6, 6], enough[1]);
-        Assert.Equal([1, 2, 3, 4, 5], enough[2]);
+        Assert.Equal([1, 1, 1, 1, 1], short_[1].Rolls);
+        Assert.Equal([5, 5, 5, 5, 5], short_[2].Rolls);
+        Assert.Equal([6, 6, 6, 6, 6], enough[1].Rolls);
+        Assert.Equal([1, 2, 3, 4, 5], enough[2].Rolls);
     }
 
     [Fact]
@@ -79,9 +81,9 @@ public sealed class RollPlanTests
         var unknown = Booster(2) with { Blueprint = "Disparu" };
         var plan = RollPlan.Of([alone, unknown, Booster(3)], Blueprints, Ranks(1));
 
-        Assert.Equal([0, 0, 0, 0, 0], plan[1]);
-        Assert.Equal([1, 2, 3, 4, 5], plan[2]);
-        Assert.Equal([5, 5, 5, 5, 5], plan[3]);
+        Assert.Equal([0, 0, 0, 0, 0], plan[1].Rolls);
+        Assert.Equal([1, 2, 3, 4, 5], plan[2].Rolls);
+        Assert.Equal([5, 5, 5, 5, 5], plan[3].Rolls);
     }
 
     [Fact]

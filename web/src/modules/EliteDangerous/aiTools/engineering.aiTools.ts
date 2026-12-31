@@ -5,10 +5,11 @@ import {
 } from '@/modules/EliteDangerous/engineering/fetch/engineering.fetch'
 import { useEngineeringPlanStore } from '@/modules/EliteDangerous/engineering/store/engineeringPlan.store'
 import { useMaterialTradersStore } from '@/modules/EliteDangerous/engineering/store/materialTraders.store'
-import type { CraftKey, ShoppingList, TradeSide, WishlistLine } from '@/modules/EliteDangerous/engineering/types/engineering.types'
+import type { CraftKey, Readiness, ShoppingList, TradeSide, WishlistLine } from '@/modules/EliteDangerous/engineering/types/engineering.types'
 import { remainingSteps } from '@/modules/EliteDangerous/engineering/utils/engineerSteps'
 import { engineerWorks } from '@/modules/EliteDangerous/engineering/utils/engineerWorks'
 import { craftGroup, craftName } from '@/modules/EliteDangerous/engineering/utils/engineeringLabels'
+import { readinessView } from '@/modules/EliteDangerous/engineering/utils/readiness'
 import { lineShipLabel } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
 import { defaultRolls } from '@/modules/EliteDangerous/engineering/utils/wishlistDraft'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
@@ -17,7 +18,11 @@ import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types
 import { buildNames, readShips, shipNames } from './ships'
 import type { CommanderShips } from './ships'
 
-const NO_ARGUMENTS = { type: 'object', properties: {}, additionalProperties: false }
+const SHIP_FILTER = {
+  type: 'object',
+  properties: { ship: { type: 'string', description: 'Limiter à un vaisseau possédé ou à un projet, par son nom. Absent : toute la wishlist.' } },
+  additionalProperties: false,
+}
 const NO_ROLLS = [0, 0, 0, 0, 0]
 
 async function readShoppingList(commanderFid: string, shipId: number | null, buildId: number | null): Promise<ShoppingList> {
@@ -31,6 +36,13 @@ function lineView(line: WishlistLine, { fleet, builds }: CommanderShips) {
 }
 
 const rollsView = (line: WishlistLine, rolls = line.rolls) => ({ rollsByGrade: rolls, rolls: line.manualRolls ? 'à la main' : 'automatiques' })
+
+// ready : faisable, au besoin après les échanges ; state : la même phrase que dans l'application, sans abréger ce qui manque.
+function stateView(readiness: Readiness | null, lines: WishlistLine[]) {
+  if (!readiness) return { ready: false, state: 'Recette absente des données' }
+  const { ready, text, detail } = readinessView(readiness, lines)
+  return { ready, state: text, ...(detail ? { missing: detail } : {}) }
+}
 
 const craftLabel = (craft: CraftKey) => `${craft.target} ${craft.name}${craft.grade === null ? '' : ` grade ${craft.grade}`}`
 const tradeSide = (side: TradeSide) => ({ count: side.count, name: displayName(side), grade: side.grade })
@@ -114,12 +126,12 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_wishlist',
     title: "Wishlist d'ingénierie",
-    description: "Améliorations d'ingénieur voulues par le commandant et matériaux qui manquent, comparés à son stock. rollsByGrade : essais à prévoir du grade 1 au grade 5, automatiques (selon le rang chez l'ingénieur) ou réglés à la main. missingAfterTrades : ce qui manquera encore après les échanges conseillés (elite_material_trades).",
+    description: "Améliorations d'ingénieur voulues par le commandant et matériaux qui manquent, comparés à son stock. rollsByGrade : essais à prévoir du grade 1 au grade 5, automatiques (selon le rang chez l'ingénieur) ou réglés à la main. missingAfterTrades : ce qui manquera encore après les échanges conseillés (elite_material_trades). ready et state : ligne faisable ou non avec le stock et ces échanges ; toutes les lignes prêtes le sont en même temps.",
     readOnly: true,
     inputSchema: {
       type: 'object',
       properties: {
-        ship: { type: 'string', description: 'Limiter à un vaisseau possédé ou à un projet, par son nom. Absent : toute la wishlist.' },
+        ...SHIP_FILTER.properties,
         includeOwnedMaterials: { type: 'boolean', description: 'Lister aussi les matériaux déjà réunis. Par défaut, seulement ce qui manque.' },
       },
       additionalProperties: false,
@@ -131,10 +143,11 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
       return {
         commander: ships.fleet.commanderName,
         stockAt: shopping.stockAt,
-        lines: shopping.lines.flatMap(({ lineId, topGrade, rolls, engineers, complete }) => wishlist.data.filter(line => line.id === lineId).map(line => ({
+        lines: shopping.lines.flatMap(({ lineId, topGrade, rolls, engineers, complete, readiness }) => wishlist.data.filter(line => line.id === lineId).map(line => ({
           ...lineView(line, ships), grade: topGrade, ...rollsView(line, rolls), engineersReady: engineers.filter(engineer => engineer.ready).map(engineer => engineer.name), complete,
+          ...stateView(readiness, wishlist.data),
         }))),
-        crafts: shopping.crafts.map(craftLabel),
+        crafts: shopping.crafts.map(craft => ({ craft: craftLabel(craft), ...stateView(craft.readiness, wishlist.data) })),
         materials: shopping.materials.filter(material => args.includeOwnedMaterials || material.missing > 0).map(material => ({
           name: displayName(material), family: material.family, grade: material.grade, needed: material.needed, owned: material.owned,
           missing: material.missing, missingAfterTrades: material.uncovered,
@@ -145,12 +158,13 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_material_trades',
     title: 'Échanges chez les courtiers',
-    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist, avec le seul surplus du commandant. Un courtier par famille ; nearestTraders : le plus proche du commandant, distances en al et en secondes-lumière depuis l’étoile.',
+    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist ou un seul vaisseau, avec le seul surplus du commandant : ceux qui finissent un module d’abord. Un courtier par famille ; nearestTraders : le plus proche du commandant, distances en al et en secondes-lumière depuis l’étoile.',
     readOnly: true,
-    inputSchema: NO_ARGUMENTS,
-    run: async () => {
-      const { fleet } = await readShips()
-      const shopping = await readShoppingList(fleet.commanderFid, null, null)
+    inputSchema: SHIP_FILTER,
+    run: async (args: { ship?: string }) => {
+      const ships = await readShips()
+      const { shipId, buildId } = findTarget(ships, args.ship)
+      const shopping = await readShoppingList(ships.fleet.commanderFid, shipId, buildId)
       return {
         stockAt: shopping.stockAt,
         trades: shopping.trades.map(trade => ({ family: trade.family, give: tradeSide(trade.give), receive: tradeSide(trade.receive) })),
@@ -164,12 +178,13 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_engineers_plan',
     title: 'Ingénieurs à voir',
-    description: "Ingénieurs à visiter pour la wishlist, dans l'ordre de passage depuis la position actuelle, puis ceux à débloquer et comment.",
+    description: "Ingénieurs à visiter pour la wishlist ou un seul vaisseau, dans l'ordre de passage depuis la position actuelle : un vaisseau après l'autre, les arrêts où un travail est prêt d'abord. Puis ceux à débloquer et comment.",
     readOnly: true,
-    inputSchema: NO_ARGUMENTS,
-    run: async () => {
+    inputSchema: SHIP_FILTER,
+    run: async (args: { ship?: string }) => {
       const here = useNavigationStore().currentSystem
-      const [ships, wishlist, plans] = await Promise.all([readShips(), fetchWishlist(), fetchEngineerPlans(here)])
+      const ships = await readShips()
+      const [wishlist, plans] = await Promise.all([fetchWishlist(), fetchEngineerPlans(here, findTarget(ships, args.ship))])
       const plan = plans.data.find(candidate => candidate.commanderFid === ships.fleet.commanderFid)
       if (!plan) throw new Error('Ingénieurs inconnus : laisse Tools lire le journal du jeu.')
       const works = (lineIds: number[], crafts: CraftKey[]) => [
@@ -185,7 +200,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
         from: here?.name ?? 'Sol (position du commandant inconnue)',
         visits: plan.visits.map(visit => ({
           engineer: visit.engineer, ...place(visit.engineer), distanceFromPreviousStopLy: Math.round(visit.distance),
-          works: works(visit.lineIds, visit.crafts), missingMaterialUnits: visit.missing,
+          works: works(visit.lineIds, visit.crafts), readyWorks: visit.ready,
         })),
         unlocks: plan.unlocks.map(unlock => {
           const card = plan.engineers.find(engineer => engineer.name === unlock.engineer)

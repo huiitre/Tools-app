@@ -1,6 +1,6 @@
 import { clientCore } from '@/services/axiosInstance'
 import type {
-  AutomaticRollsQuery, Blueprint, CraftRecipe, CraftWish, EngineerPlan, NearestTrader, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine,
+  AutomaticRollsQuery, Blueprint, CraftRecipe, CraftWish, EngineerPlan, NearestTrader, NewWishlistLine, ShoppingFilter, ShoppingList, WishlistChange, WishlistLine,
 } from '../types/engineering.types'
 
 const BASE = '/elite-dangerous/engineering'
@@ -31,9 +31,9 @@ export const fetchCraftWishes = () =>
 export const saveCraftWish = (wish: CraftWish) =>
   clientCore.put<void>(`${BASE}/craft-wishes`, wish)
 
-// Position qui ordonne les visites ; null : Sol.
-export const fetchEngineerPlans = (from: { x: number; y: number; z: number } | null) =>
-  clientCore.get<EngineerPlan[]>(`${BASE}/engineer-plans`, { params: from ? { x: from.x, y: from.y, z: from.z } : {} })
+// from : position qui ordonne les visites, null pour Sol. Sans vaisseau ni projet : toute la wishlist.
+export const fetchEngineerPlans = (from: { x: number; y: number; z: number } | null, filter: ShoppingFilter = { shipId: null, buildId: null }) =>
+  clientCore.get<EngineerPlan[]>(`${BASE}/engineer-plans`, { params: { ...(from ? { x: from.x, y: from.y, z: from.z } : {}), ...filter } })
 
 // Seulement pour les familles qui ont un échange à faire.
 export const fetchNearestTraders = (from: { x: number; y: number; z: number }) =>

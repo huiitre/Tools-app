@@ -14,36 +14,37 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
             .Select(engineer => EngineerCard.Of(engineer, engineer.ReferrersAmong(engineers), standings[engineer.Name].FirstOrDefault(), stock, from))
             .ToDictionary(card => card.Name);
 
-        var jobs = shopping.Lines.Select(line => new Job(line.LineId, null, line.Engineers, line.Needs))
-            .Concat(shopping.Crafts.Select(craft => new Job(null, craft, craft.Engineers, craft.Needs)))
+        var jobs = shopping.Lines.Select(line => new Job(line.LineId, null, line.Engineers, line.Readiness, line.ShipId, line.BuildId))
+            .Concat(shopping.Crafts.Select(craft => new Job(null, craft, craft.Engineers, craft.Readiness, null, null)))
             .Select(job => job with { Engineers = [.. job.Engineers.Where(engineer => cards.ContainsKey(engineer.Name))] })
             .Where(job => job.Engineers.Count > 0)
             .ToList();
-        var open = jobs.Where(job => job.Engineers.Any(engineer => engineer.Progress == EngineerProgress.Unlocked)).ToList();
+        var open = jobs.Where(job => job.Engineers.Any(engineer => engineer.Unlocked)).ToList();
 
         return new EngineerPlan(state.CommanderFid,
-            ToVisits(open, engineers.ToDictionary(engineer => engineer.Name), stock, from),
+            ToVisits(open, engineers.ToDictionary(engineer => engineer.Name), from),
             ToUnlocks([.. jobs.Except(open)], cards),
             [.. cards.Values.OrderBy(card => card.Name, StringComparer.Ordinal)]);
     }
 
-    // Arrêts dans l'ordre de passage : de proche en proche depuis la position de départ.
-    private static List<EngineerVisit> ToVisits(
-        List<Job> jobs, Dictionary<string, Engineer> engineers, Dictionary<string, int> stock, GalacticPosition from)
+    // Un vaisseau après l'autre, ce qui n'en a pas en dernier ; pour chacun, les arrêts où quelque chose est prêt d'abord, de proche en proche.
+    private static List<EngineerVisit> ToVisits(List<Job> jobs, Dictionary<string, Engineer> engineers, GalacticPosition from)
     {
-        var stops = ChooseStops(jobs, engineers, from);
-        var left = new Dictionary<string, int>(stock);
         var visits = new List<EngineerVisit>();
         var position = from;
-        while (stops.Count > 0)
+        foreach (var project in jobs.GroupBy(job => (job.ShipId, job.BuildId)).OrderBy(group => group.Key is (null, null)))
         {
-            var next = stops.MinBy(stop => position.DistanceTo(stop.Engineer.Position));
-            stops.Remove(next);
-            visits.Add(new EngineerVisit(next.Engineer.Name, position.DistanceTo(next.Engineer.Position),
-                [.. next.Jobs.Where(job => job.LineId is not null).Select(job => job.LineId!.Value)],
-                [.. next.Jobs.Where(job => job.Craft is not null).Select(job => job.Craft!)],
-                Spend(next.Jobs.SelectMany(job => job.Needs), left)));
-            position = next.Engineer.Position;
+            var stops = ChooseStops([.. project], engineers, position);
+            while (stops.Count > 0)
+            {
+                var next = stops.OrderByDescending(stop => stop.Jobs.Any(job => job.IsReady)).ThenBy(stop => position.DistanceTo(stop.Engineer.Position)).First();
+                stops.Remove(next);
+                visits.Add(new EngineerVisit(next.Engineer.Name, position.DistanceTo(next.Engineer.Position), project.Key.ShipId, project.Key.BuildId,
+                    [.. next.Jobs.Where(job => job.LineId is not null).OrderBy(job => job.Readiness?.AfterLineId is not null).Select(job => job.LineId!.Value)],
+                    [.. next.Jobs.Where(job => job.Craft is not null).Select(job => job.Craft!)],
+                    next.Jobs.Count(job => job.IsReady)));
+                position = next.Engineer.Position;
+            }
         }
         return visits;
     }
@@ -67,19 +68,6 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
             remaining = [.. remaining.Except(best)];
         }
         return stops;
-    }
-
-    // Retire du stock ce qu'une visite consomme ; rend le nombre d'unités qui manquent.
-    private static int Spend(IEnumerable<StockLine> needs, Dictionary<string, int> stock)
-    {
-        var missing = 0;
-        foreach (var need in needs)
-        {
-            var owned = stock.GetValueOrDefault(need.Symbol);
-            missing += Math.Max(0, need.Count - owned);
-            stock[need.Symbol] = Math.Max(0, owned - need.Count);
-        }
-        return missing;
     }
 
     // Pour chaque ligne bloquée, l'ingénieur le plus proche d'être débloqué, précédé de ceux qui le font connaître.
@@ -120,21 +108,21 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
     }
 
     // Ligne de wishlist ou recette à pied à faire chez un ingénieur.
-    private sealed record Job(long? LineId, ShoppingCraft? Craft, List<LineEngineer> Engineers, List<StockLine> Needs)
+    private sealed record Job(long? LineId, ShoppingCraft? Craft, List<LineEngineer> Engineers, Readiness? Readiness, int? ShipId, long? BuildId)
     {
-        // Ceux qui ont déjà le rang voulu ; à défaut, les débloqués au rang le plus haut.
+        public bool IsReady => Readiness?.Status == ReadinessStatus.Ready;
+
+        // Les débloqués au rang le plus haut : c'est leur rang qui a servi à compter les essais.
         public IEnumerable<string> Usable()
         {
-            var ready = Engineers.Where(engineer => engineer.Ready).ToList();
-            var unlocked = Engineers.Where(engineer => engineer.Progress == EngineerProgress.Unlocked).ToList();
-            return (ready.Count > 0 ? ready : unlocked.Where(engineer => engineer.Rank == unlocked.Max(other => other.Rank)))
-                .Select(engineer => engineer.Name);
+            var unlocked = Engineers.Where(engineer => engineer.Unlocked).ToList();
+            return unlocked.Where(engineer => engineer.Rank == unlocked.Max(other => other.Rank)).Select(engineer => engineer.Name);
         }
     }
 }
 
-// Distance : depuis l'arrêt précédent, en années-lumière. Missing : unités absentes du stock, une fois servis les arrêts précédents.
-public sealed record EngineerVisit(string Engineer, double Distance, List<long> LineIds, List<ShoppingCraft> Crafts, int Missing);
+// Distance : depuis l'arrêt précédent, en années-lumière. ShipId, BuildId : vaisseau ou projet amélioré. Ready : travaux faisables tout de suite ou après échanges.
+public sealed record EngineerVisit(string Engineer, double Distance, int? ShipId, long? BuildId, List<long> LineIds, List<ShoppingCraft> Crafts, int Ready);
 
 // LineIds et Crafts : ce que ce déblocage ouvre ; vides pour un simple prérequis.
 public sealed record EngineerUnlock(string Engineer, List<long> LineIds, List<ShoppingCraft> Crafts);

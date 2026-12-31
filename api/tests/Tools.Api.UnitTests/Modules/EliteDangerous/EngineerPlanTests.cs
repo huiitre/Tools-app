@@ -26,18 +26,31 @@ public sealed class EngineerPlanTests
         new ShoppingList("F1", null, [], [.. lines], [], []), Engineers, GalacticPosition.Sol);
 
     private static ShoppingLine Line(long id, List<EngineerStanding> standings, params string[] engineers) => new(id, 3, [0, 0, 0, 0, 0], true,
-        [.. engineers.Select(name => LineEngineer.Of(name, standings.FirstOrDefault(standing => standing.Name == name), 3))],
-        [new StockLine("iron", 4)]);
+        [.. engineers.Select(name => LineEngineer.Of(name, standings.FirstOrDefault(standing => standing.Name == name), 3))]);
+
+    private static ShoppingLine Ready(ShoppingLine line) => line with { Readiness = new Readiness(ReadinessStatus.Ready, false, null, null, []) };
 
     [Fact]
-    public void Le_moins_d_arrets_puis_de_proche_en_proche_en_consommant_le_stock()
+    public void Le_moins_d_arrets_puis_de_proche_en_proche()
     {
         List<EngineerStanding> standings = [Open("Near", 5), Open("Middle", 5), Open("Far", 5)];
         var plan = Plan(standings, Line(1, standings, "Near", "Far"), Line(2, standings, "Far"), Line(3, standings, "Middle"));
 
-        Assert.Equal([("Middle", 60, 0), ("Far", 40, 7)], plan.Visits.Select(visit => (visit.Engineer, visit.Distance, visit.Missing)));
+        Assert.Equal([("Middle", 60, 0), ("Far", 40, 0)], plan.Visits.Select(visit => (visit.Engineer, visit.Distance, visit.Ready)));
         Assert.Equal([1, 2], plan.Visits[1].LineIds);
         Assert.Empty(plan.Unlocks);
+    }
+
+    [Fact]
+    public void Un_vaisseau_apres_l_autre_et_les_arrets_prets_d_abord()
+    {
+        List<EngineerStanding> standings = [Open("Near", 5), Open("Middle", 5), Open("Far", 5)];
+        var plan = Plan(standings,
+            Line(1, standings, "Near") with { BuildId = 1 }, Line(2, standings, "Near") with { BuildId = 2 }, Line(3, standings, "Near"),
+            Ready(Line(4, standings, "Far")) with { BuildId = 1 }, Line(5, standings, "Middle") with { BuildId = 1 });
+
+        Assert.Equal([("Far", 1L, 1), ("Middle", 1L, 0), ("Near", 1L, 0), ("Near", 2L, 0), ("Near", null, 0)],
+            plan.Visits.Select(visit => (visit.Engineer, visit.BuildId, visit.Ready)));
     }
 
     [Fact]

@@ -11,9 +11,10 @@ import { useShoppingListStore } from '../store/shoppingList.store'
 import type { CraftWish, WishlistLine } from '../types/engineering.types'
 import { SHOPPING_FAMILIES } from '../utils/engineeringLabels'
 import TradesBlock from './TradesBlock.vue'
+import VisitsBlock from './VisitsBlock.vue'
 import WishlistBlock from './WishlistBlock.vue'
 
-// Liste de courses : matériaux de la wishlist comparés au stock, et ingénieurs de chaque ligne.
+// Liste de courses : ordre de passage, matériaux de la wishlist comparés au stock, et ce qui est faisable.
 const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; canEdit: boolean }>()
 const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 
@@ -99,6 +100,8 @@ onBeforeUnmount(() => { view.shoppingPageShown = false })
 
     <div class="shopping" :aria-busy="shopping.list === null">
       <div v-if="shopping.list" class="column">
+        <VisitsBlock v-if="shopping.engineerPlan" :plan="shopping.engineerPlan" :list="shopping.list" :lines="lines" />
+
         <section class="card">
           <p class="summary">
             <span v-if="shopping.list.stockAt === null" class="warning">Stock jamais lu : lance le jeu avec Tools ouvert.</span>
@@ -134,6 +137,7 @@ onBeforeUnmount(() => { view.shoppingPageShown = false })
         :crafts="view.unfiltered ? crafts : []"
         :can-edit="canEdit"
         :shopping="shopping.list"
+        :cards="shopping.engineerPlan?.engineers"
         @edit="emit('edit', $event)"
       />
     </div>

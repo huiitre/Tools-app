@@ -32,7 +32,7 @@ public sealed class WishlistRollsReader(
                 && (wholeWishlist || (line.ShipId == changed.ShipId && line.BuildId == changed.BuildId)))
             .Select(line => line.Id == changed.Id ? changed : line);
         var standings = await Standings(userId);
-        return RollPlan.Of(lines, new BlueprintIndex(await catalogue.FindShipBlueprints()), standings.GetValueOrDefault(changed.CommanderFid))[changed.Id];
+        return RollPlan.Of(lines, new BlueprintIndex(await catalogue.FindShipBlueprints()), standings.GetValueOrDefault(changed.CommanderFid))[changed.Id].Rolls;
     }
 
     private async Task<Dictionary<string, EngineerStandings?>> Standings(long userId) =>
