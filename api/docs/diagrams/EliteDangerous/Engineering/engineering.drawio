@@ -20,187 +20,199 @@
           <mxGeometry x="600" y="0" width="140" height="30" as="geometry" />
         </mxCell>
         <mxCell id="AddWishlistLineUseCase" value="AddWishlistLineUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="588" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="749" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="AutomaticRollsRequest" value="AutomaticRollsRequest" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="2107" y="561" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="Blueprint" value="Blueprint" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="2408" y="696" width="200" height="40" as="geometry" />
+          <mxGeometry x="2408" y="1158" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="BlueprintEffect" value="BlueprintEffect" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="3010" y="1633" width="200" height="40" as="geometry" />
+          <mxGeometry x="3010" y="1902" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="BlueprintGrade" value="BlueprintGrade" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="2709" y="1702" width="200" height="40" as="geometry" />
+          <mxGeometry x="2709" y="1902" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="BlueprintIndex" value="BlueprintIndex" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="2107" y="798" width="200" height="40" as="geometry" />
+          <mxGeometry x="2107" y="1026" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="BlueprintIngredient" value="BlueprintIngredient" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="3010" y="1842" width="200" height="40" as="geometry" />
+          <mxGeometry x="3010" y="2448" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="CraftRecipe" value="CraftRecipe" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="1842" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="2037" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="CraftWish" value="CraftWish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1806" y="3069" width="200" height="40" as="geometry" />
+          <mxGeometry x="1806" y="2517" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="CraftWishRequest" value="CraftWishRequest" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="2355" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="2379" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="Engineer" value="Engineer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="2622" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="3492" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineerCard" value="EngineerCard" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="2856" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="3768" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineerPlan" value="EngineerPlan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="2523" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="3489" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineerStep" value="EngineerStep" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="2994" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="3696" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineerUnlock" value="EngineerUnlock" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="2592" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="3630" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineerVisit" value="EngineerVisit" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="2454" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="3558" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineeringController" value="EngineeringController" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="0" y="1402" width="200" height="40" as="geometry" />
+          <mxGeometry x="0" y="1732" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineeringFleet" value="EngineeringFleet" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="702" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="1293" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="EngineeringTargets" value="EngineeringTargets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="2107" y="360" width="200" height="40" as="geometry" />
+          <mxGeometry x="2107" y="862" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="FleetModule" value="FleetModule" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1806" y="696" width="200" height="40" as="geometry" />
+          <mxGeometry x="1806" y="1359" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="FleetShip" value="FleetShip" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="630" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="1293" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="GalacticPosition" value="GalacticPosition" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1806" y="3465" width="200" height="40" as="geometry" />
+          <mxGeometry x="1806" y="4002" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ICraftWishRepository" value="ICraftWishRepository" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="3198" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="2478" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IEngineeringCatalogue" value="IEngineeringCatalogue" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="1332" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="1626" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IEngineeringWishlistRepository" value="IEngineeringWishlistRepository" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="369" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="492" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="IMaterialTraderSource" value="IMaterialTraderSource" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="3963" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="4269" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="LineEngineer" value="LineEngineer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="2283" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="3322" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListCraftRecipesUseCase" value="ListCraftRecipesUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="1402" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="1767" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListCraftWishesUseCase" value="ListCraftWishesUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="3462" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="2562" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListEngineerPlansUseCase" value="ListEngineerPlansUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="1578" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="2349" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListEngineeringFleetUseCase" value="ListEngineeringFleetUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="834" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="1695" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListNearestTradersUseCase" value="ListNearestTradersUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="3600" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="4104" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListShipBlueprintsUseCase" value="ListShipBlueprintsUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="906" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="1551" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListShoppingListsUseCase" value="ListShoppingListsUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="1506" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="2421" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListStoredItemsUseCase" value="ListStoredItemsUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="1330" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="1623" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ListWishlistUseCase" value="ListWishlistUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="300" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="507" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="MaterialTrade" value="MaterialTrade" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="1980" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="3051" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="MaterialTrader" value="MaterialTrader" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="1914" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="2946" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ModuleInfo" value="ModuleInfo" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="1098" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="1569" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="NearestTrader" value="NearestTrader" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="3861" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="4437" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="NearestTraderFinder" value="NearestTraderFinder" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="3864" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="4236" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="NewWishlistLine" value="NewWishlistLine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1806" y="324" width="200" height="40" as="geometry" />
+          <mxGeometry x="1806" y="526" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="PostgresCraftWishRepository" value="PostgresCraftWishRepository" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="3264" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="2517" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="PostgresEngineeringCatalogue" value="PostgresEngineeringCatalogue" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="1368" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="1830" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="PostgresEngineeringWishlistRepository" value="PostgresEngineeringWishlistRepository" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="360" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="558" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="PreviewAutomaticRollsUseCase" value="PreviewAutomaticRollsUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="301" y="927" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="RemoveWishlistLineUseCase" value="RemoveWishlistLineUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="301" y="394" width="200" height="40" as="geometry" />
+          <mxGeometry x="301" y="632" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="RollPlan" value="RollPlan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1204" y="1029" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="SaveCraftWishUseCase" value="SaveCraftWishUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="3132" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="2490" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ShoppingCraft" value="ShoppingCraft" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="2454" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="3492" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ShoppingLine" value="ShoppingLine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="2316" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="3288" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ShoppingList" value="ShoppingList" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="903" y="2016" width="200" height="40" as="geometry" />
+          <mxGeometry x="903" y="2877" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ShoppingListReader" value="ShoppingListReader" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="1540" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="2418" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ShoppingMaterial" value="ShoppingMaterial" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="1842" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="3150" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="ShoppingReferences" value="ShoppingReferences" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="1506" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="2214" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="SpanshMaterialTraderSource" value="SpanshMaterialTraderSource" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="3996" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="4302" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="StoredItem" value="StoredItem" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="1170" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="1431" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="TradeSide" value="TradeSide" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1806" y="1945" width="200" height="40" as="geometry" />
+          <mxGeometry x="1806" y="3018" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="TraderMaterial" value="TraderMaterial" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="1638" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="2175" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="UnlockItem" value="UnlockItem" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1204" y="2856" width="200" height="40" as="geometry" />
+          <mxGeometry x="1204" y="3834" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="UpdateWishlistLineUseCase" value="UpdateWishlistLineUseCase" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="602" y="438" width="200" height="40" as="geometry" />
+          <mxGeometry x="602" y="90" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="WishlistChangeRequest" value="WishlistChangeRequest" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="2107" y="1302" width="200" height="40" as="geometry" />
+          <mxGeometry x="2107" y="1767" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="WishlistLine" value="WishlistLine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="90" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="291" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="WishlistLineRequest" value="WishlistLineRequest" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="1505" y="426" width="200" height="40" as="geometry" />
+          <mxGeometry x="1505" y="627" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="WishlistRollsReader" value="WishlistRollsReader" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="602" y="507" width="200" height="40" as="geometry" />
         </mxCell>
         <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="AddWishlistLineUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
@@ -217,484 +229,535 @@
         <mxCell id="edge5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="AddWishlistLineUseCase" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="Blueprint" target="BlueprintGrade">
+        <mxCell id="edge6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="AutomaticRollsRequest" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="BlueprintGrade" target="BlueprintEffect">
+        <mxCell id="edge7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="Blueprint" target="BlueprintGrade">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="BlueprintGrade" target="BlueprintIngredient">
+        <mxCell id="edge8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="BlueprintGrade" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="BlueprintIndex" target="Blueprint">
+        <mxCell id="edge9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="BlueprintGrade" target="BlueprintEffect">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftRecipe" target="BlueprintEffect">
+        <mxCell id="edge10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="BlueprintGrade" target="BlueprintIngredient">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftRecipe" target="BlueprintIngredient">
+        <mxCell id="edge11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="BlueprintIndex" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftRecipe" target="CraftWish">
+        <mxCell id="edge12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftRecipe" target="BlueprintEffect">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftWish" target="CraftRecipe">
+        <mxCell id="edge13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftRecipe" target="BlueprintIngredient">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftWishRequest" target="CraftWish">
+        <mxCell id="edge14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftRecipe" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="Engineer" target="GalacticPosition">
+        <mxCell id="edge15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftWish" target="CraftRecipe">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="Engineer" target="BlueprintIngredient">
+        <mxCell id="edge16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="CraftWishRequest" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="Engineer">
+        <mxCell id="edge17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="Engineer" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="EngineerStep">
+        <mxCell id="edge18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="Engineer" target="BlueprintIngredient">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="GalacticPosition">
+        <mxCell id="edge19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="Engineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="UnlockItem">
+        <mxCell id="edge20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="EngineerStep">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="Engineer">
+        <mxCell id="edge21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerCard">
+        <mxCell id="edge22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerCard" target="UnlockItem">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerStep">
+        <mxCell id="edge23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="Engineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerUnlock">
+        <mxCell id="edge24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerCard">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerVisit">
+        <mxCell id="edge25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerStep">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge26" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="GalacticPosition">
+        <mxCell id="edge26" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerUnlock">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge27" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="LineEngineer">
+        <mxCell id="edge27" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="EngineerVisit">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="ShoppingCraft">
+        <mxCell id="edge28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge29" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="ShoppingList">
+        <mxCell id="edge29" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="LineEngineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge30" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerUnlock" target="Engineer">
+        <mxCell id="edge30" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="ShoppingCraft">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge31" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerUnlock" target="ShoppingCraft">
+        <mxCell id="edge31" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerPlan" target="ShoppingList">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge32" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerVisit" target="Engineer">
+        <mxCell id="edge32" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerUnlock" target="Engineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge33" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerVisit" target="ShoppingCraft">
+        <mxCell id="edge33" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerUnlock" target="ShoppingCraft">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge34" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="AddWishlistLineUseCase">
+        <mxCell id="edge34" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerVisit" target="Engineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge35" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListCraftRecipesUseCase">
+        <mxCell id="edge35" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineerVisit" target="ShoppingCraft">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge36" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListCraftWishesUseCase">
+        <mxCell id="edge36" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="AddWishlistLineUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge37" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListEngineerPlansUseCase">
+        <mxCell id="edge37" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListCraftRecipesUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge38" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListEngineeringFleetUseCase">
+        <mxCell id="edge38" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListCraftWishesUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListNearestTradersUseCase">
+        <mxCell id="edge39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListEngineerPlansUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge40" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListShipBlueprintsUseCase">
+        <mxCell id="edge40" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListEngineeringFleetUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListShoppingListsUseCase">
+        <mxCell id="edge41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListNearestTradersUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge42" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListStoredItemsUseCase">
+        <mxCell id="edge42" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListShipBlueprintsUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge43" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListWishlistUseCase">
+        <mxCell id="edge43" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListShoppingListsUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="RemoveWishlistLineUseCase">
+        <mxCell id="edge44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListStoredItemsUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge45" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="SaveCraftWishUseCase">
+        <mxCell id="edge45" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ListWishlistUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge46" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="UpdateWishlistLineUseCase">
+        <mxCell id="edge46" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="PreviewAutomaticRollsUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge47" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="Blueprint">
+        <mxCell id="edge47" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="RemoveWishlistLineUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge48" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="CraftRecipe">
+        <mxCell id="edge48" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="SaveCraftWishUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge49" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="CraftWish">
+        <mxCell id="edge49" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="UpdateWishlistLineUseCase">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge50" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="EngineerPlan">
+        <mxCell id="edge50" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge51" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="EngineeringFleet">
+        <mxCell id="edge51" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="CraftRecipe">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge52" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="GalacticPosition">
+        <mxCell id="edge52" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge53" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="NearestTrader">
+        <mxCell id="edge53" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="EngineerPlan">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge54" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ShoppingList">
+        <mxCell id="edge54" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="EngineeringFleet">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge55" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="StoredItem">
+        <mxCell id="edge55" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge56" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="WishlistLine">
+        <mxCell id="edge56" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="NearestTrader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge57" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="BlueprintIndex">
+        <mxCell id="edge57" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="ShoppingList">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge58" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="EngineeringTargets">
+        <mxCell id="edge58" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="StoredItem">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge59" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="FleetModule">
+        <mxCell id="edge59" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringController" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge60" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="FleetShip">
+        <mxCell id="edge60" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="BlueprintIndex">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge61" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="ModuleInfo">
+        <mxCell id="edge61" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="EngineeringTargets">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge62" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="FleetModule" target="Blueprint">
+        <mxCell id="edge62" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="FleetModule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge63" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="FleetShip" target="Blueprint">
+        <mxCell id="edge63" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="FleetShip">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge64" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="FleetShip" target="FleetModule">
+        <mxCell id="edge64" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="EngineeringFleet" target="ModuleInfo">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge65" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ICraftWishRepository" target="CraftWish">
+        <mxCell id="edge65" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="FleetModule" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge66" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="Blueprint">
+        <mxCell id="edge66" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="FleetShip" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge67" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="CraftRecipe">
+        <mxCell id="edge67" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="FleetShip" target="FleetModule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge68" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="Engineer">
+        <mxCell id="edge68" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ICraftWishRepository" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge69" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="ModuleInfo">
+        <mxCell id="edge69" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge70" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="StoredItem">
+        <mxCell id="edge70" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="CraftRecipe">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge71" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="TraderMaterial">
+        <mxCell id="edge71" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="Engineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge72" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringWishlistRepository" target="NewWishlistLine">
+        <mxCell id="edge72" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="ModuleInfo">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge73" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringWishlistRepository" target="WishlistLine">
+        <mxCell id="edge73" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="StoredItem">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge74" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IMaterialTraderSource" target="GalacticPosition">
+        <mxCell id="edge74" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringCatalogue" target="TraderMaterial">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge75" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IMaterialTraderSource" target="NearestTrader">
+        <mxCell id="edge75" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringWishlistRepository" target="NewWishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge76" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftRecipesUseCase" target="IEngineeringCatalogue">
+        <mxCell id="edge76" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IEngineeringWishlistRepository" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge77" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftRecipesUseCase" target="CraftRecipe">
+        <mxCell id="edge77" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IMaterialTraderSource" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge78" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftWishesUseCase" target="ICraftWishRepository">
+        <mxCell id="edge78" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="IMaterialTraderSource" target="NearestTrader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge79" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftWishesUseCase" target="CraftWish">
+        <mxCell id="edge79" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftRecipesUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge80" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="IEngineeringCatalogue">
+        <mxCell id="edge80" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftRecipesUseCase" target="CraftRecipe">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge81" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="ShoppingListReader">
+        <mxCell id="edge81" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftWishesUseCase" target="ICraftWishRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge82" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="EngineerPlan">
+        <mxCell id="edge82" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListCraftWishesUseCase" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge83" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="GalacticPosition">
+        <mxCell id="edge83" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge84" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineeringFleetUseCase" target="IEngineeringCatalogue">
+        <mxCell id="edge84" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="ShoppingListReader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge85" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineeringFleetUseCase" target="BlueprintIndex">
+        <mxCell id="edge85" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="EngineerPlan">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge86" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineeringFleetUseCase" target="EngineeringFleet">
+        <mxCell id="edge86" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineerPlansUseCase" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge87" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="NearestTraderFinder">
+        <mxCell id="edge87" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineeringFleetUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge88" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="ShoppingListReader">
+        <mxCell id="edge88" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineeringFleetUseCase" target="BlueprintIndex">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge89" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="GalacticPosition">
+        <mxCell id="edge89" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListEngineeringFleetUseCase" target="EngineeringFleet">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge90" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="NearestTrader">
+        <mxCell id="edge90" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="NearestTraderFinder">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge91" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShipBlueprintsUseCase" target="IEngineeringCatalogue">
+        <mxCell id="edge91" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="ShoppingListReader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge92" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShipBlueprintsUseCase" target="Blueprint">
+        <mxCell id="edge92" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge93" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShoppingListsUseCase" target="ShoppingListReader">
+        <mxCell id="edge93" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListNearestTradersUseCase" target="NearestTrader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge94" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShoppingListsUseCase" target="ShoppingList">
+        <mxCell id="edge94" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShipBlueprintsUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge95" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListStoredItemsUseCase" target="IEngineeringCatalogue">
+        <mxCell id="edge95" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShipBlueprintsUseCase" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge96" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListStoredItemsUseCase" target="StoredItem">
+        <mxCell id="edge96" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShoppingListsUseCase" target="ShoppingListReader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge97" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListWishlistUseCase" target="IEngineeringWishlistRepository">
+        <mxCell id="edge97" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListShoppingListsUseCase" target="ShoppingList">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge98" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListWishlistUseCase" target="WishlistLine">
+        <mxCell id="edge98" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListStoredItemsUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge99" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrade" target="TradeSide">
+        <mxCell id="edge99" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListStoredItemsUseCase" target="StoredItem">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge100" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrader" target="TraderMaterial">
+        <mxCell id="edge100" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListWishlistUseCase" target="WishlistRollsReader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge101" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrader" target="MaterialTrade">
+        <mxCell id="edge101" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ListWishlistUseCase" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge102" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrader" target="TradeSide">
+        <mxCell id="edge102" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrade" target="TradeSide">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge103" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NearestTraderFinder" target="IMaterialTraderSource">
+        <mxCell id="edge103" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrader" target="TraderMaterial">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge104" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NearestTraderFinder" target="GalacticPosition">
+        <mxCell id="edge104" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrader" target="MaterialTrade">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge105" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NearestTraderFinder" target="NearestTrader">
+        <mxCell id="edge105" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="MaterialTrader" target="TradeSide">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge106" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NewWishlistLine" target="Blueprint">
+        <mxCell id="edge106" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NearestTraderFinder" target="IMaterialTraderSource">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge107" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NewWishlistLine" target="BlueprintIndex">
+        <mxCell id="edge107" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NearestTraderFinder" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge108" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NewWishlistLine" target="EngineeringTargets">
+        <mxCell id="edge108" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NearestTraderFinder" target="NearestTrader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge109" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="PostgresCraftWishRepository" target="ICraftWishRepository">
+        <mxCell id="edge109" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NewWishlistLine" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge110" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresCraftWishRepository" target="CraftWish">
+        <mxCell id="edge110" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NewWishlistLine" target="BlueprintIndex">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge111" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="IEngineeringCatalogue">
+        <mxCell id="edge111" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="NewWishlistLine" target="EngineeringTargets">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge112" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="Blueprint">
+        <mxCell id="edge112" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="PostgresCraftWishRepository" target="ICraftWishRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge113" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="BlueprintEffect">
+        <mxCell id="edge113" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresCraftWishRepository" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge114" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="BlueprintGrade">
+        <mxCell id="edge114" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge115" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="BlueprintIngredient">
+        <mxCell id="edge115" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge116" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="CraftRecipe">
+        <mxCell id="edge116" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="BlueprintEffect">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge117" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="Engineer">
+        <mxCell id="edge117" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="BlueprintGrade">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge118" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="GalacticPosition">
+        <mxCell id="edge118" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="BlueprintIngredient">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge119" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="ModuleInfo">
+        <mxCell id="edge119" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="CraftRecipe">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge120" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="StoredItem">
+        <mxCell id="edge120" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="Engineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge121" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="TraderMaterial">
+        <mxCell id="edge121" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="GalacticPosition">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge122" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="IEngineeringWishlistRepository">
+        <mxCell id="edge122" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="ModuleInfo">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge123" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="Blueprint">
+        <mxCell id="edge123" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="StoredItem">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge124" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="NewWishlistLine">
+        <mxCell id="edge124" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringCatalogue" target="TraderMaterial">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge125" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="WishlistLine">
+        <mxCell id="edge125" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="IEngineeringWishlistRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge126" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="RemoveWishlistLineUseCase" target="IEngineeringWishlistRepository">
+        <mxCell id="edge126" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge127" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SaveCraftWishUseCase" target="ICraftWishRepository">
+        <mxCell id="edge127" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="NewWishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge128" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SaveCraftWishUseCase" target="IEngineeringCatalogue">
+        <mxCell id="edge128" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PostgresEngineeringWishlistRepository" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge129" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SaveCraftWishUseCase" target="CraftWish">
+        <mxCell id="edge129" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PreviewAutomaticRollsUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge130" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingCraft" target="LineEngineer">
+        <mxCell id="edge130" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PreviewAutomaticRollsUseCase" target="IEngineeringWishlistRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge131" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingLine" target="LineEngineer">
+        <mxCell id="edge131" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PreviewAutomaticRollsUseCase" target="WishlistRollsReader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge132" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="Blueprint">
+        <mxCell id="edge132" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PreviewAutomaticRollsUseCase" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge133" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="BlueprintGrade">
+        <mxCell id="edge133" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="PreviewAutomaticRollsUseCase" target="BlueprintIndex">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge134" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="BlueprintIngredient">
+        <mxCell id="edge134" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="RemoveWishlistLineUseCase" target="IEngineeringWishlistRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge135" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="CraftWish">
+        <mxCell id="edge135" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="RollPlan" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge136" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="LineEngineer">
+        <mxCell id="edge136" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="RollPlan" target="BlueprintIndex">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge137" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="MaterialTrade">
+        <mxCell id="edge137" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="RollPlan" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge138" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="MaterialTrader">
+        <mxCell id="edge138" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SaveCraftWishUseCase" target="ICraftWishRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge139" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingCraft">
+        <mxCell id="edge139" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SaveCraftWishUseCase" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge140" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingLine">
+        <mxCell id="edge140" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SaveCraftWishUseCase" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge141" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingMaterial">
+        <mxCell id="edge141" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingCraft" target="LineEngineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge142" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingReferences">
+        <mxCell id="edge142" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingLine" target="LineEngineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge143" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="WishlistLine">
+        <mxCell id="edge143" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="Blueprint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge144" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="ICraftWishRepository">
+        <mxCell id="edge144" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="BlueprintGrade">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge145" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="IEngineeringCatalogue">
+        <mxCell id="edge145" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="BlueprintIngredient">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge146" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="IEngineeringWishlistRepository">
+        <mxCell id="edge146" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="CraftWish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge147" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="BlueprintIndex">
+        <mxCell id="edge147" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="LineEngineer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge148" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="ShoppingList">
+        <mxCell id="edge148" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="MaterialTrade">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge149" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="ShoppingReferences">
+        <mxCell id="edge149" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="MaterialTrader">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge150" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingReferences" target="BlueprintIndex">
+        <mxCell id="edge150" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="RollPlan">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge151" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingReferences" target="CraftRecipe">
+        <mxCell id="edge151" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingCraft">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge152" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingReferences" target="TraderMaterial">
+        <mxCell id="edge152" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge153" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="SpanshMaterialTraderSource" target="IMaterialTraderSource">
+        <mxCell id="edge153" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingMaterial">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge154" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SpanshMaterialTraderSource" target="GalacticPosition">
+        <mxCell id="edge154" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="ShoppingReferences">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge155" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SpanshMaterialTraderSource" target="NearestTrader">
+        <mxCell id="edge155" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingList" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge156" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="IEngineeringCatalogue">
+        <mxCell id="edge156" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="ICraftWishRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge157" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="IEngineeringWishlistRepository">
+        <mxCell id="edge157" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="IEngineeringCatalogue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge158" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="Blueprint">
+        <mxCell id="edge158" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="IEngineeringWishlistRepository">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge159" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="BlueprintIndex">
+        <mxCell id="edge159" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="BlueprintIndex">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge160" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="WishlistLine">
+        <mxCell id="edge160" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="ShoppingList">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge161" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistChangeRequest" target="Blueprint">
+        <mxCell id="edge161" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingListReader" target="ShoppingReferences">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge162" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLine" target="Blueprint">
+        <mxCell id="edge162" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingReferences" target="BlueprintIndex">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge163" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLine" target="NewWishlistLine">
+        <mxCell id="edge163" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingReferences" target="CraftRecipe">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge164" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLineRequest" target="Blueprint">
+        <mxCell id="edge164" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="ShoppingReferences" target="TraderMaterial">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge165" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLineRequest" target="NewWishlistLine">
+        <mxCell id="edge165" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;dashed=1;" edge="1" parent="1" source="SpanshMaterialTraderSource" target="IMaterialTraderSource">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge166" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SpanshMaterialTraderSource" target="GalacticPosition">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge167" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="SpanshMaterialTraderSource" target="NearestTrader">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge168" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="IEngineeringCatalogue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge169" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="IEngineeringWishlistRepository">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge170" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="Blueprint">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge171" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="BlueprintIndex">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge172" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="UpdateWishlistLineUseCase" target="WishlistLine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge173" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistChangeRequest" target="Blueprint">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge174" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLine" target="Blueprint">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge175" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLine" target="NewWishlistLine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge176" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLineRequest" target="Blueprint">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge177" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistLineRequest" target="NewWishlistLine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge178" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistRollsReader" target="IEngineeringCatalogue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge179" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistRollsReader" target="IEngineeringWishlistRepository">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge180" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistRollsReader" target="BlueprintIndex">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge181" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistRollsReader" target="RollPlan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge182" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;strokeColor=#666666;" edge="1" parent="1" source="WishlistRollsReader" target="WishlistLine">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

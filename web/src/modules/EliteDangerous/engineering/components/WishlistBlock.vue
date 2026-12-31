@@ -20,8 +20,11 @@ const fleet = useFleetStore()
 const shipBuilds = useShipBuildsStore()
 const shipLabel = (line: WishlistLine) => lineShipLabel(line, fleet.ships, shipBuilds.builds)
 
+// Essais de l'onglet ouvert dans la liste de courses, sinon ceux du projet de la ligne.
+const rollsOf = (line: WishlistLine) => shoppingOf(line)?.rolls ?? line.rolls
+
 const wantedGrades = (line: WishlistLine) =>
-  line.rolls.map((rolls, index) => ({ grade: index + 1, rolls })).filter(entry => entry.rolls > 0)
+  rollsOf(line).map((rolls, index) => ({ grade: index + 1, rolls })).filter(entry => entry.rolls > 0)
 
 const shoppingOf = (line: WishlistLine) => props.shopping?.lines.find(entry => entry.lineId === line.id) ?? null
 
@@ -67,6 +70,7 @@ async function remove(line: WishlistLine) {
           <span class="title">{{ line.blueprint ?? line.experimental }}</span>
           <small v-if="line.blueprint">
             <span v-for="entry in wantedGrades(line)" :key="entry.grade" class="wanted" :class="`g${entry.grade}`">G{{ entry.grade }}<template v-if="entry.rolls > 1">&nbsp;×{{ entry.rolls }}</template></span>
+            <span v-if="line.manualRolls" class="manual" title="Essais réglés à la main">à la main</span>
             <span v-if="line.experimental" class="experimental">+ {{ line.experimental }}</span>
           </small>
           <small>{{ shipLabel(line) }}<template v-if="line.slot"> · {{ slotLabel(line.slot) }}</template></small>
@@ -79,7 +83,7 @@ async function remove(line: WishlistLine) {
           </template>
         </div>
         <template v-if="canEdit">
-          <button type="button" class="icon-button" title="Modifier" :disabled="removing !== null" @click="emit('edit', line)">
+          <button type="button" class="icon-button" title="Modifier" :disabled="removing !== null" @click="emit('edit', { ...line, rolls: rollsOf(line) })">
             <i class="mdi mdi-pencil-outline" aria-hidden="true" />
           </button>
           <button

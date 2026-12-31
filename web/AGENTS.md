@@ -263,6 +263,9 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     (`StatisticsBlock.vue`), sous les modules sur téléphone. Lignes `detail` (résistances, dégâts par type) derrière « Détails », choix en local
     storage. Modules sur deux colonnes s'il y a la place (`.module-groups` de `engineering.scss`), une seule sinon.
     Wishlist (31/12/2026, décision de l'utilisateur) : dans « Mes projets » seulement, sous les modules, limitée au projet ouvert ; plus dans « Mes vaisseaux ».
+    Essais par grade (31/12/2026) : automatiques, calculés par l'API selon le rang chez l'ingénieur ; aucun calcul au front. `defaultRolls` ne dit que les
+    grades voulus. Un + ou − dans `BlueprintDialog.vue` rend la ligne manuelle (`manualRolls`), « Remettre en automatique » relit l'API. La liste de
+    courses affiche les essais de son onglet (`ShoppingLine.rolls`), un projet les siens. Assistant IA : `elite_update_wishlist`, action `setRolls`.
     Blocs de hauteurs inégales (31/12/2026, demande de l'utilisateur) : colonnes CSS (`columns`), jamais une grille, qui laisse un trou sous le bloc court ;
     un bloc n'est jamais coupé. L'ordre remplit les deux colonnes : `EQUIPMENT_GROUPS` (modules), fabriqués en dernier (matériaux), famille
     la plus longue en premier (échanges).

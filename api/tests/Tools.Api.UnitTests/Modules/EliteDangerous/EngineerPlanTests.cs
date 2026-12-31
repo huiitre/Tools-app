@@ -25,7 +25,7 @@ public sealed class EngineerPlanTests
             new CargoStock([new StockLine("gold", 12)], DateTime.UnixEpoch), new EngineerStandings(standings, DateTime.UnixEpoch), []),
         new ShoppingList("F1", null, [], [.. lines], [], []), Engineers, GalacticPosition.Sol);
 
-    private static ShoppingLine Line(long id, List<EngineerStanding> standings, params string[] engineers) => new(id, 3, true,
+    private static ShoppingLine Line(long id, List<EngineerStanding> standings, params string[] engineers) => new(id, 3, [0, 0, 0, 0, 0], true,
         [.. engineers.Select(name => LineEngineer.Of(name, standings.FirstOrDefault(standing => standing.Name == name), 3))],
         [new StockLine("iron", 4)]);
 

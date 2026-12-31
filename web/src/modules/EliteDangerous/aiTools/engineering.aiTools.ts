@@ -30,6 +30,8 @@ function lineView(line: WishlistLine, { fleet, builds }: CommanderShips) {
   return { lineId: line.id, ship: lineShipLabel(line, fleet.ships, builds), module: line.target, slot: line.slot, blueprint: line.blueprint, experimental: line.experimental }
 }
 
+const rollsView = (line: WishlistLine, rolls = line.rolls) => ({ rollsByGrade: rolls, rolls: line.manualRolls ? 'à la main' : 'automatiques' })
+
 const craftLabel = (craft: CraftKey) => `${craft.target} ${craft.name}${craft.grade === null ? '' : ` grade ${craft.grade}`}`
 const tradeSide = (side: TradeSide) => ({ count: side.count, name: displayName(side), grade: side.grade })
 
@@ -70,20 +72,32 @@ async function addLine(args: AddArguments) {
 
   const line = {
     commanderFid: ships.fleet.commanderFid, shipId: ship?.shipId ?? null, slot: fitted?.slot ?? null, module: fitted?.item ?? null, target,
-    blueprint: plan?.name ?? null, rolls, experimental: find(args.experimental, true)?.name ?? null,
+    blueprint: plan?.name ?? null, rolls, manualRolls: false, experimental: find(args.experimental, true)?.name ?? null,
   }
   const already = (await fetchWishlist()).data.find(known => known.commanderFid === line.commanderFid && known.shipId === line.shipId
     && known.slot === line.slot && known.target === target && known.buildId === null)
   if (already) throw new Error(`Ce module est déjà dans la wishlist, ligne ${already.id} : retire-la d'abord pour la remplacer.`)
-  await useEngineeringPlanStore().addLine(line)
-  const added = useEngineeringPlanStore().wishlist
-  return { done: 'Ligne ajoutée', line: lineView(added[added.length - 1], ships), rollsByGrade: rolls }
+  const added = await useEngineeringPlanStore().addLine(line)
+  return { done: 'Ligne ajoutée', line: lineView(added, ships), ...rollsView(added) }
+}
+
+async function findLine(lineId: number): Promise<WishlistLine> {
+  const line = (await fetchWishlist()).data.find(known => known.id === lineId)
+  if (!line) throw new Error(`Aucune ligne ${lineId} : elite_wishlist donne les numéros.`)
+  return line
+}
+
+// Sans essais donnés : la ligne redevient automatique.
+async function setRolls(lineId: number, rolls: number[] | undefined) {
+  const [ships, line] = await Promise.all([readShips(), findLine(lineId)])
+  const changed = await useEngineeringPlanStore().updateLine(lineId, {
+    blueprint: line.blueprint, experimental: line.experimental, rolls: rolls ?? line.rolls, manualRolls: rolls !== undefined,
+  })
+  return { done: 'Essais modifiés', line: lineView(changed, ships), ...rollsView(changed) }
 }
 
 async function removeLine(lineId: number) {
-  const ships = await readShips()
-  const line = (await fetchWishlist()).data.find(known => known.id === lineId)
-  if (!line) throw new Error(`Aucune ligne ${lineId} : elite_wishlist donne les numéros.`)
+  const [ships, line] = await Promise.all([readShips(), findLine(lineId)])
   await useEngineeringPlanStore().removeLine(lineId)
   return { done: 'Ligne retirée', line: lineView(line, ships) }
 }
@@ -100,7 +114,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_wishlist',
     title: "Wishlist d'ingénierie",
-    description: "Améliorations d'ingénieur voulues par le commandant et matériaux qui manquent, comparés à son stock. missingAfterTrades : ce qui manquera encore après les échanges conseillés (elite_material_trades).",
+    description: "Améliorations d'ingénieur voulues par le commandant et matériaux qui manquent, comparés à son stock. rollsByGrade : essais à prévoir du grade 1 au grade 5, automatiques (selon le rang chez l'ingénieur) ou réglés à la main. missingAfterTrades : ce qui manquera encore après les échanges conseillés (elite_material_trades).",
     readOnly: true,
     inputSchema: {
       type: 'object',
@@ -117,8 +131,8 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
       return {
         commander: ships.fleet.commanderName,
         stockAt: shopping.stockAt,
-        lines: shopping.lines.flatMap(({ lineId, topGrade, engineers, complete }) => wishlist.data.filter(line => line.id === lineId).map(line => ({
-          ...lineView(line, ships), grade: topGrade, engineersReady: engineers.filter(engineer => engineer.ready).map(engineer => engineer.name), complete,
+        lines: shopping.lines.flatMap(({ lineId, topGrade, rolls, engineers, complete }) => wishlist.data.filter(line => line.id === lineId).map(line => ({
+          ...lineView(line, ships), grade: topGrade, ...rollsView(line, rolls), engineersReady: engineers.filter(engineer => engineer.ready).map(engineer => engineer.name), complete,
         }))),
         crafts: shopping.crafts.map(craftLabel),
         materials: shopping.materials.filter(material => args.includeOwnedMaterials || material.missing > 0).map(material => ({
@@ -218,13 +232,17 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_update_wishlist',
     title: 'Modifier la wishlist',
-    description: "Ajoute ou retire une amélioration de la wishlist d'ingénierie, ou fixe la quantité d'une recette à pied, de synthèse ou de courtier.",
+    description: "Ajoute ou retire une amélioration de la wishlist d'ingénierie, règle ses essais par grade, ou fixe la quantité d'une recette à pied, de synthèse ou de courtier.",
     readOnly: false,
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['add', 'remove', 'setCraft'], description: 'add : ajouter une amélioration de module. remove : retirer une ligne. setCraft : quantité d\'une recette.' },
-        lineId: { type: 'integer', description: 'remove : numéro donné par elite_wishlist.' },
+        action: { type: 'string', enum: ['add', 'remove', 'setRolls', 'setCraft'], description: 'add : ajouter une amélioration de module, essais automatiques. remove : retirer une ligne. setRolls : régler les essais d\'une ligne. setCraft : quantité d\'une recette.' },
+        lineId: { type: 'integer', description: 'remove et setRolls : numéro donné par elite_wishlist.' },
+        rollsByGrade: {
+          type: 'array', items: { type: 'integer', minimum: 0, maximum: 50 }, minItems: 5, maxItems: 5,
+          description: 'setRolls : essais du grade 1 au grade 5, 0 pour un grade non voulu ; la ligne ne suit alors plus le rang. Absent : essais automatiques.',
+        },
         ship: { type: 'string', description: 'add : vaisseau possédé à améliorer. Absent : ligne sans vaisseau.' },
         module: { type: 'string', description: 'add : module à améliorer, par son nom (ex. Frame Shift Drive) ou son emplacement.' },
         blueprint: { type: 'string', description: 'add : plan voulu (ex. Increased range).' },
@@ -236,10 +254,14 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
       required: ['action'],
       additionalProperties: false,
     },
-    run: async (args: { action: 'add' | 'remove' | 'setCraft'; lineId?: number; module?: string; craft?: string; quantity?: number } & Omit<AddArguments, 'module'>) => {
+    run: async (args: { action: 'add' | 'remove' | 'setRolls' | 'setCraft'; lineId?: number; rollsByGrade?: number[]; module?: string; craft?: string; quantity?: number } & Omit<AddArguments, 'module'>) => {
       if (args.action === 'remove') {
         if (args.lineId === undefined) throw new Error('Il manque : lineId.')
         return removeLine(args.lineId)
+      }
+      if (args.action === 'setRolls') {
+        if (args.lineId === undefined) throw new Error('Il manque : lineId.')
+        return setRolls(args.lineId, args.rollsByGrade)
       }
       if (args.action === 'setCraft') {
         if (!args.craft || args.quantity === undefined) throw new Error('Il manque : craft ou quantity.')

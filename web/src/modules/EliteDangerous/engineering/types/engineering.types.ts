@@ -33,7 +33,8 @@ export interface Blueprint {
   grades: BlueprintGrade[]
 }
 
-// rolls : essais voulus pour les grades 1 à 5, 0 pour un grade non voulu.
+// rolls : essais pour les grades 1 à 5, 0 pour un grade non voulu.
+// manualRolls : réglés à la main ; faux, l'API les calcule selon le rang chez l'ingénieur et ne retient que les grades voulus.
 export interface NewWishlistLine {
   commanderFid: string
   shipId: number | null
@@ -42,6 +43,7 @@ export interface NewWishlistLine {
   target: string
   blueprint: string | null
   rolls: number[]
+  manualRolls: boolean
   experimental: string | null
 }
 
@@ -56,7 +58,16 @@ export interface WishlistLine extends NewWishlistLine {
 export interface WishlistChange {
   blueprint: string | null
   rolls: number[]
+  manualRolls: boolean
   experimental: string | null
+}
+
+// rolls : seuls les grades voulus (non nuls) comptent. wholeWishlist : ligne comptée parmi toute la wishlist, sinon dans son seul projet.
+export interface AutomaticRollsQuery {
+  blueprint: string
+  rolls: number[]
+  experimental: string | null
+  wholeWishlist: boolean
 }
 
 // --- Recettes hors modules de vaisseau ---
@@ -139,10 +150,12 @@ export interface LineEngineer {
   ready: boolean
 }
 
+// rolls : essais à prévoir pour les grades 1 à 5, dans l'onglet demandé.
 // topGrade null : expérimental seul ; complete faux : une recette manque aux données, ses matériaux ne sont pas comptés.
 export interface ShoppingLine {
   lineId: number
   topGrade: number | null
+  rolls: number[]
   complete: boolean
   engineers: LineEngineer[]
 }

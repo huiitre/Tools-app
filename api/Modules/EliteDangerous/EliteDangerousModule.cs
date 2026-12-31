@@ -141,7 +141,9 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<IEngineeringWishlistRepository, PostgresEngineeringWishlistRepository>();
         builder.Services.AddScoped<ListEngineeringFleetUseCase>();
         builder.Services.AddScoped<ListShipBlueprintsUseCase>();
+        builder.Services.AddScoped<WishlistRollsReader>();
         builder.Services.AddScoped<ListWishlistUseCase>();
+        builder.Services.AddScoped<PreviewAutomaticRollsUseCase>();
         builder.Services.AddScoped<AddWishlistLineUseCase>();
         builder.Services.AddScoped<UpdateWishlistLineUseCase>();
         builder.Services.AddScoped<RemoveWishlistLineUseCase>();

@@ -10,7 +10,8 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
 {
     private const string Columns = """
         l.id AS Id, c.fid AS CommanderFid, l.ship_id AS ShipId, l.slot AS Slot, l.module AS Module, l.target AS Target,
-        l.blueprint AS Blueprint, l.rolls AS Rolls, l.experimental AS Experimental, l.created_at AS CreatedAt, l.build_id AS BuildId
+        l.blueprint AS Blueprint, l.rolls AS Rolls, l.experimental AS Experimental, l.created_at AS CreatedAt, l.build_id AS BuildId,
+        l.manual_rolls AS ManualRolls
         """;
 
     public async Task<List<WishlistLine>> FindAllByUserId(long userId)
@@ -35,8 +36,8 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
             $"""
             WITH inserted AS (
                 INSERT INTO tools_elite_dangerous.engineering_wishlist_line
-                    (commander_id, ship_id, slot, module, target, blueprint, rolls, experimental)
-                SELECT id, @ShipId, @Slot, @Module, @Target, @Blueprint, @Rolls, @Experimental
+                    (commander_id, ship_id, slot, module, target, blueprint, rolls, manual_rolls, experimental)
+                SELECT id, @ShipId, @Slot, @Module, @Target, @Blueprint, @Rolls, @ManualRolls, @Experimental
                 FROM tools_elite_dangerous.commander
                 WHERE user_id = @UserId AND fid = @CommanderFid
                 RETURNING *
@@ -48,7 +49,7 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
             new
             {
                 UserId = userId, line.CommanderFid, line.ShipId, line.Slot, line.Module, line.Target, line.Blueprint,
-                Rolls = ToSmallInts(line.Rolls), line.Experimental
+                Rolls = ToSmallInts(line.Rolls), line.ManualRolls, line.Experimental
             }));
         return row is null ? null : ToLine(row);
     }
@@ -89,11 +90,11 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
         return await connection.ExecuteAsync(new CommandDefinition(
             """
             UPDATE tools_elite_dangerous.engineering_wishlist_line l
-            SET blueprint = @Blueprint, rolls = @Rolls, experimental = @Experimental
+            SET blueprint = @Blueprint, rolls = @Rolls, manual_rolls = @ManualRolls, experimental = @Experimental
             FROM tools_elite_dangerous.commander c
             WHERE l.id = @Id AND c.id = l.commander_id AND c.user_id = @UserId
             """,
-            new { line.Id, UserId = userId, line.Blueprint, Rolls = ToSmallInts(line.Rolls), line.Experimental })) == 1;
+            new { line.Id, UserId = userId, line.Blueprint, Rolls = ToSmallInts(line.Rolls), line.ManualRolls, line.Experimental })) == 1;
     }
 
     public async Task<bool> Delete(long userId, long lineId)
@@ -111,7 +112,8 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
     private static short[] ToSmallInts(List<int> rolls) => [.. rolls.Select(count => (short)count)];
 
     private static WishlistLine ToLine(Row row) => new(row.Id, row.CommanderFid, row.ShipId, row.Slot, row.Module, row.Target,
-        row.Blueprint, [.. row.Rolls.Select(rolls => (int)rolls)], row.Experimental, DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc)) { BuildId = row.BuildId };
+        row.Blueprint, [.. row.Rolls.Select(rolls => (int)rolls)], row.Experimental, DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc))
+        { BuildId = row.BuildId, ManualRolls = row.ManualRolls };
 
     // Classe à propriétés : Dapper y convertit le tableau SMALLINT[], ce qu'il ne fait pas pour un constructeur.
     private sealed class Row
@@ -127,5 +129,6 @@ public sealed class PostgresEngineeringWishlistRepository(NpgsqlDataSource dataS
         public string? Experimental { get; init; }
         public DateTime CreatedAt { get; init; }
         public long? BuildId { get; init; }
+        public bool ManualRolls { get; init; }
     }
 }

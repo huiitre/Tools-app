@@ -1,6 +1,6 @@
 import { clientCore } from '@/services/axiosInstance'
 import type {
-  Blueprint, CraftRecipe, CraftWish, EngineerPlan, NearestTrader, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine,
+  AutomaticRollsQuery, Blueprint, CraftRecipe, CraftWish, EngineerPlan, NearestTrader, NewWishlistLine, ShoppingList, WishlistChange, WishlistLine,
 } from '../types/engineering.types'
 
 const BASE = '/elite-dangerous/engineering'
@@ -16,6 +16,10 @@ export const addWishlistLine = (line: NewWishlistLine) =>
 
 export const updateWishlistLine = (lineId: number, change: WishlistChange) =>
   clientCore.put<WishlistLine>(`${BASE}/wishlist/${lineId}`, change)
+
+// Essais qu'aurait la ligne en automatique, sans rien enregistrer.
+export const fetchAutomaticRolls = (lineId: number, query: AutomaticRollsQuery) =>
+  clientCore.post<number[]>(`${BASE}/wishlist/${lineId}/automatic-rolls`, query)
 
 export const fetchCrafts = () =>
   clientCore.get<CraftRecipe[]>(`${BASE}/crafts`)

@@ -5,6 +5,7 @@
 ```mermaid
 flowchart LR
   subgraph Api
+  AutomaticRollsRequest["AutomaticRollsRequest"]
   CraftWishRequest["CraftWishRequest"]
   EngineeringController["EngineeringController"]
   WishlistChangeRequest["WishlistChangeRequest"]
@@ -26,10 +27,12 @@ flowchart LR
   ListStoredItemsUseCase["ListStoredItemsUseCase"]
   ListWishlistUseCase["ListWishlistUseCase"]
   NearestTraderFinder["NearestTraderFinder"]
+  PreviewAutomaticRollsUseCase["PreviewAutomaticRollsUseCase"]
   RemoveWishlistLineUseCase["RemoveWishlistLineUseCase"]
   SaveCraftWishUseCase["SaveCraftWishUseCase"]
   ShoppingListReader["ShoppingListReader"]
   UpdateWishlistLineUseCase["UpdateWishlistLineUseCase"]
+  WishlistRollsReader["WishlistRollsReader"]
   end
   subgraph Domain
   Blueprint["Blueprint"]
@@ -56,6 +59,7 @@ flowchart LR
   ModuleInfo["ModuleInfo"]
   NearestTrader["NearestTrader"]
   NewWishlistLine["NewWishlistLine"]
+  RollPlan["RollPlan"]
   ShoppingCraft["ShoppingCraft"]
   ShoppingLine["ShoppingLine"]
   ShoppingList["ShoppingList"]
@@ -78,7 +82,9 @@ flowchart LR
   AddWishlistLineUseCase --> BlueprintIndex
   AddWishlistLineUseCase --> NewWishlistLine
   AddWishlistLineUseCase --> WishlistLine
+  AutomaticRollsRequest --> Blueprint
   Blueprint --> BlueprintGrade
+  BlueprintGrade --> Blueprint
   BlueprintGrade --> BlueprintEffect
   BlueprintGrade --> BlueprintIngredient
   BlueprintIndex --> Blueprint
@@ -116,6 +122,7 @@ flowchart LR
   EngineeringController --> ListShoppingListsUseCase
   EngineeringController --> ListStoredItemsUseCase
   EngineeringController --> ListWishlistUseCase
+  EngineeringController --> PreviewAutomaticRollsUseCase
   EngineeringController --> RemoveWishlistLineUseCase
   EngineeringController --> SaveCraftWishUseCase
   EngineeringController --> UpdateWishlistLineUseCase
@@ -169,7 +176,7 @@ flowchart LR
   ListShoppingListsUseCase --> ShoppingList
   ListStoredItemsUseCase --> IEngineeringCatalogue
   ListStoredItemsUseCase --> StoredItem
-  ListWishlistUseCase --> IEngineeringWishlistRepository
+  ListWishlistUseCase --> WishlistRollsReader
   ListWishlistUseCase --> WishlistLine
   MaterialTrade --> TradeSide
   MaterialTrader --> TraderMaterial
@@ -198,7 +205,15 @@ flowchart LR
   PostgresEngineeringWishlistRepository --> Blueprint
   PostgresEngineeringWishlistRepository --> NewWishlistLine
   PostgresEngineeringWishlistRepository --> WishlistLine
+  PreviewAutomaticRollsUseCase --> IEngineeringCatalogue
+  PreviewAutomaticRollsUseCase --> IEngineeringWishlistRepository
+  PreviewAutomaticRollsUseCase --> WishlistRollsReader
+  PreviewAutomaticRollsUseCase --> Blueprint
+  PreviewAutomaticRollsUseCase --> BlueprintIndex
   RemoveWishlistLineUseCase --> IEngineeringWishlistRepository
+  RollPlan --> Blueprint
+  RollPlan --> BlueprintIndex
+  RollPlan --> WishlistLine
   SaveCraftWishUseCase --> ICraftWishRepository
   SaveCraftWishUseCase --> IEngineeringCatalogue
   SaveCraftWishUseCase --> CraftWish
@@ -211,6 +226,7 @@ flowchart LR
   ShoppingList --> LineEngineer
   ShoppingList --> MaterialTrade
   ShoppingList --> MaterialTrader
+  ShoppingList --> RollPlan
   ShoppingList --> ShoppingCraft
   ShoppingList --> ShoppingLine
   ShoppingList --> ShoppingMaterial
@@ -238,4 +254,9 @@ flowchart LR
   WishlistLine --> NewWishlistLine
   WishlistLineRequest --> Blueprint
   WishlistLineRequest --> NewWishlistLine
+  WishlistRollsReader --> IEngineeringCatalogue
+  WishlistRollsReader --> IEngineeringWishlistRepository
+  WishlistRollsReader --> BlueprintIndex
+  WishlistRollsReader --> RollPlan
+  WishlistRollsReader --> WishlistLine
 ```

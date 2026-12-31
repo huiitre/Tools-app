@@ -1,8 +1,8 @@
 import type { FleetModule, FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { Blueprint, BlueprintIngredient, WishlistLine } from '../types/engineering.types'
 
-// Essais proposés pour un plan : autant que le grade (1 au grade 1, 5 au grade 5), pour chaque grade restant à faire
-// jusqu'à maxGrade. Même plan déjà posé au grade L : les grades inférieurs
+// Grades voulus d'un plan, avec les essais du rang le plus haut (1 au grade 1, 5 au grade 5) ; l'API les ajuste au rang réel.
+// Chaque grade restant à faire jusqu'à maxGrade. Même plan déjà posé au grade L : les grades inférieurs
 // sont faits, le grade L seulement s'il n'est pas au maximum.
 export function defaultRolls(blueprint: Blueprint, module: FleetModule | null, maxGrade = 5): number[] {
   const available = new Set(blueprint.grades.map(entry => entry.grade))
