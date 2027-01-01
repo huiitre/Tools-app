@@ -33,6 +33,8 @@ public sealed class OrToolsTradePlanner : ITradePlanner
         var onePerWork = problem.Works.Count * lastProject + 1;
         List<Term> mostReady = [.. ready.Select((work, index) => new Term(work, -(onePerWork + lastProject - problem.Works[index].Project)))];
         List<Term> leastFarm = [.. shortages.Select(shortage => new Term(shortage.Value, worth.GetValueOrDefault(shortage.Key, 1)))];
+        // À valeur égale (1 grade 2 pour 3 grade 1), sans ce but le manque d'une famille changerait au hasard d'un calcul à l'autre.
+        List<Term> fewestUnits = [.. shortages.Values.Select(shortage => new Term(shortage, 1))];
         List<Term> fullestFirst =
         [
             .. possible.Select((trade, index) => new Term(times[index], trade.GiveCount * trade.Give.Worth * (1.01 - problem.Fill(trade.Give))))
@@ -40,6 +42,7 @@ public sealed class OrToolsTradePlanner : ITradePlanner
 
         Reach(solver, mostReady, MainGoalMilliseconds);
         Reach(solver, leastFarm, MainGoalMilliseconds);
+        Reach(solver, fewestUnits, MainGoalMilliseconds);
         Minimize(solver, fullestFirst, LastGoalMilliseconds);
 
         return new TradePlan(

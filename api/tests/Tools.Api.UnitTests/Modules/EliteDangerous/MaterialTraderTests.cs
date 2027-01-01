@@ -55,6 +55,13 @@ public sealed class MaterialTraderTests
     }
 
     [Fact]
+    public void A_valeur_egale_laisse_le_moins_d_unites_a_trouver()
+    {
+        // 2 trajectories couvrent 1 « solutions » ou 3 « codes », de même valeur : mieux vaut qu'il reste 1 unité que 3.
+        Assert.Equal([("trajectories", 2, "codes", 3)], Plan(new() { ["trajectories"] = 2 }, new() { ["solutions"] = 1, ["codes"] = 3 }));
+    }
+
+    [Fact]
     public void Un_stock_plein_est_donne_d_abord()
     {
         // Vers « keys » : 2 trajectories ou 6 solutions perdent autant.
