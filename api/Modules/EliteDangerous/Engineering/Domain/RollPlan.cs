@@ -55,8 +55,8 @@ public static class RollPlan
     private static IEnumerable<WishlistLine> WithRolls(List<WishlistLine> lines, Dictionary<long, PlannedRolls> plan) =>
         lines.Select(line => line with { Rolls = plan[line.Id].Rolls });
 
-    // 5 essais au rang qui ouvre le grade, un de moins par rang au-dessus.
-    private static int RollsFor(int grade, int rank) => Math.Min(MostRolls, MostRolls - rank + grade);
+    // 5 essais au rang qui ouvre le grade, un de moins par rang au-dessus ; au grade 1 rang 3, le 3e s'arrête à 99 % et il en faut un 4e.
+    private static int RollsFor(int grade, int rank) => grade == 1 && rank == 3 ? 4 : Math.Min(MostRolls, MostRolls - rank + grade);
 }
 
 // AfterLineId : ligne qui monte l'ingénieur au rang compté ici, null si le rang actuel suffit.
