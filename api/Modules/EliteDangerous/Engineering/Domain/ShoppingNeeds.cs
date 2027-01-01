@@ -89,17 +89,19 @@ public sealed record ShoppingNeeds(CommanderState State, List<ShoppingMaterial> 
             [.. Materials.Select(material => material with { Uncovered = Math.Max(0, material.Missing - received[material.Symbol].Sum()) })],
             [.. Lines.Select(line => line with { Readiness = line.Complete ? readiness[LineWorks[line.LineId]] : null })],
             [.. Crafts.Select((craft, index) => craft with { Readiness = craft.Complete ? readiness[CraftWorks[index]] : null })],
-            FullestFirst(plan.Trades));
+            InOrder(plan.Trades));
     }
 
-    // Les échanges qui vident un stock plein en tête : ce sont ceux à faire pour pouvoir recommencer à ramasser.
-    private List<MaterialTrade> FullestFirst(List<MaterialTrade> trades)
+    // Les échanges déjà montrés gardent leur place. Ensuite, ceux qui vident un stock plein en tête : à faire pour pouvoir recommencer à ramasser.
+    private List<MaterialTrade> InOrder(List<MaterialTrade> trades)
     {
+        var announced = Problem.Announced.Select(trade => (trade.Give.Symbol, trade.Receive.Symbol)).ToList();
         var fill = Problem.Materials.ToDictionary(material => material.Symbol, Problem.Fill);
         return
         [
             .. trades
-                .OrderByDescending(trade => fill[trade.Give.Symbol])
+                .OrderBy(trade => announced.IndexOf((trade.Give.Symbol, trade.Receive.Symbol)) is var place and >= 0 ? place : announced.Count)
+                .ThenByDescending(trade => fill[trade.Give.Symbol])
                 .ThenBy(trade => trade.Give.Symbol, StringComparer.Ordinal)
                 .ThenByDescending(trade => trade.Receive.Grade)
                 .ThenBy(trade => trade.Receive.Symbol, StringComparer.Ordinal)

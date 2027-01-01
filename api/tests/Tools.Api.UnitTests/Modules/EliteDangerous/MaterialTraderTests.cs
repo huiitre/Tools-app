@@ -27,11 +27,14 @@ public sealed class MaterialTraderTests
         Dictionary<string, int> stock, Dictionary<string, int> needs) =>
         [.. Trades(stock, needs).Select(trade => (trade.Give.Symbol, trade.Give.Count, trade.Receive.Symbol, trade.Receive.Count)).Order()];
 
-    private static List<MaterialTrade> Trades(Dictionary<string, int> stock, Dictionary<string, int> needs)
+    private static List<MaterialTrade> Trades(Dictionary<string, int> stock, Dictionary<string, int> needs) =>
+        new OrToolsTradePlanner().Plan(Problem(stock, needs)).Trades;
+
+    private static TradeProblem Problem(Dictionary<string, int> stock, Dictionary<string, int> needs)
     {
         var work = new Work(0, null, true, null,
             [new WorkStep(1, [.. needs.Select(need => new BlueprintIngredient(need.Key, need.Key, null, "ENCODED_MATERIAL", null, need.Value))])]);
-        return new OrToolsTradePlanner().Plan(new TradeProblem(All, stock, needs, [work])).Trades;
+        return new TradeProblem(All, stock, needs, [work]);
     }
 
     [Fact]
@@ -67,6 +70,36 @@ public sealed class MaterialTraderTests
         // Vers « keys » : 2 trajectories ou 6 solutions perdent autant.
         Assert.Equal([("solutions", 6, "keys", 1)], Plan(new() { ["solutions"] = 200, ["trajectories"] = 50 }, new() { ["keys"] = 1 }));
         Assert.Equal([("trajectories", 2, "keys", 1)], Plan(new() { ["solutions"] = 50, ["trajectories"] = 150 }, new() { ["keys"] = 1 }));
+    }
+
+    [Fact]
+    public void La_liste_deja_montree_est_gardee_a_resultat_egal()
+    {
+        // 2 trajectories ou 6 solutions se valent : sans liste montrée, le stock plein (solutions) serait donné.
+        var problem = Problem(new() { ["solutions"] = 200, ["trajectories"] = 50 }, new() { ["keys"] = 1 });
+        var shown = MaterialTrade.Of(Trajectories, 2, Keys, 1);
+
+        Assert.Equal([shown], new OrToolsTradePlanner().Plan(problem with { Announced = [shown] }).Trades);
+    }
+
+    [Fact]
+    public void La_liste_deja_montree_cede_a_une_meilleure()
+    {
+        // Une seule « keys » couverte par la liste montrée, deux possibles.
+        var problem = Problem(new() { ["solutions"] = 6, ["trajectories"] = 2 }, new() { ["keys"] = 2 });
+
+        Assert.Equal(2, new OrToolsTradePlanner().Plan(problem with { Announced = [MaterialTrade.Of(Trajectories, 2, Keys, 1)] }).Trades.Count);
+    }
+
+    [Fact]
+    public void Un_echange_garde_la_liste_un_ramassage_la_refait()
+    {
+        var announced = new AnnouncedTrades([MaterialTrade.Of(Trajectories, 2, Keys, 1)], new Dictionary<string, int> { ["solutions"] = 12, ["iron"] = 5 });
+        bool IsKept(Dictionary<string, int> stock) => announced.ToKeep(Problem(stock, [])).Count > 0;
+
+        Assert.True(IsKept(new() { ["solutions"] = 12, ["iron"] = 5 }));
+        Assert.True(IsKept(new() { ["solutions"] = 6, ["keys"] = 1, ["iron"] = 5 }));
+        Assert.False(IsKept(new() { ["solutions"] = 15, ["iron"] = 5 }));
     }
 
     [Fact]

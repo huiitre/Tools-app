@@ -148,6 +148,7 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<UpdateWishlistLineUseCase>();
         builder.Services.AddScoped<RemoveWishlistLineUseCase>();
         builder.Services.AddSingleton<ITradePlanner, OrToolsTradePlanner>();
+        builder.Services.AddSingleton<ITradeMemory, InMemoryTradeMemory>();
         builder.Services.AddScoped<ShoppingListReader>();
         builder.Services.AddScoped<ListShoppingListsUseCase>();
         builder.Services.AddScoped<ICraftWishRepository, PostgresCraftWishRepository>();

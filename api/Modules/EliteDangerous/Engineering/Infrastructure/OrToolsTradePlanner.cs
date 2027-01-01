@@ -43,6 +43,7 @@ public sealed class OrToolsTradePlanner : ITradePlanner
         Reach(solver, mostReady, MainGoalMilliseconds);
         Reach(solver, leastFarm, MainGoalMilliseconds);
         Reach(solver, fewestUnits, MainGoalMilliseconds);
+        Reach(solver, FewestNewTrades(solver, problem, possible, times), MainGoalMilliseconds);
         Minimize(solver, fullestFirst, LastGoalMilliseconds);
 
         return new TradePlan(
@@ -83,6 +84,28 @@ public sealed class OrToolsTradePlanner : ITradePlanner
             shortages[symbol] = shortage;
         }
         return shortages;
+    }
+
+    // Une variable par échange : ce qui dépasse la liste déjà montrée.
+    private static List<Term> FewestNewTrades(Solver solver, TradeProblem problem, List<PossibleTrade> possible, List<Variable> times)
+    {
+        if (problem.Announced.Count == 0)
+        {
+            return [];
+        }
+        var announced = problem.Announced.ToDictionary(trade => (trade.Give.Symbol, trade.Receive.Symbol), trade => trade.Give.Count);
+        var goal = new List<Term>();
+        for (var index = 0; index < possible.Count; index++)
+        {
+            var trade = possible[index];
+            var known = announced.GetValueOrDefault((trade.Give.Symbol, trade.Receive.Symbol)) / trade.GiveCount;
+            var added = solver.MakeIntVar(0, trade.MaxTimes, "");
+            var beyond = solver.MakeConstraint(-known, double.PositiveInfinity);
+            beyond.SetCoefficient(added, 1);
+            beyond.SetCoefficient(times[index], -1);
+            goal.Add(new Term(added, 1));
+        }
+        return goal;
     }
 
     private static void ReadyWorksShareTheStock(

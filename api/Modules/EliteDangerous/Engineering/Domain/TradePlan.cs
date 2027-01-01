@@ -4,6 +4,9 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 public sealed record TradeProblem(
     IReadOnlyList<TraderMaterial> Materials, IReadOnlyDictionary<string, int> Stock, IReadOnlyDictionary<string, int> Reserved, IReadOnlyList<Work> Works)
 {
+    // Échanges déjà montrés au commandant, dans leur ordre : gardés tant qu'une autre liste ne fait pas mieux.
+    public IReadOnlyList<MaterialTrade> Announced { get; init; } = [];
+
     public int Owned(string symbol) => Stock.GetValueOrDefault(symbol);
 
     public int Surplus(string symbol) => Math.Max(0, Owned(symbol) - Reserved.GetValueOrDefault(symbol));
@@ -52,6 +55,17 @@ public sealed record PossibleTrade(TraderMaterial Give, TraderMaterial Receive, 
     }
 
     public MaterialTrade Times(int times) => MaterialTrade.Of(Give, times * GiveCount, Receive, times * ReceiveCount);
+}
+
+// Liste montrée au commandant et stock d'alors.
+public sealed record AnnouncedTrades(IReadOnlyList<MaterialTrade> Trades, IReadOnlyDictionary<string, int> Stock)
+{
+    // Chez le courtier, un stock baisse : la liste est gardée. Un ramassage ne fait que monter les stocks : elle est refaite.
+    public IReadOnlyList<MaterialTrade> ToKeep(TradeProblem problem)
+    {
+        var changes = problem.Materials.Select(material => problem.Owned(material.Symbol) - Stock.GetValueOrDefault(material.Symbol)).ToList();
+        return changes.Any(change => change < 0) || changes.All(change => change == 0) ? Trades : [];
+    }
 }
 
 // Ready : travaux faisables en entier, tous en même temps, une fois ces échanges faits.
