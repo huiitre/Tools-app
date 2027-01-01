@@ -1,5 +1,6 @@
 using Tools.Api.Modules.EliteDangerous.Commanders.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
+using Tools.Api.Modules.EliteDangerous.Engineering.Infrastructure;
 using Xunit;
 
 namespace Tools.Api.UnitTests.Modules.EliteDangerous;
@@ -19,13 +20,17 @@ public sealed class WorkAllocatorTests
 
     private static Work Line(long id, params WorkStep[] steps) => new(0, id, true, null, [.. steps]);
 
-    private static (List<Readiness> Results, WorkAllocator Allocator) Allocate(Dictionary<string, int> stock, params Work[] works)
+    private static (List<Readiness> Results, List<MaterialTrade> Trades) Allocate(Dictionary<string, int> stock, params Work[] works) =>
+        Allocate(Materials, stock, works);
+
+    private static (List<Readiness> Results, List<MaterialTrade> Trades) Allocate(
+        List<TraderMaterial> materials, Dictionary<string, int> stock, params Work[] works)
     {
         var needs = works.SelectMany(work => work.Steps).SelectMany(step => step.Needs)
             .GroupBy(need => need.Symbol).ToDictionary(group => group.Key, group => group.Sum(need => need.Count));
-        var allocator = new WorkAllocator(stock, new MaterialTrader(Materials, stock, needs));
-        var results = allocator.Allocate(works);
-        return ([.. works.Select(work => results[work])], allocator);
+        var plan = new OrToolsTradePlanner().Plan(new TradeProblem(materials, stock, needs, works));
+        var results = new WorkAllocator(stock, plan).Allocate(works);
+        return ([.. works.Select(work => results[work])], plan.Trades);
     }
 
     [Fact]
@@ -50,21 +55,44 @@ public sealed class WorkAllocatorTests
     public void Les_echanges_finissent_d_abord_des_modules()
     {
         // 12 captures donnent 2 firmwares : trop peu pour le premier module, assez pour le second.
-        var (results, allocator) = Allocate(new() { ["capture"] = 12 }, Line(1, Step(5, "firmware", 5)), Line(2, Step(5, "firmware", 2)));
+        var (results, trades) = Allocate(new() { ["capture"] = 12 }, Line(1, Step(5, "firmware", 5)), Line(2, Step(5, "firmware", 2)));
 
         Assert.Equal([("LACKING", false), ("READY", true)], results.Select(result => (result.Status, result.NeedsTrades)));
         Assert.Equal(5, results[0].Missing.Single().Count);
-        Assert.Equal([(12, 2)], allocator.Trades.Select(trade => (trade.Give.Count, trade.Receive.Count)));
+        Assert.Equal([(12, 2)], trades.Select(trade => (trade.Give.Count, trade.Receive.Count)));
     }
 
     [Fact]
     public void Une_meme_paire_n_apparait_qu_une_fois_et_le_plus_cher_reste_en_dernier_recours()
     {
-        var (results, allocator) = Allocate(new() { ["capture"] = 12, ["archives"] = 36 },
+        var (results, trades) = Allocate(new() { ["capture"] = 12, ["archives"] = 36 },
             Line(1, Step(5, "firmware", 1)), Line(2, Step(5, "firmware", 1)), Line(3, Step(5, "firmware", 1)));
 
         Assert.All(results, result => Assert.Equal("READY", result.Status));
-        Assert.Equal([("capture", 12, 2), ("archives", 36, 1)], allocator.Trades.Select(trade => (trade.Give.Symbol, trade.Give.Count, trade.Receive.Count)));
+        Assert.Equal([("capture", 12, 2), ("archives", 36, 1)], trades.Select(trade => (trade.Give.Symbol, trade.Give.Count, trade.Receive.Count)));
+    }
+
+    [Theory]
+    [InlineData("RAW_MATERIAL")]
+    [InlineData("MANUFACTURED_MATERIAL")]
+    [InlineData("ENCODED_MATERIAL")]
+    public void Une_famille_que_les_echanges_couvrent_l_est_en_entier(string family)
+    {
+        // Le premier module prendrait 2 ruthéniums sur 12, or il les faut tous pour les 2 séléniums ; le tungstène suffit au phosphore.
+        List<TraderMaterial> materials =
+        [
+            new("ruthenium", "ruthenium", null, family, "3", 4),
+            new("tungsten", "tungsten", null, family, "5", 3),
+            new("selenium", "selenium", null, family, "4", 4),
+            new("phosphorus", "phosphorus", null, family, "2", 1)
+        ];
+        Dictionary<string, int> stock = new() { ["ruthenium"] = 12, ["tungsten"] = 6, ["iron"] = 1 };
+        Work[] works = [Line(1, Step(1, "phosphorus", 9)), Line(2, Step(4, "selenium", 2)), Line(3, Step(1, "iron", 1))];
+
+        var (results, trades) = Allocate(materials, stock, works);
+
+        Assert.Equal([("READY", true), ("READY", true), ("READY", false)], results.Select(result => (result.Status, result.NeedsTrades)));
+        Assert.Equal([("ruthenium", 12), ("tungsten", 6)], trades.Select(trade => (trade.Give.Symbol, trade.Give.Count)).Order());
     }
 
     [Fact]
@@ -99,7 +127,7 @@ public sealed class WorkAllocatorTests
         var state = new CommanderState("F1", "Test", new MaterialStock([new StockLine("capture", 40)], DateTime.UnixEpoch), null, null,
             new EngineerStandings([new EngineerStanding(1, "Farseer", "Unlocked", 5, 0)], DateTime.UnixEpoch), []);
 
-        var list = ShoppingList.Of(state, [Wish(1), Wish(2)], [], null, new ShoppingReferences(new BlueprintIndex(blueprints), [], Materials));
+        var list = ShoppingLists.Of(state, [Wish(1), Wish(2)], [], null, new ShoppingReferences(new BlueprintIndex(blueprints), [], Materials));
 
         Assert.Equal(["READY", "LACKING"], list.Lines.Select(line => line.Readiness!.Status));
         Assert.Equal((4, 4), (list.Materials.Single().Uncovered, list.Lines[1].Readiness!.Missing.Single().Count));

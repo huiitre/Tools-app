@@ -17,6 +17,7 @@ flowchart LR
   IEngineeringCatalogue(["IEngineeringCatalogue"])
   IEngineeringWishlistRepository(["IEngineeringWishlistRepository"])
   IMaterialTraderSource(["IMaterialTraderSource"])
+  ITradePlanner(["ITradePlanner"])
   ListCraftRecipesUseCase["ListCraftRecipesUseCase"]
   ListCraftWishesUseCase["ListCraftWishesUseCase"]
   ListEngineerPlansUseCase["ListEngineerPlansUseCase"]
@@ -55,12 +56,12 @@ flowchart LR
   GalacticPosition["GalacticPosition"]
   LineEngineer["LineEngineer"]
   MaterialTrade["MaterialTrade"]
-  MaterialTrader["MaterialTrader"]
   MissingMaterial["MissingMaterial"]
   ModuleInfo["ModuleInfo"]
   NearestTrader["NearestTrader"]
   NewWishlistLine["NewWishlistLine"]
   PlannedRolls["PlannedRolls"]
+  PossibleTrade["PossibleTrade"]
   Readiness["Readiness"]
   ReadinessStatus["ReadinessStatus"]
   RollPlan["RollPlan"]
@@ -68,8 +69,11 @@ flowchart LR
   ShoppingLine["ShoppingLine"]
   ShoppingList["ShoppingList"]
   ShoppingMaterial["ShoppingMaterial"]
+  ShoppingNeeds["ShoppingNeeds"]
   ShoppingReferences["ShoppingReferences"]
   StoredItem["StoredItem"]
+  TradePlan["TradePlan"]
+  TradeProblem["TradeProblem"]
   TradeSide["TradeSide"]
   TraderMaterial["TraderMaterial"]
   UnlockItem["UnlockItem"]
@@ -79,6 +83,7 @@ flowchart LR
   WorkStep["WorkStep"]
   end
   subgraph Infrastructure
+  OrToolsTradePlanner["OrToolsTradePlanner"]
   PostgresCraftWishRepository["PostgresCraftWishRepository"]
   PostgresEngineeringCatalogue["PostgresEngineeringCatalogue"]
   PostgresEngineeringWishlistRepository["PostgresEngineeringWishlistRepository"]
@@ -164,6 +169,8 @@ flowchart LR
   IEngineeringWishlistRepository --> WishlistLine
   IMaterialTraderSource --> GalacticPosition
   IMaterialTraderSource --> NearestTrader
+  ITradePlanner --> TradePlan
+  ITradePlanner --> TradeProblem
   ListCraftRecipesUseCase --> IEngineeringCatalogue
   ListCraftRecipesUseCase --> CraftRecipe
   ListCraftWishesUseCase --> ICraftWishRepository
@@ -188,15 +195,20 @@ flowchart LR
   ListWishlistUseCase --> WishlistRollsReader
   ListWishlistUseCase --> WishlistLine
   MaterialTrade --> TradeSide
-  MaterialTrader --> TraderMaterial
-  MaterialTrader --> MaterialTrade
-  MaterialTrader --> TradeSide
+  MaterialTrade --> TraderMaterial
   NearestTraderFinder --> IMaterialTraderSource
   NearestTraderFinder --> GalacticPosition
   NearestTraderFinder --> NearestTrader
   NewWishlistLine --> Blueprint
   NewWishlistLine --> BlueprintIndex
   NewWishlistLine --> EngineeringTargets
+  OrToolsTradePlanner -.-> ITradePlanner
+  OrToolsTradePlanner --> PossibleTrade
+  OrToolsTradePlanner --> TradePlan
+  OrToolsTradePlanner --> TradeProblem
+  OrToolsTradePlanner --> Work
+  PossibleTrade --> TraderMaterial
+  PossibleTrade --> MaterialTrade
   PostgresCraftWishRepository -.-> ICraftWishRepository
   PostgresCraftWishRepository --> CraftWish
   PostgresEngineeringCatalogue -.-> IEngineeringCatalogue
@@ -232,36 +244,49 @@ flowchart LR
   ShoppingCraft --> Readiness
   ShoppingLine --> LineEngineer
   ShoppingLine --> Readiness
-  ShoppingList --> Blueprint
-  ShoppingList --> BlueprintGrade
-  ShoppingList --> BlueprintIngredient
-  ShoppingList --> CraftWish
-  ShoppingList --> LineEngineer
   ShoppingList --> MaterialTrade
-  ShoppingList --> MaterialTrader
-  ShoppingList --> Readiness
-  ShoppingList --> RollPlan
   ShoppingList --> ShoppingCraft
   ShoppingList --> ShoppingLine
   ShoppingList --> ShoppingMaterial
-  ShoppingList --> ShoppingReferences
-  ShoppingList --> WishlistLine
-  ShoppingList --> Work
-  ShoppingList --> WorkAllocator
-  ShoppingList --> WorkStep
   ShoppingListReader --> ICraftWishRepository
   ShoppingListReader --> IEngineeringCatalogue
   ShoppingListReader --> IEngineeringWishlistRepository
+  ShoppingListReader --> ITradePlanner
   ShoppingListReader --> BlueprintIndex
   ShoppingListReader --> ShoppingList
+  ShoppingListReader --> ShoppingNeeds
   ShoppingListReader --> ShoppingReferences
   ShoppingMaterial --> Readiness
+  ShoppingNeeds --> TradeProblem
+  ShoppingNeeds --> Blueprint
+  ShoppingNeeds --> BlueprintGrade
+  ShoppingNeeds --> BlueprintIngredient
+  ShoppingNeeds --> CraftWish
+  ShoppingNeeds --> LineEngineer
+  ShoppingNeeds --> MaterialTrade
+  ShoppingNeeds --> Readiness
+  ShoppingNeeds --> RollPlan
+  ShoppingNeeds --> ShoppingCraft
+  ShoppingNeeds --> ShoppingLine
+  ShoppingNeeds --> ShoppingList
+  ShoppingNeeds --> ShoppingMaterial
+  ShoppingNeeds --> ShoppingReferences
+  ShoppingNeeds --> TradePlan
+  ShoppingNeeds --> WishlistLine
+  ShoppingNeeds --> Work
+  ShoppingNeeds --> WorkAllocator
+  ShoppingNeeds --> WorkStep
   ShoppingReferences --> BlueprintIndex
   ShoppingReferences --> CraftRecipe
   ShoppingReferences --> TraderMaterial
   SpanshMaterialTraderSource -.-> IMaterialTraderSource
   SpanshMaterialTraderSource --> GalacticPosition
   SpanshMaterialTraderSource --> NearestTrader
+  TradePlan --> MaterialTrade
+  TradePlan --> Work
+  TradeProblem --> TraderMaterial
+  TradeProblem --> Work
+  TradeProblem --> PossibleTrade
   UpdateWishlistLineUseCase --> IEngineeringCatalogue
   UpdateWishlistLineUseCase --> IEngineeringWishlistRepository
   UpdateWishlistLineUseCase --> Blueprint
@@ -278,9 +303,8 @@ flowchart LR
   WishlistRollsReader --> RollPlan
   WishlistRollsReader --> WishlistLine
   Work --> WorkStep
-  WorkAllocator --> MaterialTrader
+  WorkAllocator --> TradePlan
   WorkAllocator --> BlueprintIngredient
-  WorkAllocator --> MaterialTrade
   WorkAllocator --> MissingMaterial
   WorkAllocator --> Readiness
   WorkAllocator --> ReadinessStatus

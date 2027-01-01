@@ -4,10 +4,10 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY Tools.Api.csproj ./
-RUN dotnet restore
+RUN dotnet restore --runtime linux-x64
 
 COPY . ./
-RUN dotnet publish --configuration Release --output /app/publish --no-restore
+RUN dotnet publish --configuration Release --runtime linux-x64 --no-self-contained --output /app/publish --no-restore
 
 # --- Runtime stage ---------------------------------------------------------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

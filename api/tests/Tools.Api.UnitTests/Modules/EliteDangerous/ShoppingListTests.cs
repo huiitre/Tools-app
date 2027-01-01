@@ -37,7 +37,7 @@ public sealed class ShoppingListTests
     [Fact]
     public void Materiaux_cumules_sur_les_lignes_et_compares_au_stock()
     {
-        var list = ShoppingList.Of(State,
+        var list = ShoppingLists.Of(State,
             [Line(1, "Increased FSD Range", [2, 0, 0, 0, 3], "Mass Manager"), Line(2, "Increased FSD Range", [1, 0, 0, 0, 0], null)], [], null, References);
 
         Assert.Equal([("arsenic", 8, 4, 4), ("iron", 9, 100, 0)],
@@ -48,7 +48,7 @@ public sealed class ShoppingListTests
     [Fact]
     public void Ingenieurs_prets_au_grade_voulu_d_abord()
     {
-        var lines = ShoppingList.Of(State,
+        var lines = ShoppingLists.Of(State,
         [
             Line(1, "Increased FSD Range", [0, 0, 0, 0, 1], null),
             Line(2, "Increased FSD Range", [0, 0, 0, 0, 1], "Mass Manager"),
@@ -64,7 +64,7 @@ public sealed class ShoppingListTests
     [Fact]
     public void Recette_disparue_signalee_et_stock_jamais_lu_compte_pour_zero()
     {
-        var list = ShoppingList.Of(State with { Materials = null, Engineers = null },
+        var list = ShoppingLists.Of(State with { Materials = null, Engineers = null },
             [Line(1, "Increased FSD Range", [1, 0, 0, 0, 0], "Inconnu"), Line(2, "Increased FSD Range", [1, 1, 0, 0, 0], null),
              Line(3, "Increased FSD Range", [1, 0, 0, 0, 0], null)], [], null, References);
 
@@ -87,14 +87,14 @@ public sealed class ShoppingListTests
         };
         List<CraftWish> wishes = [new("F1", "ON_FOOT_MODIFICATION", "Suit", "Mod", null, 2), new("F1", "SYNTHESIS", "X", "Disparue", 1, 1)];
 
-        var list = ShoppingList.Of(state, [], wishes, null, references);
+        var list = ShoppingLists.Of(state, [], wishes, null, references);
 
         Assert.Equal([("fujintea", 4, 1, 3), ("graphene", 10, 7, 3)],
             list.Materials.Select(material => (material.Symbol, material.Needed, material.Owned, material.Missing)));
         Assert.Equal([true, false], list.Crafts.Select(craft => craft.Complete));
         Assert.Equal([("Farseer", true), ("Dekker", false)], list.Crafts[0].Engineers.Select(engineer => (engineer.Name, engineer.Ready)));
 
-        var filtered = ShoppingList.Of(state, [], wishes, 13, references);
+        var filtered = ShoppingLists.Of(state, [], wishes, 13, references);
         Assert.Empty(filtered.Materials);
         Assert.Empty(filtered.Crafts);
     }
