@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Searches.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Searches.Domain;
 
@@ -11,23 +13,24 @@ namespace Tools.Api.Modules.EliteDangerous.Searches.Api;
 [Route("elite-dangerous/searches")]
 public sealed class SearchesController : ControllerBase
 {
+    // Sans type, les corps célestes : une application installée plus ancienne ne connaît que ceux-là.
     [HttpGet]
-    public Task<List<SavedSearchView>> List([FromServices] ListSearchesUseCase listSearchesUseCase)
+    public Task<List<SavedSearchView>> List([FromServices] ListSearchesUseCase listSearchesUseCase, [FromQuery] string type = SearchType.Bodies)
     {
-        return listSearchesUseCase.Execute();
+        return listSearchesUseCase.Execute(type);
     }
 
     [HttpPost]
     public Task<SavedSearchView> Save([FromServices] SaveSearchUseCase saveSearchUseCase, [Required] SavedSearchRequest request)
     {
-        return saveSearchUseCase.Execute(request.Name, request.Criteria);
+        return saveSearchUseCase.Execute(request.Name, request.ReadCriteria());
     }
 
     [HttpPut("{searchId:long}")]
     public Task<SavedSearchView> Update(
         [FromServices] UpdateSearchUseCase updateSearchUseCase, long searchId, [Required] SavedSearchRequest request)
     {
-        return updateSearchUseCase.Execute(searchId, request.Name, request.Criteria);
+        return updateSearchUseCase.Execute(searchId, request.Name, request.ReadCriteria());
     }
 
     [HttpDelete("{searchId:long}")]
@@ -41,14 +44,14 @@ public sealed class SearchesController : ControllerBase
     public Task<SavedSearchView> SaveSystem(
         [FromServices] SaveSystemSearchUseCase saveSystemSearchUseCase, [Required] SavedSearchRequest request)
     {
-        return saveSystemSearchUseCase.Execute(request.Name, request.Criteria);
+        return saveSystemSearchUseCase.Execute(request.Name, request.ReadCriteria());
     }
 
     [HttpPut("system/{searchId:long}")]
     public Task<SavedSearchView> UpdateSystem(
         [FromServices] UpdateSystemSearchUseCase updateSystemSearchUseCase, long searchId, [Required] SavedSearchRequest request)
     {
-        return updateSystemSearchUseCase.Execute(searchId, request.Name, request.Criteria);
+        return updateSystemSearchUseCase.Execute(searchId, request.Name, request.ReadCriteria());
     }
 
     [HttpDelete("system/{searchId:long}")]
@@ -72,6 +75,14 @@ public sealed class SearchesController : ControllerBase
         [FromServices] SearchBodiesUseCase searchBodiesUseCase, [Required] BodySearchRequest request, CancellationToken cancellationToken)
     {
         return searchBodiesUseCase.Execute(request.Criteria, request.OriginPosition, cancellationToken);
+    }
+
+    // N'enregistre rien.
+    [HttpPost("systems")]
+    public Task<SystemSearchResult> SearchSystems(
+        [FromServices] SearchSystemsUseCase searchSystemsUseCase, [Required] SystemSearchRequest request, CancellationToken cancellationToken)
+    {
+        return searchSystemsUseCase.Execute(request.Criteria, request.OriginPosition, cancellationToken);
     }
 
     [HttpPost("bodies/itinerary")]
@@ -106,9 +117,15 @@ public sealed class SearchesController : ControllerBase
     }
 }
 
-public sealed record SavedSearchRequest([Required, MaxLength(100)] string Name, [Required] BodySearchCriteria Criteria);
+// Type : ce qui est cherché, les corps célestes par défaut ; il décide de la forme des critères.
+public sealed record SavedSearchRequest([Required, MaxLength(100)] string Name, JsonElement Criteria, string Type = SearchType.Bodies)
+{
+    public ISearchCriteria ReadCriteria() => SearchCriteriaJson.ReadSent(Type, Criteria);
+}
 
 public sealed record BodySearchRequest([Required] BodySearchCriteria Criteria, GalaxyPosition? OriginPosition);
+
+public sealed record SystemSearchRequest([Required] SystemSearchCriteria Criteria, GalaxyPosition? OriginPosition);
 
 public sealed record BodyItineraryRequest(
     [Required, MaxLength(100)] string Name,

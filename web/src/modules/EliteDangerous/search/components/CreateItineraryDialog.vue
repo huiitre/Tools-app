@@ -4,15 +4,16 @@ import { useRouter } from 'vue-router'
 import toast from '@/services/toast'
 import DialogFrame from '@/modules/EliteDangerous/engineering/components/DialogFrame.vue'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
-import { useBodySearchStore } from '../store/bodySearch.store'
+import type { SearchPageStore } from '../store/searchPage.types'
+import { countLabel } from '../utils/countLabel'
 import { errorMessage } from '@/services/errorMessage'
 
 const RANGE_STORAGE_KEY = 'elite_route_range'
 
+const props = defineProps<{ store: SearchPageStore }>()
 const emit = defineEmits<{ close: [] }>()
-const store = useBodySearchStore()
 const router = useRouter()
-const name = ref(`${store.activeSearch?.name ?? 'Recherche'}, ${store.searchedFrom}`.slice(0, 100))
+const name = ref(`${props.store.activeSearch?.name ?? 'Recherche'}, ${props.store.searchedFrom}`.slice(0, 100))
 // Dernière portée utilisée, sinon celle du vaisseau piloté.
 const shipRange = useShipStore().info?.maxJumpRangeLy
 const range = ref<number | null>(Number(localStorage.getItem(RANGE_STORAGE_KEY)) || (shipRange ? Math.floor(shipRange) : null))
@@ -22,10 +23,10 @@ async function create() {
   if (!range.value) return
   creating.value = true
   try {
-    const { id, source } = await store.createItinerary(name.value.trim(), range.value)
+    const { id, source } = await props.store.createItinerary(name.value.trim(), range.value)
     localStorage.setItem(RANGE_STORAGE_KEY, String(range.value))
-    if (source.toLowerCase() === store.searchedFrom.toLowerCase()) toast.success('Itinéraire créé')
-    else toast.success(`Itinéraire créé au départ de ${source} : Spansh ne connaît pas encore ${store.searchedFrom}`)
+    if (source.toLowerCase() === props.store.searchedFrom.toLowerCase()) toast.success('Itinéraire créé')
+    else toast.success(`Itinéraire créé au départ de ${source} : Spansh ne connaît pas encore ${props.store.searchedFrom}`)
     emit('close')
     await router.push({ name: 'elite_dangerous_itinerary', query: { open: id } })
   } catch (error) {
@@ -39,7 +40,7 @@ async function create() {
 <template>
   <DialogFrame
     label="Créer l'itinéraire"
-    :eyebrow="`${store.chosenSystems.length} systèmes, depuis ${store.searchedFrom}`"
+    :eyebrow="`${countLabel(store.chosenSystems.length, 'système')}, depuis ${store.searchedFrom}`"
     title="Créer l'itinéraire"
     @close="emit('close')"
   >

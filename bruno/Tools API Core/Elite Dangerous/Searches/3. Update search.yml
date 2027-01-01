@@ -39,6 +39,8 @@ settings:
   maxRedirects: 5
 
 docs: |-
+  `type` : `BODIES` (par défaut) ou `SYSTEMS` ; il décide de la forme de `criteria` (voir « Search bodies » et « Search systems »).
+
   Modifie une recherche de l'utilisateur ; 404 pour celle d'un autre ou une recherche système.
 
   Rôle minimum : USER.

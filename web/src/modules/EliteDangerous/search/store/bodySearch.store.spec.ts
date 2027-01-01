@@ -71,7 +71,7 @@ describe('recherche de corps célestes', () => {
     const store = useBodySearchStore()
     store.prefillOrigin()
     await store.saveAs('Essai', false)
-    expect(searchFetch.saveSearch).toHaveBeenLastCalledWith('Essai', expect.objectContaining({ origin: 'Sol' }))
+    expect(searchFetch.saveSearch).toHaveBeenLastCalledWith('BODIES', 'Essai', expect.objectContaining({ origin: 'Sol' }))
 
     useNavigationStore().arriveInSystem({ system: { id64: 9, name: 'Ici', x: 1, y: 2, z: 3 }, arrivedAt: 't', live: true })
     store.prefillOrigin()
@@ -84,10 +84,10 @@ describe('recherche de corps célestes', () => {
     const store = useBodySearchStore()
     store.prefillOrigin()
     await store.saveAs('Essai', false)
-    expect(searchFetch.saveSearch).toHaveBeenLastCalledWith('Essai', expect.objectContaining({ origin: null }))
+    expect(searchFetch.saveSearch).toHaveBeenLastCalledWith('BODIES', 'Essai', expect.objectContaining({ origin: null }))
     store.criteria.origin = 'Sol'
     await store.saveAs('Essai', false)
-    expect(searchFetch.saveSearch).toHaveBeenLastCalledWith('Essai', expect.objectContaining({ origin: 'Sol' }))
+    expect(searchFetch.saveSearch).toHaveBeenLastCalledWith('BODIES', 'Essai', expect.objectContaining({ origin: 'Sol' }))
   })
 
   it("un autre départ part sans la position du commandant", async () => {

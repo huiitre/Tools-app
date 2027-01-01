@@ -184,11 +184,13 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<ListModuleSellersUseCase>();
         builder.Services.AddScoped<CreateSellerSearchPageUseCase>();
 
-        // Recherche dans la galaxie : corps célestes, itinéraire à partir des résultats, recherches enregistrées.
+        // Recherche dans la galaxie : corps célestes, systèmes, itinéraire à partir des résultats, recherches enregistrées.
         AddGalaxyClient<SpanshBodySearchSource>(builder, SpanshKnownBodiesSource.BaseUrl);
+        AddGalaxyClient<SpanshSystemSearchSource>(builder, SpanshKnownBodiesSource.BaseUrl);
         AddGalaxyClient<SpanshBodyRoutePlanner>(builder, SpanshKnownBodiesSource.BaseUrl);
         AddGalaxyClient<SpanshSystemNameSource>(builder, SpanshKnownBodiesSource.BaseUrl);
         builder.Services.AddTransient<IBodySearchSource>(services => services.GetRequiredService<SpanshBodySearchSource>());
+        builder.Services.AddTransient<ISystemSearchSource>(services => services.GetRequiredService<SpanshSystemSearchSource>());
         builder.Services.AddTransient<IBodyRoutePlanner>(services => services.GetRequiredService<SpanshBodyRoutePlanner>());
         builder.Services.AddTransient<ISystemNameSource>(services => services.GetRequiredService<SpanshSystemNameSource>());
         builder.Services.AddScoped<ISavedSearchRepository, PostgresSavedSearchRepository>();
@@ -200,6 +202,7 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<UpdateSystemSearchUseCase>();
         builder.Services.AddScoped<DeleteSystemSearchUseCase>();
         builder.Services.AddScoped<SearchBodiesUseCase>();
+        builder.Services.AddScoped<SearchSystemsUseCase>();
         builder.Services.AddScoped<CreateBodyItineraryUseCase>();
         builder.Services.AddScoped<SuggestSystemNamesUseCase>();
         AddGalaxyClient<SpanshTravelRoutePlanner>(builder, SpanshKnownBodiesSource.BaseUrl);

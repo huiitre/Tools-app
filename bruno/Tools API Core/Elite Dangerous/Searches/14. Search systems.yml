@@ -1,0 +1,43 @@
+info:
+  name: Search systems
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/searches/systems"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "criteria": {
+          "origin": "Sol",
+          "destination": null,
+          "radius": 100,
+          "allegiances": ["Independent", "Alliance"],
+          "factionStates": ["War", "Civil War"],
+          "governments": [],
+          "economies": [],
+          "securities": [],
+          "population": { "min": 1000000000, "max": null },
+          "maxAgeDays": 7
+        },
+        "originPosition": null
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Cherche des systèmes sur Spansh, 500 au plus, du plus proche au plus loin. Allégeance, état et gouvernement : ceux de la faction qui contrôle le système. `total` compte aussi ceux qui ne sont pas rendus.
+
+  `originPosition` : coordonnées du départ, pour un système que Spansh ne connaît pas. Avec `destination`, `radius` est la distance à la ligne droite.
+
+  503 : Spansh ne répond pas. Rôle minimum : READ_ONLY.

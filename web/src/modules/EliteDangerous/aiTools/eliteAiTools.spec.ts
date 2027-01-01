@@ -77,6 +77,21 @@ describe('outils IA Elite', () => {
     expect(useBodySearchStore().result?.systems).toHaveLength(2)
   })
 
+  it('cherche des systèmes en français puis enregistre la recherche pour tous', async () => {
+    await expect(call('elite_save_search', { name: 'Essai', kind: 'systems' })).rejects.toThrow('Aucune recherche')
+    useNavigationStore().arriveInSystem({ system: { id64: 9, name: 'Ici', x: 1, y: 2, z: 3 }, arrivedAt: 't', live: true })
+    vi.mocked(searchFetch.fetchSearches).mockResolvedValue({ data: [] } as never)
+    vi.mocked(searchFetch.searchSystems).mockResolvedValue({ data: { total: 1, systems: [{ id64: 4, name: 'Mulachi', distance: 51.13, factionState: 'War', population: 5 }] } } as never)
+    vi.mocked(searchFetch.saveSystemSearch).mockResolvedValue({ data: { id: 3 } } as never)
+
+    const answer = await call('elite_search_systems', { allegiances: ['Indépendant'], factionStates: ['Guerre'], population: { min: 1 } })
+    expect(searchFetch.searchSystems).toHaveBeenCalledWith(expect.objectContaining({ allegiances: ['Independent'], factionStates: ['War'] }), { x: 1, y: 2, z: 3 })
+    expect(answer).toMatchObject({ from: 'Ici', totalSystems: 1, systems: [{ system: 'Mulachi', distanceLy: 51.1, factionState: 'Guerre' }] })
+
+    await call('elite_save_search', { name: 'Essai', kind: 'systems', shared: true })
+    expect(searchFetch.saveSystemSearch).toHaveBeenCalledWith('SYSTEMS', 'Essai', expect.objectContaining({ factionStates: ['War'] }))
+  })
+
   it("liste les missions, à rendre d'abord, et dit lesquelles l'overlay montre", async () => {
     await expect(call('elite_missions')).rejects.toThrow('journal')
     useEliteJournalStore().status.state = 'reading'

@@ -46,6 +46,17 @@ public sealed class SearchesTests(ApiWebApplicationFactory factory) : IClassFixt
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/searches/bodies", new { criteria = Criteria(100) })).StatusCode);
     }
 
+    [Fact]
+    public async Task Les_criteres_d_une_recherche_suivent_son_type()
+    {
+        using var client = NewUser(3954, "MODERATOR");
+
+        // Critères de corps célestes envoyés pour des systèmes, type inconnu, sans système de départ.
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/searches", new { name = "Essai", type = "SYSTEMS", criteria = Criteria(100) })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/searches", new { name = "Essai", type = "STATIONS", criteria = Criteria(100) })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/elite-dangerous/searches/systems", new { criteria = new { radius = 100 } })).StatusCode);
+    }
+
     private static object Travel(string? destination) => new { commanderFid = "F1", shipId = 1, source = "Sol", destination, useNeutrons = true };
 
     [Fact]

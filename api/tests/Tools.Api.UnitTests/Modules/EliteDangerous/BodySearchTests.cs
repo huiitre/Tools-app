@@ -113,10 +113,11 @@ public sealed class BodySearchTests
         var system = SavedSearch.ForSystem(" Géantes à eau, n°2 ", Criteria("Colonia"));
 
         Assert.Equal(("geantes-a-eau-n-2", null), (system.Code, system.UserId));
-        Assert.Equal((null, null), (system.Criteria.Origin, system.Criteria.Destination));
+        var shared = Assert.IsType<BodySearchCriteria>(system.Criteria);
+        Assert.Equal((null, null), (shared.Origin, shared.Destination));
 
         var own = SavedSearch.ForUser(12, "Mienne", Criteria("Colonia"));
-        Assert.Equal((null, "Colonia"), (own.Code, own.Criteria.Destination));
+        Assert.Equal((null, "Colonia"), (own.Code, Assert.IsType<BodySearchCriteria>(own.Criteria).Destination));
     }
 
     [Fact]

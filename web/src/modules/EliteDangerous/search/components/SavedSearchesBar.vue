@@ -3,15 +3,16 @@ import { computed, ref } from 'vue'
 import toast from '@/services/toast'
 import { useAuthStore } from '@/modules/Auth/auth.store'
 import { RoleCode } from '@/modules/Auth/types/auth.types'
-import { useBodySearchStore } from '../store/bodySearch.store'
+import type { SearchPageStore } from '../store/searchPage.types'
 import SaveSearchDialog from './SaveSearchDialog.vue'
 import { errorMessage } from '@/services/errorMessage'
 
-const store = useBodySearchStore()
+// what : ce qui est cherché, en titre de la fenêtre d'enregistrement.
+const props = defineProps<{ store: SearchPageStore; what: string }>()
 const auth = useAuthStore()
 const canSave = computed(() => auth.hasModuleAccess('elite_dangerous', RoleCode.USER))
 const canModerate = computed(() => auth.hasModuleAccess('elite_dangerous', RoleCode.MODERATOR))
-const canEditActive = computed(() => store.activeSearch !== null && (store.activeSearch.code ? canModerate.value : canSave.value))
+const canEditActive = computed(() => props.store.activeSearch !== null && (props.store.activeSearch.code ? canModerate.value : canSave.value))
 const saving = ref(false)
 const showSaveDialog = ref(false)
 
@@ -28,19 +29,19 @@ async function attempt(action: () => Promise<void>, done: string) {
 }
 
 function update() {
-  const search = store.activeSearch
+  const search = props.store.activeSearch
   if (!search) return
   if (search.code && !confirm(`« ${search.name} » est une recherche système : la modifier pour tout le monde ?`)) return
-  void attempt(store.updateActive, 'Recherche modifiée')
+  void attempt(props.store.updateActive, 'Recherche modifiée')
 }
 
 function remove() {
-  const search = store.activeSearch
+  const search = props.store.activeSearch
   if (!search) return
   const question = search.code
     ? `« ${search.name} » est une recherche système. La supprimer pour tout le monde ? Les boutons du site qui l'ouvrent ne marcheront plus.`
     : `Supprimer la recherche « ${search.name} » ?`
-  if (confirm(question)) void attempt(store.removeActive, 'Recherche supprimée')
+  if (confirm(question)) void attempt(props.store.removeActive, 'Recherche supprimée')
 }
 </script>
 
@@ -67,7 +68,7 @@ function remove() {
         <i class="mdi mdi-delete-outline" aria-hidden="true" />
       </button>
     </div>
-    <SaveSearchDialog v-if="showSaveDialog" :can-moderate="canModerate" @close="showSaveDialog = false" />
+    <SaveSearchDialog v-if="showSaveDialog" :store="store" :what="what" :can-moderate="canModerate" @close="showSaveDialog = false" />
   </div>
 </template>
 

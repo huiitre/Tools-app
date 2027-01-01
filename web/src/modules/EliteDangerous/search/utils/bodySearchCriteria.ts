@@ -1,4 +1,5 @@
-import type { BodySearchCriteria, ValueRange } from '../types/search.types'
+import type { BodySearchCriteria } from '../types/search.types'
+import { cleanNumber, cleanRange, cleanText, sameWithoutEndpoints } from './criteriaFields'
 
 const STORAGE_KEY = 'elite_body_search'
 
@@ -20,32 +21,26 @@ export function emptyCriteria(): BodySearchCriteria {
   }
 }
 
-// Un champ de saisie vidé vaut '' : ici, et seulement ici, il redevient « pas de filtre ».
 export function cleanCriteria(criteria: BodySearchCriteria): BodySearchCriteria {
-  const number = (value: number | null | string) => typeof value === 'number' && Number.isFinite(value) ? value : null
-  const text = (value: string | null) => value?.trim() || null
-  const range = (value: ValueRange): ValueRange => ({ min: number(value.min), max: number(value.max) })
   return {
-    origin: text(criteria.origin),
-    destination: text(criteria.destination),
-    radius: number(criteria.radius) ?? 0,
+    origin: cleanText(criteria.origin),
+    destination: cleanText(criteria.destination),
+    radius: cleanNumber(criteria.radius) ?? 0,
     subtypes: [...criteria.subtypes],
     atmospheres: [...criteria.atmospheres],
     volcanismTypes: [...criteria.volcanismTypes],
-    temperature: range(criteria.temperature),
-    gravity: range(criteria.gravity),
-    distanceToArrival: range(criteria.distanceToArrival),
-    pressure: range(criteria.pressure),
-    minBiologicalSignals: number(criteria.minBiologicalSignals),
-    minMappingValue: number(criteria.minMappingValue),
-    updatedBefore: text(criteria.updatedBefore),
+    temperature: cleanRange(criteria.temperature),
+    gravity: cleanRange(criteria.gravity),
+    distanceToArrival: cleanRange(criteria.distanceToArrival),
+    pressure: cleanRange(criteria.pressure),
+    minBiologicalSignals: cleanNumber(criteria.minBiologicalSignals),
+    minMappingValue: cleanNumber(criteria.minMappingValue),
+    updatedBefore: cleanText(criteria.updatedBefore),
   }
 }
 
-// Mêmes critères, sans compter le départ ni l'arrivée : une recherche système ne les garde pas.
 export function sameFilters(a: BodySearchCriteria, b: BodySearchCriteria): boolean {
-  const filters = (criteria: BodySearchCriteria) => JSON.stringify({ ...cleanCriteria(criteria), origin: null, destination: null })
-  return filters(a) === filters(b)
+  return sameWithoutEndpoints(cleanCriteria(a), cleanCriteria(b))
 }
 
 // Derniers critères utilisés sur ce poste ; null s'il n'y en a pas ou s'ils sont illisibles.

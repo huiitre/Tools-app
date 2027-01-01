@@ -1,30 +1,28 @@
-using System.Text.Json;
 using Dapper;
 using Npgsql;
 using Tools.Api.Modules.EliteDangerous.Searches.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.Searches.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Searches.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Searches.Infrastructure;
 
 public sealed class PostgresSavedSearchRepository(NpgsqlDataSource dataSource) : ISavedSearchRepository
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
     private const string Columns = """
         id AS Id, code AS Code, name AS Name, type AS Type, criteria::text AS Criteria, created_at AS CreatedAt, updated_at AS UpdatedAt
         """;
 
-    public async Task<List<SavedSearchView>> FindAllVisibleBy(long userId)
+    public async Task<List<SavedSearchView>> FindAllVisibleBy(long userId, string type)
     {
         await using var connection = await dataSource.OpenConnectionAsync();
         var rows = await connection.QueryAsync<Row>(
             $"""
             SELECT {Columns}
             FROM tools_elite_dangerous.saved_search
-            WHERE user_id = @UserId OR user_id IS NULL
+            WHERE (user_id = @UserId OR user_id IS NULL) AND type = @Type
             ORDER BY user_id NULLS FIRST, name, id
             """,
-            new { UserId = userId });
+            new { UserId = userId, Type = type });
         return [.. rows.Select(ToView)];
     }
 
@@ -36,17 +34,17 @@ public sealed class PostgresSavedSearchRepository(NpgsqlDataSource dataSource) :
             ON CONFLICT (code) DO NOTHING
             RETURNING {Columns}
             """,
-            new { search.UserId, search.Code, search.Name, search.Type, Criteria = JsonSerializer.Serialize(search.Criteria, Json) });
+            new { search.UserId, search.Code, search.Name, search.Type, Criteria = SearchCriteriaJson.Write(search.Criteria) });
 
     public Task<SavedSearchView?> Update(long searchId, SavedSearch search) =>
         QueryOne(
             $"""
             UPDATE tools_elite_dangerous.saved_search
             SET name = @Name, criteria = @Criteria::jsonb, updated_at = now()
-            WHERE id = @SearchId AND user_id IS NOT DISTINCT FROM @UserId
+            WHERE id = @SearchId AND user_id IS NOT DISTINCT FROM @UserId AND type = @Type
             RETURNING {Columns}
             """,
-            new { SearchId = searchId, search.UserId, search.Name, Criteria = JsonSerializer.Serialize(search.Criteria, Json) });
+            new { SearchId = searchId, search.UserId, search.Name, search.Type, Criteria = SearchCriteriaJson.Write(search.Criteria) });
 
     public Task<bool> Delete(long searchId, long userId) =>
         DeleteOne("DELETE FROM tools_elite_dangerous.saved_search WHERE id = @SearchId AND user_id = @UserId", new { SearchId = searchId, UserId = userId });
@@ -68,7 +66,7 @@ public sealed class PostgresSavedSearchRepository(NpgsqlDataSource dataSource) :
     }
 
     private static SavedSearchView ToView(Row row) => new(row.Id, row.Code, row.Name, row.Type,
-        JsonSerializer.Deserialize<BodySearchCriteria>(row.Criteria, Json)!,
+        SearchCriteriaJson.Read(row.Type, row.Criteria),
         DateTime.SpecifyKind(row.CreatedAt, DateTimeKind.Utc), DateTime.SpecifyKind(row.UpdatedAt, DateTimeKind.Utc));
 
     private sealed record Row(long Id, string? Code, string Name, string Type, string Criteria, DateTime CreatedAt, DateTime UpdatedAt);

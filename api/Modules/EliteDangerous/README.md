@@ -92,7 +92,7 @@ Tout est dans l'application (`web/src/modules/EliteDangerous/aiTools/`) ; l'API 
 
 En tant que commandant, je cherche des corps célestes depuis Tools et j'en fais un itinéraire planifié, sans passer par le site de Spansh.
 
-- Une page « Recherche », un sous-onglet par type de recherche, chacun avec son adresse, son formulaire et son use case. Fait : corps célestes.
+- Une page « Recherche », un sous-onglet par type de recherche, chacun avec son adresse, son formulaire et son use case. Fait : corps célestes, systèmes (01/01/2027).
   Prévus : itinéraires, trajets commerciaux, fleet carrier, stations. Pas de moteur de recherche universel.
 - Tous les critères sont préremplis et modifiables. Départ rempli avec le système actuel à l'ouverture de la page, sans
   suivre les sauts ensuite ni écraser une saisie ; vide dans un navigateur. Sa position part en coordonnées, donc valable dans un système que
@@ -103,6 +103,9 @@ En tant que commandant, je cherche des corps célestes depuis Tools et j'en fais
 - « Vérifier le ×5 » : seulement au clic, sur les planètes choisies ; celles déjà foulées sont décochées.
 - « Créer l'itinéraire » : Spansh ordonne les systèmes, l'itinéraire s'ouvre dans la page Itinéraires. Départ que Spansh ne
   connaît pas : la route part du système choisi le plus proche, et la page le dit.
+- Systèmes (demande de l'utilisateur, 01/01/2027) : allégeance, état, gouvernement (ceux de la faction qui contrôle le système), économie, sécurité,
+  population, ancienneté du relevé. Onglet générique : ce à quoi sert une recherche est dans son nom et ses critères enregistrés, jamais dans le code.
+  Même liste de résultats que les corps célestes. Les systèmes déjà visités sont signalés, rien n'est coché d'avance.
 - Recherches enregistrées : celles de l'utilisateur, et les recherches système, visibles par tous, gérées par un modérateur du module.
   Un bouton du site ouvre et lance une recherche système par son code : `/elite_dangerous/search/bodies?search=stratum`.
 
@@ -473,6 +476,7 @@ avant mon scan FSS, à partir de toutes les sources externes fiables.
 - *27/12/2026* — Ce que chaque ingénieur améliore (demande de l'utilisateur) : lu dans `recipe_engineer`, déjà rendu par les plans et les recettes ; aucune donnée ajoutée. Baltanos, Eleanor Bresa, Rosa Dayette et Yi Shen (à pied, Colonia) n'ont aucune recette dans les sources : la page le dit.
 - *24/12/2026* — Plans retrouvés par leur nom ou leur code du journal : `BlueprintIndex` (domaine d'`Engineering`), seul endroit qui le fait, utilisé aussi par `Outfitting`. Total de ce que possède le commandant : `CommanderState.Stock()`. Étapes et relations avec un ingénieur : constantes `EngineerStep` et `EngineerProgress`.
 
+- *01/01/2027* — Recherches enregistrées de deux types (`BODIES`, `SYSTEMS`) : `SearchCriteriaJson` est le seul endroit qui relie un type à la forme de ses critères ; un type de plus (stations) s'ajoute là et dans la contrainte de la table. `GET /searches` sans `type` ne rend que les corps célestes, pour les applications installées plus anciennes. Ancienneté du relevé en jours et non en date : une recherche enregistrée reste valable.
 - *25/12/2026* — Recherches enregistrées : une table, `user_id` nul pour une recherche système. Routes et use cases séparés (`/searches`, rôle User ; `/searches/system`, rôle Moderator), sans test de rôle dans le contrôleur ni use case qui en appelle un autre ; les règles communes sont dans `SavedSearch`. Le code d'une recherche système vient de son premier nom et ne change plus ; elle ne garde ni départ ni arrivée.
 - *25/12/2026* — Spansh, corps célestes : `is_landable` n'est pas filtré (faux sur les astres relevés avant Odyssey), 500 astres au plus, la même recherche est gardée 10 minutes. Itinéraire : calcul Spansh attendu 30 s au plus.
 - *26/12/2026* — Trajet : un seul calcul, l'exact plotter de Spansh (`/api/generic/route`). Le neutron plotter ignore le carburant et donne plus de sauts (34 au lieu de 20 sur l'essai).
