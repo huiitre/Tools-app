@@ -16,7 +16,7 @@ public sealed class UpdateSearchUseCase(
     protected override RoleCode RequiredRole => RoleCode.User;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public async Task<SavedSearchView> Execute(long searchId, string name, BodySearchCriteria criteria) =>
+    public async Task<SavedSearchView> Execute(long searchId, string name, ISearchCriteria criteria) =>
         await repository.Update(searchId, SavedSearch.ForUser(CurrentUser.UserId, name, criteria))
         ?? throw AppException.NotFound("SEARCH_NOT_FOUND", "Recherche introuvable.");
 }

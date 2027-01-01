@@ -16,7 +16,7 @@ public sealed class SaveSearchUseCase(
     protected override RoleCode RequiredRole => RoleCode.User;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public async Task<SavedSearchView> Execute(string name, BodySearchCriteria criteria) =>
+    public async Task<SavedSearchView> Execute(string name, ISearchCriteria criteria) =>
         await repository.Add(SavedSearch.ForUser(CurrentUser.UserId, name, criteria))
         ?? throw AppException.Conflict("SEARCH_NOT_SAVED", "La recherche n'a pas pu être enregistrée.");
 }

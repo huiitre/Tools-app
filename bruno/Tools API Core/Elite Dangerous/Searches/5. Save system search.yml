@@ -39,6 +39,8 @@ settings:
   maxRedirects: 5
 
 docs: |-
+  `type` : `BODIES` (par défaut) ou `SYSTEMS` ; il décide de la forme de `criteria` (voir « Search bodies » et « Search systems »).
+
   Enregistre une recherche visible par tous. `code` est tiré du nom et ne change plus ; départ et arrivée ne sont pas gardés. 409 : nom déjà pris.
 
   Rôle minimum : MODERATOR dans le module.

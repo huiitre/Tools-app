@@ -16,7 +16,7 @@ public sealed class SaveSystemSearchUseCase(
     protected override RoleCode RequiredRole => RoleCode.Moderator;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public async Task<SavedSearchView> Execute(string name, BodySearchCriteria criteria) =>
+    public async Task<SavedSearchView> Execute(string name, ISearchCriteria criteria) =>
         await repository.Add(SavedSearch.ForSystem(name, criteria))
         ?? throw AppException.Conflict("SEARCH_CODE_TAKEN", "Une recherche système porte déjà ce nom.");
 }

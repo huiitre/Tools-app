@@ -15,6 +15,12 @@ export const searchRoutes = [
         meta: { label: 'Corps célestes', icon: 'mdi-earth', requireAuth: true },
       },
       {
+        name: 'elite_dangerous_search_systems',
+        path: 'systems',
+        component: () => import('@/modules/EliteDangerous/search/SystemSearchPage.vue'),
+        meta: { label: 'Systèmes', icon: 'mdi-star-four-points-outline', requireAuth: true },
+      },
+      {
         name: 'elite_dangerous_search_travel',
         path: 'travel',
         component: () => import('@/modules/EliteDangerous/search/travel/TravelPlannerPage.vue'),

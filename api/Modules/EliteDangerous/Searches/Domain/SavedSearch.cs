@@ -14,10 +14,10 @@ public sealed partial class SavedSearch
     public long? UserId { get; }
     public string? Code { get; }
     public string Name { get; }
-    public string Type => SearchType.Bodies;
-    public BodySearchCriteria Criteria { get; }
+    public string Type => Criteria.Type;
+    public ISearchCriteria Criteria { get; }
 
-    private SavedSearch(long? userId, string? code, string name, BodySearchCriteria criteria)
+    private SavedSearch(long? userId, string? code, string name, ISearchCriteria criteria)
     {
         criteria.Validate();
         UserId = userId;
@@ -26,11 +26,11 @@ public sealed partial class SavedSearch
         Criteria = criteria;
     }
 
-    public static SavedSearch ForUser(long userId, string name, BodySearchCriteria criteria) =>
+    public static SavedSearch ForUser(long userId, string name, ISearchCriteria criteria) =>
         new(userId, null, ValidName(name), criteria);
 
     // Le code vient du premier nom donné et ne change plus : les boutons du site s'en servent.
-    public static SavedSearch ForSystem(string name, BodySearchCriteria criteria) =>
+    public static SavedSearch ForSystem(string name, ISearchCriteria criteria) =>
         new(null, CodeOf(ValidName(name)), ValidName(name), criteria.WithoutEndpoints());
 
     private static string ValidName(string name)
@@ -55,10 +55,4 @@ public sealed partial class SavedSearch
 
     [GeneratedRegex("[^a-z0-9]+")]
     private static partial Regex NotCode();
-}
-
-// Ce qu'une recherche enregistrée cherche.
-public static class SearchType
-{
-    public const string Bodies = "BODIES";
 }

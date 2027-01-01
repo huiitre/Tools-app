@@ -14,5 +14,5 @@ public sealed class ListSearchesUseCase(
     protected override RoleCode RequiredRole => RoleCode.ReadOnly;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public Task<List<SavedSearchView>> Execute() => repository.FindAllVisibleBy(CurrentUser.UserId);
+    public Task<List<SavedSearchView>> Execute(string type) => repository.FindAllVisibleBy(CurrentUser.UserId, type);
 }

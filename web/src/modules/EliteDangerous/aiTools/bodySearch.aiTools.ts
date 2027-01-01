@@ -2,24 +2,15 @@ import type { AiTool } from '@/modules/Core/AiTools/aiTools.types'
 import { findByName } from '@/modules/Core/AiTools/aiToolNames'
 import { useItineraryStore } from '@/modules/EliteDangerous/itinerary/store/itinerary.store'
 import { useBodySearchStore } from '@/modules/EliteDangerous/search/store/bodySearch.store'
+import type { SearchPageStore } from '@/modules/EliteDangerous/search/store/searchPage.types'
+import { useSystemSearchStore } from '@/modules/EliteDangerous/search/store/systemSearch.store'
 import { bodyKey, useVisitsStore } from '@/modules/EliteDangerous/search/store/visits.store'
-import type { BodySearchCriteria, FoundSystem, ValueRange } from '@/modules/EliteDangerous/search/types/search.types'
+import type { BodySearchCriteria, FoundSystem } from '@/modules/EliteDangerous/search/types/search.types'
 import { ATMOSPHERES, atmosphereLabel, SUBTYPES, subtypeLabel, VOLCANISM_TYPES, volcanismLabel } from '@/modules/EliteDangerous/search/utils/bodyChoices'
 import { emptyCriteria } from '@/modules/EliteDangerous/search/utils/bodySearchCriteria'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
+import { NAMES, RANGE, toChoices, toRange, type PartialRange } from './searchArguments'
 import { waitFor } from './waitFor'
-
-const RANGE = {
-  type: 'object',
-  properties: { min: { type: 'number' }, max: { type: 'number' } },
-  additionalProperties: false,
-}
-const NAMES = { type: 'array', items: { type: 'string' }, maxItems: 60 }
-
-interface PartialRange {
-  min?: number
-  max?: number
-}
 
 interface SearchArguments {
   search?: string
@@ -37,15 +28,6 @@ interface SearchArguments {
   minMappingValue?: number
   updatedBefore?: string
   count?: number
-}
-
-function toRange(range: PartialRange | undefined, saved: ValueRange): ValueRange {
-  return range ? { min: range.min ?? null, max: range.max ?? null } : saved
-}
-
-// Valeurs de Spansh, reconnues aussi par leur libellé français.
-function toChoices(wanted: string[] | undefined, saved: string[], choices: string[], label: (value: string) => string, what: string): string[] {
-  return wanted ? wanted.map(name => findByName(choices, name, what, choice => [choice, label(choice)])) : saved
 }
 
 function criteriaFrom(args: SearchArguments, saved: BodySearchCriteria): BodySearchCriteria {
@@ -128,7 +110,7 @@ export const BODY_SEARCH_AI_TOOLS: AiTool[] = [
       if (store.searching) throw new Error('Une recherche est déjà en cours : réessaie dans quelques secondes.')
       await store.loadSearches()
       const saved = args.search ? findByName(store.searches, args.search, 'Recherche enregistrée', search => [search.name, search.code ?? '']) : null
-      const wanted = criteriaFrom(args, saved?.criteria ?? emptyCriteria())
+      const wanted = criteriaFrom(args, saved ? saved.criteria as BodySearchCriteria : emptyCriteria())
       if (saved) store.applySearch(saved)
       else store.clearCriteria()
       store.criteria = wanted
@@ -204,19 +186,23 @@ export const BODY_SEARCH_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_save_search',
     title: 'Enregistrer une recherche',
-    description: 'Enregistre les critères de la dernière recherche sous un nom, pour les relancer plus tard avec elite_search_bodies.',
+    description: 'Enregistre les critères de la dernière recherche sous un nom, pour les relancer plus tard avec elite_search_bodies ou elite_search_systems.',
     readOnly: false,
     inputSchema: {
       type: 'object',
-      properties: { name: { type: 'string', minLength: 1, maxLength: 100, description: 'Nom de la recherche.' } },
+      properties: {
+        name: { type: 'string', minLength: 1, maxLength: 100, description: 'Nom de la recherche.' },
+        kind: { type: 'string', enum: ['bodies', 'systems'], description: 'Dernière recherche de corps célestes (par défaut) ou de systèmes.' },
+        shared: { type: 'boolean', description: 'Vrai : recherche système, visible par tous les utilisateurs (modérateur seulement). Faux par défaut.' },
+      },
       required: ['name'],
       additionalProperties: false,
     },
-    run: async (args: { name: string }) => {
-      requireResults()
-      const store = useBodySearchStore()
-      await store.saveAs(args.name.trim(), false)
-      return { done: 'Recherche enregistrée', name: store.activeSearch?.name }
+    run: async (args: { name: string; kind?: 'bodies' | 'systems'; shared?: boolean }) => {
+      const store: SearchPageStore = args.kind === 'systems' ? useSystemSearchStore() : useBodySearchStore()
+      if (!store.searchedFrom) throw new Error('Aucune recherche à enregistrer : lance d\'abord elite_search_bodies ou elite_search_systems.')
+      await store.saveAs(args.name.trim(), args.shared ?? false)
+      return { done: 'Recherche enregistrée', name: store.activeSearch?.name, visibleToEveryone: args.shared ?? false }
     },
   },
 ]

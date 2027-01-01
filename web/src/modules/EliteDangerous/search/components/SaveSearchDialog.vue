@@ -2,20 +2,19 @@
 import { ref } from 'vue'
 import toast from '@/services/toast'
 import DialogFrame from '@/modules/EliteDangerous/engineering/components/DialogFrame.vue'
-import { useBodySearchStore } from '../store/bodySearch.store'
+import type { SearchPageStore } from '../store/searchPage.types'
 import { errorMessage } from '@/services/errorMessage'
 
-defineProps<{ canModerate: boolean }>()
+const props = defineProps<{ store: SearchPageStore; what: string; canModerate: boolean }>()
 const emit = defineEmits<{ close: [] }>()
-const store = useBodySearchStore()
-const name = ref(store.activeSearch?.name ?? '')
+const name = ref(props.store.activeSearch?.name ?? '')
 const system = ref(false)
 const saving = ref(false)
 
 async function save() {
   saving.value = true
   try {
-    await store.saveAs(name.value.trim(), system.value)
+    await props.store.saveAs(name.value.trim(), system.value)
     toast.success('Recherche enregistrée')
     emit('close')
   } catch (error) {
@@ -27,7 +26,7 @@ async function save() {
 </script>
 
 <template>
-  <DialogFrame label="Enregistrer la recherche" eyebrow="Corps célestes" title="Enregistrer la recherche" @close="emit('close')">
+  <DialogFrame label="Enregistrer la recherche" :eyebrow="what" title="Enregistrer la recherche" @close="emit('close')">
     <form id="save-search" class="content" @submit.prevent="save">
       <label>Nom <input v-model="name" type="text" maxlength="100" required autofocus></label>
       <label v-if="canModerate">
