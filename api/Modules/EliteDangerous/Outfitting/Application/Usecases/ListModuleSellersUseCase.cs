@@ -4,16 +4,15 @@ using Tools.Api.Modules.Core.Security.Application.Usecases;
 using Tools.Api.Modules.Core.Security.Domain;
 using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
-using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 using Tools.Api.Modules.EliteDangerous.Outfitting.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Outfitting.Application.Usecases;
 
-// Stations où acheter des modules autour du commandant, avec ce que chacune vend.
+// Stations où acheter des modules, et le vaisseau s'il est neuf, autour du commandant, avec ce que chacune vend.
 public sealed class ListModuleSellersUseCase(
     UseCaseAuthorizer authorizer,
-    IOutfittingCatalogue catalogue,
+    SoughtItemReader soughtItemReader,
     ModuleSellerFinder moduleSellerFinder,
     ILogger<ListModuleSellersUseCase> logger
 ) : SecuredUseCase(authorizer)
@@ -21,14 +20,10 @@ public sealed class ListModuleSellersUseCase(
     protected override RoleCode RequiredRole => RoleCode.ReadOnly;
     protected override ModuleCode? RequiredModule => ModuleCode.EliteDangerous;
 
-    public async Task<ModuleSellers> Execute(List<string> symbols, GalacticPosition from, bool refresh, CancellationToken cancellationToken)
+    public async Task<ModuleSellers> Execute(
+        List<string> modules, string? ship, GalacticPosition from, bool refresh, CancellationToken cancellationToken)
     {
-        var reference = await catalogue.Read();
-        var sought = symbols.Select(symbol => symbol.ToLowerInvariant()).Distinct()
-            .Select(symbol => reference.Sought(symbol)
-                ?? throw AppException.Validation("OUTFITTING_MODULE_NOT_SOLD", $"Module {symbol} inconnu, ou préconçu : il ne se cherche pas en station."))
-            .ToList();
-
+        var sought = await soughtItemReader.Read(modules, ship);
         try
         {
             return await moduleSellerFinder.Find(sought, from, refresh, cancellationToken);

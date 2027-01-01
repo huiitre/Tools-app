@@ -9,6 +9,7 @@ import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { BuildEngineering, BuildModule, BuildSheet, BuildSlot, ShipBuild } from '../types/outfitting.types'
 import { EQUIPMENT_GROUPS, slotLabel } from '../utils/engineeringLabels'
+import { shipToBuy } from '../utils/moduleSellers'
 import { modulesOf, moduleVariant, ownedShipLabel, sameModules, withSlot } from '../utils/shipBuild'
 import BuildSlotDialog from './BuildSlotDialog.vue'
 import ModuleRow from './ModuleRow.vue'
@@ -43,6 +44,8 @@ const name = ref(props.build?.name ?? newName)
 const reference = ref<BuildModule[]>([])
 // Vaisseau auquel la fiche se compare : celui qui a été copié, tel qu'il est en jeu, sinon celui d'usine.
 const baseline = ref<BuildSheet | null>(null)
+// Le vaisseau s'achète avec ses modules s'il part d'un vaisseau d'usine.
+const boughtShip = computed(() => props.build ? shipToBuy(props.build) : props.source ? null : props.ship)
 const startLabel = computed(() => props.source ? `à ton ${ownedShipLabel(props.source)}` : 'au vaisseau d\'usine')
 
 const groups = computed(() => EQUIPMENT_GROUPS
@@ -254,7 +257,7 @@ defineExpose({ ready, changed, computing, saving, save })
       </div>
     </section>
 
-    <NewModulesBlock v-if="baseline" :sheet="sheet" :start="baseline" :start-label="`par rapport ${startLabel}`" :unsaved="changed" :project="build !== null" />
+    <NewModulesBlock v-if="baseline" :sheet="sheet" :start="baseline" :start-label="`par rapport ${startLabel}`" :unsaved="changed" :ship-to-buy="boughtShip" :project="build !== null" />
 
     <BuildSlotDialog v-if="selected" :ship="ship" :slot-info="selected" @apply="apply" @close="selected = null" />
   </template>

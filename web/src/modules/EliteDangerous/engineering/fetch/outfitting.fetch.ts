@@ -1,6 +1,7 @@
 import { clientCore } from '@/services/axiosInstance'
 import type { StarSystem } from '@/modules/EliteDangerous/navigation/types/navigation.types'
 import type { BuildModule, BuildSheet, FittedModule, ModuleSellers, NewShipBuild, ShipBuild, ShipOffer } from '../types/outfitting.types'
+import type { WantedItem } from '../utils/moduleSellers'
 
 const BASE = '/elite-dangerous/outfitting'
 
@@ -19,9 +20,18 @@ export const fetchSlotModules = (symbol: string, slot: string) =>
 export const evaluateBuild = (ship: string, modules: BuildModule[]) =>
   clientCore.post<BuildSheet>(`${BASE}/evaluate`, { ship, modules })
 
+const soughtFrom = (items: WantedItem[], { x, y, z }: StarSystem) => ({
+  modules: items.filter(item => !item.ship).map(item => item.symbol),
+  ship: items.find(item => item.ship)?.symbol ?? null,
+  x, y, z,
+})
+
 // refresh : redemande à Spansh sans lire la réponse gardée par l'API.
-export const fetchModuleSellers = (modules: string[], { x, y, z }: StarSystem, refresh: boolean) =>
-  clientCore.post<ModuleSellers>(`${BASE}/module-sellers`, { modules, x, y, z, refresh })
+export const fetchModuleSellers = (items: WantedItem[], from: StarSystem, refresh: boolean) =>
+  clientCore.post<ModuleSellers>(`${BASE}/module-sellers`, { ...soughtFrom(items, from), refresh })
+
+export const createSellerSearchPage = (items: WantedItem[], from: StarSystem, fleetCarriers: boolean) =>
+  clientCore.post<{ url: string }>(`${BASE}/seller-search-page`, { ...soughtFrom(items, from), fleetCarriers })
 
 export const fetchShipBuilds = () =>
   clientCore.get<ShipBuild[]>(`${BASE}/builds`)

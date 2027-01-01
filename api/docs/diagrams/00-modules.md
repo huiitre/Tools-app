@@ -51,7 +51,7 @@ flowchart LR
   Meals["Meals<br/>14 types"]
   MessageStreams["MessageStreams<br/>4 types"]
   Notifications["Notifications<br/>17 types"]
-  Outfitting["Outfitting<br/>64 types"]
+  Outfitting["Outfitting<br/>71 types"]
   Powerplay["Powerplay<br/>22 types"]
   Realtime["Realtime<br/>13 types"]
   Savings["Savings<br/>11 types"]

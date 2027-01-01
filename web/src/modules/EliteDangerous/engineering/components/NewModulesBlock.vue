@@ -9,8 +9,8 @@ import { moduleVariant } from '../utils/shipBuild'
 import ModuleSellersBlock from './ModuleSellersBlock.vue'
 
 // Modules d'un projet que son vaisseau de départ n'a pas ; rien ne s'affiche s'il n'y en a aucun.
-// project : projet enregistré, les stations sont cherchées dès son ouverture.
-const props = defineProps<{ sheet: BuildSheet; start: BuildSheet; startLabel: string; unsaved: boolean; project: boolean }>()
+// shipToBuy : vaisseau à acheter avec les modules, null s'il est possédé. project : projet enregistré, les stations sont cherchées dès son ouverture.
+const props = defineProps<{ sheet: BuildSheet; start: BuildSheet; startLabel: string; unsaved: boolean; shipToBuy: string | null; project: boolean }>()
 
 const storage = useModuleStorageStore()
 const lines = computed(() => newModules(props.sheet, props.start, storage.storage?.modules ?? []))
@@ -33,7 +33,7 @@ const ownedLabel = (line: NewModule) =>
         <span class="price">{{ formatCredits(line.module.price) }}<template v-if="line.count > 1"> l'unité</template></span>
       </li>
     </ul>
-    <ModuleSellersBlock :modules="lines" :automatic="project" />
+    <ModuleSellersBlock :modules="lines" :ship="shipToBuy" :automatic="project" />
   </section>
 </template>
 

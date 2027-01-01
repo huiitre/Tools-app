@@ -23,6 +23,9 @@ public sealed record OutfittingReference(
         Modules.TryGetValue(symbol, out var module) && module.PreEngineered is null
             ? new SoughtModule(symbol, ModuleNames.GetValueOrDefault(symbol) ?? [module.Name], module.Class, module.Rating)
             : null;
+
+    // Vaisseau à chercher en station ; null s'il est inconnu.
+    public SoughtShip? SoughtShip(string symbol) => Shipyard.TryGetValue(symbol, out var name) ? new SoughtShip(symbol, name) : null;
 }
 
 // Symbol : nom du vaisseau dans le journal (« type9 »). Id : son nom chez la source, cité par les modules qui lui sont réservés.

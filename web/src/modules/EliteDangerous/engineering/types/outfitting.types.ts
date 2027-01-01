@@ -60,10 +60,12 @@ export interface FittedModule {
   engineering: BuildEngineering | null
 }
 
-// Station où acheter. modules : symboles qu'elle vend parmi ceux cherchés ; readAt : date du relevé de son équipement.
+// Station où acheter. modules : symboles qu'elle vend parmi ceux cherchés, vaisseau compris ; readAt : date du relevé de son équipement.
 export interface ModuleSeller {
   station: string
   system: string
+  systemId: number
+  needsPermit: boolean
   distance: number
   distanceToArrival: number
   // Plus grande plateforme : L, M ou S, vide si inconnue.
