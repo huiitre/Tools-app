@@ -64,6 +64,23 @@ describe('inventaire et ingénieurs du commandant depuis le journal', () => {
     })
   })
 
+  it('ne dépasse pas le maximum du jeu, puis retire les échanges du stock réel', async () => {
+    const { useGameItemsStore } = await import('@/modules/EliteDangerous/shared/store/gameItems.store')
+    const proto = { symbol: 'protoheatradiators', name: 'Proto Heat Radiators', nameFr: 'Proto-radiateurs', family: 'MANUFACTURED_MATERIAL', grade: 5 }
+    useGameItemsStore().items = new Map([[proto.symbol, proto]])
+    const count = () => inventory.materials!.items.find(line => line.symbol === proto.symbol)!.count
+    play([event('Materials', 1, { Raw: [], Manufactured: [], Encoded: [] })])
+    // Émission du 01/01/2027 : 34 fois 3 ramassés, 100 en soute.
+    for (let i = 0; i < 34; i++) play([event('MaterialCollected', 2, { Category: 'Manufactured', Name: proto.symbol, Count: 3 })])
+    expect(count()).toBe(100)
+
+    play([event('MaterialTrade', 3, {
+      Paid: { Material: proto.symbol, Category: 'Manufactured', Quantity: 99 },
+      Received: { Material: 'heatvanes', Category: 'Manufactured', Quantity: 49 },
+    })])
+    expect(count()).toBe(1)
+  })
+
   it('prend le casier dans ShipLocker.json quand le journal ne donne pas son contenu, et garde le relevé le plus récent', () => {
     const locker = (count: number) => ({ Items: [], Components: [], Consumables: [], Data: [{ Name: 'manuals', Count: count }] })
     play([event('ShipLocker', 2, {})])
