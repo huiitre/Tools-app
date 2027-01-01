@@ -236,6 +236,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Soute et casier (27/12/2026) : le journal donne souvent `Cargo` et `ShipLocker` sans contenu ; il est alors lu dans `Cargo.json` et
     `ShipLocker.json` (même forme), le relevé le plus récent gagne. Soute lue par `ship/journal/`, casier par
     `commander/journal/inventory.journal.ts`. Les drones sont une marchandise (`drones`).
+    Matériaux plafonnés selon leur grade (300, 250, 200, 150, 100), car le journal annonce aussi ce que le jeu perd au maximum (01/01/2027) : le
+    catalogue des objets est donc chargé avant la lecture du journal (`useEliteBackgroundSession.ts`).
     Bloc « À bord » (27/12/2026, `ship/components/OnBoardBlock.vue`, dernier du tableau de bord, repliable, pas dans les overlays) : matériaux
     en trois colonnes, sous une ligne pour la soute, drones compris. Quantités en direct du journal (`inventory.store` `materials`, `ship.store` `cargo`) ; noms, types et
     grades par `GET engineering/items` (`shared/store/gameItems.store.ts`).

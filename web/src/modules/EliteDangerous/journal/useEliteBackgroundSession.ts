@@ -17,6 +17,7 @@ import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/
 import { connectMaterialTradersToJournal } from '@/modules/EliteDangerous/engineering/journal/materialTraders.journal'
 import { connectMissionsToJournal } from '@/modules/EliteDangerous/missions/journal/missions.journal'
 import { connectPowerplayToJournal } from '@/modules/EliteDangerous/powerplay/journal/powerplay.journal'
+import { useGameItemsStore } from '@/modules/EliteDangerous/shared/store/gameItems.store'
 import { restoreCurrentSystemOverlay } from '@/modules/EliteDangerous/system/overlay/currentSystemOverlay.bridge'
 import { restoreShoppingListOverlay } from '@/modules/EliteDangerous/engineering/overlay/shoppingListOverlay.bridge'
 import { restoreMissionsOverlay } from '@/modules/EliteDangerous/missions/overlay/missionsOverlay.bridge'
@@ -28,6 +29,7 @@ export function useEliteBackgroundSession() {
 
   const auth = useAuthStore()
   const journal = useEliteJournalStore()
+  const catalogue = useGameItemsStore()
   const allowed = computed(() => !!auth.user && auth.hasModuleAccess('elite_dangerous', RoleCode.READ_ONLY))
 
   // Chaque domaine Elite branche ici son adaptateur ; le commandant d'abord, les autres le lisent.
@@ -57,8 +59,14 @@ export function useEliteBackgroundSession() {
     },
   })
 
+  // Grades d'abord : sans eux, le stock relu dépasserait le maximum du jeu.
+  async function startReading() {
+    await catalogue.load()
+    if (allowed.value) journal.start()
+  }
+
   watch(allowed, (now, before) => {
-    if (now) journal.start()
+    if (now) void startReading()
     else if (before) journal.stop()
   }, { immediate: true })
 }
