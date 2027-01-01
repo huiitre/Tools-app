@@ -21,6 +21,7 @@ docs: |-
 
   `trades` : échanges conseillés chez les courtiers avec le surplus. `uncovered` : ce qui manque encore d'un
   matériau une fois les échanges faits. Les échanges qui finissent un module viennent en premier.
+  `category` de `give` et `receive` : ligne du matériau chez le courtier.
 
   `readiness` de chaque ligne : `status` `READY`, `LACKING`, `AFTER_LINE` (`afterLineId` doit d'abord monter l'ingénieur) ou
   `LOCKED` (ingénieur à débloquer) ; `needsTrades`, `reachableGrade` (grade faisable d'une ligne incomplète) et `missing`.

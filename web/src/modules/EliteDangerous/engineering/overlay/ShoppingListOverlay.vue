@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
-import type { TradeSide } from '../types/engineering.types'
+import type { MaterialTrade } from '../types/engineering.types'
 import type { ShoppingOverlayContent } from '../utils/shoppingOverlay'
+import { tradeLines } from '../utils/traderLines'
 
 const props = defineProps<{ content: ShoppingOverlayContent; tradesShown: boolean; toFindShown: boolean }>()
 
@@ -24,7 +25,10 @@ function copySystem(system: string) {
 
 const hasTrades = computed(() => props.content.families.some(entry => entry.trades.length > 0))
 
-const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: true }, { ...give, received: false }]
+function sides(trade: MaterialTrade) {
+  const lines = tradeLines(trade)
+  return [{ ...trade.receive, received: true, line: lines.receive }, { ...trade.give, received: false, line: lines.give }]
+}
 </script>
 
 <template>
@@ -51,11 +55,11 @@ const sides = (receive: TradeSide, give: TradeSide) => [{ ...receive, received: 
       </div>
       <div v-if="tradesShown && entry.trades.length > 0" class="trades">
         <div v-for="trade in entry.trades" :key="`${trade.give.symbol}-${trade.receive.symbol}`" class="row">
-          <template v-for="side in sides(trade.receive, trade.give)" :key="side.symbol">
+          <template v-for="side in sides(trade)" :key="side.symbol">
             <span v-if="!side.received" class="arrow" aria-label="contre">←</span>
             <span class="count" :class="{ ready: side.received }">{{ side.count }}</span>
             <span class="grade" :class="`g${side.grade}`">G{{ side.grade }}</span>
-            <span class="name">{{ displayName(side) }}</span>
+            <span class="name">{{ displayName(side) }}<small>{{ side.line }}</small></span>
           </template>
         </div>
       </div>
@@ -147,6 +151,7 @@ h6 { margin: 0 0 2px; color: #999; font-size: 11px; font-weight: 400; }
 
 .station { min-width: 0; color: #bbb; font-size: 12px; white-space: normal; }
 .name { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.name small { display: block; color: #999; font-size: 10px; line-height: 1.2; }
 .distance { margin-left: auto; color: #999; font-size: 12px; }
 
 // Un nom trop long passe à la ligne : jamais de défilement horizontal.

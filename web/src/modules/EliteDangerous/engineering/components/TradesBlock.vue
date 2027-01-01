@@ -4,6 +4,7 @@ import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import { useMaterialTradersStore } from '../store/materialTraders.store'
 import type { ShoppingList } from '../types/engineering.types'
 import { traderFamilies } from '../utils/traderFamilies'
+import { tradeLines } from '../utils/traderLines'
 import CopySystemButton from './CopySystemButton.vue'
 
 // Échanges conseillés par type de courtier, dans l'ordre de son interface : reçu, puis donné.
@@ -39,13 +40,13 @@ const families = computed(() => traderFamilies(props.list, store.traders)
             <span class="side" :title="trade.receive.name">
               <b class="ready">{{ trade.receive.count }}</b>
               <span class="grade" :class="`g${trade.receive.grade}`">G{{ trade.receive.grade }}</span>
-              <span class="name">{{ displayName(trade.receive) }}</span>
+              <span class="name">{{ displayName(trade.receive) }}<small>{{ tradeLines(trade).receive }}</small></span>
             </span>
             <i class="mdi mdi-arrow-left" aria-label="contre" />
             <span class="side" :title="trade.give.name">
               <b>{{ trade.give.count }}</b>
               <span class="grade" :class="`g${trade.give.grade}`">G{{ trade.give.grade }}</span>
-              <span class="name">{{ displayName(trade.give) }}</span>
+              <span class="name">{{ displayName(trade.give) }}<small>{{ tradeLines(trade).give }}</small></span>
             </span>
           </li>
         </ul>
@@ -100,4 +101,5 @@ li {
 }
 
 .name { overflow: hidden; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.name small { display: block; color: var(--pico-muted-color); font-size: 0.72rem; line-height: 1.3; white-space: normal; }
 </style>
