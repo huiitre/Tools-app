@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import toast from '@/services/toast'
 import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineerCard, LineEngineer, ShoppingCraft, ShoppingLine, ShoppingList, WishlistLine } from '../types/engineering.types'
 import { craftGradeLabel, craftGroup, craftName, improvementLabel, lineEngineerLabel, lineLabel, slotLabel } from '../utils/engineeringLabels'
+import { craftId, useWishlistRemoval } from '../useWishlistRemoval'
 import { lineShipLabel } from '../utils/shipBuild'
-import { errorMessage } from '@/services/errorMessage'
 import CopySystemButton from './CopySystemButton.vue'
 import ReadinessLabel from './ReadinessLabel.vue'
 
@@ -16,7 +14,7 @@ const props = defineProps<{ lines: WishlistLine[]; crafts: CraftWish[]; canEdit:
 const emit = defineEmits<{ edit: [line: WishlistLine] }>()
 
 const store = useEngineeringPlanStore()
-const removing = ref<number | string | null>(null)
+const { removing, removeLine, removeCraft } = useWishlistRemoval()
 
 const fleet = useFleetStore()
 const shipBuilds = useShipBuildsStore()
@@ -30,7 +28,6 @@ const wantedGrades = (line: WishlistLine) =>
 
 const shoppingOf = (line: WishlistLine) => props.shopping?.lines.find(entry => entry.lineId === line.id) ?? null
 
-const craftId = (craft: CraftWish | ShoppingCraft) => `${craft.kind}-${craft.target}-${craft.name}-${craft.grade}`
 const shoppingOfCraft = (craft: CraftWish) => props.shopping?.crafts.find(entry => craftId(entry) === craftId(craft)) ?? null
 
 const systemOf = (engineer: LineEngineer) => props.cards?.find(card => card.name === engineer.name)?.system ?? null
@@ -39,28 +36,6 @@ const systemOf = (engineer: LineEngineer) => props.cards?.find(card => card.name
 function shownEngineers(entry: ShoppingLine | ShoppingCraft): LineEngineer[] {
   const ready = entry.engineers.filter(engineer => engineer.ready)
   return ready.length > 0 ? ready : entry.engineers
-}
-
-async function removeCraft(craft: CraftWish) {
-  removing.value = craftId(craft)
-  try {
-    await store.saveCraftWish(craft.commanderFid, craft, 0)
-  } catch (error) {
-    toast.error(errorMessage(error, 'Erreur lors du retrait de la recette'))
-  } finally {
-    removing.value = null
-  }
-}
-
-async function remove(line: WishlistLine) {
-  removing.value = line.id
-  try {
-    await store.removeLine(line.id)
-  } catch (error) {
-    toast.error(errorMessage(error, 'Erreur lors du retrait de la ligne'))
-  } finally {
-    removing.value = null
-  }
 }
 </script>
 
@@ -96,7 +71,7 @@ async function remove(line: WishlistLine) {
             title="Retirer de la wishlist"
             :aria-busy="removing === line.id"
             :disabled="removing !== null"
-            @click="remove(line)"
+            @click="removeLine(line.id)"
           >
             <i class="mdi mdi-close" aria-hidden="true" />
           </button>
@@ -126,7 +101,7 @@ async function remove(line: WishlistLine) {
           title="Retirer de la wishlist"
           :aria-busy="removing === craftId(craft)"
           :disabled="removing !== null"
-          @click="removeCraft(craft)"
+          @click="removeCraft(craft.commanderFid, craft)"
         >
           <i class="mdi mdi-close" aria-hidden="true" />
         </button>

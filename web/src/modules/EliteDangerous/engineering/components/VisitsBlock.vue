@@ -8,18 +8,20 @@ import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { EngineerPlan, EngineerVisit, ShoppingList, WishlistLine } from '../types/engineering.types'
 import { craftName, improvementLabel, lineLabel, standingLabel } from '../utils/engineeringLabels'
 import { distanceLabel } from '../utils/engineerSteps'
+import { craftId, useWishlistRemoval } from '../useWishlistRemoval'
 import { lineShipLabel } from '../utils/shipBuild'
 import CopySystemButton from './CopySystemButton.vue'
 import ReadinessLabel from './ReadinessLabel.vue'
 
-// Ordre de passage chez les ingénieurs pour l'onglet choisi, un vaisseau après l'autre.
-const props = defineProps<{ plan: EngineerPlan; list: ShoppingList; lines: WishlistLine[] }>()
+// Ordre de passage chez les ingénieurs pour l'onglet choisi, un vaisseau après l'autre. Cocher une ligne la retire de la wishlist.
+const props = defineProps<{ plan: EngineerPlan; list: ShoppingList; lines: WishlistLine[]; canEdit: boolean }>()
 
 const engineers = useEngineersStore()
 const plans = useEngineeringPlanStore()
 const navigation = useNavigationStore()
 const fleet = useFleetStore()
 const shipBuilds = useShipBuildsStore()
+const { removing, removeLine, removeCraft } = useWishlistRemoval()
 
 const ships = computed(() => {
   const keys = [...new Set(props.plan.visits.map(shipKey))]
@@ -42,9 +44,9 @@ function stop(visit: EngineerVisit) {
     ...visit.lineIds.flatMap((id) => {
       const line = props.lines.find(candidate => candidate.id === id)
       const shopping = props.list.lines.find(candidate => candidate.lineId === id)
-      return line && shopping ? [{ label: lineLabel(line, plans.blueprints), grade: shopping.topGrade, experimental: line.blueprint && line.experimental && improvementLabel(plans.blueprints, line.target, line.experimental), readiness: shopping.readiness }] : []
+      return line && shopping ? [{ id, remove: () => removeLine(id), label: lineLabel(line, plans.blueprints), grade: shopping.topGrade, experimental: line.blueprint && line.experimental && improvementLabel(plans.blueprints, line.target, line.experimental), readiness: shopping.readiness }] : []
     }),
-    ...visit.crafts.map(craft => ({ label: craftName(craft), grade: null, experimental: null, readiness: craft.readiness })),
+    ...visit.crafts.map(craft => ({ id: craftId(craft), remove: () => removeCraft(props.plan.commanderFid, craft), label: craftName(craft), grade: null, experimental: null, readiness: craft.readiness })),
   ]
   return {
     ...visit,
@@ -73,9 +75,20 @@ function stop(visit: EngineerVisit) {
             <small>{{ visit.standing }}</small>
           </div>
           <div class="what">
-            <ReadinessLabel v-for="(work, index) in visit.works" :key="index" :label="work.label" :grade="work.grade" :readiness="work.readiness" :lines="lines">
-              <span v-if="work.experimental" class="experimental"> + {{ work.experimental }}</span>
-            </ReadinessLabel>
+            <div v-for="work in visit.works" :key="work.id" class="work">
+              <input
+                v-if="canEdit"
+                type="checkbox"
+                title="Fait : retirer de la wishlist"
+                :aria-label="`Fait : ${work.label}`"
+                :checked="removing === work.id"
+                :disabled="removing !== null"
+                @change="work.remove()"
+              >
+              <ReadinessLabel :label="work.label" :grade="work.grade" :readiness="work.readiness" :lines="lines">
+                <span v-if="work.experimental" class="experimental"> + {{ work.experimental }}</span>
+              </ReadinessLabel>
+            </div>
           </div>
           <small :class="visit.ready > 0 ? 'ready' : 'lacking'">{{ visit.ready }} prêt{{ visit.ready > 1 ? 's' : '' }} sur {{ visit.works.length }}</small>
         </li>
@@ -108,6 +121,8 @@ li {
 .engineer::before { content: counter(stop) '. '; color: var(--pico-primary); }
 .who, .what { display: flex; flex-direction: column; min-width: 0; }
 .what { gap: 0.25rem; }
+.work { display: flex; align-items: flex-start; gap: 0.5rem; }
+input { flex: none; margin: 0.1rem 0 0; }
 small { font-size: 0.75rem; }
 small:not(.ready, .lacking) { color: var(--pico-muted-color); }
 </style>

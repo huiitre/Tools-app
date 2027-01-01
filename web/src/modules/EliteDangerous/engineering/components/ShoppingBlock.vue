@@ -100,7 +100,7 @@ onBeforeUnmount(() => { view.shoppingPageShown = false })
 
     <div class="shopping" :aria-busy="shopping.list === null">
       <div v-if="shopping.list" class="column">
-        <VisitsBlock v-if="shopping.engineerPlan" :plan="shopping.engineerPlan" :list="shopping.list" :lines="lines" />
+        <VisitsBlock v-if="shopping.engineerPlan" :plan="shopping.engineerPlan" :list="shopping.list" :lines="lines" :can-edit="canEdit" />
 
         <section class="card">
           <p class="summary">
