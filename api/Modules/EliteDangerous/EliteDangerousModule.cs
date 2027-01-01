@@ -27,13 +27,13 @@ using Tools.Api.Modules.EliteDangerous.FleetCarriers.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure.Scheduling;
 using Tools.Api.Modules.EliteDangerous.FleetCarriers.Infrastructure.Spansh;
-using Tools.Api.Modules.EliteDangerous.FrenchNames.Application.Ports;
-using Tools.Api.Modules.EliteDangerous.FrenchNames.Application.Usecases;
-using Tools.Api.Modules.EliteDangerous.FrenchNames.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Galaxy.Infrastructure;
+using Tools.Api.Modules.EliteDangerous.GameTexts.Application.Ports;
+using Tools.Api.Modules.EliteDangerous.GameTexts.Application.Usecases;
+using Tools.Api.Modules.EliteDangerous.GameTexts.Infrastructure;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Ports;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Application.Usecases;
 using Tools.Api.Modules.EliteDangerous.Itineraries.Infrastructure;
@@ -211,9 +211,10 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<GetTravelPlanUseCase>();
         builder.Services.AddScoped<CreateTravelItineraryUseCase>();
 
-        // Noms français des objets et modules, appris du journal.
-        builder.Services.AddScoped<IFrenchNameRepository, PostgresFrenchNameRepository>();
-        builder.Services.AddScoped<LearnFrenchNamesUseCase>();
+        // Textes du jeu par langue, appris du journal.
+        builder.Services.AddScoped<IGameTextRepository, PostgresGameTextRepository>();
+        builder.Services.AddScoped<ListGameTextsUseCase>();
+        builder.Services.AddScoped<LearnGameTextsUseCase>();
 
         // Extracteur des données de référence. Sources par ordre de priorité : les données fixes d'abord (elles
         // ne contiennent que ce qui manque ailleurs ou doit l'emporter), puis FDevIDs, puis EDEngineer ;

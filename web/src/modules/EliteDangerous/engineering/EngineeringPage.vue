@@ -10,7 +10,7 @@ import { useCommanderSyncStore } from '@/modules/EliteDangerous/commander/store/
 import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
-import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
+import { useGameTextsStore } from '@/modules/EliteDangerous/gameTexts/store/gameTexts.store'
 import EngineersBlock from './components/EngineersBlock.vue'
 import CompareBlock from './components/CompareBlock.vue'
 import CraftsBlock from './components/CraftsBlock.vue'
@@ -120,11 +120,11 @@ function equipmentDetail(candidate: FleetShip): string {
 }
 
 // Noms français appris en jeu : relus une fois la fenêtre fermée, pour ne pas toucher à un choix en cours.
-const frenchNames = useFrenchNamesStore()
-let shownNames = frenchNames.learned
-watch([() => frenchNames.learned, editedLine], async () => {
-  if (editedLine.value || shownNames === frenchNames.learned) return
-  shownNames = frenchNames.learned
+const gameTexts = useGameTextsStore()
+let shownNames = gameTexts.learned
+watch([() => gameTexts.learned, editedLine], async () => {
+  if (editedLine.value || shownNames === gameTexts.learned) return
+  shownNames = gameTexts.learned
   try {
     await loadAll()
   } catch (e) {

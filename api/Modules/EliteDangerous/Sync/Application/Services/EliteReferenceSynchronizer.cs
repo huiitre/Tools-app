@@ -25,7 +25,15 @@ public sealed class EliteReferenceSynchronizer(
         await using var transaction = await transactionManager.BeginAsync();
 
         var itemCount = await Upsert(items, repository.UpsertItem);
-        var moduleCount = await Upsert(modules, repository.UpsertModule);
+        var textKeys = ModuleTextKeys.Of(modules);
+        var moduleCount = await Upsert(modules, module => repository.UpsertModule(module, textKeys[module.FdevId]));
+
+        var englishTexts = items.ToDictionary(item => item.Symbol, item => item.Name);
+        foreach (var module in modules)
+        {
+            englishTexts[textKeys[module.FdevId]] = module.Name;
+        }
+        var textRows = await repository.ReplaceEnglishTexts(englishTexts);
 
         var outfittingCount = await Upsert(outfitting, repository.UpsertOutfitting);
 
@@ -95,6 +103,7 @@ public sealed class EliteReferenceSynchronizer(
             engineerCount with { Deleted = engineersDeleted },
             new EliteSyncCount(recipesCreated, recipesUpdated, recipesDeleted),
             outfittingCount,
+            textRows,
             ingredientRows,
             engineerRows,
             effectRows,

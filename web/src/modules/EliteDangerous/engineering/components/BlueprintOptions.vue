@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Blueprint } from '../types/engineering.types'
+import { blueprintLabel } from '../utils/engineeringLabels'
 
 // Choix d'un plan ou d'un expérimental. clearable : propose aussi « Aucun ».
 defineProps<{ title: string; blueprints: Blueprint[]; selected: string | null; clearable?: boolean }>()
@@ -17,9 +18,10 @@ const emit = defineEmits<{ select: [blueprint: Blueprint | null] }>()
         type="button"
         class="option"
         :class="{ active: selected === candidate.name }"
+        :title="candidate.name"
         @click="emit('select', candidate)"
       >
-        {{ candidate.name }}
+        {{ blueprintLabel(candidate) }}
       </button>
     </div>
   </section>

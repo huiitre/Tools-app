@@ -14,6 +14,7 @@ flowchart LR
   EliteUpsertOutcome["EliteUpsertOutcome"]
   IEliteReferenceRepository(["IEliteReferenceRepository"])
   IEliteReferenceSource(["IEliteReferenceSource"])
+  ModuleTextKeys["ModuleTextKeys"]
   SyncEliteReferenceDataUseCase["SyncEliteReferenceDataUseCase"]
   end
   subgraph Infrastructure

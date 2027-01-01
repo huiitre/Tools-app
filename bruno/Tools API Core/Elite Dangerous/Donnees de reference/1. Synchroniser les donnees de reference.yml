@@ -45,7 +45,8 @@ docs: |-
 
   Une recette n'est jamais « modifiée » : elle n'a que sa clé (genre, cible, nom, grade). Les
   liaisons sont réécrites en bloc, leur nombre est un total. `skippedIngredients` liste les
-  ingrédients absents du catalogue, ignorés. `name_fr` n'est jamais touché (voir « Ajouter des noms français »).
+  ingrédients absents du catalogue, ignorés. `texts` : noms anglais
+  ajoutés, modifiés ou retirés ; les autres langues ne sont jamais touchées (voir « Ajouter des textes du jeu »).
 
   ## Ce qui peut échouer
 

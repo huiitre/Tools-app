@@ -1,0 +1,33 @@
+info:
+  name: Ajouter des textes du jeu
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{apiUrl}}/elite-dangerous/game-texts/fr"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "texts": [
+          { "key": "special_fsd_heavy", "text": "Gestionnaire de masse" }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Textes relevés dans le journal du jeu, dans la langue de l'adresse. `key` : code du journal en minuscules. Codes acceptés : objets, modules
+  de vaisseau, plans et effets d'ingénieur, espèces (`codex_ent_`) ; un autre code est ignoré. Un texte saisi à la main est remplacé, un texte
+  déjà lu dans un journal ne l'est jamais. `learned` : nombre de textes ajoutés ou remplacés. 2 000 textes au plus par appel.
+
+  Rôle minimum : USER.

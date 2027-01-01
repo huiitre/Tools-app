@@ -24,6 +24,8 @@ beforeEach(async () => {
   vi.resetModules()
   setActivePinia(createPinia())
   dispatcher = await import('@/modules/EliteDangerous/journal/journal.dispatcher')
+  const { connectGameTextsToJournal } = await import('@/modules/EliteDangerous/gameTexts/journal/gameTexts.journal')
+  connectGameTextsToJournal()
   const { connectCurrentSystemToJournal } = await import('./currentSystem.journal')
   connectCurrentSystemToJournal()
   current = (await import('@/modules/EliteDangerous/system/store/currentSystem.store')).useCurrentSystemStore()

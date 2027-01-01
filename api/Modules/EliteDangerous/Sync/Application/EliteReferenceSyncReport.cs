@@ -9,6 +9,7 @@ public sealed record EliteReferenceSyncReport(
     EliteSyncCount Engineers,
     EliteSyncCount Recipes,
     EliteSyncCount Outfitting,
+    int Texts,
     int Ingredients,
     int RecipeEngineers,
     int Effects,
@@ -18,6 +19,7 @@ public sealed record EliteReferenceSyncReport(
         $"Objets +{Items.Created} ~{Items.Updated} -{Items.Deleted} ; modules +{Modules.Created} ~{Modules.Updated} -{Modules.Deleted} ; "
         + $"ingénieurs +{Engineers.Created} ~{Engineers.Updated} -{Engineers.Deleted} ; recettes +{Recipes.Created} ~{Recipes.Updated} -{Recipes.Deleted} ; "
         + $"équipement +{Outfitting.Created} ~{Outfitting.Updated} -{Outfitting.Deleted} ; "
+        + $"noms anglais changés : {Texts} ; "
         + $"liaisons : {Ingredients} ingrédients, {RecipeEngineers} ingénieurs, {Effects} effets ; "
         + $"ingrédients ignorés : {SkippedIngredients.Count}";
 }

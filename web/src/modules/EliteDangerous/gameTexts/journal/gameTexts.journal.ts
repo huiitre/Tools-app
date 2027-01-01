@@ -2,11 +2,13 @@ import { bareSymbolOf } from '@/modules/EliteDangerous/journal/stockLines'
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { FileheaderEvent } from '@/modules/EliteDangerous/journal/journal.events'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
-import { useFrenchNamesStore } from '../store/frenchNames.store'
+import { gameText, setGameTexts } from '../gameText'
+import { useGameTextsStore } from '../store/gameTexts.store'
 
-// Relève au passage le nom français de chaque objet et module cité par le journal, relecture du démarrage comprise.
+// Seul endroit qui lit les traductions du journal : il relève celles de tout code cité, relecture du démarrage comprise.
+// Les autres adaptateurs demandent le texte à gameText.ts. Une nouvelle sorte de texte = ses événements ajoutés à EVENTS.
 
-// Événements qui citent des objets ; les autres (messages des joueurs, signaux…) ne sont jamais lus ici.
+// Événements qui citent des objets, des effets ou des espèces ; les autres (messages des joueurs, signaux…) ne sont jamais lus ici.
 const EVENTS = [
   // Matériaux
   'Materials', 'MaterialCollected', 'MaterialDiscovered', 'MaterialDiscarded', 'MaterialTrade', 'Scan', 'ScientificResearch',
@@ -17,6 +19,10 @@ const EVENTS = [
   // Modules
   'ModuleBuy', 'ModuleBuyAndStore', 'ModuleSell', 'ModuleSellRemote', 'ModuleStore', 'ModuleRetrieve', 'ModuleSwap',
   'MassModuleStore', 'StoredModules', 'FetchRemoteModule',
+  // Effets expérimentaux posés
+  'Loadout',
+  // Exobiologie
+  'ScanOrganic', 'SellOrganicData',
   // Objets à pied
   'ShipLocker', 'Backpack', 'BackpackChange', 'CollectItems', 'DropItems', 'UseConsumable', 'BuyMicroResources',
   'SellMicroResources', 'TradeMicroResources', 'TransferMicroResources', 'DeliverPowerMicroResources', 'UpgradeSuit', 'UpgradeWeapon',
@@ -25,7 +31,7 @@ const STATE_FILES = ['Market.json', 'Cargo.json', 'ShipLocker.json', 'Backpack.j
 const SUFFIX = '_Localised'
 
 // Le jeu écrit la traduction à côté du champ : « Name » et « Name_Localised », à n'importe quelle profondeur.
-export function frenchNamesIn(value: unknown): Map<string, string> {
+export function translationsIn(value: unknown): Map<string, string> {
   const names = new Map<string, string>()
   const visit = (node: unknown) => {
     if (typeof node !== 'object' || node === null) return
@@ -46,20 +52,23 @@ export function frenchNamesIn(value: unknown): Map<string, string> {
   return names
 }
 
-export function connectFrenchNamesToJournal() {
-  const store = useFrenchNamesStore()
+export function connectGameTextsToJournal() {
+  const store = useGameTextsStore()
   // Langue du jeu, écrite en tête de chaque journal ; null tant qu'aucun n'est lu.
   let french: boolean | null = null
   // Fichiers d'état arrivés avant le premier journal.
-  let waiting: JournalEvent[] = []
+  let waiting: Map<string, string>[] = []
 
-  const learn = (event: JournalEvent) => {
-    for (const [symbol, name] of frenchNamesIn(event)) store.see(symbol, name)
+  const learn = (texts: Map<string, string>) => {
+    for (const [key, text] of texts) store.see(key, text)
   }
 
   const read = (event: JournalEvent) => {
-    if (french === null) waiting.push(event)
-    else if (french) learn(event)
+    const texts = translationsIn(event)
+    // Affichable aussitôt ; un jeu dans une autre langue ne remplace pas un texte déjà connu.
+    setGameTexts(Object.fromEntries([...texts].filter(([key]) => french || gameText(key) === null)))
+    if (french === null) waiting.push(texts)
+    else if (french) learn(texts)
   }
 
   subscribeJournal({

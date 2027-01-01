@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import toast from '@/services/toast'
 import { useCommanderStore } from '@/modules/EliteDangerous/commander/store/commander.store'
 import { useCommanderSyncStore } from '@/modules/EliteDangerous/commander/store/commanderSync.store'
-import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
+import { useGameTextsStore } from '@/modules/EliteDangerous/gameTexts/store/gameTexts.store'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { shipTypeLabel } from '@/modules/EliteDangerous/ship/utils/shipNames'
@@ -22,7 +22,7 @@ export const useShoppingListStore = defineStore('eliteShoppingList', () => {
   const sync = useCommanderSyncStore()
   const fleet = useFleetStore()
   const shipBuilds = useShipBuildsStore()
-  const frenchNames = useFrenchNamesStore()
+  const gameTexts = useGameTextsStore()
   const navigation = useNavigationStore()
   const traders = useMaterialTradersStore()
 
@@ -83,7 +83,7 @@ export const useShoppingListStore = defineStore('eliteShoppingList', () => {
 
   // Onglet choisi, wishlist changée, stock et rangs enregistrés, noms français appris, ou nouveau système.
   watch([
-    () => view.shoppingShown, () => view.shoppingFilter, () => plan.wishlist, () => plan.craftWishes, () => sync.saved, () => frenchNames.learned,
+    () => view.shoppingShown, () => view.shoppingFilter, () => plan.wishlist, () => plan.craftWishes, () => sync.saved, () => gameTexts.learned,
     () => navigation.currentSystem,
   ], ([shown]) => {
     if (shown) void load()

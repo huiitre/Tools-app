@@ -12,7 +12,8 @@ import { connectCommanderToJournal } from '@/modules/EliteDangerous/commander/jo
 import { connectInventoryToJournal } from '@/modules/EliteDangerous/commander/journal/inventory.journal'
 import { connectEngineersToJournal } from '@/modules/EliteDangerous/commander/journal/engineers.journal'
 import { connectFleetCarrierToJournal } from '@/modules/EliteDangerous/fleetCarrier/journal/fleetCarrier.journal'
-import { connectFrenchNamesToJournal } from '@/modules/EliteDangerous/frenchNames/journal/frenchNames.journal'
+import { connectGameTextsToJournal } from '@/modules/EliteDangerous/gameTexts/journal/gameTexts.journal'
+import { useGameTextsStore } from '@/modules/EliteDangerous/gameTexts/store/gameTexts.store'
 import { connectVisitsToJournal } from '@/modules/EliteDangerous/search/journal/visits.journal'
 import { connectMaterialTradersToJournal } from '@/modules/EliteDangerous/engineering/journal/materialTraders.journal'
 import { connectMissionsToJournal } from '@/modules/EliteDangerous/missions/journal/missions.journal'
@@ -25,14 +26,21 @@ import { restoreItineraryOverlay } from '@/modules/EliteDangerous/itinerary/over
 
 // Le journal est lu quelle que soit la page ouverte, tant que le compte connecté a le module Elite.
 export function useEliteBackgroundSession() {
-  if (!window.electron) return
-
   const auth = useAuthStore()
-  const journal = useEliteJournalStore()
-  const catalogue = useGameItemsStore()
+  const gameTexts = useGameTextsStore()
   const allowed = computed(() => !!auth.user && auth.hasModuleAccess('elite_dangerous', RoleCode.READ_ONLY))
 
-  // Chaque domaine Elite branche ici son adaptateur ; le commandant d'abord, les autres le lisent.
+  // Le site n'a pas de journal, mais affiche les mêmes textes.
+  if (!window.electron) {
+    watch(allowed, (now) => { if (now) void gameTexts.load() }, { immediate: true })
+    return
+  }
+
+  const journal = useEliteJournalStore()
+  const catalogue = useGameItemsStore()
+
+  // Chaque domaine Elite branche ici son adaptateur ; les textes puis le commandant d'abord, les autres les lisent.
+  connectGameTextsToJournal()
   connectCommanderToJournal()
   connectInventoryToJournal()
   connectEngineersToJournal()
@@ -43,7 +51,6 @@ export function useEliteBackgroundSession() {
   connectExplorationToJournal()
   connectFleetCarrierToJournal()
   connectMaterialTradersToJournal()
-  connectFrenchNamesToJournal()
   connectVisitsToJournal()
   connectMissionsToJournal()
   connectPowerplayToJournal()
@@ -61,7 +68,7 @@ export function useEliteBackgroundSession() {
 
   // Grades d'abord : sans eux, le stock relu dépasserait le maximum du jeu.
   async function startReading() {
-    await catalogue.load()
+    await Promise.all([catalogue.load(), gameTexts.load()])
     if (allowed.value) journal.start()
   }
 

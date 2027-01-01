@@ -32,10 +32,10 @@ flowchart LR
   Extractors["Extractors<br/>21 types"]
   Feedback["Feedback<br/>12 types"]
   FleetCarriers["FleetCarriers<br/>52 types"]
-  FrenchNames["FrenchNames<br/>8 types"]
   Galaxy["Galaxy<br/>22 types"]
   Game["Game<br/>7 types"]
   GameServers["GameServers<br/>82 types"]
+  GameTexts["GameTexts<br/>9 types"]
   Health["Health<br/>5 types"]
   Huihuistore["Huihuistore<br/>10 types"]
   Imports["Imports<br/>24 types"]
@@ -60,7 +60,7 @@ flowchart LR
   ServerData["ServerData<br/>30 types"]
   Settings["Settings<br/>24 types"]
   SpanshImports["SpanshImports<br/>29 types"]
-  Sync["Sync<br/>142 types"]
+  Sync["Sync<br/>143 types"]
   Teams["Teams<br/>20 types"]
   Techniques["Techniques<br/>4 types"]
   TierList["TierList<br/>12 types"]
@@ -138,7 +138,6 @@ flowchart LR
   FleetCarriers --> Notifications
   FleetCarriers --> Security
   FleetCarriers --> Settings
-  FrenchNames --> Security
   Galaxy --> Security
   Game --> Security
   GameServers --> Common
@@ -146,6 +145,7 @@ flowchart LR
   GameServers --> Realtime
   GameServers --> Security
   GameServers --> Users
+  GameTexts --> Security
   Huihuistore --> AndroidApps
   Huihuistore --> Security
   Imports --> Accounts

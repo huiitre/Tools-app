@@ -12,5 +12,6 @@ export default defineConfig({
   test: {
     include: ['src/**/*.spec.ts', 'tests/**/*.spec.ts'],
     environment: 'node',
+    setupFiles: ['tests/gameTexts.setup.ts'],
   },
 })

@@ -13,20 +13,19 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
     public Task<EliteUpsertOutcome> UpsertItem(EliteItem item) =>
         Upsert(
             """
-            INSERT INTO tools_elite_dangerous.item AS t (symbol, family, name_en, category, grade, fdev_id, origins)
-            VALUES (@Symbol, @Family, @Name, @Category, @Grade, @FdevId, @Origins)
+            INSERT INTO tools_elite_dangerous.item AS t (symbol, family, category, grade, fdev_id, origins)
+            VALUES (@Symbol, @Family, @Category, @Grade, @FdevId, @Origins)
             ON CONFLICT (symbol) DO UPDATE SET
-                family = excluded.family, name_en = excluded.name_en, category = excluded.category,
+                family = excluded.family, category = excluded.category,
                 grade = excluded.grade, fdev_id = excluded.fdev_id, origins = excluded.origins
-            WHERE (t.family, t.name_en, t.category, t.grade, t.fdev_id, t.origins)
-                IS DISTINCT FROM (excluded.family, excluded.name_en, excluded.category, excluded.grade, excluded.fdev_id, excluded.origins)
+            WHERE (t.family, t.category, t.grade, t.fdev_id, t.origins)
+                IS DISTINCT FROM (excluded.family, excluded.category, excluded.grade, excluded.fdev_id, excluded.origins)
             RETURNING (xmax = 0)
             """,
             new
             {
                 item.Symbol,
                 Family = FamilyCode(item.Family),
-                item.Name,
                 item.Category,
                 Grade = (short?)item.Grade,
                 item.FdevId,
@@ -36,18 +35,18 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
     public Task<int> DeleteItemsExcept(IReadOnlyCollection<string> symbols) =>
         Execute("DELETE FROM tools_elite_dangerous.item WHERE symbol <> ALL(@Keys)", new { Keys = symbols.ToArray() });
 
-    public Task<EliteUpsertOutcome> UpsertModule(EliteModule module) =>
+    public Task<EliteUpsertOutcome> UpsertModule(EliteModule module, string textKey) =>
         Upsert(
             """
             INSERT INTO tools_elite_dangerous.ship_module AS t
-                (fdev_id, symbol, category, name_en, mount, guidance, ship, class, rating, entitlement)
-            VALUES (@FdevId, @Symbol, @Category, @Name, @Mount, @Guidance, @Ship, @Class, @Rating, @Entitlement)
+                (fdev_id, symbol, category, text_key, mount, guidance, ship, class, rating, entitlement)
+            VALUES (@FdevId, @Symbol, @Category, @TextKey, @Mount, @Guidance, @Ship, @Class, @Rating, @Entitlement)
             ON CONFLICT (fdev_id) DO UPDATE SET
-                symbol = excluded.symbol, category = excluded.category, name_en = excluded.name_en,
+                symbol = excluded.symbol, category = excluded.category, text_key = excluded.text_key,
                 mount = excluded.mount, guidance = excluded.guidance, ship = excluded.ship,
                 class = excluded.class, rating = excluded.rating, entitlement = excluded.entitlement
-            WHERE (t.symbol, t.category, t.name_en, t.mount, t.guidance, t.ship, t.class, t.rating, t.entitlement)
-                IS DISTINCT FROM (excluded.symbol, excluded.category, excluded.name_en, excluded.mount, excluded.guidance,
+            WHERE (t.symbol, t.category, t.text_key, t.mount, t.guidance, t.ship, t.class, t.rating, t.entitlement)
+                IS DISTINCT FROM (excluded.symbol, excluded.category, excluded.text_key, excluded.mount, excluded.guidance,
                                   excluded.ship, excluded.class, excluded.rating, excluded.entitlement)
             RETURNING (xmax = 0)
             """,
@@ -56,7 +55,7 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
                 module.FdevId,
                 module.Symbol,
                 module.Category,
-                module.Name,
+                TextKey = textKey,
                 module.Mount,
                 module.Guidance,
                 module.Ship,
@@ -67,6 +66,20 @@ public sealed class PostgresEliteReferenceRepository(PostgresSession session) : 
 
     public Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds) =>
         Execute("DELETE FROM tools_elite_dangerous.ship_module WHERE fdev_id <> ALL(@Keys)", new { Keys = fdevIds.ToArray() });
+
+    public async Task<int> ReplaceEnglishTexts(IReadOnlyDictionary<string, string> texts)
+    {
+        var written = await Execute(
+            """
+            INSERT INTO tools_elite_dangerous.game_text AS t (key, language, text, origin)
+            SELECT key, 'en', text, 'REFERENCE' FROM unnest(@Keys, @Texts) AS row (key, text)
+            ON CONFLICT (key, language) DO UPDATE SET text = excluded.text, origin = excluded.origin
+            WHERE (t.text, t.origin) IS DISTINCT FROM (excluded.text, excluded.origin)
+            """,
+            new { Keys = texts.Keys.ToArray(), Texts = texts.Values.ToArray() });
+        return written + await Execute(
+            "DELETE FROM tools_elite_dangerous.game_text WHERE origin = 'REFERENCE' AND key <> ALL(@Keys)", new { Keys = texts.Keys.ToArray() });
+    }
 
     public Task<EliteUpsertOutcome> UpsertOutfitting(EliteOutfittingEntry entry) =>
         Upsert(

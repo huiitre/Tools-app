@@ -3,9 +3,10 @@ import { computed } from 'vue'
 import { useEngineersStore } from '@/modules/EliteDangerous/commander/store/engineers.store'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
+import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { EngineerPlan, EngineerVisit, ShoppingList, WishlistLine } from '../types/engineering.types'
-import { craftName, lineLabel, standingLabel } from '../utils/engineeringLabels'
+import { craftName, improvementLabel, lineLabel, standingLabel } from '../utils/engineeringLabels'
 import { distanceLabel } from '../utils/engineerSteps'
 import { lineShipLabel } from '../utils/shipBuild'
 import CopySystemButton from './CopySystemButton.vue'
@@ -15,6 +16,7 @@ import ReadinessLabel from './ReadinessLabel.vue'
 const props = defineProps<{ plan: EngineerPlan; list: ShoppingList; lines: WishlistLine[] }>()
 
 const engineers = useEngineersStore()
+const plans = useEngineeringPlanStore()
 const navigation = useNavigationStore()
 const fleet = useFleetStore()
 const shipBuilds = useShipBuildsStore()
@@ -40,7 +42,7 @@ function stop(visit: EngineerVisit) {
     ...visit.lineIds.flatMap((id) => {
       const line = props.lines.find(candidate => candidate.id === id)
       const shopping = props.list.lines.find(candidate => candidate.lineId === id)
-      return line && shopping ? [{ label: lineLabel(line), grade: shopping.topGrade, experimental: line.blueprint && line.experimental, readiness: shopping.readiness }] : []
+      return line && shopping ? [{ label: lineLabel(line, plans.blueprints), grade: shopping.topGrade, experimental: line.blueprint && line.experimental && improvementLabel(plans.blueprints, line.target, line.experimental), readiness: shopping.readiness }] : []
     }),
     ...visit.crafts.map(craft => ({ label: craftName(craft), grade: null, experimental: null, readiness: craft.readiness })),
   ]

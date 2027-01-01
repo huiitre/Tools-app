@@ -245,6 +245,7 @@ defineExpose({ ready, changed, computing, saving, save })
             :name="slot.module ? displayName(slot.module) : null"
             :english-name="slot.module?.name ?? null"
             :size="slot.module ? moduleVariant(slot.module) : null"
+            :target="slot.module?.target ?? null"
             :blueprint="slot.module?.engineering?.blueprint ?? null"
             :experimental="slot.module?.engineering?.experimental ?? null"
             :grade="slot.module?.engineering?.blueprint ? slot.module.engineering.grade : null"

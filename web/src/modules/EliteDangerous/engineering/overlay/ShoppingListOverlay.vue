@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { setGameTexts } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { useOverlayContent } from '@/modules/Core/Overlay/composables/useOverlayContent'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { MaterialTrade } from '../types/engineering.types'
 import type { ShoppingOverlayContent } from '../utils/shoppingOverlay'
 import { tradeLines } from '../utils/traderLines'
 
-const props = defineProps<{ content: ShoppingOverlayContent; tradesShown: boolean; toFindShown: boolean }>()
+const props = defineProps<{ texts: Record<string, string>; content: ShoppingOverlayContent; tradesShown: boolean; toFindShown: boolean }>()
+
+watch(() => props.texts, setGameTexts, { immediate: true })
 
 const COPIED_FEEDBACK_MS = 1200
 // Une longue liste défile au lieu de dépasser de l'écran.

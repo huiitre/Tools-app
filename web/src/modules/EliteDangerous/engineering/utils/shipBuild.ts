@@ -1,3 +1,4 @@
+import { listText } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
 import type { FleetShip } from '@/modules/EliteDangerous/ship/types/ship.types'
 import type { WishlistLine } from '../types/engineering.types'
@@ -21,11 +22,9 @@ export function sameModules(a: BuildModule[], b: BuildModule[]): boolean {
   return sorted(a) === sorted(b)
 }
 
-const MOUNTS: Record<string, string> = { Fixed: 'fixe', Gimballed: 'à cardan', Turreted: 'tourelle' }
-
-// « 2F à cardan » pour une arme, « 6A » sinon.
+// « 2F rotatif » pour une arme, « 6A » sinon.
 export const moduleVariant = (module: FittedModule) =>
-  `${module.class}${module.rating}${module.mount ? ` ${MOUNTS[module.mount] ?? module.mount}` : ''}`
+  `${module.class}${module.rating}${module.mount ? ` ${listText('mount', module.mount)}` : ''}`
 
 export interface ModuleFamily {
   name: string

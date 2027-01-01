@@ -1,20 +1,25 @@
 <script setup lang="ts">
-import { slotLabel } from '../utils/engineeringLabels'
+import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
+import { improvementLabel, slotLabel } from '../utils/engineeringLabels'
 import GradeLevel from './GradeLevel.vue'
 
 // Emplacement d'un vaisseau : son module, l'amélioration posée ou voulue et son grade. name null : emplacement vide. slotSize : plus grand module accepté.
+// target : type du module, dont dépend le nom de l'amélioration.
 defineProps<{
   slotName: string
   slotSize?: number
   name: string | null
   englishName: string | null
   size: string | null
+  target: string | null
   blueprint: string | null
   experimental: string | null
   grade: number | null
   quality: number
   wished?: boolean
 }>()
+
+const store = useEngineeringPlanStore()
 </script>
 
 <template>
@@ -24,8 +29,8 @@ defineProps<{
     <span v-else class="name vacant">Vide</span>
     <span class="engineering">
       <template v-if="blueprint || experimental">
-        {{ blueprint }}
-        <small v-if="experimental" class="experimental">+ {{ experimental }}</small>
+        <span v-if="blueprint" :title="blueprint">{{ improvementLabel(store.blueprints, target, blueprint) }}</span>
+        <small v-if="experimental" class="experimental" :title="experimental">+ {{ improvementLabel(store.blueprints, target, experimental) }}</small>
       </template>
     </span>
     <GradeLevel v-if="grade" :level="grade" :quality="quality" />
@@ -84,7 +89,7 @@ defineProps<{
 .engineering:empty { display: none; }
 @media (max-width: 760px) { .name:has(+ .engineering:empty) { grid-column: auto; } }
 .name small { color: var(--pico-muted-color); font-size: 0.75rem; }
-.experimental { font-size: 0.75rem; }
+.experimental { margin-left: 0.25rem; font-size: 0.75rem; }
 .vacant { color: var(--pico-muted-color); opacity: 0.7; }
 .wished { color: #f5a623; font-size: 0.85rem; }
 </style>

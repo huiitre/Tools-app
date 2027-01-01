@@ -11,17 +11,17 @@ defineProps<{ works: EngineerWork[]; open: boolean }>()
     <li v-for="work in works" :key="work.label">
       <span>{{ work.label }}</span>
       <span class="plans">
-        <span v-for="plan in work.plans" :key="plan.name">{{ plan.name }}<b v-if="plan.topGrade" class="grade" :class="`g${plan.topGrade}`"> G{{ plan.topGrade }}</b></span>
+        <span v-for="plan in work.plans" :key="plan.name" :title="plan.name">{{ plan.label }}<b v-if="plan.topGrade" class="grade" :class="`g${plan.topGrade}`"> G{{ plan.topGrade }}</b></span>
       </span>
       <span v-if="work.experimentals.length > 0" class="plans">
-        <span v-for="experimental in work.experimentals" :key="experimental" class="experimental">{{ experimental }}</span>
+        <span v-for="experimental in work.experimentals" :key="experimental.name" class="experimental" :title="experimental.name">{{ experimental.label }}</span>
       </span>
     </li>
   </ul>
   <span v-else class="works">
     <template v-for="work in works" :key="work.label">
       <span v-if="work.topGrade">{{ work.label }}<b class="grade" :class="`g${work.topGrade}`"> G{{ work.topGrade }}</b></span>
-      <span v-else>{{ work.label }} : {{ work.plans.map(plan => plan.name).join(', ') }}</span>
+      <span v-else>{{ work.label }} : {{ work.plans.map(plan => plan.label).join(', ') }}</span>
     </template>
   </span>
 </template>

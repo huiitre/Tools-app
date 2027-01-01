@@ -1,3 +1,4 @@
+import { gameText } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 import { trustedWasDiscovered } from '@/modules/EliteDangerous/journal/journal.events'
@@ -69,7 +70,7 @@ function toSignals(event: BodySignalsEvent): BodySignals {
     name: event.BodyName,
     biological: signalCount(event, '$SAA_SignalType_Biological;'),
     geological: signalCount(event, '$SAA_SignalType_Geological;'),
-    genera: (event.Genuses ?? []).map(genus => ({ symbol: genus.Genus, label: genus.Genus_Localised ?? genus.Genus })),
+    genera: (event.Genuses ?? []).map(genus => ({ symbol: genus.Genus, label: gameText(genus.Genus) ?? genus.Genus })),
   }
 }
 
@@ -78,8 +79,8 @@ function toOrganic(event: ScanOrganicEvent): OrganicSample {
     bodyId: event.Body,
     scanType: event.ScanType,
     species: event.Species,
-    speciesLabel: event.Species_Localised ?? event.Species,
-    variantLabel: event.Variant_Localised ?? null,
+    speciesLabel: gameText(event.Species) ?? event.Species,
+    variantLabel: gameText(event.Variant),
     wasLogged: event.WasLogged ?? null,
   }
 }

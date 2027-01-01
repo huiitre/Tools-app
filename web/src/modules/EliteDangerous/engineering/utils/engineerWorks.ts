@@ -1,11 +1,12 @@
 import { normalizeSearchText } from '@/utils/searchNormalize'
 import type { Blueprint, CraftRecipe, EngineerCard } from '../types/engineering.types'
 import { ENGINEER_STEPS } from './engineerSteps'
-import { CRAFT_TARGETS, moduleTypeLabel } from './engineeringLabels'
+import { blueprintLabel, craftTargetLabel, moduleTypeLabel } from './engineeringLabels'
 
-// topGrade null : modification à pied, sans grade.
+// name : nom anglais des données, label : nom affiché. topGrade null : sans grade (modification à pied, effet expérimental).
 export interface EngineerPlanGrade {
   name: string
+  label: string
   topGrade: number | null
 }
 
@@ -15,7 +16,7 @@ export interface EngineerWork {
   label: string
   topGrade: number | null
   plans: EngineerPlanGrade[]
-  experimentals: string[]
+  experimentals: EngineerPlanGrade[]
 }
 
 // Ce qu'un ingénieur améliore, type par type, du plus haut grade au plus bas ; vide si les données ne le disent pas.
@@ -34,16 +35,16 @@ export function engineerWorks(engineer: string, blueprints: Blueprint[], crafts:
     if (offered.length === 0) continue
     const work = workOf(blueprint.target, moduleTypeLabel(blueprint.target))
     if (blueprint.experimental) {
-      work.experimentals.push(blueprint.name)
+      work.experimentals.push({ name: blueprint.name, label: blueprintLabel(blueprint), topGrade: null })
       continue
     }
     const topGrade = Math.max(...offered.map(grade => grade.grade ?? 0))
-    work.plans.push({ name: blueprint.name, topGrade })
+    work.plans.push({ name: blueprint.name, label: blueprintLabel(blueprint), topGrade })
     work.topGrade = Math.max(work.topGrade ?? 0, topGrade)
   }
 
   for (const craft of crafts.filter(candidate => candidate.engineers.includes(engineer))) {
-    workOf(craft.target, CRAFT_TARGETS[craft.target] ?? craft.target).plans.push({ name: craft.name, topGrade: craft.grade })
+    workOf(craft.target, craftTargetLabel(craft.target)).plans.push({ name: craft.name, label: craft.name, topGrade: craft.grade })
   }
 
   return [...works.values()].sort((a, b) => (b.topGrade ?? 0) - (a.topGrade ?? 0) || a.label.localeCompare(b.label, 'fr'))
@@ -61,10 +62,9 @@ const STEP_ORDER = [ENGINEER_STEPS.done, ENGINEER_STEPS.unlock, ENGINEER_STEPS.m
 function searchedGrade(works: EngineerWork[], matches: (text: string) => boolean): number | null {
   const grades = works.flatMap((work) => {
     if (matches(work.label) || matches(work.target)) return [work.topGrade ?? 0]
-    return [
-      ...work.plans.filter(plan => matches(plan.name)).map(plan => plan.topGrade ?? 0),
-      ...work.experimentals.filter(matches).map(() => 0),
-    ]
+    return [...work.plans, ...work.experimentals]
+      .filter(plan => matches(plan.name) || matches(plan.label))
+      .map(plan => plan.topGrade ?? 0)
   })
   return grades.length > 0 ? Math.max(...grades) : null
 }
