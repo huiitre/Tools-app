@@ -177,8 +177,11 @@ public static class EliteDangerousModule
         builder.Services.AddScoped<BuildWishlist>();
         AddGalaxyClient<SpanshModuleSellerSource>(builder, SpanshKnownBodiesSource.BaseUrl);
         builder.Services.AddTransient<IModuleSellerSource>(services => services.GetRequiredService<SpanshModuleSellerSource>());
+        builder.Services.AddTransient<ISellerSearchPage>(services => services.GetRequiredService<SpanshModuleSellerSource>());
         builder.Services.AddScoped<ModuleSellerFinder>();
+        builder.Services.AddScoped<SoughtItemReader>();
         builder.Services.AddScoped<ListModuleSellersUseCase>();
+        builder.Services.AddScoped<CreateSellerSearchPageUseCase>();
 
         // Recherche dans la galaxie : corps célestes, itinéraire à partir des résultats, recherches enregistrées.
         AddGalaxyClient<SpanshBodySearchSource>(builder, SpanshKnownBodiesSource.BaseUrl);

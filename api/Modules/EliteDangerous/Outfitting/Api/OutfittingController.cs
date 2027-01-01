@@ -47,7 +47,17 @@ public sealed class OutfittingController : ControllerBase
     public Task<ModuleSellers> ModuleSellers(
         [FromServices] ListModuleSellersUseCase listModuleSellersUseCase, [Required] ModuleSellersRequest request, CancellationToken cancellationToken)
     {
-        return listModuleSellersUseCase.Execute(request.Modules, new GalacticPosition(request.X, request.Y, request.Z), request.Refresh, cancellationToken);
+        return listModuleSellersUseCase.Execute(request.Modules, request.Ship, new GalacticPosition(request.X, request.Y, request.Z), request.Refresh, cancellationToken);
+    }
+
+    // En POST pour la liste de modules ; n'enregistre rien dans Tools.
+    [HttpPost("seller-search-page")]
+    public Task<SellerSearchPage> SellerSearchPage(
+        [FromServices] CreateSellerSearchPageUseCase createSellerSearchPageUseCase, [Required] SellerSearchPageRequest request,
+        CancellationToken cancellationToken)
+    {
+        return createSellerSearchPageUseCase.Execute(
+            request.Modules, request.Ship, new GalacticPosition(request.X, request.Y, request.Z), request.FleetCarriers, cancellationToken);
     }
 
     [HttpGet("builds")]
@@ -79,7 +89,12 @@ public sealed class OutfittingController : ControllerBase
 
 public sealed record EvaluateBuildRequest([Required, MaxLength(50)] string Ship, [Required, MaxLength(100)] List<BuildModule> Modules);
 
-public sealed record ModuleSellersRequest([Required, MinLength(1), MaxLength(50)] List<string> Modules, double X, double Y, double Z, bool Refresh);
+// Ship : vaisseau à acheter avec les modules, null s'il est déjà possédé.
+public sealed record ModuleSellersRequest(
+    [Required, MaxLength(50)] List<string> Modules, [MaxLength(50)] string? Ship, double X, double Y, double Z, bool Refresh);
+
+public sealed record SellerSearchPageRequest(
+    [Required, MaxLength(50)] List<string> Modules, [MaxLength(50)] string? Ship, double X, double Y, double Z, bool FleetCarriers);
 
 public sealed record NewShipBuildRequest(
     [Required, MaxLength(32)] string CommanderFid,

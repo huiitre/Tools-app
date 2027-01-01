@@ -1,0 +1,39 @@
+info:
+  name: Seller search page
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{apiUrl}}/elite-dangerous/outfitting/seller-search-page"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "modules": ["int_fuelscoop_size4_class5", "int_hullreinforcement_size1_class2"],
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "ship": "lakonminer",
+        "fleetCarriers": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Enregistre chez Spansh la recherche des stations (grande plateforme) qui vendent ces modules et ce vaisseau, et rend `url`,
+  l'adresse de sa page déjà remplie. N'enregistre rien dans Tools.
+
+  `modules` : 0 à 50 symboles du jeu ; `ship` : symbole du vaisseau, ou null ; l'un des deux au moins (`OUTFITTING_NOTHING_SOUGHT`).
+  Module inconnu ou préconçu : `OUTFITTING_MODULE_NOT_SOLD` ; vaisseau inconnu : `OUTFITTING_SHIP_UNKNOWN`.
+  `fleetCarriers` : les inclure. Spansh en panne : 503.
+
+  Rôle minimum : READ_ONLY.

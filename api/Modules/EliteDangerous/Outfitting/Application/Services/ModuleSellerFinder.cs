@@ -5,7 +5,8 @@ using Tools.Api.Modules.EliteDangerous.Outfitting.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Outfitting.Application.Services;
 
-// Où acheter des modules : les stations qui les vendent tous, à défaut la plus proche pour chacun, sans les arrêts inutiles.
+// Où acheter des modules et leur vaisseau : les stations qui vendent tout, à défaut la plus proche pour chacun, sans les arrêts inutiles.
+// Une station à permis s'ajoute toujours à une station ouverte, sans la remplacer : le commandant n'a peut-être pas le permis.
 public sealed class ModuleSellerFinder(IModuleSellerSource source, IMemoryCache cache)
 {
     private const int CompleteStations = 5;
@@ -14,44 +15,64 @@ public sealed class ModuleSellerFinder(IModuleSellerSource source, IMemoryCache 
     private static readonly TimeSpan CacheDuration = TimeSpan.FromDays(1);
 
     // refresh : redemande à la source sans lire la réponse gardée.
-    public async Task<ModuleSellers> Find(IReadOnlyList<SoughtModule> modules, GalacticPosition from, bool refresh, CancellationToken cancellationToken)
+    public async Task<ModuleSellers> Find(IReadOnlyList<SoughtItem> items, GalacticPosition from, bool refresh, CancellationToken cancellationToken)
     {
-        var sought = modules.OrderBy(module => module.Symbol, StringComparer.Ordinal).ToList();
-        var cacheKey = ("elite:module-sellers", string.Join(',', sought.Select(module => module.Symbol)), from);
+        var sought = items.OrderBy(item => item.Symbol, StringComparer.Ordinal).ToList();
+        var cacheKey = ("elite:module-sellers", string.Join(',', sought.Select(item => item.Symbol)), from);
         if (!refresh && cache.TryGetValue(cacheKey, out ModuleSellers? known) && known is not null) return known;
 
-        var stations = (await FindSellers(sought, from, cancellationToken)).Take(CompleteStations).ToList();
-        if (stations.Count == 0 && sought.Count > 1) stations = await FindNearestForEach(sought, from, cancellationToken);
+        var permits = await ReadPermitSystems(cancellationToken);
+        var stations = await FindSellers(sought, from, CompleteStations, permits, cancellationToken);
+        if (sought.Count > 1 && stations.All(station => permits.Contains(station.SystemId)))
+            stations = [.. ByDistance(stations.Concat(await FindNearestForEach(sought, from, permits, cancellationToken))
+                .DistinctBy(station => (station.System, station.Name)))];
 
-        var visits = stations.Select(station => ModuleSeller.Of(station, sought)).ToList();
+        var visits = stations.Select(station => ModuleSeller.Of(station, sought, permits.Contains(station.SystemId))).ToList();
         var sellers = new ModuleSellers(
             [.. visits.Where(visit => !visits.Any(visit.IsReplacedBy))],
-            [.. sought.Where(module => module.Names.Count > 1).Select(module => module.Symbol)]);
+            [.. sought.OfType<SoughtModule>().Where(module => module.Names.Count > 1).Select(module => module.Symbol)]);
         cache.Set(cacheKey, sellers, CacheDuration);
         return sellers;
     }
 
-    private async Task<List<OutfittingStation>> FindNearestForEach(List<SoughtModule> sought, GalacticPosition from, CancellationToken cancellationToken)
+    private async Task<IReadOnlySet<long>> ReadPermitSystems(CancellationToken cancellationToken)
     {
-        var nearest = new OutfittingStation?[sought.Count];
-        var options = new ParallelOptions { MaxDegreeOfParallelism = SimultaneousSearches, CancellationToken = cancellationToken };
-        await Parallel.ForEachAsync(Enumerable.Range(0, sought.Count), options, async (index, token) =>
-            nearest[index] = (await FindSellers([sought[index]], from, token)).FirstOrDefault());
-        return [.. ByDistance(nearest.OfType<OutfittingStation>().DistinctBy(station => (station.System, station.Name)))];
+        const string cacheKey = "elite:permit-systems";
+        if (cache.TryGetValue(cacheKey, out IReadOnlySet<long>? known) && known is not null) return known;
+        var permits = await source.FindPermitSystems(cancellationToken);
+        cache.Set(cacheKey, permits, CacheDuration);
+        return permits;
     }
 
-    // La source confond les montures d'une arme et les blindages des vaisseaux : seul le symbole prouve que la station vend
-    // le bon module. Aucune dans une page : la suivante est lue.
-    private async Task<List<OutfittingStation>> FindSellers(IReadOnlyList<SoughtModule> modules, GalacticPosition from, CancellationToken cancellationToken)
+    private async Task<List<OutfittingStation>> FindNearestForEach(
+        List<SoughtItem> sought, GalacticPosition from, IReadOnlySet<long> permits, CancellationToken cancellationToken)
     {
-        for (var page = 0; page < MaxPages; page++)
+        var nearest = new List<OutfittingStation>[sought.Count];
+        var options = new ParallelOptions { MaxDegreeOfParallelism = SimultaneousSearches, CancellationToken = cancellationToken };
+        await Parallel.ForEachAsync(Enumerable.Range(0, sought.Count), options, async (index, token) =>
+            nearest[index] = await FindSellers([sought[index]], from, 1, permits, token));
+        return [.. nearest.SelectMany(stations => stations)];
+    }
+
+    // Les count stations ouvertes les plus proches, et les stations à permis rencontrées avant la dernière d'entre elles.
+    // La source confond les montures d'une arme et les blindages des vaisseaux : seul le symbole prouve que la station vend
+    // le bon module. Aucune station ouverte dans une page : la suivante est lue.
+    private async Task<List<OutfittingStation>> FindSellers(
+        IReadOnlyList<SoughtItem> items, GalacticPosition from, int count, IReadOnlySet<long> permits, CancellationToken cancellationToken)
+    {
+        var sellers = new List<OutfittingStation>();
+        for (var page = 0; page < MaxPages && sellers.All(station => permits.Contains(station.SystemId)); page++)
         {
-            var stations = await source.FindNearest(modules, from, page, cancellationToken);
+            var stations = await source.FindNearest(items, from, page, cancellationToken);
             if (stations.Count == 0) break;
-            var sellers = stations.Where(station => modules.All(module => station.Symbols.Contains(module.Symbol))).ToList();
-            if (sellers.Count > 0) return [.. ByDistance(sellers)];
+            sellers.AddRange(stations.Where(station => items.All(item => station.Symbols.Contains(item.Symbol))));
         }
-        return [];
+
+        var sorted = ByDistance(sellers).ToList();
+        var open = sorted.Where(station => !permits.Contains(station.SystemId)).Take(count).ToList();
+        var closed = sorted.Where(station => permits.Contains(station.SystemId)).Take(count)
+            .Where(station => open.Count < count || station.Distance <= open[^1].Distance);
+        return [.. ByDistance(open.Concat(closed))];
     }
 
     private static IEnumerable<OutfittingStation> ByDistance(IEnumerable<OutfittingStation> stations) =>

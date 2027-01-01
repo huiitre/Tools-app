@@ -165,15 +165,15 @@ describe('outils IA Elite', () => {
       vi.mocked(outfittingFetch.evaluateBuild).mockResolvedValue(sheet({ ...fitted, item: 'a5' }, scoop))
       vi.mocked(outfittingFetch.fetchStockShip).mockResolvedValue(sheet({ ...fitted, item: 'a5' }))
       vi.mocked(outfittingFetch.fetchModuleSellers).mockResolvedValue({
-        data: { stations: [{ station: 'Wang City', system: 'Duamta', distance: 9.9, distanceToArrival: 300, pad: 'L', readAt: null, modules: ['scoop'] }], ambiguous: [] },
+        data: { stations: [{ station: 'Wang City', system: 'Duamta', systemId: 9, needsPermit: true, distance: 9.9, distanceToArrival: 300, pad: 'L', readAt: null, modules: ['scoop', 'mandalay'] }], ambiguous: [] },
       } as never)
 
       await expect(call('elite_module_sellers', { project: 'explo' })).rejects.toThrow('Position')
       useNavigationStore().arriveInSystem({ system: { id64: 1, name: 'Sol', x: 0, y: 0, z: 0 } } as never)
       expect(await call('elite_module_sellers', { project: 'explo' })).toMatchObject({
-        from: 'Sol', toBuy: ['5B Fuel Scoop'], stations: [{ station: 'Wang City', sells: ['5B Fuel Scoop'], lacks: [] }], noStationFound: [],
+        from: 'Sol', toBuy: ['Mandalay', '5B Fuel Scoop'], stations: [{ station: 'Wang City', permitRequired: true, sells: ['Mandalay', '5B Fuel Scoop'], lacks: [] }], noStationFound: [],
       })
-      expect(outfittingFetch.fetchModuleSellers).toHaveBeenCalledWith(['scoop'], expect.objectContaining({ name: 'Sol' }), false)
+      expect(outfittingFetch.fetchModuleSellers).toHaveBeenCalledWith([{ symbol: 'mandalay', label: 'Mandalay', ship: true }, { symbol: 'scoop', label: '5B Fuel Scoop', ship: false }], expect.objectContaining({ name: 'Sol' }), false)
     })
 
     it("change un emplacement d'un projet et garde tout le reste", async () => {
