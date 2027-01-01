@@ -32,7 +32,8 @@ public sealed record TraderMaterial(string Symbol, string Name, string? NameFr, 
     private static int Power(int value, int exponent) => Enumerable.Repeat(value, exponent).Aggregate(1, (total, factor) => total * factor);
 }
 
-public sealed record TradeSide(string Symbol, string Name, string? NameFr, int Grade, int Count);
+// Category : ligne du matériau chez le courtier.
+public sealed record TradeSide(string Symbol, string Name, string? NameFr, string? Category, int Grade, int Count);
 
 public sealed record MaterialTrade(string Family, TradeSide Give, TradeSide Receive);
 
@@ -109,7 +110,7 @@ public sealed class MaterialTrader(IReadOnlyList<TraderMaterial> materials, IRea
         source.Category != target.Category && source.Grade < target.Grade;
 
     private static TradeSide Side(TraderMaterial material, int count) =>
-        new(material.Symbol, material.Name, material.NameFr, material.Grade, count);
+        new(material.Symbol, material.Name, material.NameFr, material.Category, material.Grade, count);
 
     // Useful : part reçue qui comble vraiment le manque, le reste ne justifie pas de donner davantage.
     private sealed record Offer(TraderMaterial Source, int Give, int Receive, int Useful)

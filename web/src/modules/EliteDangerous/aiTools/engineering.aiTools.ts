@@ -11,6 +11,7 @@ import { engineerWorks } from '@/modules/EliteDangerous/engineering/utils/engine
 import { craftGroup, craftName } from '@/modules/EliteDangerous/engineering/utils/engineeringLabels'
 import { readinessView } from '@/modules/EliteDangerous/engineering/utils/readiness'
 import { lineShipLabel } from '@/modules/EliteDangerous/engineering/utils/shipBuild'
+import { traderLineLabel } from '@/modules/EliteDangerous/engineering/utils/traderLines'
 import { defaultRolls } from '@/modules/EliteDangerous/engineering/utils/wishlistDraft'
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { displayName } from '@/modules/EliteDangerous/shared/utils/displayName'
@@ -45,7 +46,7 @@ function stateView(readiness: Readiness | null, lines: WishlistLine[]) {
 }
 
 const craftLabel = (craft: CraftKey) => `${craft.target} ${craft.name}${craft.grade === null ? '' : ` grade ${craft.grade}`}`
-const tradeSide = (side: TradeSide) => ({ count: side.count, name: displayName(side), grade: side.grade })
+const tradeSide = (side: TradeSide) => ({ count: side.count, name: displayName(side), grade: side.grade, traderLine: traderLineLabel(side.category) })
 
 // Un projet et un vaisseau peuvent porter le même nom : le vaisseau possédé l'emporte.
 function findTarget({ fleet, builds }: CommanderShips, query: string | undefined): { shipId: number | null; buildId: number | null } {
@@ -158,7 +159,7 @@ export const ENGINEERING_AI_TOOLS: AiTool[] = [
   {
     name: 'elite_material_trades',
     title: 'Échanges chez les courtiers',
-    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist ou un seul vaisseau, avec le seul surplus du commandant : ceux qui finissent un module d’abord. Un courtier par famille ; nearestTraders : le plus proche du commandant, distances en al et en secondes-lumière depuis l’étoile.',
+    description: 'Échanges de matériaux conseillés chez les courtiers pour toute la wishlist ou un seul vaisseau, avec le seul surplus du commandant : ceux qui finissent un module d’abord. Un courtier par famille ; traderLine : ligne du matériau chez le courtier ; nearestTraders : le plus proche du commandant, distances en al et en secondes-lumière depuis l’étoile.',
     readOnly: true,
     inputSchema: SHIP_FILTER,
     run: async (args: { ship?: string }) => {

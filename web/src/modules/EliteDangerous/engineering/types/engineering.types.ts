@@ -132,10 +132,12 @@ export interface ShoppingMaterial {
   uncovered: number
 }
 
+// category : ligne du matériau chez le courtier.
 export interface TradeSide {
   symbol: string
   name: string
   nameFr: string | null
+  category: string
   grade: number
   count: number
 }

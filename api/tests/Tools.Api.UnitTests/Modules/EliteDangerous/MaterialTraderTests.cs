@@ -50,6 +50,15 @@ public sealed class MaterialTraderTests
     }
 
     [Fact]
+    public void Dit_la_categorie_de_chaque_materiau()
+    {
+        var trade = Assert.Single(new MaterialTrader(All, new Dictionary<string, int> { ["trajectories"] = 2 }, new Dictionary<string, int>())
+            .Plan(new Dictionary<string, int> { ["keys"] = 1 }));
+
+        Assert.Equal(("Wake Scans", "Encryption Files"), (trade.Give.Category, trade.Receive.Category));
+    }
+
+    [Fact]
     public void A_perte_egale_le_plus_rare_d_abord()
     {
         // Vers « keys » : 2 trajectories ou 6 solutions perdent autant.
