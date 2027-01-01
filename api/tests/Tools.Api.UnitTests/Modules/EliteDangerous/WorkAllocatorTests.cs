@@ -67,6 +67,30 @@ public sealed class WorkAllocatorTests
         Assert.Equal([("capture", 12, 2), ("archives", 36, 1)], allocator.Trades.Select(trade => (trade.Give.Symbol, trade.Give.Count, trade.Receive.Count)));
     }
 
+    [Theory]
+    [InlineData("RAW_MATERIAL")]
+    [InlineData("MANUFACTURED_MATERIAL")]
+    [InlineData("ENCODED_MATERIAL")]
+    public void Une_famille_que_les_echanges_couvrent_l_est_en_entier(string family)
+    {
+        // Le premier module prendrait 2 ruthéniums sur 12, or il les faut tous pour les 2 séléniums ; le tungstène suffit au phosphore.
+        List<TraderMaterial> materials =
+        [
+            new("ruthenium", "ruthenium", null, family, "3", 4),
+            new("tungsten", "tungsten", null, family, "5", 3),
+            new("selenium", "selenium", null, family, "4", 4),
+            new("phosphorus", "phosphorus", null, family, "2", 1)
+        ];
+        Dictionary<string, int> stock = new() { ["ruthenium"] = 12, ["tungsten"] = 6, ["iron"] = 1 };
+        Work[] works = [Line(1, Step(1, "phosphorus", 9)), Line(2, Step(4, "selenium", 2)), Line(3, Step(1, "iron", 1))];
+        var allocator = new WorkAllocator(stock, new MaterialTrader(materials, stock, new Dictionary<string, int>()));
+
+        var results = allocator.Allocate(works);
+
+        Assert.Equal([("READY", true), ("READY", true), ("READY", false)], works.Select(work => (results[work].Status, results[work].NeedsTrades)));
+        Assert.Equal([("ruthenium", 12), ("tungsten", 6)], allocator.Trades.Select(trade => (trade.Give.Symbol, trade.Give.Count)));
+    }
+
     [Fact]
     public void Un_module_attend_celui_qui_monte_l_ingenieur()
     {

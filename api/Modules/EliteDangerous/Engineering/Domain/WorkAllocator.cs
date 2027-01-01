@@ -27,6 +27,9 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
     private readonly Dictionary<string, int> _left = stock.ToDictionary();
     private readonly List<MaterialTrade> _trades = [];
 
+    // Part du stock restant qui vient d'un échange, servie après ce que le commandant a déjà.
+    private readonly Dictionary<string, int> _traded = [];
+
     // Échanges regroupés par paire, ceux qui finissent un module d'abord.
     public List<MaterialTrade> Trades =>
     [
@@ -49,6 +52,8 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
             .ToList();
         var results = new Dictionary<Work, Readiness>();
 
+        // Une famille que les échanges couvrent en entier l'est d'un seul tenant : module par module, le surplus se dépense moins bien.
+        Receive(trader.PlanCoveredFamilies(Lacking(Total(works.SelectMany(work => work.Steps).SelectMany(step => step.Needs)))));
         FinishWhole(ordered, results);
         var unfinished = ordered.Where(work => !results.ContainsKey(work)).ToList();
         var started = unfinished.Where(work => CanStart(work, results)).ToDictionary(work => work, StartPartly);
@@ -131,11 +136,17 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
             return null;
         }
         Receive(trades);
+        var traded = false;
         foreach (var need in total)
         {
             _left[need.Symbol] = _left.GetValueOrDefault(need.Symbol) - need.Count;
+            if (_left[need.Symbol] < _traded.GetValueOrDefault(need.Symbol))
+            {
+                _traded[need.Symbol] = _left[need.Symbol];
+                traded = true;
+            }
         }
-        return trades.Count > 0;
+        return traded;
     }
 
     private void Receive(List<MaterialTrade> trades)
@@ -144,6 +155,7 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
         foreach (var trade in trades)
         {
             _left[trade.Receive.Symbol] = _left.GetValueOrDefault(trade.Receive.Symbol) + trade.Receive.Count;
+            _traded[trade.Receive.Symbol] = _traded.GetValueOrDefault(trade.Receive.Symbol) + trade.Receive.Count;
         }
     }
 

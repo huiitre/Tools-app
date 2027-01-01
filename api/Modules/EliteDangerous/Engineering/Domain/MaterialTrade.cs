@@ -48,6 +48,13 @@ public sealed class MaterialTrader(IReadOnlyList<TraderMaterial> materials, IRea
     // Monter vers une autre catégorie (36 contre 1 au mieux) vient en dernier recours, avec ce que les autres échanges ont laissé.
     public List<MaterialTrade> Plan(IReadOnlyDictionary<string, int> missing) => Plan(missing.ToDictionary(), lastResort: true);
 
+    // Familles dont les échanges comblent tous les manques ; les autres ne dépensent rien.
+    public List<MaterialTrade> PlanCoveredFamilies(IReadOnlyDictionary<string, int> missing) =>
+        [.. materials
+            .Where(material => missing.ContainsKey(material.Symbol))
+            .GroupBy(material => material.Family)
+            .SelectMany(family => TryPlan(family.ToDictionary(material => material.Symbol, material => missing[material.Symbol]), lastResort: true) ?? [])];
+
     // Tout ou rien : null, sans rien dépenser, si les échanges ne couvrent pas tout.
     public List<MaterialTrade>? TryPlan(IReadOnlyDictionary<string, int> missing, bool lastResort)
     {
