@@ -17,6 +17,7 @@ flowchart LR
   IEngineeringCatalogue(["IEngineeringCatalogue"])
   IEngineeringWishlistRepository(["IEngineeringWishlistRepository"])
   IMaterialTraderSource(["IMaterialTraderSource"])
+  ITradeMemory(["ITradeMemory"])
   ITradePlanner(["ITradePlanner"])
   ListCraftRecipesUseCase["ListCraftRecipesUseCase"]
   ListCraftWishesUseCase["ListCraftWishesUseCase"]
@@ -32,10 +33,12 @@ flowchart LR
   RemoveWishlistLineUseCase["RemoveWishlistLineUseCase"]
   SaveCraftWishUseCase["SaveCraftWishUseCase"]
   ShoppingListReader["ShoppingListReader"]
+  ShoppingView["ShoppingView"]
   UpdateWishlistLineUseCase["UpdateWishlistLineUseCase"]
   WishlistRollsReader["WishlistRollsReader"]
   end
   subgraph Domain
+  AnnouncedTrades["AnnouncedTrades"]
   Blueprint["Blueprint"]
   BlueprintEffect["BlueprintEffect"]
   BlueprintGrade["BlueprintGrade"]
@@ -83,6 +86,7 @@ flowchart LR
   WorkStep["WorkStep"]
   end
   subgraph Infrastructure
+  InMemoryTradeMemory["InMemoryTradeMemory"]
   OrToolsTradePlanner["OrToolsTradePlanner"]
   PostgresCraftWishRepository["PostgresCraftWishRepository"]
   PostgresEngineeringCatalogue["PostgresEngineeringCatalogue"]
@@ -94,6 +98,8 @@ flowchart LR
   AddWishlistLineUseCase --> BlueprintIndex
   AddWishlistLineUseCase --> NewWishlistLine
   AddWishlistLineUseCase --> WishlistLine
+  AnnouncedTrades --> MaterialTrade
+  AnnouncedTrades --> TradeProblem
   AutomaticRollsRequest --> Blueprint
   Blueprint --> BlueprintGrade
   BlueprintGrade --> Blueprint
@@ -169,8 +175,11 @@ flowchart LR
   IEngineeringWishlistRepository --> WishlistLine
   IMaterialTraderSource --> GalacticPosition
   IMaterialTraderSource --> NearestTrader
+  ITradeMemory --> AnnouncedTrades
   ITradePlanner --> TradePlan
   ITradePlanner --> TradeProblem
+  InMemoryTradeMemory -.-> ITradeMemory
+  InMemoryTradeMemory --> AnnouncedTrades
   ListCraftRecipesUseCase --> IEngineeringCatalogue
   ListCraftRecipesUseCase --> CraftRecipe
   ListCraftWishesUseCase --> ICraftWishRepository
@@ -251,7 +260,9 @@ flowchart LR
   ShoppingListReader --> ICraftWishRepository
   ShoppingListReader --> IEngineeringCatalogue
   ShoppingListReader --> IEngineeringWishlistRepository
+  ShoppingListReader --> ITradeMemory
   ShoppingListReader --> ITradePlanner
+  ShoppingListReader --> AnnouncedTrades
   ShoppingListReader --> BlueprintIndex
   ShoppingListReader --> ShoppingList
   ShoppingListReader --> ShoppingNeeds
@@ -286,6 +297,7 @@ flowchart LR
   TradePlan --> Work
   TradeProblem --> TraderMaterial
   TradeProblem --> Work
+  TradeProblem --> MaterialTrade
   TradeProblem --> PossibleTrade
   UpdateWishlistLineUseCase --> IEngineeringCatalogue
   UpdateWishlistLineUseCase --> IEngineeringWishlistRepository

@@ -26,7 +26,7 @@ flowchart LR
   Creatures["Creatures<br/>10 types"]
   Domain["Domain<br/>5 types"]
   Eddn["Eddn<br/>14 types"]
-  Engineering["Engineering<br/>77 types"]
+  Engineering["Engineering<br/>81 types"]
   Exobiology["Exobiology<br/>23 types"]
   Extraction["Extraction<br/>27 types"]
   Extractors["Extractors<br/>21 types"]

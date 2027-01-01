@@ -10,7 +10,8 @@ public sealed class ShoppingListReader(
     IEngineeringWishlistRepository wishlistRepository,
     ICraftWishRepository craftWishRepository,
     IEngineeringCatalogue catalogue,
-    ITradePlanner tradePlanner)
+    ITradePlanner tradePlanner,
+    ITradeMemory tradeMemory)
 {
     // shipId et buildId absents : toute la wishlist.
     public async Task<List<ShoppingList>> Read(long userId, int? shipId = null, long? buildId = null)
@@ -24,7 +25,16 @@ public sealed class ShoppingListReader(
         [
             .. states
                 .Select(state => ShoppingNeeds.Of(state, [.. wishlist[state.CommanderFid]], [.. wishes[state.CommanderFid]], shipId, references, buildId))
-                .Select(needs => needs.With(tradePlanner.Plan(needs.Problem)))
+                .Select(needs => WithTrades(needs, new ShoppingView(userId, needs.State.CommanderFid, shipId, buildId)))
         ];
+    }
+
+    private ShoppingList WithTrades(ShoppingNeeds needs, ShoppingView view)
+    {
+        var announced = tradeMemory.Find(view)?.ToKeep(needs.Problem) ?? [];
+        var followed = needs with { Problem = needs.Problem with { Announced = announced } };
+        var list = followed.With(tradePlanner.Plan(followed.Problem));
+        tradeMemory.Save(view, new AnnouncedTrades(list.Trades, followed.Problem.Stock));
+        return list;
     }
 }
