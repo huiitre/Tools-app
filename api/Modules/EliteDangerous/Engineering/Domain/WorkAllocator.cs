@@ -21,26 +21,25 @@ public sealed record WorkStep(int? Grade, List<BlueprintIngredient> Needs);
 // Project : rang du vaisseau ou du projet, servis l'un après l'autre. Open : un ingénieur débloqué, ou aucun requis.
 public sealed record Work(int Project, long? LineId, bool Open, long? AfterLineId, List<WorkStep> Steps);
 
-// Partage le stock et les échanges entre les travaux : tout ce qui est annoncé prêt l'est en même temps.
-public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, MaterialTrader trader)
+// Partage le stock et ce que rapportent les échanges entre les travaux : tout ce qui est annoncé prêt l'est en même temps.
+public sealed class WorkAllocator
 {
-    private readonly Dictionary<string, int> _left = stock.ToDictionary();
-    private readonly List<MaterialTrade> _trades = [];
+    private readonly TradePlan _plan;
+    private readonly Dictionary<string, int> _left;
 
     // Part du stock restant qui vient d'un échange, servie après ce que le commandant a déjà.
-    private readonly Dictionary<string, int> _traded = [];
+    private readonly Dictionary<string, int> _traded;
 
-    // Échanges regroupés par paire, ceux qui finissent un module d'abord.
-    public List<MaterialTrade> Trades =>
-    [
-        .. _trades
-            .GroupBy(trade => (Give: trade.Give.Symbol, Receive: trade.Receive.Symbol))
-            .Select(group => group.First() with
-            {
-                Give = group.First().Give with { Count = group.Sum(trade => trade.Give.Count) },
-                Receive = group.First().Receive with { Count = group.Sum(trade => trade.Receive.Count) }
-            })
-    ];
+    public WorkAllocator(IReadOnlyDictionary<string, int> stock, TradePlan plan)
+    {
+        _plan = plan;
+        _traded = plan.Trades.GroupBy(trade => trade.Receive.Symbol).ToDictionary(group => group.Key, group => group.Sum(trade => trade.Receive.Count));
+        _left = stock.ToDictionary();
+        foreach (var (symbol, count) in _traded)
+        {
+            _left[symbol] = _left.GetValueOrDefault(symbol) + count;
+        }
+    }
 
     public Dictionary<Work, Readiness> Allocate(IReadOnlyList<Work> works)
     {
@@ -52,33 +51,18 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
             .ToList();
         var results = new Dictionary<Work, Readiness>();
 
-        // Une famille que les échanges couvrent en entier l'est d'un seul tenant : module par module, le surplus se dépense moins bien.
-        Receive(trader.PlanCoveredFamilies(Lacking(Total(works.SelectMany(work => work.Steps).SelectMany(step => step.Needs)))));
-        FinishWhole(ordered, results);
+        foreach (var work in ordered.Where(_plan.Ready.Contains))
+        {
+            if (Take([.. work.Steps.SelectMany(step => step.Needs)]) is { } traded)
+            {
+                results[work] = new Readiness(ReadinessStatus.Ready, traded, null, work.AfterLineId, []);
+            }
+        }
         var unfinished = ordered.Where(work => !results.ContainsKey(work)).ToList();
-        var started = unfinished.Where(work => CanStart(work, results)).ToDictionary(work => work, StartPartly);
+        var started = unfinished.Where(work => work.Open && !Waits(work, results)).ToDictionary(work => work, StartPartly);
         ShareTheRest(unfinished, started, results);
         return results;
     }
-
-    private void FinishWhole(List<Work> works, Dictionary<Work, Readiness> results)
-    {
-        foreach (var project in works.GroupBy(work => work.Project))
-        {
-            foreach (var lastResort in new[] { false, true })
-            {
-                foreach (var work in project.Where(work => !results.ContainsKey(work) && CanStart(work, results)))
-                {
-                    if (Take([.. work.Steps.SelectMany(step => step.Needs)], lastResort) is { } traded)
-                    {
-                        results[work] = new Readiness(ReadinessStatus.Ready, traded, null, work.AfterLineId, []);
-                    }
-                }
-            }
-        }
-    }
-
-    private static bool CanStart(Work work, Dictionary<Work, Readiness> results) => work.Open && !Waits(work, results);
 
     private static bool Waits(Work work, Dictionary<Work, Readiness> results) =>
         work.AfterLineId is { } after && !results.Any(result => result.Key.LineId == after && result.Value.Status == ReadinessStatus.Ready);
@@ -88,7 +72,7 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
     {
         var done = 0;
         var needsTrades = false;
-        while (done < work.Steps.Count && Take(work.Steps[done].Needs, lastResort: false) is { } traded)
+        while (done < work.Steps.Count && Take(work.Steps[done].Needs) is { } traded)
         {
             needsTrades |= traded;
             done++;
@@ -96,21 +80,17 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
         return new Start(done, needsTrades);
     }
 
-    // Le reste du stock et des échanges, puis ce qui manque à chacun.
+    // Le reste du stock, puis ce qui manque à chacun.
     private void ShareTheRest(List<Work> works, Dictionary<Work, Start> started, Dictionary<Work, Readiness> results)
     {
-        var remaining = works.ToDictionary(work => work,
-            work => Total(work.Steps.Skip(started.GetValueOrDefault(work)?.Steps ?? 0).SelectMany(step => step.Needs)));
-        Receive(trader.Plan(Lacking(Total(remaining.Values.SelectMany(needs => needs)))));
-
         foreach (var work in works)
         {
-            var start = started.GetValueOrDefault(work);
+            var start = started.GetValueOrDefault(work) ?? new Start(0, false);
             var missing = new List<MissingMaterial>();
-            foreach (var need in remaining[work])
+            foreach (var need in Total(work.Steps.Skip(start.Steps).SelectMany(step => step.Needs)))
             {
                 var taken = Math.Min(need.Count, _left.GetValueOrDefault(need.Symbol));
-                _left[need.Symbol] = _left.GetValueOrDefault(need.Symbol) - taken;
+                Draw(need.Symbol, taken);
                 if (taken < need.Count)
                 {
                     missing.Add(new MissingMaterial(need.Symbol, need.Name, need.NameFr, need.Count - taken));
@@ -120,48 +100,39 @@ public sealed class WorkAllocator(IReadOnlyDictionary<string, int> stock, Materi
                 : Waits(work, results) ? ReadinessStatus.AfterLine
                 : missing.Count == 0 ? ReadinessStatus.Ready
                 : ReadinessStatus.Lacking;
-            results[work] = status == ReadinessStatus.Ready
-                ? new Readiness(status, true, null, work.AfterLineId, [])
-                : new Readiness(status, start?.NeedsTrades ?? false,
-                    work.Steps.Take(start?.Steps ?? 0).LastOrDefault()?.Grade, work.AfterLineId, missing);
+            var reachable = status == ReadinessStatus.Ready ? null : work.Steps.Take(start.Steps).LastOrDefault()?.Grade;
+            results[work] = new Readiness(status, start.NeedsTrades, reachable, work.AfterLineId, missing);
         }
     }
 
-    // Tout ou rien : vrai si des échanges ont servi, null si c'est infaisable et que rien n'a été pris.
-    private bool? Take(List<BlueprintIngredient> needs, bool lastResort)
+    // Tout ou rien : vrai si une part vient d'un échange, null si le stock ne suffit pas et que rien n'a été pris.
+    private bool? Take(List<BlueprintIngredient> needs)
     {
         var total = Total(needs);
-        if (trader.TryPlan(Lacking(total), lastResort) is not { } trades)
+        if (total.Any(need => need.Count > _left.GetValueOrDefault(need.Symbol)))
         {
             return null;
         }
-        Receive(trades);
         var traded = false;
         foreach (var need in total)
         {
-            _left[need.Symbol] = _left.GetValueOrDefault(need.Symbol) - need.Count;
-            if (_left[need.Symbol] < _traded.GetValueOrDefault(need.Symbol))
-            {
-                _traded[need.Symbol] = _left[need.Symbol];
-                traded = true;
-            }
+            traded |= Draw(need.Symbol, need.Count);
         }
         return traded;
     }
 
-    private void Receive(List<MaterialTrade> trades)
+    // Vrai si une part vient d'un échange.
+    private bool Draw(string symbol, int count)
     {
-        _trades.AddRange(trades);
-        foreach (var trade in trades)
+        var left = _left.GetValueOrDefault(symbol) - count;
+        _left[symbol] = left;
+        if (left >= _traded.GetValueOrDefault(symbol))
         {
-            _left[trade.Receive.Symbol] = _left.GetValueOrDefault(trade.Receive.Symbol) + trade.Receive.Count;
-            _traded[trade.Receive.Symbol] = _traded.GetValueOrDefault(trade.Receive.Symbol) + trade.Receive.Count;
+            return false;
         }
+        _traded[symbol] = left;
+        return true;
     }
-
-    private Dictionary<string, int> Lacking(List<BlueprintIngredient> needs) => needs
-        .Where(need => need.Count > _left.GetValueOrDefault(need.Symbol))
-        .ToDictionary(need => need.Symbol, need => need.Count - _left.GetValueOrDefault(need.Symbol));
 
     private static List<BlueprintIngredient> Total(IEnumerable<BlueprintIngredient> needs) =>
         [.. needs.GroupBy(need => need.Symbol).Select(group => group.First() with { Count = group.Sum(need => need.Count) })];

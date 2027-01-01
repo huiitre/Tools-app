@@ -92,7 +92,7 @@ public sealed class RollPlanTests
         List<WishlistLine> wishlist = [Booster(1), Booster(2) with { BuildId = 2 }];
         var state = new CommanderState("F1", "Test", null, null, null, Ranks(1), []);
         var references = new ShoppingReferences(Blueprints, [], []);
-        int Iron(long? buildId) => ShoppingList.Of(state, wishlist, [], null, references, buildId).Materials[0].Needed;
+        int Iron(long? buildId) => ShoppingLists.Of(state, wishlist, [], null, references, buildId).Materials[0].Needed;
 
         Assert.Equal(40, Iron(null));
         Assert.Equal(25, Iron(1));

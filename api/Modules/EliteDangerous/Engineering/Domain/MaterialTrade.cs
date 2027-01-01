@@ -35,104 +35,11 @@ public sealed record TraderMaterial(string Symbol, string Name, string? NameFr, 
 // Category : ligne du matériau chez le courtier.
 public sealed record TradeSide(string Symbol, string Name, string? NameFr, string? Category, int Grade, int Count);
 
-public sealed record MaterialTrade(string Family, TradeSide Give, TradeSide Receive);
-
-// Échanges couvrant les manques avec le surplus, sans jamais entamer ce que la wishlist demande.
-public sealed class MaterialTrader(IReadOnlyList<TraderMaterial> materials, IReadOnlyDictionary<string, int> stock, IReadOnlyDictionary<string, int> needs)
+public sealed record MaterialTrade(string Family, TradeSide Give, TradeSide Receive)
 {
-    private Dictionary<string, int> _spare = materials.ToDictionary(
-        material => material.Symbol,
-        material => Math.Max(0, stock.GetValueOrDefault(material.Symbol) - needs.GetValueOrDefault(material.Symbol)));
-    private Dictionary<string, int> _received = [];
-
-    // Monter vers une autre catégorie (36 contre 1 au mieux) vient en dernier recours, avec ce que les autres échanges ont laissé.
-    public List<MaterialTrade> Plan(IReadOnlyDictionary<string, int> missing) => Plan(missing.ToDictionary(), lastResort: true);
-
-    // Familles dont les échanges comblent tous les manques ; les autres ne dépensent rien.
-    public List<MaterialTrade> PlanCoveredFamilies(IReadOnlyDictionary<string, int> missing) =>
-        [.. materials
-            .Where(material => missing.ContainsKey(material.Symbol))
-            .GroupBy(material => material.Family)
-            .SelectMany(family => TryPlan(family.ToDictionary(material => material.Symbol, material => missing[material.Symbol]), lastResort: true) ?? [])];
-
-    // Tout ou rien : null, sans rien dépenser, si les échanges ne couvrent pas tout.
-    public List<MaterialTrade>? TryPlan(IReadOnlyDictionary<string, int> missing, bool lastResort)
-    {
-        var (spare, received) = (_spare.ToDictionary(), _received.ToDictionary());
-        var remaining = missing.ToDictionary();
-        var trades = Plan(remaining, lastResort);
-        if (remaining.Values.All(count => count <= 0))
-        {
-            return trades;
-        }
-        (_spare, _received) = (spare, received);
-        return null;
-    }
-
-    // remaining : ce qui manque encore, diminué au fil des échanges.
-    private List<MaterialTrade> Plan(Dictionary<string, int> remaining, bool lastResort)
-    {
-        var targets = materials
-            .Where(material => remaining.GetValueOrDefault(material.Symbol) > 0)
-            .OrderByDescending(material => material.Grade)
-            .ThenBy(material => material.Name, StringComparer.Ordinal)
-            .ToList();
-        var trades = targets.SelectMany(target => Cover(target, remaining, lastResort: false)).ToList();
-        if (lastResort)
-        {
-            trades.AddRange(targets.SelectMany(target => Cover(target, remaining, lastResort: true)).ToList());
-        }
-        return trades;
-    }
-
-    private List<MaterialTrade> Cover(TraderMaterial target, Dictionary<string, int> remaining, bool lastResort)
-    {
-        var trades = new List<MaterialTrade>();
-        while (remaining[target.Symbol] > 0)
-        {
-            var room = target.MaxStock - stock.GetValueOrDefault(target.Symbol) - _received.GetValueOrDefault(target.Symbol);
-            var best = materials
-                .Where(source => IsLastResort(source, target) == lastResort)
-                .Select(source => Offer.Of(source, target, _spare[source.Symbol], remaining[target.Symbol], room))
-                .OfType<Offer>()
-                .OrderByDescending(offer => offer.Source.Category == target.Category && offer.Source.Grade > target.Grade)
-                .ThenBy(offer => offer.WorthPerUsefulUnit)
-                .ThenByDescending(offer => offer.Source.Grade)
-                .ThenByDescending(offer => (decimal)stock.GetValueOrDefault(offer.Source.Symbol) / offer.Source.MaxStock)
-                .ThenBy(offer => offer.Source.Symbol, StringComparer.Ordinal)
-                .FirstOrDefault();
-            if (best is null)
-            {
-                break;
-            }
-            _spare[best.Source.Symbol] -= best.Give;
-            remaining[target.Symbol] -= best.Useful;
-            _received[target.Symbol] = _received.GetValueOrDefault(target.Symbol) + best.Receive;
-            trades.Add(new MaterialTrade(target.Family, Side(best.Source, best.Give), Side(target, best.Receive)));
-        }
-        return trades;
-    }
-
-    private static bool IsLastResort(TraderMaterial source, TraderMaterial target) =>
-        source.Category != target.Category && source.Grade < target.Grade;
+    public static MaterialTrade Of(TraderMaterial give, int given, TraderMaterial receive, int received) =>
+        new(give.Family, Side(give, given), Side(receive, received));
 
     private static TradeSide Side(TraderMaterial material, int count) =>
         new(material.Symbol, material.Name, material.NameFr, material.Category, material.Grade, count);
-
-    // Useful : part reçue qui comble vraiment le manque, le reste ne justifie pas de donner davantage.
-    private sealed record Offer(TraderMaterial Source, int Give, int Receive, int Useful)
-    {
-        public decimal WorthPerUsefulUnit => (decimal)Give * Source.Worth / Useful;
-
-        public static Offer? Of(TraderMaterial source, TraderMaterial target, int spare, int missing, int room)
-        {
-            if (source.RateTo(target) is not { } rate)
-            {
-                return null;
-            }
-            var wanted = (missing + rate.Receive - 1) / rate.Receive;
-            var times = Math.Min(wanted, Math.Min(spare / rate.Give, room / rate.Receive));
-            return times <= 0 ? null : new Offer(source, times * rate.Give, times * rate.Receive, Math.Min(missing, times * rate.Receive));
-        }
-    }
 }

@@ -9,7 +9,8 @@ public sealed class ShoppingListReader(
     ICommanderStateRepository repository,
     IEngineeringWishlistRepository wishlistRepository,
     ICraftWishRepository craftWishRepository,
-    IEngineeringCatalogue catalogue)
+    IEngineeringCatalogue catalogue,
+    ITradePlanner tradePlanner)
 {
     // shipId et buildId absents : toute la wishlist.
     public async Task<List<ShoppingList>> Read(long userId, int? shipId = null, long? buildId = null)
@@ -19,6 +20,11 @@ public sealed class ShoppingListReader(
         var wishes = (await craftWishRepository.FindAllByUserId(userId)).ToLookup(wish => wish.CommanderFid);
         var references = new ShoppingReferences(
             new BlueprintIndex(await catalogue.FindShipBlueprints()), await catalogue.FindCraftRecipes(), await catalogue.FindTraderMaterials());
-        return [.. states.Select(state => ShoppingList.Of(state, [.. wishlist[state.CommanderFid]], [.. wishes[state.CommanderFid]], shipId, references, buildId))];
+        return
+        [
+            .. states
+                .Select(state => ShoppingNeeds.Of(state, [.. wishlist[state.CommanderFid]], [.. wishes[state.CommanderFid]], shipId, references, buildId))
+                .Select(needs => needs.With(tradePlanner.Plan(needs.Problem)))
+        ];
     }
 }
