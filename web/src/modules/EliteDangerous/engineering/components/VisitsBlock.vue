@@ -5,7 +5,7 @@ import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/na
 import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { EngineerPlan, EngineerVisit, ShoppingList, WishlistLine } from '../types/engineering.types'
-import { craftName, moduleTypeLabel, standingLabel } from '../utils/engineeringLabels'
+import { craftName, lineLabel, standingLabel } from '../utils/engineeringLabels'
 import { distanceLabel } from '../utils/engineerSteps'
 import { lineShipLabel } from '../utils/shipBuild'
 import CopySystemButton from './CopySystemButton.vue'
@@ -40,9 +40,9 @@ function stop(visit: EngineerVisit) {
     ...visit.lineIds.flatMap((id) => {
       const line = props.lines.find(candidate => candidate.id === id)
       const shopping = props.list.lines.find(candidate => candidate.lineId === id)
-      return line && shopping ? [{ label: `${moduleTypeLabel(line.target)} : ${line.blueprint ?? line.experimental}`, readiness: shopping.readiness }] : []
+      return line && shopping ? [{ label: lineLabel(line), grade: shopping.topGrade, experimental: line.blueprint && line.experimental, readiness: shopping.readiness }] : []
     }),
-    ...visit.crafts.map(craft => ({ label: craftName(craft), readiness: craft.readiness })),
+    ...visit.crafts.map(craft => ({ label: craftName(craft), grade: null, experimental: null, readiness: craft.readiness })),
   ]
   return {
     ...visit,
@@ -71,7 +71,9 @@ function stop(visit: EngineerVisit) {
             <small>{{ visit.standing }}</small>
           </div>
           <div class="what">
-            <ReadinessLabel v-for="(work, index) in visit.works" :key="index" :label="work.label" :readiness="work.readiness" :lines="lines" />
+            <ReadinessLabel v-for="(work, index) in visit.works" :key="index" :label="work.label" :grade="work.grade" :readiness="work.readiness" :lines="lines">
+              <span v-if="work.experimental" class="experimental"> + {{ work.experimental }}</span>
+            </ReadinessLabel>
           </div>
           <small :class="visit.ready > 0 ? 'ready' : 'lacking'">{{ visit.ready }} prêt{{ visit.ready > 1 ? 's' : '' }} sur {{ visit.works.length }}</small>
         </li>

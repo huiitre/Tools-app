@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lineEngineerLabel, slotLabel } from './engineeringLabels'
+import { lineEngineerLabel, lineLabel, slotLabel } from './engineeringLabels'
 
 describe('libellés de la page Ingénierie', () => {
   it('traduit les emplacements du journal', () => {
@@ -18,6 +18,12 @@ describe('libellés de la page Ingénierie', () => {
     expect(slotLabel('LargeHardpoint2', 3)).toBe('Arme grande 2')
     expect(slotLabel('TinyHardpoint4', 0)).toBe('Utilitaire 4')
     expect(slotLabel('Armour', 1)).toBe('Blindage')
+  })
+
+  it('met le module devant son amélioration', () => {
+    const line = { id: 1, commanderFid: 'F1', shipId: null, buildId: 1, target: 'Armour', slot: 'Armour', blueprint: 'Heavy Duty', experimental: 'Deep Plating', rolls: [1], manualRolls: false, createdAt: '', module: null }
+    expect(lineLabel(line)).toBe('Blindage : Heavy Duty')
+    expect(lineLabel({ ...line, blueprint: null })).toBe('Blindage : Deep Plating')
   })
 
   it('dit ce qui manque à un ingénieur pour une ligne', () => {

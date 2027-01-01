@@ -1,7 +1,7 @@
 import type { EngineerStanding } from '@/modules/EliteDangerous/commander/types/commander.types'
 import { MATERIAL_FAMILIES } from '@/modules/EliteDangerous/shared/utils/materialFamilies'
 import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types'
-import type { CraftKey, LineEngineer } from '../types/engineering.types'
+import type { CraftKey, LineEngineer, WishlistLine } from '../types/engineering.types'
 
 const SLOTS: Record<string, string> = {
   Armour: 'Blindage',
@@ -92,6 +92,9 @@ const MODULE_TYPES: Record<string, string> = {
 }
 
 export const moduleTypeLabel = (target: string): string => MODULE_TYPES[target] ?? target
+
+// « Propulseurs : Dirty Drive Tuning » ; l'effet expérimental seul quand la ligne n'a pas de plan.
+export const lineLabel = (line: WishlistLine): string => `${moduleTypeLabel(line.target)} : ${line.blueprint ?? line.experimental}`
 
 // Valeur du journal pour un ingénieur débloqué.
 const UNLOCKED = 'Unlocked'

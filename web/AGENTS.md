@@ -245,6 +245,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Ordre de passage (01/01/2027, décision de l'utilisateur) : `VisitsBlock.vue`, en haut de la liste de courses et selon son onglet, plus dans « Ingénieurs ».
     Il est lu avec la liste, sur le même stock. Prêt ou non : `ReadinessLabel.vue` et `readinessView` (`utils/readiness.ts`), communs à la wishlist,
     à l'ordre de passage et à l'assistant IA ; aucun calcul au front. Nom de système à copier : `CopySystemButton.vue`.
+    Une ligne s'écrit partout « module : amélioration » (`lineLabel`), effet expérimental en rose derrière (classe `experimental`) ; l'ordre de passage met devant le grade à atteindre, à sa couleur.
     Overlay `elite-shopping-list` (`overlay/`, contenu calculé par `utils/shoppingOverlay.ts`, testé ; échanges par courtier communs à la page : `utils/traderFamilies.ts` ; ligne de chaque matériau chez le courtier : `utils/traderLines.ts`) : courtiers utiles, échanges et ce qu'il
     restera à trouver, pour l'onglet choisi ; libre au départ, peut se coller à « Système courant ».
     Courtier le plus proche (27/12/2026) : `journal/materialTraders.journal.ts` le demande au lancement et à chaque arrivée en direct,

@@ -5,7 +5,7 @@ import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineerCard, LineEngineer, ShoppingCraft, ShoppingLine, ShoppingList, WishlistLine } from '../types/engineering.types'
-import { craftGradeLabel, craftGroup, craftName, lineEngineerLabel, slotLabel } from '../utils/engineeringLabels'
+import { craftGradeLabel, craftGroup, craftName, lineEngineerLabel, lineLabel, slotLabel } from '../utils/engineeringLabels'
 import { lineShipLabel } from '../utils/shipBuild'
 import { errorMessage } from '@/services/errorMessage'
 import CopySystemButton from './CopySystemButton.vue'
@@ -71,7 +71,7 @@ async function remove(line: WishlistLine) {
     <ul v-else>
       <li v-for="line in lines" :key="line.id">
         <div class="body">
-          <ReadinessLabel class="title" :label="line.blueprint ?? line.experimental ?? ''" :readiness="shoppingOf(line)?.readiness ?? null" :lines="lines" />
+          <ReadinessLabel class="title" :label="lineLabel(line)" :readiness="shoppingOf(line)?.readiness ?? null" :lines="lines" />
           <small v-if="line.blueprint">
             <span v-for="entry in wantedGrades(line)" :key="entry.grade" class="wanted" :class="`g${entry.grade}`">G{{ entry.grade }}<template v-if="entry.rolls > 1">&nbsp;×{{ entry.rolls }}</template></span>
             <span v-if="line.manualRolls" class="manual" title="Essais réglés à la main">à la main</span>
