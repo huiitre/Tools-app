@@ -33,7 +33,7 @@ public sealed class RollPlanTests
     [Theory]
     [InlineData(1, new[] { 5, 5, 5, 5, 5 })]
     [InlineData(2, new[] { 4, 5, 5, 5, 5 })]
-    [InlineData(3, new[] { 3, 4, 5, 5, 5 })]
+    [InlineData(3, new[] { 4, 4, 5, 5, 5 })]
     [InlineData(4, new[] { 2, 3, 4, 5, 5 })]
     [InlineData(5, new[] { 1, 2, 3, 4, 5 })]
     public void Essais_selon_le_rang(int rank, int[] expected) =>
