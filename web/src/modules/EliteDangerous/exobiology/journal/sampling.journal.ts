@@ -1,3 +1,4 @@
+import { gameText } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 import type { ScanOrganicEvent, SellOrganicDataEvent, StatusFile } from '@/modules/EliteDangerous/journal/journal.events'
@@ -34,8 +35,8 @@ export function connectSamplingToJournal(): void {
   const recordOrganic = (organic: ScanOrganicEvent) => {
     const system = current.system?.id64 === organic.SystemAddress ? current.system : null
     const body = system?.bodies.find(item => item.bodyId === organic.Body) ?? null
-    const species = findSpecies(organic.Species) ?? findSpecies(organic.Species_Localised ?? '')
-    const speciesName = species?.name ?? organic.Species_Localised ?? organic.Species
+    const species = findSpecies(organic.Species) ?? findSpecies(gameText(organic.Species) ?? '')
+    const speciesName = species?.name ?? gameText(organic.Species) ?? organic.Species
     const value = species?.value ?? 0
     const bonusExpected = firstLoggedBonusLikely(body?.details?.wasFootfalled ?? null, system?.populated ?? false, organic.WasLogged ?? null)
     if (organic.ScanType === 'Analyse') {
@@ -50,7 +51,7 @@ export function connectSamplingToJournal(): void {
       speciesSymbol: organic.Species,
       speciesName,
       variantSymbol: organic.Variant,
-      variantName: organic.Variant_Localised ?? organic.Variant,
+      variantName: gameText(organic.Variant) ?? organic.Variant,
       systemAddress: organic.SystemAddress,
       systemName: system?.name ?? null,
       bodyId: organic.Body,
@@ -74,7 +75,7 @@ export function connectSamplingToJournal(): void {
           systemAddress: organic.SystemAddress,
           bodyId: organic.Body,
           speciesSymbol: organic.Species,
-          speciesLabel: organic.Species_Localised ?? organic.Species,
+          speciesLabel: gameText(organic.Species) ?? organic.Species,
         }, live)
         recordOrganic(organic)
       },
@@ -82,7 +83,7 @@ export function connectSamplingToJournal(): void {
         const sale = event as SellOrganicDataEvent
         unsold.sell(sale.BioData.map(sold => ({
           speciesSymbol: sold.Species,
-          speciesLabel: sold.Species_Localised ?? sold.Species,
+          speciesLabel: gameText(sold.Species) ?? sold.Species,
           bonus: sold.Bonus > 0,
         })))
         const commander = currentCommander()
@@ -95,9 +96,9 @@ export function connectSamplingToJournal(): void {
           lineIndex,
           genusSymbol: sold.Genus,
           speciesSymbol: sold.Species,
-          speciesName: findSpecies(sold.Species)?.name ?? sold.Species_Localised ?? sold.Species,
+          speciesName: findSpecies(sold.Species)?.name ?? gameText(sold.Species) ?? sold.Species,
           variantSymbol: sold.Variant,
-          variantName: sold.Variant_Localised ?? sold.Variant,
+          variantName: gameText(sold.Variant) ?? sold.Variant,
           value: sold.Value,
           bonus: sold.Bonus,
         })))

@@ -7,7 +7,7 @@ import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types
 import { fetchAutomaticRolls } from '../fetch/engineering.fetch'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import type { Blueprint, WishlistLine } from '../types/engineering.types'
-import { isUnlocked, moduleLabel, slotLabel, standingLabel } from '../utils/engineeringLabels'
+import { improvementLabel, isUnlocked, moduleLabel, moduleTypeLabel, slotLabel, standingLabel } from '../utils/engineeringLabels'
 import { defaultRolls, draftIngredients } from '../utils/wishlistDraft'
 import BlueprintOptions from './BlueprintOptions.vue'
 import DialogFrame from './DialogFrame.vue'
@@ -106,15 +106,15 @@ async function save() {
 <template>
   <DialogFrame
     :label="`Planifier ${moduleLabel(module)}`"
-    :eyebrow="`${slotLabel(module.slot)} · ${target}`"
+    :eyebrow="`${slotLabel(module.slot)} · ${moduleTypeLabel(target)}`"
     :title="moduleLabel(module)"
     @close="emit('close')"
   >
     <template #heading>
       <span v-if="module.engineering" class="current">
-        {{ module.blueprint ?? module.engineering.blueprintName }}
+        {{ improvementLabel(store.blueprints, target, module.blueprint ?? module.engineering.blueprintName) }}
         <GradeLevel :level="module.engineering.level" :quality="module.engineering.quality" />
-        <span v-if="module.experimental ?? module.engineering.experimentalEffect" class="experimental">+ {{ module.experimental ?? module.engineering.experimentalEffect }}</span>
+        <span v-if="module.experimental ?? module.engineering.experimentalEffect" class="experimental">+ {{ improvementLabel(store.blueprints, target, module.experimental ?? module.engineering.experimentalEffect ?? '') }}</span>
       </span>
       <span v-else class="current">Non amélioré</span>
     </template>

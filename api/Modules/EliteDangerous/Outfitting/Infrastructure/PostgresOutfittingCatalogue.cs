@@ -22,7 +22,7 @@ public sealed class PostgresOutfittingCatalogue(NpgsqlDataSource dataSource, IMe
         await using var connection = await dataSource.OpenConnectionAsync();
         using var results = await connection.QueryMultipleAsync("""
             SELECT kind AS Kind, key AS Key, data::text AS Data FROM tools_elite_dangerous.outfitting_reference;
-            SELECT fdev_id AS FdevId, symbol AS Symbol, name_en AS Name, name_fr AS NameFr, mount AS Mount FROM tools_elite_dangerous.ship_module;
+            SELECT fdev_id AS FdevId, symbol AS Symbol, name_en AS Name, name_fr AS NameFr, mount AS Mount FROM tools_elite_dangerous.ship_module_named;
             """);
         var reference = OutfittingReferenceReader.Read(
             [.. await results.ReadAsync<OutfittingRow>()], [.. await results.ReadAsync<ModuleNameRow>()]);

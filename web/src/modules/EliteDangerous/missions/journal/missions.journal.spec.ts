@@ -47,6 +47,8 @@ async function launch(...history: JournalEvent[]) {
   vi.resetModules()
   setActivePinia(createPinia())
   const dispatcher = await import('@/modules/EliteDangerous/journal/journal.dispatcher')
+  const { connectGameTextsToJournal } = await import('@/modules/EliteDangerous/gameTexts/journal/gameTexts.journal')
+  connectGameTextsToJournal()
   const { connectCommanderToJournal } = await import('@/modules/EliteDangerous/commander/journal/commander.journal')
   connectCommanderToJournal()
   const { connectMissionsToJournal } = await import('./missions.journal')

@@ -9,7 +9,8 @@ import { evaluateBuild, fetchFleetShip, fetchStockShip } from '../fetch/outfitti
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import { MAX_COMPARED, sameShip, useShipComparisonStore, type ComparedShip } from '../store/shipComparison.store'
 import type { BuildSheet } from '../types/outfitting.types'
-import { MODULE_GROUPS, slotLabel } from '../utils/engineeringLabels'
+import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
+import { improvementLabel, MODULE_GROUPS, slotLabel } from '../utils/engineeringLabels'
 import { comparedSlots, moduleVariant, ownedShipLabel } from '../utils/shipBuild'
 import { comparisonGroups } from '../utils/shipStatistics'
 import ComparePicker, { type CompareChoice } from './ComparePicker.vue'
@@ -26,6 +27,7 @@ interface Candidate extends CompareChoice {
 const DIFFERENCES_KEY = 'elite.engineering.differencesOnly'
 
 const comparison = useShipComparisonStore()
+const plan = useEngineeringPlanStore()
 const commander = useCommanderStore()
 const fleet = useFleetStore()
 const shipBuilds = useShipBuildsStore()
@@ -170,9 +172,9 @@ function pick(ship: ComparedShip) {
                 <template v-if="module">
                   <span :title="module.name">{{ displayName(module) }} <small>{{ moduleVariant(module) }}</small></span>
                   <div v-if="module.engineering?.blueprint || module.engineering?.experimental" class="engineering">
-                    {{ module.engineering.blueprint }}
+                    <span v-if="module.engineering.blueprint" :title="module.engineering.blueprint">{{ improvementLabel(plan.blueprints, module.target, module.engineering.blueprint) }}</span>
                     <GradeLevel v-if="module.engineering.blueprint" :level="module.engineering.grade" :quality="1" />
-                    <span v-if="module.engineering.experimental" class="experimental">+ {{ module.engineering.experimental }}</span>
+                    <span v-if="module.engineering.experimental" class="experimental" :title="module.engineering.experimental">+ {{ improvementLabel(plan.blueprints, module.target, module.engineering.experimental) }}</span>
                   </div>
                 </template>
                 <span v-else-if="module === null" class="vacant">Vide</span>

@@ -32,6 +32,7 @@ const size = (module: FleetModule) => (module.class !== null && module.rating ? 
           :name="module.nameFr ?? module.name ?? module.item"
           :english-name="module.name ?? module.item"
           :size="size(module)"
+          :target="module.target"
           :blueprint="module.blueprint ?? module.engineering?.blueprintName ?? null"
           :experimental="module.experimental ?? module.engineering?.experimentalEffect ?? null"
           :grade="module.engineering?.level ?? null"

@@ -13,12 +13,14 @@ public enum EliteUpsertOutcome
 // Écriture des données de référence, toujours dans la transaction ouverte par la synchro.
 public interface IEliteReferenceRepository
 {
-    // name_fr n'est jamais écrit : il vient du journal, pas de l'extracteur.
     Task<EliteUpsertOutcome> UpsertItem(EliteItem item);
     Task<int> DeleteItemsExcept(IReadOnlyCollection<string> symbols);
 
-    Task<EliteUpsertOutcome> UpsertModule(EliteModule module);
+    Task<EliteUpsertOutcome> UpsertModule(EliteModule module, string textKey);
     Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds);
+
+    // Noms anglais par clé ; les textes des autres langues ne viennent pas de l'extracteur et restent en place. Rend le nombre de lignes changées.
+    Task<int> ReplaceEnglishTexts(IReadOnlyDictionary<string, string> texts);
 
     Task<EliteUpsertOutcome> UpsertOutfitting(EliteOutfittingEntry entry);
     Task<int> DeleteOutfittingExcept(IReadOnlyCollection<EliteOutfittingEntry> entries);

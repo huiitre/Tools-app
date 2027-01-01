@@ -43,6 +43,8 @@ const list = (lineCount: number, commanderFid = 'F1') => ({
 // Recharge les modules : même effet qu'un lancement de Tools ou qu'un rafraîchissement.
 async function launch() {
   vi.resetModules()
+  const { setGameTexts } = await import('@/modules/EliteDangerous/gameTexts/gameText')
+  setGameTexts({ 'ship.explorer_nx': 'Caspian Explorer' })
   setActivePinia(createPinia())
   const bridge = await import('./shoppingListOverlay.bridge')
   const { useEngineeringViewStore } = await import('../store/engineeringView.store')

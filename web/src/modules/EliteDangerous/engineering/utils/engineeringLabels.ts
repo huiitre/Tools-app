@@ -1,27 +1,22 @@
 import type { EngineerStanding } from '@/modules/EliteDangerous/commander/types/commander.types'
+import { gameText, listText } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { MATERIAL_FAMILIES } from '@/modules/EliteDangerous/shared/utils/materialFamilies'
 import type { FleetModule } from '@/modules/EliteDangerous/ship/types/ship.types'
-import type { CraftKey, LineEngineer, WishlistLine } from '../types/engineering.types'
+import type { Blueprint, CraftKey, LineEngineer, WishlistLine } from '../types/engineering.types'
 
-const SLOTS: Record<string, string> = {
-  Armour: 'Blindage',
-  PowerPlant: 'Générateur',
-  MainEngines: 'Propulseurs',
-  FrameShiftDrive: 'Réacteur FSD',
-  LifeSupport: 'Support vital',
-  PowerDistributor: 'Répartiteur',
-  Radar: 'Capteurs',
-  FuelTank: 'Réservoir',
+// Emplacements faits pour un seul type de module : ils en portent le nom.
+const MODULE_SLOTS: Record<string, string> = {
+  PowerPlant: 'Power Plant',
+  MainEngines: 'Thrusters',
+  FrameShiftDrive: 'Frame Shift Drive',
+  LifeSupport: 'Life Support',
+  PowerDistributor: 'Power Distributor',
+  Radar: 'Sensors',
+  FuelTank: 'Fuel Tank',
 }
 
 // Emplacements réservés à un usage, propres à quelques vaisseaux.
-const RESERVED_SLOTS: Record<string, string> = {
-  Military: 'Militaire',
-  Cargo: 'Soute',
-  Passenger: 'Cabine',
-  LimpetController: 'Contrôleur de drones',
-  FighterBay: 'Hangar',
-}
+const RESERVED_SLOTS = ['Military', 'Cargo', 'Passenger', 'LimpetController', 'FighterBay']
 
 const HARDPOINT_SIZES: Record<string, string> = { Huge: 'énorme', Large: 'grande', Medium: 'moyenne', Small: 'petite' }
 
@@ -30,8 +25,8 @@ const HARDPOINT_SIZES: Record<string, string> = { Huge: 'énorme', Large: 'grand
 export function slotLabel(slot: string, size: number | null = null): string {
   const upTo = size === null ? '' : ` (taille ${size})`
   // Un blindage n'a pas de taille.
-  if (slot === 'Armour') return SLOTS.Armour
-  if (SLOTS[slot]) return SLOTS[slot] + upTo
+  if (slot === 'Armour') return moduleTypeLabel('Armour')
+  if (MODULE_SLOTS[slot]) return moduleTypeLabel(MODULE_SLOTS[slot]) + upTo
   const hardpoint = /^(Huge|Large|Medium|Small)Hardpoint(\d+)$/.exec(slot)
   if (hardpoint) return `Arme ${HARDPOINT_SIZES[hardpoint[1]]} ${hardpoint[2]}`
   const utility = /^TinyHardpoint(\d+)$/.exec(slot)
@@ -41,7 +36,7 @@ export function slotLabel(slot: string, size: number | null = null): string {
   const mining = /^(Large|Medium|Small)MiningHardpoint(\d+)$/.exec(slot)
   if (mining) return `Minage ${HARDPOINT_SIZES[mining[1]]} ${mining[2]}`
   const reserved = /^([A-Za-z]+?)(\d+)$/.exec(slot)
-  if (reserved && RESERVED_SLOTS[reserved[1]]) return `${RESERVED_SLOTS[reserved[1]]} ${Number(reserved[2])}${upTo}`
+  if (reserved && RESERVED_SLOTS.includes(reserved[1])) return `${listText('slot', reserved[1])} ${Number(reserved[2])}${upTo}`
   return slot
 }
 
@@ -62,39 +57,21 @@ export function moduleLabel(module: FleetModule): string {
   return `${module.nameFr ?? module.name ?? module.item}${size}`
 }
 
-// Noms français des types de module relevés dans le jeu, « Blindage » mis à part ; un type jamais vu en jeu garde son nom anglais.
-const MODULE_TYPES: Record<string, string> = {
-  'Armour': 'Blindage',
-  'Auto Field-Maintenance Unit': 'Unité MAE',
-  'Chaff Launcher': 'Paillettes',
-  'Collector Limpet Controller': 'Collecteur',
-  'Fragment Cannon': 'Canon à frag.',
-  'Frame Shift Drive': 'FSD',
-  'Fuel Scoop': 'Récupérateur de carburant',
-  'Heat Sink Launcher': 'Dissipateur thermique',
-  'Hull Reinforcement Package': 'Renforcement de coque',
-  'Kill Warrant Scanner': 'Détecteur ADR',
-  'Life Support': 'Systèmes de survie',
-  'Multi-cannon': 'Multi-canon',
-  'Point Defence': 'Tourelle de défense ponctuelle',
-  'Power Distributor': 'Répartiteur de puissance',
-  'Power Plant': 'Générateur',
-  'Prospector Limpet Controller': 'Prospecteur',
-  'Pulse Laser': 'Laser à impuls.',
-  'Refinery': 'Raffinerie',
-  'Sensors': 'Capteurs',
-  'Shield Booster': 'Survolteur de bouclier',
-  'Shield Cell Bank': 'Réserve de cellules d\'énergie',
-  'Shield Generator': 'Générateur de bouclier',
-  'Surface Scanner': 'Détecteur de surface',
-  'Thrusters': 'Propulseurs',
-  'Wake Scanner': 'Détecteur sillage',
+export const moduleTypeLabel = (target: string): string => listText('module_type', target)
+
+// Nom affiché d'un plan ou d'un effet expérimental ; son nom anglais, qui l'identifie partout ailleurs, tant qu'il n'est pas traduit.
+export const blueprintLabel = (blueprint: Blueprint): string =>
+  (blueprint.journalCodes.length > 0 ? gameText(blueprint.journalCodes[0]) : null) ?? blueprint.name
+
+// Même nom, pour une amélioration citée par son type de module et son nom anglais ou, à défaut, son code du journal.
+export function improvementLabel(blueprints: Blueprint[], target: string | null, name: string): string {
+  const known = blueprints.find(blueprint => blueprint.target === target && blueprint.name === name)
+  return known ? blueprintLabel(known) : gameText(name) ?? name
 }
 
-export const moduleTypeLabel = (target: string): string => MODULE_TYPES[target] ?? target
-
-// « Propulseurs : Dirty Drive Tuning » ; l'effet expérimental seul quand la ligne n'a pas de plan.
-export const lineLabel = (line: WishlistLine): string => `${moduleTypeLabel(line.target)} : ${line.blueprint ?? line.experimental}`
+// « Blindage : Blindage lourd » ; l'effet expérimental seul quand la ligne n'a pas de plan.
+export const lineLabel = (line: WishlistLine, blueprints: Blueprint[]): string =>
+  `${moduleTypeLabel(line.target)} : ${improvementLabel(blueprints, line.target, line.blueprint ?? line.experimental ?? '')}`
 
 // Valeur du journal pour un ingénieur débloqué.
 const UNLOCKED = 'Unlocked'
@@ -143,7 +120,8 @@ export const CRAFT_KINDS = [
 ]
 
 const SYNTHESIS_GRADES = ['Basique', 'Standard', 'Premium']
-export const CRAFT_TARGETS: Record<string, string> = { Suit: 'Combinaison', Weapon: 'Arme', Guardian: 'Gardiens', Human: 'Humain' }
+
+export const craftTargetLabel = (target: string): string => listText('craft_target', target)
 
 export function craftGradeLabel(craft: CraftKey): string {
   if (craft.grade === null) return ''
@@ -152,7 +130,7 @@ export function craftGradeLabel(craft: CraftKey): string {
 
 // Titre sous lequel une recette est rangée : la combinaison ou l'arme améliorée, sinon ce que vise la recette.
 export function craftGroup(craft: CraftKey): string {
-  return craft.kind === 'SUIT_WEAPON_UPGRADE' ? craft.name : CRAFT_TARGETS[craft.target] ?? craft.target
+  return craft.kind === 'SUIT_WEAPON_UPGRADE' ? craft.name : craftTargetLabel(craft.target)
 }
 
 // Nom d'une recette sous son titre ; une synthèse sans bonus s'appelle « None » dans les données.

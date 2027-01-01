@@ -5,6 +5,7 @@ import { forgetOverlay, rememberOverlay, rememberedOverlay } from '@/modules/Cor
 import { useNavigationStore } from '@/modules/EliteDangerous/navigation/store/navigation.store'
 import { useShipStore } from '@/modules/EliteDangerous/ship/store/ship.store'
 import { useSamplingStore } from '@/modules/EliteDangerous/exobiology/store/sampling.store'
+import { gameTextsOf } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { compassSeries } from '@/modules/EliteDangerous/exobiology/utils/sampling'
 import { useUnsoldSamplesStore } from '@/modules/EliteDangerous/exobiology/store/unsold.store'
 import { unsoldReminder, unsoldTotal } from '@/modules/EliteDangerous/exobiology/utils/unsoldSamples'
@@ -86,6 +87,7 @@ function connectOverlay(): void {
       closable: true,
       lockable: true,
       props: {
+        texts: gameTextsOf('planet'),
         nextJump: navigation.nextJump,
         fuel: ship.fuel,
         system: current.system,

@@ -26,7 +26,7 @@ public sealed class PostgresStationOfferRepository(NpgsqlDataSource dataSource) 
             )
             SELECT {StationColumns}, commodity.buy_price AS Price, commodity.stock AS Quantity, station.market_at AS ObservedAt
             FROM commodity
-            JOIN tools_elite_dangerous.item ON item.symbol = commodity.symbol
+            JOIN tools_elite_dangerous.item_named AS item ON item.symbol = commodity.symbol
             JOIN tools_elite_dangerous.station ON station.market_id = commodity.market_id
             WHERE station.system_address IS NOT NULL AND {UsableStation.Condition}
             ORDER BY (station.x - @X) ^ 2 + (station.y - @Y) ^ 2 + (station.z - @Z) ^ 2, item.symbol
@@ -45,7 +45,7 @@ public sealed class PostgresStationOfferRepository(NpgsqlDataSource dataSource) 
                        row_number() OVER (PARTITION BY station.system_address ORDER BY commodity.demand DESC, item.symbol) AS rank
                 FROM tools_elite_dangerous.station
                 JOIN tools_elite_dangerous.station_commodity AS commodity ON commodity.market_id = station.market_id
-                JOIN tools_elite_dangerous.item ON item.symbol = commodity.symbol
+                JOIN tools_elite_dangerous.item_named AS item ON item.symbol = commodity.symbol
                 WHERE station.system_address = ANY(@Systems) AND commodity.sell_price BETWEEN 1 AND @MaxPrice AND commodity.demand > 0
                   AND station.market_at >= @ObservedAfter AND {UsableStation.Condition}
             ) AS offer

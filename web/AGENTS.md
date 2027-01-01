@@ -245,7 +245,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     Ordre de passage (01/01/2027, décision de l'utilisateur) : `VisitsBlock.vue`, en haut de la liste de courses et selon son onglet, plus dans « Ingénieurs ».
     Il est lu avec la liste, sur le même stock. Prêt ou non : `ReadinessLabel.vue` et `readinessView` (`utils/readiness.ts`), communs à la wishlist,
     à l'ordre de passage et à l'assistant IA ; aucun calcul au front. Nom de système à copier : `CopySystemButton.vue`.
-    Une ligne s'écrit partout « module : amélioration » (`lineLabel`), effet expérimental en rose derrière (classe `experimental`) ; l'ordre de passage met devant le grade à atteindre, à sa couleur.
+    Une ligne s'écrit partout « module : amélioration » (`lineLabel`), effet expérimental en rose derrière (classe `experimental`), noms français par `blueprintLabel` et `improvementLabel` (l'anglais reste l'identifiant, en infobulle) ; l'ordre de passage met devant le grade à atteindre, à sa couleur.
     Overlay `elite-shopping-list` (`overlay/`, contenu calculé par `utils/shoppingOverlay.ts`, testé ; échanges par courtier communs à la page : `utils/traderFamilies.ts` ; ligne de chaque matériau chez le courtier : `utils/traderLines.ts`) : courtiers utiles, échanges et ce qu'il
     restera à trouver, pour l'onglet choisi ; libre au départ, peut se coller à « Système courant ».
     Courtier le plus proche (27/12/2026) : `journal/materialTraders.journal.ts` le demande au lancement et à chaque arrivée en direct,
@@ -281,24 +281,29 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     (`store/shipComparison.store.ts`), calcul `comparisonGroups` (écarts avec le premier) et `comparedSlots`, modules seulement pour un même
     modèle. Une statistique s'ajoute à un seul endroit, `MEASURE_GROUPS` (`utils/shipStatistics.ts`) : bandeau, écarts et comparaison la lisent.
     Améliorations d'un ingénieur (27/12/2026) : `EngineerWorks.vue` et `engineerWorks` (`utils/engineerWorks.ts`), tirées des plans et des
-    recettes déjà chargés, sans route de plus. Noms français des types de module : `moduleTypeLabel`, seulement ceux relevés dans le jeu.
+    recettes déjà chargés, sans route de plus.
     Recherche (`searchEngineers`) : les deux listes d'ingénieurs, pas les déblocages ; tri par état de déblocage, puis grade.
     Vaisseau ou projet d'une ligne : `lineShipLabel` (`utils/shipBuild.ts`). « Manquants seulement » est en local storage, vue et liste ouvertes
     en mémoire (Pinia).
   - `search/` (25/12/2026, US-10 de `api/Modules/EliteDangerous/README.md`) : page Recherche. Un sous-onglet = une route enfant dans
     `search.routes.ts`, `SearchPage.vue` les affiche tous. `store/bodySearch.store.ts` porte critères (local storage), résultats, choix et vérification
-    du ×5 ; `journal/visits.journal.ts` et `store/visits.store.ts` gardent systèmes visités, astres scannés et prélevés. Valeurs de Spansh et
-    libellés français : `utils/bodyChoices.ts`. Un champ de saisie vidé vaut '' : `cleanCriteria` le remet à null, seul endroit qui le fait.
+    du ×5 ; `journal/visits.journal.ts` et `store/visits.store.ts` gardent systèmes visités, astres scannés et prélevés. Valeurs acceptées
+    par Spansh : `utils/bodyChoices.ts`. Un champ de saisie vidé vaut '' : `cleanCriteria` le remet à null, seul endroit qui le fait.
     Champ d'un nom de système, avec suggestions : `components/SystemNameField.vue`, à réutiliser pour les autres recherches.
-    Systèmes (01/01/2027) : `SystemSearchPage.vue`, `store/systemSearch.store.ts`, libellés dans `utils/systemChoices.ts`. Onglets génériques, rien de propre à un
+    Systèmes (01/01/2027) : `SystemSearchPage.vue`, `store/systemSearch.store.ts`, valeurs de Spansh dans `utils/systemChoices.ts`. Onglets génériques, rien de propre à un
     usage (règle de l'utilisateur). Commun aux recherches : `useSearchPage.ts`, `store/savedSearches.ts`, `store/searchOrigin.ts`, `ResultsFrame.vue`,
     `SystemRow.vue` ; un store de recherche respecte `SearchPageStore`.
     Trajet (26/12/2026, US-12) : `travel/TravelPlannerPage.vue` et `travel/travelPlanner.store.ts` (lance le calcul puis le relit, continue si on change de
     page). `itinerary.store.ts` efface à l'arrivée un trajet dont la source est `PLANNED_TRAVEL_SOURCE`. Points des prochaines étoiles :
     `system/components/StarDots.vue`, commun à l'overlay du système et à celui des trajets.
     Ouvrir une recherche système depuis le site : `?search=<code>` ; ouvrir un itinéraire tout juste créé : `itineraries?open=<id>`.
-  - `frenchNames/` (24/12/2026) : `journal/` relève au passage les noms français des objets, `store/` les envoie ; `learned` change quand la
-    base en a gagné, les pages affichées se relisent.
+  - `gameTexts/` (02/01/2027, décision de l'utilisateur) : seul endroit des textes du jeu. `gameText.ts` les garde en mémoire, chargés au lancement
+    (site compris) : `gameText(code)` pour un code du journal, `listText(liste, valeur)` pour une liste (planètes, types de module, gouvernements…).
+    `journal/` est le seul à lire les `X_Localised`, avant tous les autres adaptateurs, qui demandent ensuite le texte par son code ; exceptions, des
+    noms propres : station et pilote. Nouvelle sorte de texte : ses événements dans `EVENTS`. `store/` envoie à l'API ce qui est vu en jeu ;
+    `learned` change quand la base en a gagné, les pages affichées se relisent. Un nouveau libellé du jeu s'ajoute par migration dans `game_text`,
+    jamais dans le code ; les formulations propres à Tools y restent. Overlay (autre process) : textes reçus en prop (`gameTextsOf`).
+    Tests : `tests/gameTexts.setup.ts` charge les textes de la migration.
   - `missions/` (28/12/2026, US-13 de `api/Modules/EliteDangerous/README.md`, sans API) : `journal/missions.journal.ts` traduit les événements de mission,
     les primes et les meurtres ; `utils/missionLog.ts` (suivi) et `utils/missionView.ts` (tri, temps restant), règles pures testées.
     **Un fichier par genre d'objectif** (`objectives/`, 29/12/2026, décision de l'utilisateur) : `killObjective.ts` (cibles), `cargoObjective.ts`
@@ -446,7 +451,7 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
   L'overlay garde la liste compacte `SystemBodiesView`. Aperçu sans Electron : une page HTML temporaire qui rejoue un
   journal dans les stores, capturée par `google-chrome --headless --screenshot`, supprimée ensuite. Les composants d'affichage
   (`NextJumpView`, `SystemBodiesView`) ne lisent que leurs props : la page et l'overlay les partagent. Libellés
-  français des classes de planètes et d'étoiles : `system/bodyLabels.ts`. Première découverte (20/12/2026, règle d'Elite Nexus) :
+  français des classes de planètes et d'étoiles : `system/bodyLabels.ts` (planètes lues dans `gameTexts/`). Première découverte (20/12/2026, règle d'Elite Nexus) :
   étoile jaune devant le nom du système (page et overlay) dès qu'un astre scanné a `WasDiscovered: false`
   (`isFirstDiscovery`, `system/utils/currentSystem.ts`) ; même règle pour l'étoile de chaque astre. Bonhomme bleu (`mdi-account`) sur l'astre
   dont le commandant est proche (`navigation.nearbyBody`, de `ApproachBody` à `LeaveBody`), page et overlay. Étoile unique

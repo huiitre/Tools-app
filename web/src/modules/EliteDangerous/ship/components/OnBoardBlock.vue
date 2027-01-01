@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useInventoryStore } from '@/modules/EliteDangerous/commander/store/inventory.store'
-import { useFrenchNamesStore } from '@/modules/EliteDangerous/frenchNames/store/frenchNames.store'
+import { useGameTextsStore } from '@/modules/EliteDangerous/gameTexts/store/gameTexts.store'
 import { useGameItemsStore } from '@/modules/EliteDangerous/shared/store/gameItems.store'
 import CollapsibleCard from '@/modules/EliteDangerous/shared/components/CollapsibleCard.vue'
 import { useShipStore } from '../store/ship.store'
@@ -13,7 +13,7 @@ const ship = useShipStore()
 const catalogue = useGameItemsStore()
 
 // Relu quand la base a appris des noms français.
-watch(() => useFrenchNamesStore().learned, () => void catalogue.load(), { immediate: true })
+watch(() => useGameTextsStore().learned, () => void catalogue.load(), { immediate: true })
 
 // Noms pas encore reçus : rien, plutôt que des symboles.
 const named = computed(() => catalogue.items.size > 0)

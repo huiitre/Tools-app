@@ -12,6 +12,8 @@ const play = (events: JournalEvent[]) => dispatcher.dispatchJournalBatch({ sessi
 
 beforeEach(async () => {
   vi.resetModules()
+  const { setGameTexts } = await import('@/modules/EliteDangerous/gameTexts/gameText')
+  setGameTexts({ 'ship.mandalay': 'Mandalay' })
   observe.mockClear()
   setActivePinia(createPinia())
   const { useCommanderSyncStore } = await import('@/modules/EliteDangerous/commander/store/commanderSync.store')

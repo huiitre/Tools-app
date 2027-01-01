@@ -164,7 +164,7 @@ export interface BodySignalsEvent extends JournalEvent {
   BodyID: number
   SystemAddress: number
   Signals: Array<{ Type: string; Count: number }>
-  Genuses?: Array<{ Genus: string; Genus_Localised?: string }>
+  Genuses?: Array<{ Genus: string }>
 }
 
 export interface SaaScanCompleteEvent extends JournalEvent {
@@ -189,9 +189,7 @@ export interface ScanOrganicEvent extends JournalEvent {
   ScanType: 'Log' | 'Sample' | 'Analyse'
   Genus: string
   Species: string
-  Species_Localised?: string
   Variant: string
-  Variant_Localised?: string
   SystemAddress: number
   Body: number
   WasLogged?: boolean
@@ -202,9 +200,7 @@ export interface SellOrganicDataEvent extends JournalEvent {
   BioData: {
     Genus: string
     Species: string
-    Species_Localised?: string
     Variant: string
-    Variant_Localised?: string
     Value: number
     Bonus: number
   }[]
@@ -441,7 +437,6 @@ export interface MissionAcceptedEvent extends MissionEvent {
   TargetFaction?: string
   KillCount?: number
   Commodity?: string
-  Commodity_Localised?: string
   Count?: number
   // Mission d'escadrille.
   Wing?: boolean

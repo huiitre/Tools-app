@@ -1,3 +1,4 @@
+import { gameTextsOf } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { computed, effectScope, watch } from 'vue'
 import type { OverlayState } from '@/modules/Core/Overlay/types/overlay.types'
 import { closeOverlay, openOverlay, subscribeOverlay, updateOverlay } from '@/modules/Core/Overlay/services/overlay.service'
@@ -54,7 +55,7 @@ function connectOverlay(): void {
       lockable: true,
       dockTo: CURRENT_SYSTEM_OVERLAY_ID,
       startsFree: true,
-      props: { content: shoppingOverlayContent(shopping.list, traders.traders), tradesShown: view.overlayTradesShown, toFindShown: view.overlayToFindShown },
+      props: { texts: gameTextsOf('trader_line'), content: shoppingOverlayContent(shopping.list, traders.traders), tradesShown: view.overlayTradesShown, toFindShown: view.overlayToFindShown },
     }
   })
 

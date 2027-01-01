@@ -58,7 +58,7 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
             SELECT ri.recipe_id AS RecipeId, ri.item_symbol AS Symbol, i.name_en AS Name, i.name_fr AS NameFr, i.family AS Family,
                    i.grade AS Grade, ri.count AS Count
             FROM tools_elite_dangerous.recipe_ingredient ri
-            JOIN tools_elite_dangerous.item i ON i.symbol = ri.item_symbol
+            JOIN tools_elite_dangerous.item_named i ON i.symbol = ri.item_symbol
             JOIN tools_elite_dangerous.recipe r ON r.id = ri.recipe_id AND r.kind IN {kinds}
             ORDER BY i.grade NULLS LAST, i.name_en;
 
@@ -94,7 +94,7 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
             """
             SELECT DISTINCT ON (symbol) symbol AS Symbol, name_en AS Name, name_fr AS NameFr, category AS Category, class AS Class, rating AS Rating,
                    mount AS Mount
-            FROM tools_elite_dangerous.ship_module
+            FROM tools_elite_dangerous.ship_module_named
             WHERE symbol = ANY(@Symbols)
             ORDER BY symbol, category = 'mercgear', fdev_id
             """,
@@ -107,7 +107,7 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
         await using var connection = await dataSource.OpenConnectionAsync();
         var rows = await connection.QueryAsync<TraderMaterialRow>("""
             SELECT symbol AS Symbol, name_en AS Name, name_fr AS NameFr, family AS Family, category AS Category, grade AS Grade
-            FROM tools_elite_dangerous.item
+            FROM tools_elite_dangerous.item_named
             WHERE family IN ('RAW_MATERIAL', 'MANUFACTURED_MATERIAL', 'ENCODED_MATERIAL') AND grade IS NOT NULL
             """);
         return [.. rows.Select(row => new TraderMaterial(row.Symbol, row.Name, row.NameFr, row.Family, row.Category, row.Grade))];
@@ -118,7 +118,7 @@ public sealed class PostgresEngineeringCatalogue(NpgsqlDataSource dataSource) : 
         await using var connection = await dataSource.OpenConnectionAsync();
         var rows = await connection.QueryAsync<StoredItemRow>("""
             SELECT symbol AS Symbol, name_en AS Name, name_fr AS NameFr, family AS Family, grade AS Grade
-            FROM tools_elite_dangerous.item
+            FROM tools_elite_dangerous.item_named
             WHERE family <> 'MICRO_RESOURCE'
             ORDER BY symbol
             """);

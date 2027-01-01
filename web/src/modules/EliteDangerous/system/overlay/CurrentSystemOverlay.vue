@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { NextJump } from '@/modules/EliteDangerous/navigation/types/plottedRoute.types'
 import type { FuelLevel } from '@/modules/EliteDangerous/ship/types/ship.types'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import { setGameTexts } from '@/modules/EliteDangerous/gameTexts/gameText'
 import type { AtStake, CurrentSystem } from '@/modules/EliteDangerous/system/types/system.types'
 import { formatCredits } from '@/modules/EliteDangerous/shared/utils/formatCredits'
 import type { BodyExobiology, SamplingSeries, SurfacePosition, UnsoldReminder as UnsoldReminderData } from '@/modules/EliteDangerous/exobiology/types/exobiology.types'
@@ -18,6 +19,8 @@ const maxHeight = `${Math.round(window.screen.availHeight * 2 / 3) - FRAME_MARGI
 
 // Fenêtre d'overlay : tout arrive en props depuis la fenêtre principale (pas de store ici).
 const props = defineProps<{
+  // Textes du jeu utiles ici.
+  texts: Record<string, string>
   nextJump: NextJump | null
   fuel: FuelLevel | null
   system: CurrentSystem | null
@@ -36,6 +39,8 @@ const props = defineProps<{
   // null sans fleet carrier.
   carrier: CarrierOverlayState | null
 }>()
+
+watch(() => props.texts, setGameTexts, { immediate: true })
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`
 

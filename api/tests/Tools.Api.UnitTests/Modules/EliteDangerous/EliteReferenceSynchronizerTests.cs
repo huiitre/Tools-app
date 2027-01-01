@@ -48,6 +48,26 @@ public sealed class EliteReferenceSynchronizerTests
         Assert.True(transactions.Committed);
     }
 
+    [Fact]
+    public async Task Une_variante_garde_son_propre_nom_et_la_version_de_base_le_code_du_jeu()
+    {
+        var repository = new FakeRepository();
+        var variant = Fsd with { FdevId = 0, Category = "mercgear", Name = "FSD rapide" };
+        var older = Fsd with { FdevId = 2, Name = "FSD ancien" };
+
+        await Synchronizer(new FakeSource([Iron], [variant, older, Fsd], [Recipe()], [Farseer]), repository, new FakeTransactionManager()).Run();
+
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["iron"] = "Iron",
+                ["int_hyperdrive_size5_class5"] = "FSD",
+                ["int_hyperdrive_size5_class5#0"] = "FSD rapide",
+                ["int_hyperdrive_size5_class5#2"] = "FSD ancien",
+            },
+            repository.Texts);
+    }
+
     private static EliteReferenceSynchronizer Synchronizer(
         IEliteReferenceSource source, IEliteReferenceRepository repository, ITransactionManager transactions) =>
         new(source, repository, transactions, NullLogger<EliteReferenceSynchronizer>.Instance);
@@ -65,12 +85,19 @@ public sealed class EliteReferenceSynchronizerTests
     private sealed class FakeRepository : IEliteReferenceRepository
     {
         private readonly Dictionary<string, long> engineers = [];
+        public IReadOnlyDictionary<string, string> Texts { get; private set; } = new Dictionary<string, string>();
         public List<(long RecipeId, RecipeIngredient Ingredient)> Ingredients { get; } = [];
 
         public Task<EliteUpsertOutcome> UpsertItem(EliteItem item) => Task.FromResult(EliteUpsertOutcome.Created);
         public Task<int> DeleteItemsExcept(IReadOnlyCollection<string> symbols) => Task.FromResult(0);
-        public Task<EliteUpsertOutcome> UpsertModule(EliteModule module) => Task.FromResult(EliteUpsertOutcome.Created);
+        public Task<EliteUpsertOutcome> UpsertModule(EliteModule module, string textKey) => Task.FromResult(EliteUpsertOutcome.Created);
         public Task<int> DeleteModulesExcept(IReadOnlyCollection<long> fdevIds) => Task.FromResult(0);
+
+        public Task<int> ReplaceEnglishTexts(IReadOnlyDictionary<string, string> texts)
+        {
+            Texts = texts;
+            return Task.FromResult(texts.Count);
+        }
 
         public Task<EliteUpsertOutcome> UpsertOutfitting(EliteOutfittingEntry entry) => Task.FromResult(EliteUpsertOutcome.Created);
         public Task<int> DeleteOutfittingExcept(IReadOnlyCollection<EliteOutfittingEntry> entries) => Task.FromResult(0);

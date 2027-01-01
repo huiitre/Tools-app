@@ -9,7 +9,7 @@ import { useFleetStore } from '@/modules/EliteDangerous/ship/store/fleet.store'
 import { useEngineeringPlanStore } from '../store/engineeringPlan.store'
 import { useShipBuildsStore } from '../store/shipBuilds.store'
 import type { CraftWish, EngineerCard, ShoppingCraft, WishlistLine } from '../types/engineering.types'
-import { craftName, standingLabel } from '../utils/engineeringLabels'
+import { craftName, improvementLabel, standingLabel } from '../utils/engineeringLabels'
 import { distanceLabel, ENGINEER_STEPS, remainingSteps } from '../utils/engineerSteps'
 import { engineerWorks, searchEngineers } from '../utils/engineerWorks'
 import { lineShipLabel } from '../utils/shipBuild'
@@ -50,11 +50,11 @@ const standing = (card: EngineerCard) =>
 
 const place = (card: EngineerCard) => [card.system, card.base].filter(Boolean).join(' · ')
 
-// « Mandalay : Increased FSD Range » pour une ligne de vaisseau, le nom de la recette sinon.
+// « Mandalay : Portée FSD améliorée » pour une ligne de vaisseau, le nom de la recette sinon.
 function jobLabels(lineIds: number[], crafts: ShoppingCraft[]): string[] {
   const lines = lineIds.flatMap((id) => {
     const line = props.lines.find(candidate => candidate.id === id)
-    return line ? [`${lineShipLabel(line, fleet.ships, shipBuilds.builds)} : ${line.blueprint ?? line.experimental}`] : []
+    return line ? [`${lineShipLabel(line, fleet.ships, shipBuilds.builds)} : ${improvementLabel(store.blueprints, line.target, line.blueprint ?? line.experimental ?? '')}`] : []
   })
   return [...lines, ...crafts.map(craftName)]
 }

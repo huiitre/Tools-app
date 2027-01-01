@@ -1,3 +1,4 @@
+import { gameText } from '@/modules/EliteDangerous/gameTexts/gameText'
 import { subscribeJournal } from '@/modules/EliteDangerous/journal/journal.dispatcher'
 import type { JournalEvent } from '@/modules/EliteDangerous/journal/journal.types'
 import { bareSymbolOf } from '@/modules/EliteDangerous/journal/stockLines'
@@ -35,7 +36,7 @@ function toTargets(event: MissionAcceptedEvent): MissionTargets | null {
 function toCargo(event: MissionAcceptedEvent): MissionCargo | null {
   if (!event.Commodity || !event.Count) return null
   const symbol = bareSymbolOf(event.Commodity)
-  return { symbol, name: event.Commodity_Localised ?? symbol, needed: event.Count, delivered: 0, depot: event.Wing === true }
+  return { symbol, name: gameText(symbol) ?? symbol, needed: event.Count, delivered: 0, depot: event.Wing === true }
 }
 
 function toMission(event: MissionAcceptedEvent): Mission {

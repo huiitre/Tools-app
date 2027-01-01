@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Blueprint } from '../types/engineering.types'
 import { lineEngineerLabel, lineLabel, slotLabel } from './engineeringLabels'
 
 describe('libellés de la page Ingénierie', () => {
@@ -6,7 +7,7 @@ describe('libellés de la page Ingénierie', () => {
     expect(slotLabel('Slot03_Size5')).toBe('Optionnel 3 (taille 5)')
     expect(slotLabel('LargeHardpoint2')).toBe('Arme grande 2')
     expect(slotLabel('TinyHardpoint4')).toBe('Utilitaire 4')
-    expect(slotLabel('FrameShiftDrive')).toBe('Réacteur FSD')
+    expect(slotLabel('FrameShiftDrive')).toBe('FSD')
     expect(slotLabel('PlanetaryApproachSuite')).toBe('PlanetaryApproachSuite')
   })
 
@@ -22,8 +23,11 @@ describe('libellés de la page Ingénierie', () => {
 
   it('met le module devant son amélioration', () => {
     const line = { id: 1, commanderFid: 'F1', shipId: null, buildId: 1, target: 'Armour', slot: 'Armour', blueprint: 'Heavy Duty', experimental: 'Deep Plating', rolls: [1], manualRolls: false, createdAt: '', module: null }
-    expect(lineLabel(line)).toBe('Blindage : Heavy Duty')
-    expect(lineLabel({ ...line, blueprint: null })).toBe('Blindage : Deep Plating')
+    const plan = (name: string, experimental: boolean, code: string): Blueprint => ({ target: 'Armour', name, experimental, journalCodes: [code], grades: [] })
+    const blueprints = [plan('Heavy Duty', false, 'armour_heavyduty'), plan('Deep Plating', true, 'special_inconnu')]
+    expect(lineLabel(line, blueprints)).toBe('Blindage : Blindage lourd')
+    // Sans traduction, le nom anglais.
+    expect(lineLabel({ ...line, blueprint: null }, blueprints)).toBe('Blindage : Deep Plating')
   })
 
   it('dit ce qui manque à un ingénieur pour une ligne', () => {
