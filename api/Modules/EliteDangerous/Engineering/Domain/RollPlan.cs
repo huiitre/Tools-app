@@ -29,7 +29,7 @@ public static class RollPlan
                 .FirstOrDefault();
             // Aucun ingénieur débloqué : il commencera au premier rang. Plan sans ingénieur connu : essais du rang le plus haut.
             var rank = engineer is null ? TopRank : ranks.GetValueOrDefault(engineer, FirstRank);
-            List<int> needed = [.. Enumerable.Range(1, 5).Select(grade => wanted.Contains(grade) ? RollsFor(grade, rank) : 0)];
+            List<int> needed = [.. Enumerable.Range(1, 5).Select(grade => wanted.Contains(grade) ? RollsFor(line, grade, rank) : 0)];
             long? after = engineer is not null && !line.ManualRolls && raisedBy.TryGetValue(engineer, out var raiser) ? raiser : null;
             plan[line.Id] = new PlannedRolls(line.ManualRolls ? line.Rolls : needed, after);
 
@@ -55,8 +55,15 @@ public static class RollPlan
     private static IEnumerable<WishlistLine> WithRolls(List<WishlistLine> lines, Dictionary<long, PlannedRolls> plan) =>
         lines.Select(line => line with { Rolls = plan[line.Id].Rolls });
 
-    // 5 essais au rang qui ouvre le grade, un de moins par rang au-dessus ; au grade 1 rang 3, le 3e s'arrête à 99 % et il en faut un 4e.
-    private static int RollsFor(int grade, int rank) => grade == 1 && rank == 3 ? 4 : Math.Min(MostRolls, MostRolls - rank + grade);
+    // 5 essais au rang qui ouvre le grade, un de moins par rang au-dessus.
+    private static int RollsFor(WishlistLine line, int grade, int rank)
+    {
+        var rolls = Math.Min(MostRolls, MostRolls - rank + grade);
+        return rolls == 3 && IsHeavyDutyArmour(line) ? 4 : rolls;
+    }
+
+    // Le jeu y compte 33 % par essai au lieu d'un tiers : le 3e s'arrête à 99 %.
+    private static bool IsHeavyDutyArmour(WishlistLine line) => line is { Target: "Armour", Blueprint: "Heavy Duty" };
 }
 
 // AfterLineId : ligne qui monte l'ingénieur au rang compté ici, null si le rang actuel suffit.

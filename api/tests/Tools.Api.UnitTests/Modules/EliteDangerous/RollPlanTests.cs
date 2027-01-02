@@ -14,6 +14,8 @@ public sealed class RollPlanTests
             [.. Enumerable.Range(1, 5).Select(grade => new BlueprintGrade(grade, [Iron], grade <= 3 ? ["Cheung", "Didi"] : ["Didi"], []))]),
         new Blueprint("Life Support", "Lightweight", false, [],
             [.. Enumerable.Range(1, 5).Select(grade => new BlueprintGrade(grade, [Iron], ["Turner"], []))]),
+        new Blueprint("Armour", "Heavy Duty", false, [],
+            [.. Enumerable.Range(1, 5).Select(grade => new BlueprintGrade(grade, [Iron], ["Didi"], []))]),
         new Blueprint("Shield Booster", "Super Capacitor", true, [], [new BlueprintGrade(null, [Iron], ["Didi"], [])])
     ]);
 
@@ -33,11 +35,18 @@ public sealed class RollPlanTests
     [Theory]
     [InlineData(1, new[] { 5, 5, 5, 5, 5 })]
     [InlineData(2, new[] { 4, 5, 5, 5, 5 })]
-    [InlineData(3, new[] { 4, 4, 5, 5, 5 })]
+    [InlineData(3, new[] { 3, 4, 5, 5, 5 })]
     [InlineData(4, new[] { 2, 3, 4, 5, 5 })]
     [InlineData(5, new[] { 1, 2, 3, 4, 5 })]
     public void Essais_selon_le_rang(int rank, int[] expected) =>
         Assert.Equal(expected, RollPlan.Of([Booster(1)], Blueprints, Ranks(rank))[1].Rolls);
+
+    [Theory]
+    [InlineData(3, new[] { 4, 4, 5, 5, 5 })]
+    [InlineData(4, new[] { 2, 4, 4, 5, 5 })]
+    [InlineData(5, new[] { 1, 2, 4, 4, 5 })]
+    public void Blindage_lourd_demande_un_essai_de_plus_quand_trois_s_arretent_a_99(int rank, int[] expected) =>
+        Assert.Equal(expected, RollPlan.Of([Booster(1) with { Target = "Armour" }], Blueprints, Ranks(rank))[1].Rolls);
 
     [Fact]
     public void Le_premier_module_fait_monter_le_rang_pour_les_suivants()
