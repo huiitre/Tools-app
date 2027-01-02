@@ -251,6 +251,8 @@ distributeur → adaptateur du domaine → store métier → pages et overlays. 
     restera à trouver, pour l'onglet choisi ; libre au départ, peut se coller à « Système courant ».
     Courtier le plus proche (27/12/2026) : `journal/materialTraders.journal.ts` le demande au lancement et à chaque arrivée en direct,
     `store/shoppingList.store.ts` quand les familles à échanger changent sur place ; l'API ne cherche que ces familles.
+    Bouton « suivant » (02/01/2027, décision de l'utilisateur), page et overlay : `showNext` du store passe au courtier d'après parmi les 5 reçus, puis reboucle.
+    Les courtiers passés le restent d'un saut à l'autre, rien n'est enregistré : tout est oublié à la fermeture de Tools.
     Briques communes de `components/`, à réutiliser avant d'en écrire une autre : `DialogFrame.vue` (fenêtre : croix, Échap, clic sur le fond),
     `BlueprintOptions.vue` (choix d'un plan ou d'un expérimental), `ModuleRow.vue` (emplacement, module, amélioration, grade),
     `ShipButton.vue` (entrée d'une liste de vaisseaux), `GradeLevel.vue`, `engineering.scss` (couleurs des grades et des états, `.option`).

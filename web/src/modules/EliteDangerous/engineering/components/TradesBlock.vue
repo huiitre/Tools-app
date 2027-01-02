@@ -32,6 +32,9 @@ const families = computed(() => traderFamilies(props.list, store.traders)
           <i class="mdi mdi-map-marker-outline" aria-hidden="true" />
           {{ family.trader.station }} ·
           <CopySystemButton :system="family.trader.system" :label="family.trader.system" />
+          <button type="button" class="next" title="Courtier suivant" aria-label="Courtier suivant" @click="store.showNext(family.family)">
+            <i class="mdi mdi-skip-next" aria-hidden="true" />
+          </button>
           · {{ Math.round(family.trader.distance) }} al
           <small>({{ Math.round(family.trader.distanceToArrival) }} ls de l'étoile)</small>
         </p>
@@ -71,6 +74,21 @@ ul { margin: 0; padding: 0; }
 
 .trader { margin: 0 0 0.2rem; font-size: 0.82rem; }
 .trader small { color: var(--pico-muted-color); }
+
+.next {
+  width: auto;
+  margin: 0;
+  padding: 0 0.25rem;
+  color: var(--pico-muted-color);
+  font-size: 1rem;
+  line-height: 1;
+  vertical-align: middle;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  &:hover { color: var(--pico-primary); }
+}
 
 li {
   margin: 0;

@@ -21,15 +21,17 @@ public sealed class MaterialTraderSourceTests
     }
 
     [Fact]
-    public void La_premiere_station_est_la_plus_proche_et_une_reponse_vide_ne_donne_rien()
+    public void Les_stations_gardent_l_ordre_de_Spansh_et_une_reponse_vide_ne_donne_rien()
     {
         using var found = JsonDocument.Parse("""
-            {"results":[{"name":"Daqing Gateway","system_name":"Mimisina","distance":39.14,"distance_to_arrival":20.67}]}
+            {"results":[{"name":"Daqing Gateway","system_name":"Mimisina","distance":39.14,"distance_to_arrival":20.67},
+             {"name":"Lem Dock","system_name":"Chaac","distance":41.5,"distance_to_arrival":663}]}
             """);
         using var empty = JsonDocument.Parse("""{"results":[]}""");
 
-        Assert.Equal(new NearestTrader("RAW_MATERIAL", "Daqing Gateway", "Mimisina", 39.14, 20.67),
-            SpanshMaterialTraderSource.ToTrader("RAW_MATERIAL", found.RootElement));
-        Assert.Null(SpanshMaterialTraderSource.ToTrader("RAW_MATERIAL", empty.RootElement));
+        Assert.Equal(
+            [new NearestTrader("RAW_MATERIAL", "Daqing Gateway", "Mimisina", 39.14, 20.67), new NearestTrader("RAW_MATERIAL", "Lem Dock", "Chaac", 41.5, 663)],
+            SpanshMaterialTraderSource.ToTraders("RAW_MATERIAL", found.RootElement));
+        Assert.Empty(SpanshMaterialTraderSource.ToTraders("RAW_MATERIAL", empty.RootElement));
     }
 }

@@ -6,7 +6,7 @@ using Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 
 namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Usecases;
 
-// Courtier le plus proche pour chaque famille qui a un échange à faire ; sans échange, rien n'est cherché.
+// Courtiers les plus proches, dans l'ordre, pour chaque famille qui a un échange à faire ; sans échange, rien n'est cherché.
 public sealed class ListNearestTradersUseCase(
     UseCaseAuthorizer authorizer,
     ShoppingListReader shoppingListReader,
@@ -21,6 +21,6 @@ public sealed class ListNearestTradersUseCase(
         var shoppingLists = await shoppingListReader.Read(CurrentUser.UserId);
         var families = shoppingLists.SelectMany(shopping => shopping.Trades).Select(trade => trade.Family).Distinct();
         var traders = await Task.WhenAll(families.Select(family => nearestTraderFinder.Find(family, from, cancellationToken)));
-        return [.. traders.OfType<NearestTrader>()];
+        return [.. traders.SelectMany(found => found)];
     }
 }

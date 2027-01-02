@@ -80,9 +80,10 @@ function connectOverlay(): void {
   }, { flush: 'sync' })
 
   subscribeOverlay(OVERLAY_ID, {
-    onEvent(name) {
+    onEvent(name, payload) {
       if (name === 'toggle-trades') view.overlayTradesShown = !view.overlayTradesShown
       if (name === 'toggle-to-find') view.overlayToFindShown = !view.overlayToFindShown
+      if (name === 'next-trader') traders.showNext(String(payload))
     },
     onClosed(byUser) {
       // Fermé par Tools lui-même : déjà pris en compte.

@@ -54,6 +54,9 @@ function sides(trade: MaterialTrade) {
       <div v-if="entry.trader && entry.trades.length > 0" class="trader">
         <button type="button" class="system" title="Copier le nom du système" @click="copySystem(entry.trader.system)">{{ entry.trader.system }}</button>
         <span class="station">{{ entry.trader.station }}</span>
+        <button type="button" class="next" title="Courtier suivant" aria-label="Courtier suivant" @click="emit('next-trader', entry.family)">
+          <i class="mdi mdi-skip-next" aria-hidden="true" />
+        </button>
         <span class="distance">{{ copiedSystem === entry.trader.system ? 'Copié' : `${Math.round(entry.trader.distance)} al · ${Math.round(entry.trader.distanceToArrival)} ls` }}</span>
       </div>
       <div v-if="tradesShown && entry.trades.length > 0" class="trades">
@@ -150,6 +153,20 @@ h6 { margin: 0 0 2px; color: #999; font-size: 11px; font-weight: 400; }
   cursor: copy;
 
   &:hover { text-decoration: underline; }
+}
+
+.next {
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  color: #bbb;
+  font-size: 16px;
+  line-height: 1;
+  background: none;
+  border: none;
+  box-shadow: none;
+
+  &:hover { color: #eee; }
 }
 
 .station { min-width: 0; color: #bbb; font-size: 12px; white-space: normal; }

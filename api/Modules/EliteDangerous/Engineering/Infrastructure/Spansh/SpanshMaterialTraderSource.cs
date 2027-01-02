@@ -11,6 +11,9 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Infrastructure.Spansh;
 // Spansh : `POST /api/stations/search` → { results[] }, la station la plus proche d'abord. Seule la position est envoyée.
 public sealed class SpanshMaterialTraderSource(HttpClient httpClient) : IMaterialTraderSource
 {
+    // Assez pour passer au suivant plusieurs fois ; chaque station pèse environ 100 Ko chez Spansh.
+    private const int Wanted = 5;
+
     private static readonly Dictionary<string, string> TraderTypes = new()
     {
         ["RAW_MATERIAL"] = "Raw",
@@ -18,11 +21,11 @@ public sealed class SpanshMaterialTraderSource(HttpClient httpClient) : IMateria
         ["ENCODED_MATERIAL"] = "Encoded",
     };
 
-    public async Task<NearestTrader?> FindNearest(string family, GalacticPosition from, CancellationToken cancellationToken)
+    public async Task<List<NearestTrader>> FindNearest(string family, GalacticPosition from, CancellationToken cancellationToken)
     {
         using var content = JsonContent.Create(ToRequest(family, from));
         using var document = await GalaxyHttp.PostJson(httpClient, "api/stations/search", content, "spansh", cancellationToken);
-        return document is null ? null : ToTrader(family, document.RootElement);
+        return document is null ? [] : ToTraders(family, document.RootElement);
     }
 
     // Grande plateforme exigée : tout vaisseau peut s'y poser, et presque tous les courtiers en ont une.
@@ -34,17 +37,14 @@ public sealed class SpanshMaterialTraderSource(HttpClient httpClient) : IMateria
             ["has_large_pad"] = new JsonObject { ["value"] = true },
         },
         ["sort"] = new JsonArray(new JsonObject { ["distance"] = new JsonObject { ["direction"] = "asc" } }),
-        ["size"] = 1,
+        ["size"] = Wanted,
         ["page"] = 0,
         ["reference_coords"] = new JsonObject { ["x"] = from.X, ["y"] = from.Y, ["z"] = from.Z },
     };
 
-    public static NearestTrader? ToTrader(string family, JsonElement root)
-    {
-        var stations = ReadList(root, "results");
-        return stations.Count == 0
-            ? null
-            : new NearestTrader(family, ReadString(stations[0], "name"), ReadString(stations[0], "system_name"),
-                ReadDouble(stations[0], "distance"), ReadDouble(stations[0], "distance_to_arrival"));
-    }
+    public static List<NearestTrader> ToTraders(string family, JsonElement root) =>
+    [
+        .. ReadList(root, "results").Select(station => new NearestTrader(family, ReadString(station, "name"), ReadString(station, "system_name"),
+            ReadDouble(station, "distance"), ReadDouble(station, "distance_to_arrival")))
+    ];
 }

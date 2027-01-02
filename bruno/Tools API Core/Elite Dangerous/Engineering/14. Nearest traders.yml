@@ -25,7 +25,7 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  Courtier en matériaux le plus proche (grande plateforme) pour chaque famille qui a un échange à faire dans la wishlist :
+  Les 5 courtiers en matériaux les plus proches (grande plateforme), du plus proche au plus loin, pour chaque famille qui a un échange à faire dans la wishlist :
   `family`, `station`, `system`, `distance` (al), `distanceToArrival` (secondes-lumière depuis l'étoile). Aucun échange à
   faire, ou Spansh en panne : liste vide. Réponse de Spansh gardée un jour par position.
 
