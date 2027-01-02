@@ -4,6 +4,6 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Application.Ports;
 
 public interface IMaterialTraderSource
 {
-    // Null : aucun courtier connu pour cette famille. GalaxySourceUnavailableException : source en panne.
-    Task<NearestTrader?> FindNearest(string family, GalacticPosition from, CancellationToken cancellationToken);
+    // Les courtiers les plus proches, dans l'ordre ; vide si aucun n'est connu pour cette famille. GalaxySourceUnavailableException : source en panne.
+    Task<List<NearestTrader>> FindNearest(string family, GalacticPosition from, CancellationToken cancellationToken);
 }

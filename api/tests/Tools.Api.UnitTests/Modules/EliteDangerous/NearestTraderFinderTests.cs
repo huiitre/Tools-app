@@ -33,10 +33,10 @@ public sealed class NearestTraderFinderTests
     {
         var source = new FakeSource { Down = true };
         var finder = new NearestTraderFinder(source, new MemoryCache(new MemoryCacheOptions()), NullLogger<NearestTraderFinder>.Instance);
-        Assert.Null(await finder.Find("RAW_MATERIAL", Here, CancellationToken.None));
+        Assert.Empty(await finder.Find("RAW_MATERIAL", Here, CancellationToken.None));
 
         source.Down = false;
-        Assert.NotNull(await finder.Find("RAW_MATERIAL", Here, CancellationToken.None));
+        Assert.Single(await finder.Find("RAW_MATERIAL", Here, CancellationToken.None));
     }
 
     private sealed class FakeSource : IMaterialTraderSource
@@ -44,11 +44,11 @@ public sealed class NearestTraderFinderTests
         public int Calls { get; private set; }
         public bool Down { get; set; }
 
-        public Task<NearestTrader?> FindNearest(string family, GalacticPosition from, CancellationToken cancellationToken)
+        public Task<List<NearestTrader>> FindNearest(string family, GalacticPosition from, CancellationToken cancellationToken)
         {
             Calls++;
             if (Down) throw new GalaxySourceUnavailableException("spansh", "panne");
-            return Task.FromResult<NearestTrader?>(new NearestTrader(family, "Station", "Système", 10, 20));
+            return Task.FromResult<List<NearestTrader>>([new NearestTrader(family, "Station", "Système", 10, 20)]);
         }
     }
 }

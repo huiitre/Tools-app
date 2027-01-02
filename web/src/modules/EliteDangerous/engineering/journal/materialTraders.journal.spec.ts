@@ -34,3 +34,25 @@ it('cherche une fois au lancement, puis à chaque saut, et ignore une réponse d
   expect(fetchNearestTraders).toHaveBeenCalledTimes(3)
   expect(useMaterialTradersStore().traders).toEqual([{ system: 'récent' }])
 })
+
+it('passe au courtier suivant, sans revenir à celui passé après un saut, puis reboucle', async () => {
+  const trader = (family: string, station: string) => ({ family, station, system: 'S', distance: 1, distanceToArrival: 1 })
+  const raw = trader('RAW_MATERIAL', 'Lem Dock')
+  const [king, dana, low] = ['King Gateway', 'Dana City', 'Low Orbital'].map(station => trader('MANUFACTURED_MATERIAL', station))
+  fetchNearestTraders.mockResolvedValue({ data: [king, dana, raw] })
+  const store = useMaterialTradersStore()
+  await store.load({ x: 0, y: 0, z: 0 })
+  expect(store.traders).toEqual([king, raw])
+
+  store.showNext('MANUFACTURED_MATERIAL')
+  expect(store.traders).toEqual([dana, raw])
+
+  fetchNearestTraders.mockResolvedValue({ data: [king, low, dana, raw] })
+  await store.load({ x: 1, y: 0, z: 0 })
+  expect(store.traders).toEqual([low, raw])
+
+  store.showNext('MANUFACTURED_MATERIAL')
+  expect(store.traders).toEqual([dana, raw])
+  store.showNext('MANUFACTURED_MATERIAL')
+  expect(store.traders).toEqual([king, raw])
+})
