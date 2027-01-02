@@ -20,10 +20,12 @@ public sealed class EngineerPlanTests
 
     private static EngineerStanding Open(string name, int rank) => new(0, name, "Unlocked", rank, 0);
 
-    private static EngineerPlan Plan(List<EngineerStanding> standings, params ShoppingLine[] lines) => EngineerPlan.Of(
+    private static EngineerPlan Plan(List<EngineerStanding> standings, params ShoppingLine[] lines) => PlanFrom(0, standings, lines);
+
+    private static EngineerPlan PlanFrom(double x, List<EngineerStanding> standings, params ShoppingLine[] lines) => EngineerPlan.Of(
         new CommanderState("F1", "Test", new MaterialStock([new StockLine("iron", 5)], DateTime.UnixEpoch), null,
             new CargoStock([new StockLine("gold", 12)], DateTime.UnixEpoch), new EngineerStandings(standings, DateTime.UnixEpoch), []),
-        new ShoppingList("F1", null, [], [.. lines], [], []), Engineers, GalacticPosition.Sol);
+        new ShoppingList("F1", null, [], [.. lines], [], []), Engineers, new GalacticPosition(x, 0, 0));
 
     private static ShoppingLine Line(long id, List<EngineerStanding> standings, params string[] engineers) => new(id, 3, [0, 0, 0, 0, 0], true,
         [.. engineers.Select(name => LineEngineer.Of(name, standings.FirstOrDefault(standing => standing.Name == name), 3))]);
@@ -51,6 +53,18 @@ public sealed class EngineerPlanTests
 
         Assert.Equal([("Far", 1L, 1), ("Middle", 1L, 0), ("Near", 1L, 0), ("Near", 2L, 0), ("Near", null, 0)],
             plan.Visits.Select(visit => (visit.Engineer, visit.BuildId, visit.Ready)));
+    }
+
+    [Fact]
+    public void L_ingenieur_du_systeme_actuel_reste_en_tete_meme_sans_rien_de_pret()
+    {
+        List<EngineerStanding> standings = [Open("Near", 5), Open("Middle", 5), Open("Far", 5)];
+        ShoppingLine[] lines = [Line(1, standings, "Middle", "Far"), Ready(Line(2, standings, "Far")), Ready(Line(3, standings, "Near"))];
+
+        Assert.Equal(["Near", "Far"], Plan(standings, lines).Visits.Select(visit => visit.Engineer));
+        var plan = PlanFrom(60, standings, lines);
+        Assert.Equal(["Middle", "Far", "Near"], plan.Visits.Select(visit => visit.Engineer));
+        Assert.Equal([1], plan.Visits[0].LineIds);
     }
 
     [Fact]

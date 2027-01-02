@@ -5,6 +5,9 @@ namespace Tools.Api.Modules.EliteDangerous.Engineering.Domain;
 // Où aller pour faire la wishlist : visites possibles dans l'ordre de passage, puis déblocages, prérequis d'abord.
 public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visits, List<EngineerUnlock> Unlocks, List<EngineerCard> Engineers)
 {
+    // Arrondi des coordonnées, en années-lumière.
+    private const double SameSystem = 0.1;
+
     public static EngineerPlan Of(
         CommanderState state, ShoppingList shopping, IReadOnlyList<Engineer> engineers, GalacticPosition from)
     {
@@ -27,17 +30,21 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
             [.. cards.Values.OrderBy(card => card.Name, StringComparer.Ordinal)]);
     }
 
-    // Un vaisseau après l'autre, ce qui n'en a pas en dernier ; pour chacun, les arrêts où quelque chose est prêt d'abord, de proche en proche.
+    // Un vaisseau après l'autre, ce qui n'en a pas en dernier ; pour chacun, l'ingénieur du système actuel, les arrêts où quelque chose est prêt, puis de proche en proche.
     private static List<EngineerVisit> ToVisits(List<Job> jobs, Dictionary<string, Engineer> engineers, GalacticPosition from)
     {
         var visits = new List<EngineerVisit>();
         var position = from;
         foreach (var project in jobs.GroupBy(job => (job.ShipId, job.BuildId)).OrderBy(group => group.Key is (null, null)))
         {
-            var stops = ChooseStops([.. project], engineers, position);
+            var stops = ChooseStops([.. project], engineers, from, position);
             while (stops.Count > 0)
             {
-                var next = stops.OrderByDescending(stop => stop.Jobs.Any(job => job.IsReady)).ThenBy(stop => position.DistanceTo(stop.Engineer.Position)).First();
+                var next = stops
+                    .OrderByDescending(stop => IsHere(stop.Engineer, from))
+                    .ThenByDescending(stop => stop.Jobs.Any(job => job.IsReady))
+                    .ThenBy(stop => position.DistanceTo(stop.Engineer.Position))
+                    .First();
                 stops.Remove(next);
                 visits.Add(new EngineerVisit(next.Engineer.Name, position.DistanceTo(next.Engineer.Position), project.Key.ShipId, project.Key.BuildId,
                     [.. next.Jobs.Where(job => job.LineId is not null).OrderBy(job => job.Readiness?.AfterLineId is not null).Select(job => job.LineId!.Value)],
@@ -49,9 +56,12 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
         return visits;
     }
 
-    // Le moins d'arrêts possible : à chaque tour, l'ingénieur qui sert le plus de lignes restantes.
+    // Chez lui, les essais vident le stock : il garde sa place même quand plus rien n'y est prêt.
+    private static bool IsHere(Engineer engineer, GalacticPosition from) => from.DistanceTo(engineer.Position) < SameSystem;
+
+    // Le moins d'arrêts possible : l'ingénieur du système actuel, puis à chaque tour celui qui sert le plus de lignes restantes.
     private static List<(Engineer Engineer, List<Job> Jobs)> ChooseStops(
-        List<Job> jobs, Dictionary<string, Engineer> engineers, GalacticPosition from)
+        List<Job> jobs, Dictionary<string, Engineer> engineers, GalacticPosition here, GalacticPosition from)
     {
         var stops = new List<(Engineer Engineer, List<Job> Jobs)>();
         var remaining = jobs.ToList();
@@ -60,7 +70,8 @@ public sealed record EngineerPlan(string CommanderFid, List<EngineerVisit> Visit
             var best = remaining
                 .SelectMany(job => job.Usable().Select(name => (Name: name, Job: job)))
                 .GroupBy(choice => choice.Name, choice => choice.Job)
-                .OrderByDescending(group => group.Count())
+                .OrderByDescending(group => IsHere(engineers[group.Key], here))
+                .ThenByDescending(group => group.Count())
                 .ThenBy(group => from.DistanceTo(engineers[group.Key].Position))
                 .ThenBy(group => group.Key, StringComparer.Ordinal)
                 .First();
